@@ -1,15 +1,19 @@
 ########################################################################
 # Top level driver.
 
+COMPILERS=clang gcc icc
+OPT_FLAGS=O0 O1 O2 O3 Os Ofast
+EXE_FLAGS=Fpie Fnopie static
+
 ########################################################################
 # Build binaries
-results/%.gcc.Ofast.elf: subjects/%.sh
-	env CC=gcc CFLAGS=-Ofast ./$< compile $@
-	./$< binaries > $@.list
-
-results/%.clang.O0.elf: subjects/%.sh
-	env CC=clang CFLAGS=-O0 ./$< compile $@
-	./$< binaries > $@.list
+define make-binary-target
+results/%.$1.$2.$3.elf: subjects/%.sh
+	env CC=$1 CFLAGS="$(addprefix -,$2) $(addprefix -,$3)" ./$$< compile $$@
+	./$$< binaries > $$@.list
+endef
+$(eval $(call make-binary-target,gcc,Ofast,Fpie))
+$(eval $(call make-binary-target,clang,O0,Fpie))
 
 ########################################################################
 # Lift IR
