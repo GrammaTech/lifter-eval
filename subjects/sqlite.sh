@@ -17,16 +17,22 @@ EOF
 
 function compile(){
     local target=$1
-    echo TODO: Build respecting the value of CFLAGS.
-    touch $target
+    local dirname=$(dirname $0)/sqlite/
+    cd $dirname
+    echo TODO: respect CC=$CC and CFLAGS=$CFLAGS
+    ./configure
+    cd -
+    cp $(binaries|sed "s|^|$dirname|"|tr '\n' ' ') $target
 }
 
 function binaries(){
-    echo TODO: Print the relative paths to the built binaries to STDOUT.
+    echo sqlite3
 }
 
 function evaluate(){
-    echo TODO: Run the test suite in the directory exiting 0 on success and non-zero on failure.
+    local dirname=$(dirname $0)/sqlite/
+    cd $dirname
+    make test
 }
 
 case $1 in
