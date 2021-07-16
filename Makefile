@@ -1,9 +1,53 @@
 ########################################################################
 # Top level driver.
 
-COMPILERS=clang gcc icc
-OPT_FLAGS=O0 O1 O2 O3 Os Ofast
-EXE_FLAGS=Fpie Fnopie static
+COMPILERS := clang gcc icc
+OPT_FLAGS := O0 O1 O2 O3 Os Ofast
+EXE_FLAGS := Fpie Fnopie static
+
+SUBJECTS := sqlite
+
+TOOLS :=		\
+	ddisasm		\
+	uroboros	\
+	egalito		\
+	zipr
+
+METRICS := size
+
+all: metrics
+
+BINARIES := $(foreach subject,$(SUBJECTS), \
+	$(foreach compiler,$(COMPILERS), \
+	$(foreach opt_flag,$(OPT_FLAGS), \
+	$(foreach exe_flag,$(EXE_FLAGS), \
+		results/$(subject).$(compiler).$(opt_flag).$(exe_flag).elf))))
+binaries: $(BINARIES)
+
+IRS := $(foreach subject,$(SUBJECTS), \
+	$(foreach compiler,$(COMPILERS), \
+	$(foreach opt_flag,$(OPT_FLAGS), \
+	$(foreach exe_flag,$(EXE_FLAGS), \
+	$(foreach tool,$(TOOLS), \
+		results/$(subject).$(compiler).$(opt_flag).$(exe_flag).$(tool).S)))))
+irs: $(IRS)
+
+REWRITTEN := $(foreach subject,$(SUBJECTS), \
+	$(foreach compiler,$(COMPILERS), \
+	$(foreach opt_flag,$(OPT_FLAGS), \
+	$(foreach exe_flag,$(EXE_FLAGS), \
+	$(foreach tool,$(TOOLS), \
+		results/$(subject).$(compiler).$(opt_flag).$(exe_flag).$(tool).rewritten)))))
+rewritten: $(REWRITTEN)
+
+METRICS := $(foreach subject,$(SUBJECTS), \
+	$(foreach compiler,$(COMPILERS), \
+	$(foreach opt_flag,$(OPT_FLAGS), \
+	$(foreach exe_flag,$(EXE_FLAGS), \
+	$(foreach tool,$(TOOLS), \
+	$(foreach metric,$(METRICS), \
+		results/$(subject).$(compiler).$(opt_flag).$(exe_flag).$(tool).rewritten.$(metric))))))
+metrics: $(METRICS)
 
 ########################################################################
 # Build binaries
@@ -30,6 +74,12 @@ base = $(basename $(basename $(1))).elf
 
 results/%.rewritten: results/%.S
 	gcc $< $(call libs,$(call base,$<)) -o $@
+
+########################################################################
+# Metrics
+
+results/%.size: results/%
+	bloaty --csv $< > $@
 
 ########################################################################
 # Maintenance
