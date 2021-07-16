@@ -46,7 +46,7 @@ METRICS := $(foreach subject,$(SUBJECTS), \
 	$(foreach exe_flag,$(EXE_FLAGS), \
 	$(foreach tool,$(TOOLS), \
 	$(foreach metric,$(METRICS), \
-		results/$(subject).$(compiler).$(opt_flag).$(exe_flag).$(tool).rewritten.$(metric))))))
+		results/$(subject).$(compiler).$(opt_flag).$(exe_flag).$(tool).rewritten.$(metric)))))))
 metrics: $(METRICS)
 
 ########################################################################
