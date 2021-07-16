@@ -10,6 +10,14 @@ RUN apt-get -y update && \
         git libtool libboost-dev software-properties-common \
         tclsh
 
+# Install bloaty
+RUN git clone https://github.com/google/bloaty.git /bloaty
+WORKDIR /bloaty
+RUN git submodule update --init --recursive
+RUN cmake .
+RUN make install
+WORKDIR /
+
 # Bring in ddisasm
 COPY --from=grammatech/ddisasm /lib/x86_64-linux-gnu/libboost_filesystem.so.1.71.0 /lib/x86_64-linux-gnu/libboost_filesystem.so.1.71.0
 COPY --from=grammatech/ddisasm /lib/x86_64-linux-gnu/libboost_program_options.so.1.71.0 /lib/x86_64-linux-gnu/libboost_program_options.so.1.71.0
@@ -23,3 +31,6 @@ COPY --from=grammatech/ddisasm /usr/local/bin/ddisasm /usr/local/bin/
 COPY --from=grammatech/ddisasm /usr/local/bin/gtirb* /usr/local/bin/
 
 ENV LD_LIBRARY_PATH=/usr/local/lib
+
+# docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
+CMD make -C lifter-eval
