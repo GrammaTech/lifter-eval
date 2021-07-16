@@ -16,7 +16,9 @@ EOF
 }
 
 function compile(){
+    local target=$1
     echo TODO: Build respecting the value of CFLAGS.
+    touch $target
 }
 
 function binaries(){
@@ -28,7 +30,7 @@ function evaluate(){
 }
 
 case $1 in
-    compile) compile;;
+    compile) compile $2;;
     binaries) binaries;;
     evaluate) evaluate;;
     *) help;;
