@@ -12,8 +12,10 @@ results/%.$1.$2.$3.elf: subjects/%.sh
 	env CC=$1 CFLAGS="$(addprefix -,$2) $(addprefix -,$3)" ./$$< compile $$@
 	./$$< binaries > $$@.list
 endef
-$(eval $(call make-binary-target,gcc,Ofast,Fpie))
-$(eval $(call make-binary-target,clang,O0,Fpie))
+$(foreach compiler,$(COMPILERS), \
+	$(foreach opt_flag,$(OPT_FLAGS), \
+		$(foreach exe_flag,$(EXE_FLAGS), \
+			$(eval $(call make-binary-target,$(compiler),$(opt_flag),$(exe_flag))))))
 
 ########################################################################
 # Lift IR
