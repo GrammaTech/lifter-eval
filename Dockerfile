@@ -1,0 +1,25 @@
+FROM ubuntu:20.04
+
+SHELL ["/bin/bash", "-c"]
+
+# Install apt packages
+RUN export DEBIAN_FRONTEND=noninteractive
+RUN ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime
+RUN apt-get -y update && \
+    apt-get -y install autoconf build-essential clang cmake curl \
+        git libtool libboost-dev software-properties-common \
+        tclsh
+
+# Bring in ddisasm
+COPY --from=grammatech/ddisasm /lib/x86_64-linux-gnu/libboost_filesystem.so.1.71.0 /lib/x86_64-linux-gnu/libboost_filesystem.so.1.71.0
+COPY --from=grammatech/ddisasm /lib/x86_64-linux-gnu/libboost_program_options.so.1.71.0 /lib/x86_64-linux-gnu/libboost_program_options.so.1.71.0
+COPY --from=grammatech/ddisasm /lib/libcapstone.so.5 /lib/libcapstone.so.5
+COPY --from=grammatech/ddisasm /lib/x86_64-linux-gnu/libgomp.so.1 /lib/x86_64-linux-gnu/libgomp.so.1
+COPY --from=grammatech/ddisasm /usr/local/lib/libgtirb.so.1.10.4 /usr/local/lib/libgtirb.so.1.10.4
+COPY --from=grammatech/ddisasm /usr/local/lib/libgtirb_layout.so.1 /usr/local/lib/libgtirb_layout.so.1
+COPY --from=grammatech/ddisasm /usr/local/lib/libgtirb_pprinter.so.1 /usr/local/lib/libgtirb_pprinter.so.1
+COPY --from=grammatech/ddisasm /lib/x86_64-linux-gnu/libprotobuf.so.17 /lib/x86_64-linux-gnu/libprotobuf.so.17
+COPY --from=grammatech/ddisasm /usr/local/bin/ddisasm /usr/local/bin/
+COPY --from=grammatech/ddisasm /usr/local/bin/gtirb* /usr/local/bin/
+
+ENV LD_LIBRARY_PATH=/usr/local/lib

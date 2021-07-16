@@ -18,9 +18,14 @@ EOF
 function compile(){
     local target=$1
     local dirname=$(dirname $0)/sqlite/
+
+    CC=${CC:?Please specify the compiler with CC}
+    CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
+
     cd $dirname
-    echo TODO: respect CC=$CC and CFLAGS=$CFLAGS
     ./configure
+    make sqlite3.c
+    $CC $CFLAGS shell.c sqlite3.c -lpthread -ldl -lm -o sqlite3
     cd -
     cp $(binaries|sed "s|^|$dirname|"|tr '\n' ' ') $target
 }
