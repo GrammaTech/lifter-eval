@@ -1,7 +1,9 @@
 Binary Analysis and Rewriting Tool Evaluation
 =============================================
 
-> See also [llvm-passes](llvm-passes) and [architecture/lifting](../architecture/lifting).
+- [Experimental Methodology](#experimental-methodology)
+- [Tools](#tools)
+- [Subjects](#subjects)
 
 > Start with a couple from each category to get the infrastructure in
 > place.  Then expand from there
@@ -15,7 +17,7 @@ Related external publications and resources:
 
 # Experimental Methodology
 
-1. For every member of the [Binaries](#binaries) corpus:
+1. For every member of the [Subjects](#subjects) corpus:
 
 2. Compile on an x64 Linux machine with each of
    [Compilers](#compilers) using each of [Flags](flags).  All programs
@@ -237,7 +239,7 @@ tool-1..n
 [multiverse]: https://github.com/utds3lab/multiverse
 
 
-# Binaries
+# Subjects
 
 > As available!  Plug in as we get them.
 
@@ -259,7 +261,7 @@ tool-1..n
 > TODO: Look for CFAR list.
 
 
-## Control points for projects
+## Control points for subjects
 
 compile with flags
 :   take flags and build
