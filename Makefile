@@ -92,6 +92,12 @@ results/%.rewritten: results/%.S
 results/%.size: results/%
 	bloaty --csv $< > $@
 
+subject_name = $(shell basename $(1)|sed 's/\..*$//')
+
+results/%.func: results/%
+	./subjects/$(call subject_name $<).sh evaluate $<
+	echo $$? > $@
+
 ########################################################################
 # Maintenance
 real-clean:

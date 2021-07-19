@@ -5,6 +5,8 @@
 [submodule "subjects/nginx"]
 	path = subjects/nginx
 	url = https://github.com/nginx/nginx.git
+	ignore = dirty
 [submodule "subjects/nginx-tests"]
 	path = subjects/nginx-tests
 	url = https://github.com/nginx/nginx-tests.git
+	ignore = dirty

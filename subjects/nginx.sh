@@ -34,9 +34,8 @@ function compile(){
         sed -i "/^LINK.*$/LINK = $(CC) -nopie/" objs/Makefile
     fi
     make
-
-    cp $dirname/objs/nginx $target
     cd -
+    cp $dirname/objs/nginx $target
 }
 
 function binaries(){
