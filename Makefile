@@ -4,6 +4,7 @@
 COMPILERS := clang gcc icc
 OPT_FLAGS := O0 O1 O2 O3 Os Ofast
 EXE_FLAGS := Fpie Fnopie static
+STRIPPED := nostrip strip
 
 SUBJECTS := sqlite
 
@@ -21,7 +22,8 @@ BINARIES := $(foreach subject,$(SUBJECTS), \
 	$(foreach compiler,$(COMPILERS), \
 	$(foreach opt_flag,$(OPT_FLAGS), \
 	$(foreach exe_flag,$(EXE_FLAGS), \
-		results/$(subject).$(compiler).$(opt_flag).$(exe_flag).elf))))
+	$(foreach strip,$(STRIPPED), \
+		results/$(subject).$(compiler).$(opt_flag).$(exe_flag).$(strip).elf)))))
 binaries: $(BINARIES)
 
 IRS := $(foreach subject,$(SUBJECTS), \
@@ -60,6 +62,12 @@ $(foreach compiler,$(COMPILERS), \
 	$(foreach opt_flag,$(OPT_FLAGS), \
 		$(foreach exe_flag,$(EXE_FLAGS), \
 			$(eval $(call make-binary-target,$(compiler),$(opt_flag),$(exe_flag))))))
+
+%.nostrip.elf: %.elf
+	cp $< $@
+
+%.strip.elf: %.elf
+	strip -s $< -o $@
 
 ########################################################################
 # Lift IR
