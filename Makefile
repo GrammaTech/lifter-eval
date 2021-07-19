@@ -6,7 +6,7 @@ OPT_FLAGS := O0 O1 O2 O3 Os Ofast
 EXE_FLAGS := Fpie Fnopie static
 STRIPPED := nostrip strip
 
-SUBJECTS := sqlite
+SUBJECTS := hello sqlite
 
 TOOLS :=		\
 	ddisasm		\

@@ -42,4 +42,5 @@ COPY --from=egalito /egalito/ /egalito/
 COPY --from=egalito /usr/lib/ /usr/lib/
 
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
+# make -C lifter-eval -k results/{hello,sqlite}.{gcc,clang}.{O0,Ofast}.{Fpie,Fnopie}.{strip,nostrip}.{ddisasm,retrowrite}.S
 CMD make -C lifter-eval
