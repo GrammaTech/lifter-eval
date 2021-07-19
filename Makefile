@@ -75,10 +75,10 @@ results/%.foo.S: results/%.elf
 	docker run --rm -v $$(pwd)/results:/results bar/foo sh -c "foo --asm /$@ /$<"
 
 results/%.ddisasm.S: results/%.elf
-	ddisasm --asm $@ $<
+	/usr/bin/time -v -o $@.time -- ddisasm --asm $@ $<
 
 results/%.retrowrite.S: results/%.elf
-	/retrowrite/retrowrite $< $@
+	/usr/bin/time -v -o $@.time -- /retrowrite/retrowrite $< $@
 
 libs = $(shell ldd $(1)|grep -v "\(libc\|ld-linux\|linux-vdso\)"|sed 's/^.*lib/-l/;s/.so.*$$//'|tr '\n' ' ')
 base = $(basename $(basename $(1))).elf

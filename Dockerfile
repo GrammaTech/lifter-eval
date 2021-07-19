@@ -1,3 +1,16 @@
+FROM ubuntu:20.04 as bloaty
+RUN export DEBIAN_FRONTEND=noninteractive
+RUN ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime
+RUN apt-get -y update && \
+    apt-get -y install autoconf build-essential cmake git
+
+RUN git clone https://github.com/google/bloaty.git /bloaty
+WORKDIR /bloaty
+RUN git submodule update --init --recursive
+RUN cmake .
+RUN make install -j
+WORKDIR /
+
 FROM ubuntu:20.04
 
 SHELL ["/bin/bash", "-c"]
@@ -8,15 +21,10 @@ RUN ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime
 RUN apt-get -y update && \
     apt-get -y install autoconf build-essential clang cmake curl \
         git libtool libboost-dev software-properties-common \
-        tclsh
+        tclsh time libpcre++-dev libz-dev libfcgi-dev libssl-dev
 
-# Install bloaty
-RUN git clone https://github.com/google/bloaty.git /bloaty
-WORKDIR /bloaty
-RUN git submodule update --init --recursive
-RUN cmake .
-RUN make install
-WORKDIR /
+# Bring in bloaty
+COPY --from=bloaty /usr/local/bin/bloaty /usr/local/bin/bloaty
 
 # Bring in ddisasm
 COPY --from=grammatech/ddisasm /lib/x86_64-linux-gnu/libboost_filesystem.so.1.71.0 /lib/x86_64-linux-gnu/libboost_filesystem.so.1.71.0
@@ -39,8 +47,8 @@ COPY --from=retrowrite /usr/local/lib/python3.8/dist-packages /usr/local/lib/pyt
 
 # Bring in egalito
 COPY --from=egalito /egalito/ /egalito/
-COPY --from=egalito /usr/lib/ /usr/lib/
+COPY --from=egalito /usr/lib/debug/ /usr/lib/debug/
 
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
-# make -C lifter-eval -k results/{hello,sqlite}.{gcc,clang}.{O0,Ofast}.{Fpie,Fnopie}.{strip,nostrip}.{ddisasm,retrowrite}.S
-CMD make -C lifter-eval
+# make -C lifter-eval -j -k results/{hello,sqlite}.{gcc,clang}.{O0,Ofast}.{Fpie,Fnopie}.{strip,nostrip}.{ddisasm,retrowrite}.rewritten.size
+CMD make -C lifter-eval -j -k
