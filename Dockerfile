@@ -32,5 +32,14 @@ COPY --from=grammatech/ddisasm /usr/local/bin/gtirb* /usr/local/bin/
 
 ENV LD_LIBRARY_PATH=/usr/local/lib
 
+# Bring in retrowrite
+RUN apt-get -y install python-is-python3 python3-pip python3-venv
+COPY --from=retrowrite /retrowrite /retrowrite
+COPY --from=retrowrite /usr/local/lib/python3.8/dist-packages /usr/local/lib/python3.8/dist-packages
+
+# Bring in egalito
+COPY --from=egalito /egalito/ /egalito/
+COPY --from=egalito /usr/lib/ /usr/lib/
+
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
 CMD make -C lifter-eval
