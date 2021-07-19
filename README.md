@@ -260,6 +260,36 @@ tool-1..n
 
 > TODO: Look for CFAR list.
 
+## CFAR programs (original list from CFAR PM Jacob Torrey)
+
+- anope
+- apache
+- asterisk
+- bind
+- bitcoin
+- dnsmasq
+- filezilla
+- leafnode
+- libzmq
+- lighttpd
+- memcached
+- monero
+- mosh
+- net_snmp
+- netqmail
+- nginx
+- openssh
+- openvpn
+- pks
+- proftpd
+- redis
+- samba
+- sendmail
+- sipswitch
+- snort
+- squid
+- unrealircd
+
 
 ## Control points for subjects
 
