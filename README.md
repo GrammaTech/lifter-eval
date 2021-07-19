@@ -327,3 +327,8 @@ Try to get one old version and one new for each compiler.
 # ISA
 - Intel x64
 - ARM64
+
+
+# Stripped
+- stripped of symbols and relocations
+- not stripped
