@@ -262,33 +262,31 @@ tool-1..n
 
 ## CFAR programs (original list from CFAR PM Jacob Torrey)
 
-- anope
-- apache
-- asterisk
-- bind
-- bitcoin
-- dnsmasq
-- filezilla
-- leafnode
-- libzmq
-- lighttpd
-- memcached
-- monero
-- mosh
-- net_snmp
-- netqmail
-- nginx
-- openssh
-- openvpn
-- pks
-- proftpd
-- redis
-- samba
-- sendmail
-- sipswitch
-- snort
-- squid
-- unrealircd
+- https://nginx.org/en/
+- https://www.lighttpd.net/
+- https://www.unrealircd.org/
+- https://github.com/anope/anope
+- https://www.samba.org/ (Samba daemon)
+- https://www.openssh.com/ (sshd)
+- https://github.com/memcached/memcached
+- https://redis.io/
+- http://www.squid-cache.org/
+- http://www.thekelleys.org.uk/dnsmasq/doc.html
+- https://www.isc.org/downloads/bind/
+- http://cr.yp.to/qmail.html
+- https://www.proofpoint.com/us/open-source-email-solution (sendmail)
+- http://pks.sourceforge.net/
+- http://zeromq.org/
+- https://www.asterisk.org/
+- https://mosh.org/
+- https://filezilla-project.org/ (FTP server)
+- http://www.proftpd.org/
+- http://www.gnu.org/software/sipwitch/
+- https://openvpn.net/
+- http://leafnode.sourceforge.net/download.shtml
+- https://getmonero.org/resources/user-guides/vps_run_node.html (monerod)
+- https://en.bitcoin.it/wiki/Bitcoind
+- https://www.snort.org/
 
 
 ## Control points for subjects
