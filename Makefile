@@ -51,6 +51,8 @@ METRICS := $(foreach subject,$(SUBJECTS), \
 		results/$(subject).$(compiler).$(opt_flag).$(exe_flag).$(tool).rewritten.$(metric)))))))
 metrics: $(METRICS)
 
+.PRECIOUS: results/%.S results/%.elf
+
 ########################################################################
 # Build binaries
 define make-binary-target
