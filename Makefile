@@ -69,6 +69,9 @@ results/%.foo.S: results/%.elf
 results/%.ddisasm.S: results/%.elf
 	ddisasm --asm $@ $<
 
+results/%.retrowrite.S: results/%.elf
+	/retrowrite/retrowrite $< $@
+
 libs = $(shell ldd $(1)|grep -v "\(libc\|ld-linux\|linux-vdso\)"|sed 's/^.*lib/-l/;s/.so.*$$//'|tr '\n' ' ')
 base = $(basename $(basename $(1))).elf
 
