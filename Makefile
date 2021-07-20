@@ -90,6 +90,7 @@ pie = $(shell echo "$(1)"|grep -q nopie && echo -no-pie)
 
 results/%.rewritten: results/%.S
 	[ -f $< ] && gcc $< $(call libs,$(call base,$<)) $(call pie,$<) -o $@
+	echo $<|grep -q \\.strip\\. && strip -s $@
 
 ########################################################################
 # Metrics
