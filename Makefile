@@ -87,6 +87,9 @@ results/%.retrowrite.S: results/%.elf
 results/%.uroboros.S: results/%.elf
 	[ -f $< ] && cd /uroboros/src && /usr/bin/time -v -o $@.time -- python2 uroboros.py $<; mv final.s $@
 
+results/%.multiverse.S: results/%.elf
+	[ -f $< ] && /usr/bin/time -v -o $@.time -- python2 /multiverse/multiverse.py --execonly --arch x86-64 $<; mv $<-r $@
+
 libs = $(shell ldd $(1)|grep -v "\(libc\|ld-linux\|linux-vdso\)"|sed 's/^.*lib/-l/;s/.so.*$$//'|tr '\n' ' ')
 base = $(basename $(basename $(1))).elf
 pie = $(shell echo "$(1)"|grep -q nopie && echo -no-pie)
