@@ -50,6 +50,10 @@ RUN apt-get -y install python2
 COPY --from=uroboros /uroboros/ /uroboros/
 COPY --from=uroboros /usr/lib/ocaml/ /usr/lib/ocaml/
 
+# Bring in multiverse
+COPY --from=multiverse /multiverse /multiverse
+COPY --from=multiverse /usr/local/lib/python2.7/ /usr/local/lib/python2.7/
+
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
 # make -C lifter-eval -k results/{hello,sqlite,nginx}.{gcc,clang}.{O0,O1,O2,O3,Os,Ofast}.{Fpie,Fnopie}.{strip,nostrip}.{ddisasm,retrowrite}.rewritten.size
 CMD make -C lifter-eval -j -k
