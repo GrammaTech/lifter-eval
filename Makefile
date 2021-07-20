@@ -1,9 +1,11 @@
+.PRECIOUS: %.S %.rewritten %.elf
+
 ########################################################################
 # Top level driver.
 
 COMPILERS := clang gcc icc
 OPT_FLAGS := O0 O1 O2 O3 Os Ofast
-EXE_FLAGS := Fpie Fnopie static
+EXE_FLAGS := pie nopie static
 STRIPPED := nostrip strip
 
 SUBJECTS := hello sqlite
@@ -51,13 +53,13 @@ METRICS := $(foreach subject,$(SUBJECTS), \
 		results/$(subject).$(compiler).$(opt_flag).$(exe_flag).$(tool).rewritten.$(metric)))))))
 metrics: $(METRICS)
 
-.PRECIOUS: results/%.S results/%.elf
-
 ########################################################################
 # Build binaries
+pie_flags = $(shell echo $(1)|grep -q nopie && echo -fno-pie ||echo -fpie -pie)
+
 define make-binary-target
 results/%.$1.$2.$3.elf: subjects/%.sh
-	env CC=$1 CFLAGS="$(addprefix -,$2) $(addprefix -,$3)" ./$$< compile $$@
+	env CC=$1 CFLAGS="$(addprefix -,$2) $(call pie_flags,$3)" ./$$< compile $$@
 	./$$< binaries > $$@.list
 endef
 $(foreach compiler,$(COMPILERS), \
@@ -77,16 +79,17 @@ results/%.foo.S: results/%.elf
 	docker run --rm -v $$(pwd)/results:/results bar/foo sh -c "foo --asm /$@ /$<"
 
 results/%.ddisasm.S: results/%.elf
-	/usr/bin/time -v -o $@.time -- ddisasm --asm $@ $<
+	[ -f $< ] && /usr/bin/time -v -o $@.time -- ddisasm --asm $@ $<
 
 results/%.retrowrite.S: results/%.elf
-	/usr/bin/time -v -o $@.time -- /retrowrite/retrowrite $< $@
+	[ -f $< ] && /usr/bin/time -v -o $@.time -- /retrowrite/retrowrite $< $@
 
 libs = $(shell ldd $(1)|grep -v "\(libc\|ld-linux\|linux-vdso\)"|sed 's/^.*lib/-l/;s/.so.*$$//'|tr '\n' ' ')
 base = $(basename $(basename $(1))).elf
+pie = $(shell echo "$(1)"|grep -q nopie && echo -no-pie)
 
 results/%.rewritten: results/%.S
-	gcc $< $(call libs,$(call base,$<)) -o $@
+	[ -f $< ] && gcc $< $(call libs,$(call base,$<)) $(call pie,$<) -o $@
 
 ########################################################################
 # Metrics
