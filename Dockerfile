@@ -45,10 +45,6 @@ RUN apt-get -y install python-is-python3 python3-pip python3-venv
 COPY --from=retrowrite /retrowrite /retrowrite
 COPY --from=retrowrite /usr/local/lib/python3.8/dist-packages /usr/local/lib/python3.8/dist-packages
 
-# Bring in egalito
-COPY --from=egalito /egalito/ /egalito/
-COPY --from=egalito /usr/lib/debug/ /usr/lib/debug/
-
 # Bring in Uroboros
 COPY --from=uroboros /uroboros/ /uroboros/
 COPY --from=uroboros /usr/lib/ocaml/ /usr/lib/ocaml/
