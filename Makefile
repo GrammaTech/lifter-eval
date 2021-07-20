@@ -1,5 +1,3 @@
-.PRECIOUS: results/%.S results/%.rewritten results/%.elf %.S %.rewritten %.elf
-
 ########################################################################
 # Top level driver.
 
@@ -67,6 +65,11 @@ $(foreach compiler,$(COMPILERS), \
 		$(foreach exe_flag,$(EXE_FLAGS), \
 			$(eval $(call make-binary-target,$(compiler),$(opt_flag),$(exe_flag))))))
 
+PRECIOUS_ELF = $(foreach compiler,$(COMPILERS), \
+	$(foreach opt_flag,$(OPT_FLAGS), \
+	$(foreach exe_flag,$(EXE_FLAGS), \
+		results/%.$(compiler).$(opt_flag).$(exe_flag).elf)))
+
 %.nostrip.elf: %.elf
 	cp $< $@
 
@@ -75,9 +78,6 @@ $(foreach compiler,$(COMPILERS), \
 
 ########################################################################
 # Lift IR
-results/%.foo.S: results/%.elf
-	docker run --rm -v $$(pwd)/results:/results bar/foo sh -c "foo --asm /$@ /$<"
-
 results/%.ddisasm.S: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- ddisasm --asm $@ $<
 
@@ -114,3 +114,5 @@ results/%.func: results/%
 # Maintenance
 real-clean:
 	rm results/*
+
+.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.ddisasm.S results/%.retrowrite.S results/%.uroboros.S results/%.multiverse.S results/%.rewritten
