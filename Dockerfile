@@ -49,6 +49,10 @@ COPY --from=retrowrite /usr/local/lib/python3.8/dist-packages /usr/local/lib/pyt
 COPY --from=egalito /egalito/ /egalito/
 COPY --from=egalito /usr/lib/debug/ /usr/lib/debug/
 
+# Bring in Uroboros
+COPY --from=uroboros /uroboros/ /uroboros/
+COPY --from=uroboros /usr/lib/ocaml/ /usr/lib/ocaml/
+
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
 # make -C lifter-eval -k results/{hello,sqlite,nginx}.{gcc,clang}.{O0,O1,O2,O3,Os,Ofast}.{Fpie,Fnopie}.{strip,nostrip}.{ddisasm,retrowrite}.rewritten.size
 CMD make -C lifter-eval -j -k
