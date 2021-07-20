@@ -1,4 +1,4 @@
-.PRECIOUS: %.S %.rewritten %.elf
+.PRECIOUS: results/%.S results/%.rewritten results/%.elf %.S %.rewritten %.elf
 
 ########################################################################
 # Top level driver.
@@ -90,7 +90,7 @@ results/%.uroboros.S: results/%.elf
 results/%.multiverse.S: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- python2 /multiverse/multiverse.py --execonly --arch x86-64 $<; mv $<-r $@
 
-libs = $(shell ldd $(1)|grep -v "\(libc\|ld-linux\|linux-vdso\)"|sed 's/^.*lib/-l/;s/.so.*$$//'|tr '\n' ' ')
+libs = $(shell ldd $(1)|grep -v "\(libc\.\|ld-linux\|linux-vdso\.\)"|sed 's/^.*lib/-l/;s/.so.*$$//'|tr '\n' ' ')
 base = $(basename $(basename $(1))).elf
 pie = $(shell echo "$(1)"|grep -q nopie && echo -no-pie)
 
