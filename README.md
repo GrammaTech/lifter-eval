@@ -193,10 +193,10 @@ tool-1..n
 ## ASM-rewrite
 - [ddisasm][]
 - [Zipr/Zafl][] and [IRDB-examples][]
-- [Uroboros][] -- https://github.com/s3team/uroboros/issues/2#issuecomment-883575685
-- [Egalito][] -- https://github.com/columbia/egalito/issues/31#issuecomment-881975035
+- [Uroboros][] -- https://github.com/s3team/uroboros/issues/2#issuecomment-883575685 (notified via emailed 2021-07-20)
+- [Egalito][] -- https://github.com/columbia/egalito/issues/31#issuecomment-881975035 (notified via personal communication 2021-07-20)
 - [Retrowrite][]
-- [multiverse][] -- https://github.com/utds3lab/multiverse/issues/10
+- [multiverse][] -- https://github.com/utds3lab/multiverse/issues/10 (notified via emailed 2021-07-20)
 
 
 ## LLVM-rewrite
