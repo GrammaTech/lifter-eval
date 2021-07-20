@@ -10,4 +10,6 @@ RUN opam install -y deriving.0.7 ocamlfind.1.5.5 parmap batteries.2.3.1
 
 RUN git clone https://github.com/s3team/uroboros.git /uroboros
 WORKDIR "/uroboros/src"
+RUN sed -i 's/\(command\|system\)(\("\|"\)python /\1("python2 /' *.py *.ml **/*.py **/*.ml
+RUN sed -i "s/system('python /system('python2 /" *.py *.ml **/*.py **/*.ml
 RUN eval $(opam config env) && ./build

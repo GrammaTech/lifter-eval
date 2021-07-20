@@ -84,6 +84,9 @@ results/%.ddisasm.S: results/%.elf
 results/%.retrowrite.S: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- /retrowrite/retrowrite $< $@
 
+results/%.uroboros.S: results/%.elf
+	[ -f $< ] && cd /uroboros/src && /usr/bin/time -v -o $@.time -- python2 uroboros.py $<; mv final.s $@
+
 libs = $(shell ldd $(1)|grep -v "\(libc\|ld-linux\|linux-vdso\)"|sed 's/^.*lib/-l/;s/.so.*$$//'|tr '\n' ' ')
 base = $(basename $(basename $(1))).elf
 pie = $(shell echo "$(1)"|grep -q nopie && echo -no-pie)

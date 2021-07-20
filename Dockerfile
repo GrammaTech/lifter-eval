@@ -46,6 +46,7 @@ COPY --from=retrowrite /retrowrite /retrowrite
 COPY --from=retrowrite /usr/local/lib/python3.8/dist-packages /usr/local/lib/python3.8/dist-packages
 
 # Bring in Uroboros
+RUN apt-get -y install python2
 COPY --from=uroboros /uroboros/ /uroboros/
 COPY --from=uroboros /usr/lib/ocaml/ /usr/lib/ocaml/
 
