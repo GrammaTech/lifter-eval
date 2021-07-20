@@ -197,7 +197,6 @@ tool-1..n
 - [Egalito][]
 - [Retrowrite][]
 - [multiverse][]
-- Draper rewriting tools? -- Contacted 2021-07-16 by @eschulte
 
 
 ## LLVM-rewrite
