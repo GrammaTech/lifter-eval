@@ -63,7 +63,12 @@ COPY --from=multiverse /multiverse /multiverse
 COPY --from=multiverse /usr/local/lib/python2.7/ /usr/local/lib/python2.7/
 
 # Bring in mctoll
-COPY --from=mctoll /llvm-project
+COPY --from=mctoll /llvm-project /llvm-project
+
+# Try to bring in mcsema
+COPY --from=mcsema /mcsema /mcsema
+COPY --from=mcsema /usr/local/bin /usr/local/bin
+COPY --from=mcsema /opt /opt
 
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
 # make -C lifter-eval -k results/{hello,sqlite,nginx}.{gcc,clang}.{O0,O1,O2,O3,Os,Ofast}.{Fpie,Fnopie}.{strip,nostrip}.{ddisasm,retrowrite}.rewritten.size
