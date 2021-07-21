@@ -1,7 +1,7 @@
 ########################################################################
 # Top level driver.
 
-COMPILERS := clang gcc icc
+COMPILERS := clang gcc icx
 OPT_FLAGS := O0 O1 O2 O3 Os Ofast
 EXE_FLAGS := pie nopie static
 STRIPPED := nostrip strip
