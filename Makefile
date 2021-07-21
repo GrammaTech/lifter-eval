@@ -92,11 +92,11 @@ results/%.multiverse.S: results/%.elf
 
 libs = $(shell ldd $(1)|grep -v "\(libc\.\|ld-linux\|linux-vdso\.\)"|sed 's/^.*lib/-l/;s/.so.*$$//'|tr '\n' ' ')
 base = $(basename $(basename $(1))).elf
-pie = $(shell echo "$(1)"|grep -q nopie && echo -no-pie)
+pie = $(shell file $(1)|grep -q "LSB executable" && echo -no-pie)
 
 results/%.rewritten: results/%.S
-	[ -f $< ] && gcc $< $(call libs,$(call base,$<)) $(call pie,$<) -o $@
-	echo $<|grep -q \\.strip\\. && strip -s $@
+	[ -f $< ] && gcc $< $(call libs,$(call base,$<)) $(call pie,$(call base,$<)) -o $@
+	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
 
 ########################################################################
 # Metrics
