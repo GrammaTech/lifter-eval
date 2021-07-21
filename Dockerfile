@@ -9,7 +9,17 @@ WORKDIR /bloaty
 RUN git submodule update --init --recursive
 RUN cmake .
 RUN make install -j
-WORKDIR /
+
+FROM ubuntu:20.04 as icc
+RUN export DEBIAN_FRONTEND=noninteractive
+RUN ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime
+RUN apt-get -y update && \
+    apt-get -y install wget software-properties-common coreutils
+
+RUN wget https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB -O - |apt-key add -
+RUN echo "deb https://apt.repos.intel.com/oneapi all main" |tee /etc/apt/sources.list.d/oneAPI.list
+RUN add-apt-repository "deb https://apt.repos.intel.com/oneapi all main"
+RUN apt -y install intel-basekit
 
 FROM ubuntu:20.04
 
@@ -27,11 +37,8 @@ RUN apt-get -y update && \
 # Bring in bloaty
 COPY --from=bloaty /usr/local/bin/bloaty /usr/local/bin/bloaty
 
-# Bring in ICC
-RUN wget https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB -O - |apt-key add -
-RUN echo "deb https://apt.repos.intel.com/oneapi all main" |tee /etc/apt/sources.list.d/oneAPI.list
-RUN add-apt-repository "deb https://apt.repos.intel.com/oneapi all main"
-RUN apt -y install intel-basekit
+# Bring in icc
+COPY --from=icc /opt/intel/ /opt/intel/
 RUN echo ". /opt/intel/oneapi/setvars.sh" >> /root/.bashrc
 
 # Bring in ddisasm
@@ -68,8 +75,9 @@ COPY --from=mctoll /llvm-project /llvm-project
 # Try to bring in mcsema
 COPY --from=mcsema /mcsema /mcsema
 COPY --from=mcsema /usr/local/bin /usr/local/bin
-COPY --from=mcsema /opt /opt
+COPY --from=mcsema /opt/ida-7.0 /opt/ida-7.0
+COPY --from=mcsema /opt/trailofbits /opt/trailofbits
 
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
-# make -C lifter-eval -k results/{hello,sqlite,nginx}.{gcc,clang}.{O0,O1,O2,O3,Os,Ofast}.{Fpie,Fnopie}.{strip,nostrip}.{ddisasm,retrowrite}.rewritten.size
+# make -C lifter-eval -k results/{hello,sqlite,nginx}.{gcc,clang,icx}.{O0,O1,O2,O3,Os,Ofast}.{pie,nopie}.{strip,nostrip}.{ddisasm,retrowrite}.rewritten.size
 CMD make -C lifter-eval -j -k
