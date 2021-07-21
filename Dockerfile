@@ -21,7 +21,8 @@ RUN ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime
 RUN apt-get -y update && \
     apt-get -y install autoconf build-essential clang cmake curl wget \
         git libtool libboost-dev software-properties-common \
-        tclsh time libpcre++-dev libz-dev libfcgi-dev libssl-dev
+        tclsh time libpcre++-dev libz-dev libfcgi-dev libssl-dev \
+        bsdmainutils bc colordiff
 
 # Bring in bloaty
 COPY --from=bloaty /usr/local/bin/bloaty /usr/local/bin/bloaty
