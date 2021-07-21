@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import argparse
 
-from lift import run_cmd
+from lift import ida_rebase, run_cmd
 
 def main():
     parser = argparse.ArgumentParser(description="Lift a binary to LLVM")
@@ -12,7 +12,7 @@ def main():
 
     cmd = ['remill-clang-11', '-o', options.output, options.input]
     if options.pie:
-        cmd += ['-Wl,--section-start=.section_1ff00000=0x1ff00000']
+        cmd += [f'-Wl,--section-start=.section_{ida_rebase:x}=0x{ida_rebase:x}']
     run_cmd(cmd)
 
 if __name__ == "__main__":

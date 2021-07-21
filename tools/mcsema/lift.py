@@ -5,6 +5,10 @@ import shlex
 import subprocess
 import sys
 
+# Re-position the binary and pretend to load it at this address.
+# See https://github.com/lifting-bits/mcsema/blob/master/docs/McSemaWalkthrough.md#control-flow-recovery
+ida_rebase = 0x1ff00000
+
 def run_cmd(cmd, env: dict=None):
     if env:
         env = env.copy()
@@ -26,18 +30,20 @@ def _make_cfg(input, pie):
            '--log_file', 'log.txt'
     ]
     if pie:
-           cmd += ['--pie-mode', '--rebase', '535822336']
+           cmd += ['--pie-mode', '--rebase', str(ida_rebase)]
     run_cmd(cmd, env={'IDALOG': os.path.abspath('ida_log.txt')})
     return output 
 
-def _lift(cfg, output):
+def _lift(cfg, output, pie):
     cmd = ['mcsema-lift-11.0',
            '--arch', 'amd64',
            '--os', 'linux',
            '--cfg', cfg,
-           '--explicit_args', '--merge_segments', '--name_lifted_sections',
+           '--explicit_args', '--merge_segments',
            '--output', output
     ]
+    if pie:
+           cmd += ['--name_lifted_sections']
     run_cmd(cmd)
 
 def main():
@@ -48,7 +54,7 @@ def main():
     options = parser.parse_args()
 
     cfg = _make_cfg(options.input, options.pie)
-    _lift(cfg, options.output)
+    _lift(cfg, options.output, options.pie)
 
 if __name__ == "__main__":
     main()
