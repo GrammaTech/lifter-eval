@@ -31,7 +31,7 @@ RUN wget https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCT
 RUN echo "deb https://apt.repos.intel.com/oneapi all main" |tee /etc/apt/sources.list.d/oneAPI.list
 RUN add-apt-repository "deb https://apt.repos.intel.com/oneapi all main"
 RUN apt -y install intel-basekit
-RUN . /opt/intel/oneapi/setvars.sh
+RUN echo ". /opt/intel/oneapi/setvars.sh" >> /root/.bashrc
 
 # Bring in ddisasm
 COPY --from=grammatech/ddisasm /lib/x86_64-linux-gnu/libboost_filesystem.so.1.71.0 /lib/x86_64-linux-gnu/libboost_filesystem.so.1.71.0
