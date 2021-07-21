@@ -61,6 +61,9 @@ COPY --from=uroboros /usr/lib/ocaml/ /usr/lib/ocaml/
 COPY --from=multiverse /multiverse /multiverse
 COPY --from=multiverse /usr/local/lib/python2.7/ /usr/local/lib/python2.7/
 
+# Bring in mctoll
+COPY --from=mctoll /llvm-project
+
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
 # make -C lifter-eval -k results/{hello,sqlite,nginx}.{gcc,clang}.{O0,O1,O2,O3,Os,Ofast}.{Fpie,Fnopie}.{strip,nostrip}.{ddisasm,retrowrite}.rewritten.size
 CMD make -C lifter-eval -j -k

@@ -90,12 +90,19 @@ results/%.uroboros.S: results/%.elf
 results/%.multiverse.S: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- python2 /multiverse/multiverse.py --execonly --arch x86-64 $<; mv $<-r $@
 
+results/%.mctoll.ll: results/%.elf
+	[ -f $< ] && /usr/bin/time -v -o $@.time -- llvm-mctoll -d --include-files="/usr/include/stdio.h" -o $@ $<
+
 libs = $(shell ldd $(1)|grep -v "\(libc\.\|ld-linux\|linux-vdso\.\)"|sed 's/^.*lib/-l/;s/.so.*$$//'|tr '\n' ' ')
 base = $(basename $(basename $(1))).elf
 pie = $(shell file $(1)|grep -q "LSB executable" && echo -no-pie)
 
 results/%.rewritten: results/%.S
 	[ -f $< ] && gcc $< $(call libs,$(call base,$<)) $(call pie,$(call base,$<)) -o $@
+	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
+
+results/%.rewritten: results/%.ll
+	[ -f $< ] && clang -o $@ $<
 	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
 
 ########################################################################
