@@ -75,8 +75,20 @@ COPY --from=mctoll /llvm-project /llvm-project
 # Try to bring in mcsema
 COPY --from=mcsema /mcsema /mcsema
 COPY --from=mcsema /usr/local/bin /usr/local/bin
+COPY --from=mcsema /usr/lib/python3/dist-packages/pkg_resources/ /usr/lib/python3/dist-packages/pkg_resources/
 COPY --from=mcsema /opt/ida-7.0 /opt/ida-7.0
 COPY --from=mcsema /opt/trailofbits /opt/trailofbits
+COPY --from=mcsema /usr/lib/python2.7/ /usr/lib/python2.7/
+COPY --from=mcsema /usr/lib/python3/ /usr/lib/python3/
+COPY --from=mcsema /usr/lib/python3.6/ /usr/lib/python3.6/
+COPY --from=mcsema /usr/lib/python3.8/ /usr/lib/python3.8/
+COPY --from=mcsema /usr/local/lib/python2.7 /usr/local/lib/python2.7
+COPY --from=mcsema /usr/local/lib/python3.6 /usr/local/lib/python3.6
+COPY --from=mcsema /usr/local/lib/python3.8 /usr/local/lib/python3.8
+COPY --from=mcsema /root/.idapro/ /root/.idapro/
+COPY --from=mcsema /usr/lib/x86_64-linux-gnu/libpython2.7.so.1.0  /usr/lib/x86_64-linux-gnu/libpython2.7.so.1.0 
+COPY tools/mcsema/mcsema-lift /usr/local/bin/mcsema-lift
+COPY tools/mcsema/mcsema-reassemble /usr/local/bin/mcsema-reassemble
 
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
 # make -C lifter-eval -k results/{hello,sqlite,nginx}.{gcc,clang,icx}.{O0,O1,O2,O3,Os,Ofast}.{pie,nopie}.{strip,nostrip}.{ddisasm,retrowrite}.rewritten.size

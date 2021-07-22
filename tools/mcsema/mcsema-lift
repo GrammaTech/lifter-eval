@@ -1,0 +1,8 @@
+#!/bin/bash
+ln -sf python2 /usr/bin/python
+function cleanup(){
+    ln -sf python3 /usr/bin/python
+}
+trap cleanup EXIT
+env PATH=/opt/trailofbits/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LD_LIBRARY_PATH=/usr/local/lib /usr/local/bin/lift.py $@
+exit $?

@@ -91,7 +91,10 @@ results/%.multiverse.S: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- python2 /multiverse/multiverse.py --execonly --arch x86-64 $<; mv $<-r $@
 
 results/%.mctoll.ll: results/%.elf
-	[ -f $< ] && /usr/bin/time -v -o $@.time -- llvm-mctoll -d --include-files="/usr/include/stdio.h" -o $@ $<
+	[ -f $< ] && /usr/bin/time -v -o $@.time -- /llvm-project/build/bin/llvm-mctoll -d --include-files="/usr/include/stdio.h" -o $@ $<
+
+results/%.mcsema.bc: results/%.elf
+	[ -f $< ] && /usr/bin/time -v -o $@.time -- mcsema-lift $< $@
 
 libs = $(shell ldd $(1)|grep -v "\(libc\.\|ld-linux\|linux-vdso\.\)"|sed 's/^.*lib/-l/;s/.so.*$$//'|tr '\n' ' ')
 base = $(basename $(basename $(1))).elf
@@ -103,6 +106,10 @@ results/%.rewritten: results/%.S
 
 results/%.rewritten: results/%.ll
 	[ -f $< ] && clang -o $@ $<
+	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
+
+results/%.rewritten: results/%.bc
+	[ -f $< ] && mcsema-reassemble $< $@
 	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
 
 ########################################################################
@@ -122,4 +129,4 @@ results/%.func: results/%
 real-clean:
 	rm results/*
 
-.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.ddisasm.S results/%.retrowrite.S results/%.uroboros.S results/%.multiverse.S results/%.rewritten
+.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.ddisasm.S results/%.retrowrite.S results/%.uroboros.S results/%.multiverse.S results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten
