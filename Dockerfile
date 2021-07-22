@@ -90,6 +90,11 @@ COPY --from=mcsema /usr/lib/x86_64-linux-gnu/libpython2.7.so.1.0  /usr/lib/x86_6
 COPY tools/mcsema/mcsema-lift /usr/local/bin/mcsema-lift
 COPY tools/mcsema/mcsema-reassemble /usr/local/bin/mcsema-reassemble
 
+# Normal run:
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
+#
+# Run with "docker in docker":
+# docker run --rm -it -v $(pwd):/lifter-eval --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock lifter-eval /bin/bash
+#
 # make -C lifter-eval -k results/{hello,sqlite,nginx}.{gcc,clang,icx}.{O0,O1,O2,O3,Os,Ofast}.{pie,nopie}.{strip,nostrip}.{ddisasm,retrowrite}.rewritten.size
 CMD make -C lifter-eval -j -k
