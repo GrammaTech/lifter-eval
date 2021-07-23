@@ -14,3 +14,7 @@
 	path = subjects/bitcoin
 	url = https://github.com/bitcoin/bitcoin.git
 	ignore = dirty
+[submodule "subjects/lighttpd1.4"]
+	path = subjects/lighttpd1.4
+	url = https://github.com/lighttpd/lighttpd1.4.git
+	ignore = dirty
