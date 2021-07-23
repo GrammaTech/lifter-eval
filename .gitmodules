@@ -10,3 +10,6 @@
 	path = subjects/nginx-tests
 	url = https://github.com/nginx/nginx-tests.git
 	ignore = dirty
+[submodule "subjects/bitcoin"]
+	path = subjects/bitcoin
+	url = https://github.com/bitcoin/bitcoin.git
