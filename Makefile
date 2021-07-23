@@ -12,7 +12,9 @@ TOOLS :=		\
 	ddisasm		\
 	uroboros	\
 	egalito		\
-	zipr
+	zipr		\
+	mctoll		\
+	mcsema
 
 METRICS := size
 
@@ -95,6 +97,9 @@ results/%.mctoll.ll: results/%.elf
 
 results/%.mcsema.bc: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- mcsema-lift $< $@
+
+results/%.zipr.rewritten: results/%.elf
+	[ -f $< ] && /usr/bin/time -v -o $@.time -- pszr $< $@
 
 libs = $(shell ldd $(1)|grep -v "\(libc\.\|ld-linux\|linux-vdso\.\)"|sed 's/^.*lib/-l/;s/.so.*$$//'|tr '\n' ' ')
 base = $(basename $(basename $(1))).elf
