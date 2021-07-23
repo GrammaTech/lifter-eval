@@ -17,6 +17,7 @@
 #   -r,--ltrand-strip -- strip lt-rand symbols before comparison
 #   -u,--context NUM --- NUM lines of context
 #                        (default: 2000)
+#   -n,--no-color ------ no color in diff output
 #   -d,--diffargs ARGS - specify diff args. Overrides context.
 #                        (default: -uN)
 #                        e.g., "-d '-y'" for side-by-side diff
@@ -24,9 +25,9 @@ SCRIPT="$0"
 help(){
     local HELP_TEXT=$(cat "$SCRIPT" \
         |sed '/^[^#]/q' \
-        |head -n -1 \
         |tail -n +3 \
         |sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' \
+        |sed '$ d' \
         |cut -c3-)
     echo "$HELP_TEXT"
     exit 1
@@ -43,8 +44,10 @@ LEFT_STRIP=
 RIGHT_STRIP=
 CONTEXT=4
 DIFF_ARGS="-uN"
+DIFF_CMD=colordiff
 
-eval set -- $(getopt -o ho:j:cCfO:sru:d: -l help,objdump:,section:,clean,really-clean,fun-clean,objargs:,strip,ltrand-strip,context:,diffargs: -- "$@") || help
+eval set -- $(getopt -o ho:j:cCfO:sru:nd: -l help,objdump:,section:,clean,really-clean,fun-clean,objargs:,strip,ltrand-strip,context:,no-color,diffargs: -- "$@") || help
+
 while [ $# -gt 0 ];do
     case $1 in
         -h|--help) help;;
@@ -58,6 +61,7 @@ while [ $# -gt 0 ];do
         -d|--diffargs) DIFF_ARGS=$2; CONTEXT=""; shift;;
         -s|--strip) STRIP=yes;;
         -r|--ltrand-strip) LTRAND_STRIP=yes;;
+        -n|--no-color) DIFF_CMD=diff;;
         (--) shift; break;;
         (-*) error "unrecognized option $1";;
         (*)  break;;
@@ -122,7 +126,7 @@ if [ ! -z $CONTEXT ];then
     CONTEXT="-U$CONTEXT"
 fi
 
-colordiff $DIFF_ARGS $CONTEXT \
+$DIFF_CMD $DIFF_ARGS $CONTEXT \
     <($OBJDUMP $OBJDUMP_ARGS -j $SECTION $LEFT|clean) \
     <($OBJDUMP $OBJDUMP_ARGS -j $SECTION $RIGHT|clean) |tail -n+5
 

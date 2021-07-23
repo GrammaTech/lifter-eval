@@ -59,8 +59,7 @@ function asm(){
     [ -f $1 ] || return 1
     [ -f $2 ] || return 1
     # Get difference, remove colors, only diff lines, remove nops, count
-    ./asm-diff  -d '' -j .text -C $1 $2 \
-        |sed -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2})?)?[mGK]//g" \
+    ./asm-diff -n -d " " -j .text -C $1 $2 -- \
         |grep "^\(<\|>\)" \
         |grep -vw "nop.*"|wc -l
 }

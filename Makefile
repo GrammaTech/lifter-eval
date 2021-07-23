@@ -6,7 +6,7 @@ OPT_FLAGS := O0 O1 O2 O3 Os Ofast
 EXE_FLAGS := pie nopie static
 STRIPPED := nostrip strip
 
-SUBJECTS := hello sqlite
+SUBJECTS := hello sqlite nginx
 
 TOOLS :=		\
 	ddisasm		\

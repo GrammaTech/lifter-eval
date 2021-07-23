@@ -14,6 +14,7 @@ Related external publications and resources:
 - [On the Generation of Disassembly Ground Truth and the Evaluation of Disassemblers](https://dl.acm.org/doi/10.1145/3411502.3418429) <- *We should probably use this.*
   - [https://github.com/pangine](https://github.com/pangine)
   - [https://github.com/pangine/disasm-benchmark](https://github.com/pangine/disasm-benchmark)
+- Scalable Validation of Binary Lifters
 
 # Experimental Methodology
 
