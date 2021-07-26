@@ -13,3 +13,4 @@
 [submodule "subjects/bitcoin"]
 	path = subjects/bitcoin
 	url = https://github.com/bitcoin/bitcoin.git
+	ignore = dirty

@@ -36,7 +36,7 @@ function binaries(){
 
 function evaluate(){
     local dirname=$(dirname $0)/bitcoin/
-    $dirname/src/bitcoind --version
+    $dirname/src/bitcoind --version || return 1
     $dirname/src/bench/bench_bitcoin
 }
 
