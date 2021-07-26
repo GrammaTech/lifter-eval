@@ -22,7 +22,7 @@ function compile(){
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
-    apt-get install -y autoconf automake libtool m4 libpcre3-dev pkg-config
+    #apt-get install -y autoconf automake libtool m4 libpcre3-dev pkg-config
     cd $dirname
     ./autogen.sh
     ./configure -C --prefix=/usr/local
