@@ -101,6 +101,9 @@ results/%.mcsema.bc: results/%.elf
 results/%.zipr.rewritten: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- pszr $< $@
 
+results/%.egalito.rewritten: results/%.elf
+	[ -f $< ] && /usr/bin/time -v -o $@.time -- /egalito/app/etelf -m $< $@
+
 libs = $(shell ldd $(1)|grep -v "\(libc\.\|ld-linux\|linux-vdso\.\)"|sed 's/^.*lib/-l/;s/.so.*$$//'|tr '\n' ' ')
 base = $(basename $(basename $(1))).elf
 pie = $(shell file $(1)|grep -q "LSB executable" && echo -no-pie)
