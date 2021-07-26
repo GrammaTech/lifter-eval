@@ -74,8 +74,8 @@ function perf(){
 }
 
 function functional(){
-    echo "TODO: collect this data." >&2
-    return 2
+    [ -f $1 ] || return 1
+    cat $1
 }
 
 echo -e "Binary\t${TOOLS}"
@@ -89,7 +89,7 @@ for original in results/*.{nostrip,strip}.elf;do
             size) VALUE=$(size $original $rewritten || echo "∅");;
             asm) VALUE=$(asm $original $rewritten || echo "∅");;
             perf) VALUE=$(perf results/$base.$tool.*.time || echo "∅");;
-            functional) VALUE=$(functional $rewritten || echo "∅");;
+            functional) VALUE=$(functional results/$base.$tool.errno || echo "∅");;
         esac
         echo -ne "$VALUE\t"
     done

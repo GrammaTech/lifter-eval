@@ -120,6 +120,15 @@ results/%.rewritten: results/%.bc
 	[ -f $< ] && mcsema-reassemble $< $@
 	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
 
+results/hello%.errno: results/hello%.rewritten
+	$< >/dev/null 2>/dev/null;echo $$? > $@
+
+results/sqlite.errno: results/hello%.rewritten
+	$< --version >/dev/null 2>/dev/null;echo $$? > $@
+
+results/nginx.errno: results/hello%.rewritten
+	$< -h >/dev/null 2>/dev/null;echo $$? > $@
+
 ########################################################################
 # Metrics
 
