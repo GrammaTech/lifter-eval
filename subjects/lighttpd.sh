@@ -27,10 +27,11 @@ function compile(){
     ./autogen.sh
     ./configure -C --prefix=/usr/local
     make -j 4
+    cp src/lighttpd $target
 }
 
 function binaries(){
-    echo lighttpd
+    echo src/lighttpd
 }
 
 function evaluate(){
