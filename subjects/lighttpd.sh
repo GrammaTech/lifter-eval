@@ -27,7 +27,8 @@ function compile(){
     ./autogen.sh
     ./configure -C --prefix=/usr/local
     make -j 4
-    cp src/lighttpd $target
+    cd -
+    cp $dirname/src/lighttpd $target
 }
 
 function binaries(){
