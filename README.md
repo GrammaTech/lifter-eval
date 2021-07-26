@@ -263,22 +263,24 @@ tool-1..n
 
 > As available!  Plug in as we get them.
 
-- SQLite
-- lighttpd
-- nginx
-- VI
-- Emacs
-- ffmpeg
-- imagemagick
-- MySQL
-- OpenVPN
-- PHP
-- Firefox
-- Parsec
-- Top N apt-get packages with source packages. -- Try to find test suites for them.
-- Many Bugs and BugZoo
+## ONR programs
+> These are the "official" subject programs.
 
-> TODO: Look for CFAR list.
+- [ ] VLC media player -- https://github.com/videolan/vlc
+- [ ] Libreoffice -- https://github.com/LibreOffice/core
+- [ ] ssh -- https://github.com/openssh/openssh-portable
+- [ ] calculator -- https://github.com/microsoft/calculator
+- [ ] postfix -- http://mirror.jaleco.com/postfix-release/
+- [ ] zip -- http://infozip.sourceforge.net/Zip.html#Sources
+- [ ] PDF (Evince) -- https://gitlab.gnome.org/GNOME/evince
+- [ ] Pidgin -- https://developer.pidgin.im/wiki/UsingPidginMercurial
+- [ ] vi/vim -- https://github.com/vim/vim
+- [ ] type -- This command is built into the shell on Windows. Should we do something else?
+- [ ] cat -- This is actually part of coreutils.  Do we want to run coreutils?
+- [ ] mysql -- https://github.com/mysql/mysql-server
+- [ ] Chromium -- https://chromium.googlesource.com/chromium/src/
+- [ ] Firefox -- https://firefox-source-docs.mozilla.org/contributing/contribution_quickref.html
+- [ ] Notepad++ -- https://github.com/notepad-plus-plus/notepad-plus-plus
 
 ## CFAR programs (original list from CFAR PM Jacob Torrey)
 
@@ -308,6 +310,21 @@ tool-1..n
 - https://en.bitcoin.it/wiki/Bitcoind
 - https://www.snort.org/
 
+## Thoughts
+- SQLite
+- lighttpd
+- nginx
+- VI
+- Emacs
+- ffmpeg
+- imagemagick
+- MySQL
+- OpenVPN
+- PHP
+- Firefox
+- Parsec
+- Top N apt-get packages with source packages. -- Try to find test suites for them.
+- Many Bugs and BugZoo
 
 ## Control points for subjects
 
