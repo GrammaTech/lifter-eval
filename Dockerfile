@@ -32,8 +32,7 @@ RUN apt-get -y update && \
     apt-get -y install autoconf build-essential clang cmake curl wget \
         git libtool libboost-dev software-properties-common \
         tclsh time libpcre++-dev libz-dev libfcgi-dev libssl-dev \
-        bsdmainutils bc colordiff \
-        autoconf automake libtool m4 libpcre3-dev pkg-config
+        bsdmainutils bc colordiff
 
 # Bring in bloaty
 COPY --from=bloaty /usr/local/bin/bloaty /usr/local/bin/bloaty
@@ -90,6 +89,9 @@ COPY --from=mcsema /root/.idapro/ /root/.idapro/
 COPY --from=mcsema /usr/lib/x86_64-linux-gnu/libpython2.7.so.1.0  /usr/lib/x86_64-linux-gnu/libpython2.7.so.1.0 
 COPY tools/mcsema/mcsema-lift /usr/local/bin/mcsema-lift
 COPY tools/mcsema/mcsema-reassemble /usr/local/bin/mcsema-reassemble
+
+# Packages for lighttpd
+RUN apt-get -y install autoconf automake libtool m4 libpcre3-dev pkg-config
 
 # Normal run:
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
