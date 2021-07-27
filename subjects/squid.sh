@@ -27,8 +27,8 @@ function compile(){
     ./configure --prefix=/usr/local/squid
     make all
     make install
-    #cd -
-    #cp $dirname/src/lighttpd $target
+    cd -
+    cp $dirname/src/squid $target
 }
 
 function binaries(){
