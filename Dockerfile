@@ -99,5 +99,5 @@ RUN apt-get -y install autoconf automake libtool m4 libpcre3-dev pkg-config
 # Run with "docker in docker":
 # docker run --rm -it -v $(pwd):/lifter-eval --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock lifter-eval /bin/bash
 #
-# make -C lifter-eval -k results/{hello,sqlite,nginx}.{gcc,clang,icx}.{O0,O1,O2,O3,Os,Ofast}.{pie,nopie}.{strip,nostrip}.{ddisasm,retrowrite}.rewritten.size
+# make -C lifter-eval -k results/{hello,sqlite,nginx,lighttpd}.{gcc,clang,icx}.{O0,O1,O2,O3,Os,Ofast}.{pie,nopie}.{strip,nostrip}.{ddisasm,retrowrite}.rewritten.size
 CMD make -C lifter-eval -j -k
