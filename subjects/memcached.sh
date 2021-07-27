@@ -27,10 +27,12 @@ function compile(){
     ./configure --prefix=/usr/local/memcached
     make 
     make install
+    cd -
+    cp $dirname/memcached $target
 }
 
 function binaries(){
-    echo src/lighttpd
+    echo memcached/
 }
 
 function evaluate(){
