@@ -56,10 +56,11 @@ metrics: $(METRICS)
 ########################################################################
 # Build binaries
 pie_flags = $(shell echo $(1)|grep -q nopie && echo -fno-pie ||echo -fpie -pie)
+pie_ld_flags = $(shell echo $(1)|grep -q nopie && echo 'LDFLAGS="-no-pie"' ||echo "")
 
 define make-binary-target
 results/%.$1.$2.$3.elf: subjects/%.sh
-	env CC=$1 CFLAGS="$(addprefix -,$2) $(call pie_flags,$3)" ./$$< compile $$@
+	env CC=$1 CFLAGS="$(addprefix -,$2) $(call pie_flags,$3)" $(call pie_ld_flags,$3) ./$$< compile $$@
 	./$$< binaries > $$@.list
 endef
 $(foreach compiler,$(COMPILERS), \
