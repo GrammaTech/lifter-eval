@@ -30,3 +30,6 @@
 	path = subjects/memcached
 	url = https://github.com/memcached/memcached.git
 	ignore = dirty
+[submodule "subjects/squid"]
+	path = subjects/squid
+	url = https://github.com/squid-cache/squid.git
