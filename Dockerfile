@@ -93,6 +93,7 @@ COPY tools/mcsema/mcsema-reassemble /usr/local/bin/mcsema-reassemble
 # Packages for lighttpd
 RUN apt-get -y install autoconf automake libtool m4 libpcre3-dev pkg-config
 
+<<<<<<< HEAD
 # Packages for bitcoin
 RUN apt-get -y install \
         libboost-system-dev libboost-filesystem-dev libboost-chrono-dev \
@@ -104,6 +105,9 @@ RUN apt-get -y install autoconf automake libtool libtool-bin
 
 #Pacakges for memecached
 RUN apt-get -y install libevent-dev
+
+#Packages for squid
+RUN apt-get -y install libcppunit-dev
 
 # Normal run:
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
