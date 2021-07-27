@@ -26,3 +26,7 @@
 	path = subjects/redis
 	url = https://github.com/redis/redis.git
 	ignore = dirty
+[submodule "subjects/memcached"]
+	path = subjects/memcached
+	url = https://github.com/memcached/memcached.git
+        ignore = dirty

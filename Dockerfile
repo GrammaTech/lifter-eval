@@ -102,6 +102,9 @@ RUN apt-get -y install \
 # Packages for vim
 RUN apt-get -y install autoconf automake libtool libtool-bin
 
+#Pacakges for memecached
+RUN apt-get -y install libevent-dev
+
 # Normal run:
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
 #
