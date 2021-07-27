@@ -31,6 +31,9 @@ RUN ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime
 RUN apt-get -y update && \
     apt-get -y install autoconf build-essential clang cmake curl wget \
         git libtool libboost-dev software-properties-common \
+        libboost-system-dev libboost-filesystem-dev libboost-chrono-dev \
+        libboost-program-options-dev libboost-test-dev libboost-thread-dev \
+        libboost-iostreams-dev libevent-dev \
         tclsh time libpcre++-dev libz-dev libfcgi-dev libssl-dev \
         bsdmainutils bc colordiff
 
