@@ -21,3 +21,4 @@
 [submodule "subjects/redis"]
 	path = subjects/redis
 	url = https://github.com/redis/redis.git
+	ignore = dirty
