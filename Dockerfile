@@ -99,6 +99,9 @@ RUN apt-get -y install \
         libboost-program-options-dev libboost-test-dev libboost-thread-dev \
         libboost-iostreams-dev libevent-dev
 
+# Packages for vim
+RUN apt-get -y install autoconf automake libtool libtool-bin
+
 # Normal run:
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
 #

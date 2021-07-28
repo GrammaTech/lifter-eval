@@ -18,3 +18,7 @@
 	path = subjects/lighttpd1.4
 	url = https://github.com/lighttpd/lighttpd1.4.git
 	ignore = dirty
+[submodule "subjects/vim"]
+	path = subjects/vim
+	url = https://github.com/vim/vim.git
+	ignore = dirty
