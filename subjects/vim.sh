@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Control script for bitcoind.
+# Control script for vim.
 #
 
 function help(){
