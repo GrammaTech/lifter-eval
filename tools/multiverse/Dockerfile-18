@@ -10,7 +10,7 @@ RUN apt-get -y update && \
     git curl python
 RUN curl https://bootstrap.pypa.io/pip/2.7/get-pip.py --output get-pip.py
 RUN python get-pip.py
-RUN pip install pwntools pyelftools pathlib
+RUN pip install pwntools pyelftools pathlib2
 
 # Clone and build
 RUN git clone https://github.com/utds3lab/multiverse.git
