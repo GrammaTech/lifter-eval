@@ -26,3 +26,7 @@
 	path = subjects/redis
 	url = https://github.com/redis/redis.git
 	ignore = dirty
+[submodule "subjects/openssh"]
+	path = subjects/openssh
+	url = https://github.com/openssh/openssh-portable.git
+	ignore = dirty
