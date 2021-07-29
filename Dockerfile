@@ -93,7 +93,6 @@ COPY tools/mcsema/mcsema-reassemble /usr/local/bin/mcsema-reassemble
 # Packages for lighttpd
 RUN apt-get -y install autoconf automake libtool m4 libpcre3-dev pkg-config
 
-<<<<<<< HEAD
 # Packages for bitcoin
 RUN apt-get -y install \
         libboost-system-dev libboost-filesystem-dev libboost-chrono-dev \
