@@ -33,3 +33,4 @@
 [submodule "subjects/squid"]
 	path = subjects/squid
 	url = https://github.com/squid-cache/squid.git
+	ignore = dirty
