@@ -88,7 +88,7 @@ results/%.retrowrite.S: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LD_LIBRARY_PATH=/usr/local/lib /retrowrite/retrowrite $< $@
 
 results/%.uroboros.S: results/%.elf
-	[ -f $< ] && cd /uroboros/src && /usr/bin/time -v -o $@.time -- python2 uroboros.py $<; mv final.s $@
+	[ -f $< ] && /usr/bin/time -v -o $@.time -- uroboros $< $@
 
 results/%.multiverse.S: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- python2 /multiverse/multiverse.py --execonly --arch x86-64 $<; mv $<-r $@
