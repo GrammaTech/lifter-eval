@@ -30,3 +30,11 @@
 	path = subjects/openssh
 	url = https://github.com/openssh/openssh-portable.git
 	ignore = dirty
+[submodule "subjects/memcached"]
+	path = subjects/memcached
+	url = https://github.com/memcached/memcached.git
+	ignore = dirty
+[submodule "subjects/squid"]
+	path = subjects/squid
+	url = https://github.com/squid-cache/squid.git
+	ignore = dirty
