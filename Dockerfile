@@ -41,6 +41,12 @@ COPY --from=bloaty /usr/local/bin/bloaty /usr/local/bin/bloaty
 COPY --from=icc /opt/intel/ /opt/intel/
 RUN echo ". /opt/intel/oneapi/setvars.sh" >> /root/.bashrc
 
+# Bring in AFL++
+RUN apt-get -y install afl++
+
+########################################################################
+## Tools
+
 # Bring in ddisasm
 COPY --from=grammatech/ddisasm /lib/x86_64-linux-gnu/libboost_filesystem.so.1.71.0 /lib/x86_64-linux-gnu/libboost_filesystem.so.1.71.0
 COPY --from=grammatech/ddisasm /lib/x86_64-linux-gnu/libboost_program_options.so.1.71.0 /lib/x86_64-linux-gnu/libboost_program_options.so.1.71.0
@@ -60,35 +66,8 @@ RUN apt-get -y install python-is-python3 python3-pip python3-venv
 COPY --from=retrowrite /retrowrite /retrowrite
 COPY --from=retrowrite /usr/local/lib/python3.8/dist-packages /usr/local/lib/python3.8/dist-packages
 
-# Bring in Uroboros
-RUN apt-get -y install python2
-COPY --from=uroboros /uroboros/ /uroboros/
-COPY --from=uroboros /usr/lib/ocaml/ /usr/lib/ocaml/
-
-# Bring in multiverse
-COPY --from=multiverse /multiverse /multiverse
-COPY --from=multiverse /usr/local/lib/python2.7/ /usr/local/lib/python2.7/
-
-# Bring in mctoll
-COPY --from=mctoll /llvm-project /llvm-project
-
-# Try to bring in mcsema
-COPY --from=mcsema /mcsema /mcsema
-COPY --from=mcsema /usr/local/bin /usr/local/bin
-COPY --from=mcsema /usr/lib/python3/dist-packages/pkg_resources/ /usr/lib/python3/dist-packages/pkg_resources/
-COPY --from=mcsema /opt/ida-7.0 /opt/ida-7.0
-COPY --from=mcsema /opt/trailofbits /opt/trailofbits
-COPY --from=mcsema /usr/lib/python2.7/ /usr/lib/python2.7/
-COPY --from=mcsema /usr/lib/python3/ /usr/lib/python3/
-COPY --from=mcsema /usr/lib/python3.6/ /usr/lib/python3.6/
-COPY --from=mcsema /usr/lib/python3.8/ /usr/lib/python3.8/
-COPY --from=mcsema /usr/local/lib/python2.7 /usr/local/lib/python2.7
-COPY --from=mcsema /usr/local/lib/python3.6 /usr/local/lib/python3.6
-COPY --from=mcsema /usr/local/lib/python3.8 /usr/local/lib/python3.8
-COPY --from=mcsema /root/.idapro/ /root/.idapro/
-COPY --from=mcsema /usr/lib/x86_64-linux-gnu/libpython2.7.so.1.0  /usr/lib/x86_64-linux-gnu/libpython2.7.so.1.0 
-COPY tools/mcsema/mcsema-lift /usr/local/bin/mcsema-lift
-COPY tools/mcsema/mcsema-reassemble /usr/local/bin/mcsema-reassemble
+########################################################################
+## Subject Programs
 
 # Packages for lighttpd
 RUN apt-get -y install autoconf automake libtool m4 libpcre3-dev pkg-config
@@ -114,5 +93,4 @@ RUN apt-get -y install libcppunit-dev
 # Run with "docker in docker":
 # docker run --rm -it -v $(pwd):/lifter-eval --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock lifter-eval /bin/bash
 #
-# make -C lifter-eval -k results/{hello,sqlite,nginx,lighttpd}.{gcc,clang,icx}.{O0,O1,O2,O3,Os,Ofast}.{pie,nopie}.{strip,nostrip}.{ddisasm,retrowrite}.rewritten.size
-CMD make -C lifter-eval -j -k
+# make -C lifter-eval -k results/{hello,bitcoind,lighttpd,memcached,nginx,opens,redis,sqlite,squid,vim}.{gcc,clang,icx}.{O0,O1,O2,O3,Os,Ofast}.{pie,nopie}.{strip,nostrip}.{ddisasm,retrowrite}.rewritten.size
