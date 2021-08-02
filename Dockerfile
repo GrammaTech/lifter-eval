@@ -27,8 +27,7 @@ RUN apt-get -y update && \
 # Bring in bloaty
 COPY --from=bloaty /usr/local/bin/bloaty /usr/local/bin/bloaty
 
-# Bring in AFL++
-RUN apt-get -y install
+COPY compilers/afl-as/afl-ins-as.sh /usr/bin/afl-ins-as
 
 ########################################################################
 ## Tools
