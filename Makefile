@@ -133,10 +133,10 @@ results/nginx%.errno: results/nginx%.rewritten
 results/%.ddisasm.afl: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- ddisasm --ir results/$*.gtirb $<
 	gtirb-pprinter results/$*.gtirb --syntax att --asm results/$*.afl.S
-	afl-ins-as results/$*.afl.S $(call libs,results/$*) $(call pie,results/$*) $@
+	afl-ins-as results/$*.afl.S $@ $(call libs,$<) $(call pie,$<)
 
 results/%.afl: results/%.S
-	[ -f $< ] && afl-ins-as $< $(call libs,$(call base,$<)) $(call pie,$(call base,$<)) $@
+	[ -f $< ] && afl-ins-as $< $@ -- $(call libs,$(call base,$<)) $(call pie,$(call base,$<))
 	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
 
 results/hello%.map: results/hello%.afl
