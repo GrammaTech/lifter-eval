@@ -124,11 +124,29 @@ results/%.rewritten: results/%.bc
 results/hello%.errno: results/hello%.rewritten
 	$< >/dev/null 2>/dev/null;echo $$? > $@
 
-results/sqlite.errno: results/hello%.rewritten
+results/sqlite%.errno: results/sqlite%.rewritten
 	$< --version >/dev/null 2>/dev/null;echo $$? > $@
 
-results/nginx.errno: results/hello%.rewritten
+results/nginx%.errno: results/nginx%.rewritten
 	$< -h >/dev/null 2>/dev/null;echo $$? > $@
+
+results/%.ddisasm.afl: results/%.elf
+	[ -f $< ] && /usr/bin/time -v -o $@.time -- ddisasm --ir results/$*.gtirb $<
+	gtirb-pprinter results/$*.gtirb --syntax att --asm results/$*.afl.S
+	afl-ins-as results/$*.afl.S $(call libs,results/$*) $(call pie,results/$*) $@
+
+results/%.afl: results/%.S
+	[ -f $< ] && afl-ins-as $< $(call libs,$(call base,$<)) $(call pie,$(call base,$<)) $@
+	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
+
+results/hello%.map: results/hello%.afl
+	afl-showmap -o $@ -- $<
+
+results/sqlite%.map: results/sqlite%.afl
+	afl-showmap -o $@ -- $< --version
+
+results/nginx%.map: results/nginx%.afl
+	afl-showmap -o $@ -- $< -h
 
 ########################################################################
 # Metrics
