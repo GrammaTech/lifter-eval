@@ -72,6 +72,12 @@ RUN apt-get -y install libevent-dev
 #Packages for squid
 RUN apt-get -y install libcppunit-dev
 
+#Packages for postfix
+RUN cp /etc/apt/sources.list /etc/apt/sources.list~
+RUN sed -Ei 's/^# deb-src /deb-src /' /etc/apt/sources.list
+RUN apt-get update
+RUN apt-get -y build-dep postfix
+
 # Normal run:
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
 #
