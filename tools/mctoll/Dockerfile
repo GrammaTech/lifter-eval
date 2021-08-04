@@ -12,5 +12,6 @@ RUN cmake -S llvm -B build -G "Ninja" -DLLVM_TARGETS_TO_BUILD="X86;ARM" -DLLVM_E
 RUN cmake --build build -- llvm-mctoll
 RUN cmake --build build -- clang
 RUN cmake --build build -- llc
+RUN cmake --build build -- llvm-symbolizer
 
 ENV PATH $PATH:/llvm-project/build/bin
