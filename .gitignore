@@ -1,2 +1,9 @@
-results.*
-results-*
+*.o
+
+peasoup_executable_directory*
+
+subjects/zip30/flags
+subjects/zip30/zip
+subjects/zip30/zipcloak
+subjects/zip30/zipnote
+subjects/zip30/zipsplit
