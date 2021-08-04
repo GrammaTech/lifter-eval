@@ -1,7 +1,7 @@
 FROM ubuntu:20.04
 
 RUN apt-get update -y
-RUN DEBIAN_FRONTEND=noninteractive apt-get install -y build-essential cmake git ninja-build python3
+RUN DEBIAN_FRONTEND=noninteractive apt-get install -y build-essential cmake git ninja-build python3 time
 
 RUN git clone -b master https://github.com/llvm/llvm-project.git
 WORKDIR /llvm-project

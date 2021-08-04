@@ -9,7 +9,8 @@ RUN apt-get -y update && \
     apt-get -y install autoconf build-essential cmake curl \
     git libtool libboost-dev software-properties-common \
     make g++ libreadline-dev gdb lsb-release unzip \
-    libc6-dbg libstdc++6-7-dbg
+    libc6-dbg libstdc++6-7-dbg \
+    time
 
 # Clone and build
 RUN git clone --branch=ubuntu20.04 https://github.com/columbia/egalito.git /egalito
