@@ -100,7 +100,7 @@ results/%.mcsema.bc: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- mcsema-lift $< $@
 
 results/%.zipr.rewritten: results/%.elf
-	[ -f $< ] && /usr/bin/time -v -o $@.time -- pszr $< $@
+	[ -f $< ] && /usr/bin/time -v -o $@.time -- /opt/ps_zipr/tools/pszr $< $@
 
 results/%.egalito.rewritten: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- /egalito/app/etelf -m $< $@
