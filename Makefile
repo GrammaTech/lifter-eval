@@ -125,14 +125,41 @@ results/%.rewritten: results/%.bc
 	[ -f $< ] && mcsema-reassemble $< $@
 	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
 
+results/bitcoind%.errno: results/bitcoind%.rewritten
+	$< --help >/dev/null 2>/dev/null;echo $$? > $@
+
 results/hello%.errno: results/hello%.rewritten
 	$< >/dev/null 2>/dev/null;echo $$? > $@
+
+results/lighttpd%.errno: results/lighttpd%.rewritten
+	$< -h >/dev/null 2>/dev/null;echo $$? > $@
+
+results/memcached%.errno: results/memcached%.rewritten
+	$< -h >/dev/null 2>/dev/null;echo $$? > $@
+
+results/nginx%.errno: results/nginx%.rewritten
+	$< -h >/dev/null 2>/dev/null;echo $$? > $@
+
+results/openssh%.errno: results/openssh%.rewritten
+	$< -V >/dev/null 2>/dev/null;echo $$? > $@
+
+results/postfix%.errno: results/postfix%.rewritten
+	script --return --quiet -c "$<" /dev/null |grep -q "open /etc/postfix/main.cf";echo $$? > $@
+
+results/redis%.errno: results/redis%.rewritten
+	$< --version >/dev/null 2>/dev/null;echo $$? > $@
 
 results/sqlite%.errno: results/sqlite%.rewritten
 	$< --version >/dev/null 2>/dev/null;echo $$? > $@
 
-results/nginx%.errno: results/nginx%.rewritten
-	$< -h >/dev/null 2>/dev/null;echo $$? > $@
+results/squid%.errno: results/squid%.rewritten
+	$< --version >/dev/null 2>/dev/null;echo $$? > $@
+
+results/vim%.errno: results/vim%.rewritten
+	$< --version >/dev/null 2>/dev/null;echo $$? > $@
+
+results/zip%.errno: results/it%.rewritten
+	$< --version >/dev/null 2>/dev/null;echo $$? > $@
 
 results/%.ddisasm.afl: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- ddisasm --ir results/$*.gtirb $<
