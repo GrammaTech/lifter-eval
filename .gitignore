@@ -1,5 +1,9 @@
 *.o
 
+*.html
+*.pdf
+*.docx
+
 peasoup_executable_directory*
 
 subjects/zip30/flags

@@ -1,0 +1,3 @@
+strip-comments: True
+number-sections: True
+filters: [pandoc-include, pandoc-xnos, tikz.lua]
