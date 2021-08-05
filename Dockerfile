@@ -78,4 +78,4 @@ RUN apt-get -y install libcppunit-dev
 # Run with "docker in docker":
 # docker run --rm -it -v $(pwd):/lifter-eval --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock lifter-eval /bin/bash
 #
-# make -C lifter-eval -k results/{hello,bitcoind,lighttpd,memcached,nginx,opens,redis,sqlite,squid,vim}.{gcc,clang,icx}.{O0,O1,O2,O3,Os,Ofast}.{pie,nopie}.{strip,nostrip}.{ddisasm,retrowrite}.rewritten.size
+# make -C lifter-eval -k results/{hello,bitcoind,lighttpd,memcached,nginx,openssh,redis,sqlite,squid,vim}.{gcc,clang,icx}.{O0,O1,O2,O3,Os,Ofast}.{pie,nopie}.{strip,nostrip}.{ddisasm,retrowrite}.rewritten.size
