@@ -107,7 +107,7 @@ results/%.egalito.rewritten: results/%.elf
 
 libs = $(shell ldd $(1) \
 	|grep -v "\(libc\.\|ld-linux\|linux-vdso\.\)" \
-	|sed 's/libevent-2.1/libevent/' \
+	|sed 's/libevent-2.1/libevent/g' \
 	|sed 's/^.*lib/-l/;s/.so.*$$//' \
 	|tr '\n' ' ')
 base = $(basename $(basename $(1))).elf
