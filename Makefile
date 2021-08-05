@@ -82,7 +82,7 @@ PRECIOUS_ELF = $(foreach compiler,$(COMPILERS), \
 ########################################################################
 # Lift IR
 results/%.ddisasm.S: results/%.elf
-	[ -f $< ] && /usr/bin/time -v -o $@.time -- ddisasm --asm $@ $<
+	[ -f $< ] && /usr/bin/time -v -o $@.time -- ddisasm -j 16 --asm $@ $<
 
 results/%.retrowrite.S: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LD_LIBRARY_PATH=/usr/local/lib /retrowrite/retrowrite $< $@
