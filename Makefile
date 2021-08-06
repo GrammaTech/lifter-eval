@@ -159,7 +159,7 @@ results/squid%.errno: results/squid%.rewritten
 results/vim%.errno: results/vim%.rewritten
 	$< --version >/dev/null 2>/dev/null;echo $$? > $@
 
-results/zip%.errno: results/it%.rewritten
+results/zip%.errno: results/zip%.rewritten
 	$< --version >/dev/null 2>/dev/null;echo $$? > $@
 
 results/%.ddisasm.afl: results/%.elf
