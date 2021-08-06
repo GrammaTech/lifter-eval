@@ -25,3 +25,13 @@ RUN apt-get -y update && \
 # Bring in icx
 COPY --from=icx /opt/intel/ /opt/intel/
 RUN echo ". /opt/intel/oneapi/setvars.sh" >> /root/.bashrc
+
+# Packages required to build subject applications
+RUN apt-get install -y autoconf automake libboost-chrono-dev libboost-filesystem-dev \
+    libboost-iostreams-dev libboost-program-options-dev libboost-system-dev libboost-test-dev \
+    libboost-thread-dev libcppunit-dev libevent-dev libfcgi-dev libpcre++-dev libpcre3-dev \
+    libssl-dev libtool libtool-bin libz-dev m4 pkg-config
+
+RUN sed -Ei 's/^# deb-src /deb-src /' /etc/apt/sources.list
+RUN apt-get update
+RUN apt-get -y build-dep postfix
