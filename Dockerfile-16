@@ -39,9 +39,6 @@ RUN apt-get update
 RUN apt-get -y build-dep postfix
 
 # Normal run:
-# docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
+# docker run --rm -it -v $(pwd):/lifter-eval -v $(pwd)/results-16:/lifter-eval/results registry.gitlab.com/metis/lifter-eval/16
 #
-# Run with "docker in docker":
-# docker run --rm -it -v $(pwd):/lifter-eval --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock lifter-eval /bin/bash
-#
-# make -C lifter-eval -k results/{hello,bitcoind,lighttpd,memcached,nginx,openssh,postfix,redis,sqlite,squid,vim,zip}.{gcc,clang,icx}.{O0,O1,O2,O3,Os,Ofast}.{pie,nopie}.{strip,nostrip}.elf
+# make -C lifter-eval -k results/{hello,zip,nginx,lighttpd,openssh,memcached,redis,postfix,sqlite,bitcoind,squid,vim}.{gcc,clang}.{O0,O1,O2,O3,Os,Ofast}.{pie,nopie}.{strip,nostrip}.elf
