@@ -127,6 +127,14 @@ The following tools are included in this preliminary evaluation.
 
 # Results
 
+We present initial results for each binary rewriter indicating:
+
+- §@sec:breadth breadth of supported ISAs
+- §@sec:robustness ability to successfully produce a rewritten executable
+- §@sec:functionality the functionality of the rewritten executables
+- §@sec:efficiency the efficiency of the rewritten executables
+- §@sec:performance the performance of the tool itself
+
 ## Breadth
 | Tool       | x86-64 Linux/ELF | x86-32 Linux/ELF | x86-64 Windows/PE | ARM64 Linux/Elf | ARM32 Linux/ELF | Mips64 Linux/Elf | Mips32 Linux/Elf | PPC64 Linux/Elf | PPC32 Linux/Elf |
 |------------|------------------|------------------|-------------------|-----------------|-----------------|------------------|------------------|-----------------|-----------------|
