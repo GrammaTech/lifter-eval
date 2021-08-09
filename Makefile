@@ -8,7 +8,7 @@ STRIPPED := nostrip strip
 
 ########################################################################
 # Build binaries
-pie_flags = $(shell echo $(1)|grep -q nopie && echo "-fno-pie -no-pie" ||echo -fpie -pie)
+pie_flags = $(shell echo $(1)|grep -q nopie && echo "-fno-pie" ||echo -fpie)
 pie_ld_flags = $(shell echo $(1)|grep -q nopie && echo 'LDFLAGS="-no-pie"' ||echo 'LDFLAGS="-pie"')
 
 define make-binary-target
