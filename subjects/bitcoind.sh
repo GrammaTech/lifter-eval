@@ -25,6 +25,7 @@ function compile(){
     cd $dirname/
     ./autogen.sh
     ./configure --disable-wallet
+    sed 's/-Qunused-arguments //' -i src/Makefile
     make CC=$CC CFLAGS="$CFLAGS"
     cd -
     cp $dirname/src/bitcoind $target
