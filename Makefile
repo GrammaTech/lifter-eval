@@ -6,53 +6,6 @@ OPT_FLAGS := O0 O1 O2 O3 Os Ofast
 EXE_FLAGS := pie nopie static
 STRIPPED := nostrip strip
 
-SUBJECTS := hello sqlite nginx
-
-TOOLS :=		\
-	ddisasm		\
-	uroboros	\
-	egalito		\
-	zipr		\
-	mctoll		\
-	mcsema
-
-METRICS := size
-
-all: metrics
-
-BINARIES := $(foreach subject,$(SUBJECTS), \
-	$(foreach compiler,$(COMPILERS), \
-	$(foreach opt_flag,$(OPT_FLAGS), \
-	$(foreach exe_flag,$(EXE_FLAGS), \
-	$(foreach strip,$(STRIPPED), \
-		results/$(subject).$(compiler).$(opt_flag).$(exe_flag).$(strip).elf)))))
-binaries: $(BINARIES)
-
-IRS := $(foreach subject,$(SUBJECTS), \
-	$(foreach compiler,$(COMPILERS), \
-	$(foreach opt_flag,$(OPT_FLAGS), \
-	$(foreach exe_flag,$(EXE_FLAGS), \
-	$(foreach tool,$(TOOLS), \
-		results/$(subject).$(compiler).$(opt_flag).$(exe_flag).$(tool).S)))))
-irs: $(IRS)
-
-REWRITTEN := $(foreach subject,$(SUBJECTS), \
-	$(foreach compiler,$(COMPILERS), \
-	$(foreach opt_flag,$(OPT_FLAGS), \
-	$(foreach exe_flag,$(EXE_FLAGS), \
-	$(foreach tool,$(TOOLS), \
-		results/$(subject).$(compiler).$(opt_flag).$(exe_flag).$(tool).rewritten)))))
-rewritten: $(REWRITTEN)
-
-METRICS := $(foreach subject,$(SUBJECTS), \
-	$(foreach compiler,$(COMPILERS), \
-	$(foreach opt_flag,$(OPT_FLAGS), \
-	$(foreach exe_flag,$(EXE_FLAGS), \
-	$(foreach tool,$(TOOLS), \
-	$(foreach metric,$(METRICS), \
-		results/$(subject).$(compiler).$(opt_flag).$(exe_flag).$(tool).rewritten.$(metric)))))))
-metrics: $(METRICS)
-
 ########################################################################
 # Build binaries
 pie_flags = $(shell echo $(1)|grep -q nopie && echo "-fno-pie -no-pie" ||echo -fpie -pie)
