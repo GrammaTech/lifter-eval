@@ -1,0 +1,47 @@
+FROM ubuntu:16.04
+
+SHELL ["/bin/bash", "-c"]
+
+# Install apt packages
+RUN export DEBIAN_FRONTEND=noninteractive
+RUN ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime
+RUN apt-get -y update && \
+    apt-get -y install autoconf build-essential clang cmake curl wget \
+        git libtool libboost-dev software-properties-common \
+        tclsh time libpcre++-dev libz-dev libfcgi-dev libssl-dev \
+        bsdmainutils bc colordiff afl++
+
+########################################################################
+## Subject Programs
+
+# Packages for lighttpd
+RUN apt-get -y install autoconf automake libtool m4 libpcre3-dev pkg-config
+
+# Packages for bitcoin
+RUN apt-get -y install \
+        libboost-system-dev libboost-filesystem-dev libboost-chrono-dev \
+        libboost-program-options-dev libboost-test-dev libboost-thread-dev \
+        libboost-iostreams-dev libevent-dev
+
+# Packages for vim
+RUN apt-get -y install autoconf automake libtool libtool-bin
+
+#Pacakges for memecached
+RUN apt-get -y install libevent-dev
+
+#Packages for squid
+RUN apt-get -y install libcppunit-dev
+
+#Packages for postfix
+RUN cp /etc/apt/sources.list /etc/apt/sources.list~
+RUN sed -Ei 's/^# deb-src /deb-src /' /etc/apt/sources.list
+RUN apt-get update
+RUN apt-get -y build-dep postfix
+
+# Normal run:
+# docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
+#
+# Run with "docker in docker":
+# docker run --rm -it -v $(pwd):/lifter-eval --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock lifter-eval /bin/bash
+#
+# make -C lifter-eval -k results/{hello,bitcoind,lighttpd,memcached,nginx,openssh,postfix,redis,sqlite,squid,vim,zip}.{gcc,clang,icx}.{O0,O1,O2,O3,Os,Ofast}.{pie,nopie}.{strip,nostrip}.elf
