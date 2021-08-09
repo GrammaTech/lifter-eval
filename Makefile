@@ -37,6 +37,9 @@ $(foreach subject,$(CAN_ONLY_PIE), \
 			$(foreach exe_flag,$(EXE_FLAGS), \
 				$(eval $(call make-can-only-pie-target,$(subject),$(compiler),$(opt_flag),$(exe_flag)))))))
 
+results/squid.clang.O3.pie.elf results/squid.clang.Ofast.pie.elf results/squid.clang.Os.pie.elf results/zip.clang.O0.pie.elf results/zip.clang.Ofast.pie.elf results/zip.clang.Os.pie.elf results/zip.icx.O0.pie.elf results/zip.icx.Ofast.pie.elf:
+	@echo "$@ does not build PIE";exit 2
+
 %.nostrip.elf: %.elf
 	cp $< $@
 
