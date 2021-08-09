@@ -56,7 +56,7 @@ metrics: $(METRICS)
 ########################################################################
 # Build binaries
 pie_flags = $(shell echo $(1)|grep -q nopie && echo "-fno-pie -no-pie" ||echo -fpie -pie)
-pie_ld_flags = $(shell echo $(1)|grep -q nopie && echo 'LDFLAGS="-no-pie"' ||echo "")
+pie_ld_flags = $(shell echo $(1)|grep -q nopie && echo 'LDFLAGS="-no-pie"' ||echo 'LDFLAGS="-pie"')
 
 define make-binary-target
 results/%.$1.$2.$3.elf: subjects/%.sh
