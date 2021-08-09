@@ -30,8 +30,8 @@ function compile(){
         sed -i 's/^CPP.*$/CPP = $(CC) -E -fpie/' objs/Makefile
         sed -i 's/^LINK.*$/LINK = \$(CC) -pie/' objs/Makefile
     else
-        sed -i "/^CPP.*$/CPP = $(CC) -E -fnopie/" objs/Makefile
-        sed -i "/^LINK.*$/LINK = $(CC) -nopie/" objs/Makefile
+        sed -i 's/^CPP.*$/CPP = $(CC) -E -fno-pie/' objs/Makefile
+        sed -i 's/^LINK.*$/LINK = \$(CC) -no-pie/' objs/Makefile
     fi
     make
     cd -
