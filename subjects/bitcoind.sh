@@ -23,10 +23,16 @@ function compile(){
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
     cd $dirname/
-    ./autogen.sh
-    ./configure --disable-wallet
-    sed 's/-Qunused-arguments //' -i src/Makefile
-    make CC=$CC CFLAGS="$CFLAGS"
+    if ! [ -f Makefile ];then
+        ./autogen.sh
+        ./configure --disable-wallet
+    fi
+    find . -name "Makefile" -exec sed 's/-Qunused-arguments //' -i {} \+
+    find . -name "Makefile" -exec sed "s/^CFLAGS =/CFLAGS = $CFLAGS/" -i {} \+
+    find . -name "Makefile" -exec sed "s/^LDFLAGS =/LDFLAGS = $LDFLAGS/" -i {} \+
+    find . -name "Makefile" -exec sed "s/^CC =/CC = $CC/" -i {} \+
+    touch config.status
+    make src/bitcoind CC=$CC CFLAGS="$CFLAGS"
     cd -
     cp $dirname/src/bitcoind $target
 }
