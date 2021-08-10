@@ -1,4 +1,68 @@
 
+* Instructions
+** Process the binaries in results with a given tool.
+Assuming you want to say run all of the binaries in the ~results/~
+directory with a given tool ~${TOOL}~, you can do so with the
+following.  The ~-j~ flag may be passed to ~make~ to parallelize the
+build, but be careful as some tools (e.g., Uroboros) can not run
+multiple builds in parallel.
+
+#+begin_src shell
+make -k $(for elf in results/*.{strip,nostrip}.elf;do echo results/$(basename $elf .elf).${TOOL}.errno;done)
+#+end_src
+
+** How to launch a Docker image
+Typically before building binaries or running a tool you will want to
+launch one of the Docker images from [[https://gitlab.com/METIS/lifter-eval/container_registry][this projects container registry]]
+(either the base image or a tool specific image to run that particular
+tool).  You will mount this repository into that image.  So from the
+base of this repository run something like the following.
+
+#+begin_src shell
+docker run --rm -it -v $(pwd):/lifter-eval registry.gitlab.com/metis/lifter-eval
+#+end_src
+
+** Running over the Ubuntu-16 binaries
+We keep the Ubuntu-16 binaries in a separate results directory
+(~results-16/~), but we only have Makefile rules targetting the normal
+~results/~ directory.  To make this work, you mount this repository
+into a docker image (as above) and then mount the ~results-16/~
+directory into ~results/~ as in the following.
+
+#+begin_src shell
+docker run --rm -it -v $(pwd):/lifter-eval -v $(pwd)/results-16:/lifter-eval/results registry.gitlab.com/metis/lifter-eval
+#+end_src
+
+** Checking important properties of a binary
+You can use ~readelf~ to confirm if a binary is really position
+independent (PIE) or not.
+
+- A PIE executable will report ~DYN~ with the following:
+  #+begin_example
+  $ readelf -h results/hello.clang.Ofast.pie.elf|grep Type
+    Type:                              DYN (Shared object file)
+  #+end_example
+
+- A non-PIE executable will report EXEC with the following:
+  #+begin_example
+  $ readelf -h results/hello.clang.Ofast.nopie.elf|grep Type
+    Type:                              EXEC (Executable file)
+  #+end_example
+
+You can use the ~./check.sh~ script in the base of this repository to
+check all of the binaries in a given directory.  See the ~--help~
+output of that script for more information.
+
+** Packaging built binaries
+We package built binaries with ~tar~ and then commit them directly to
+this repository with git LFS.  The following ~tar~ command should be
+used to get maximum compression.  Replace ~$SUBJECT~ with the name of
+the subject binaries being compressed.
+
+#+begin_src shell
+tar cvf - results/$SUBJECT.*.{strip,nostrip}.elf|xz -e9 -T0 > results.$SUBJECT.$(date +%Y-%m-%d).tar.xz
+#+end_src
+
 * Notes
 ** Fresh build of new binaries [3/5]
 - [X] Build icx binaries in icx image
