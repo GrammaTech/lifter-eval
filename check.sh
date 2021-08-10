@@ -1,45 +1,91 @@
 #!/bin/bash
 #
-# Check the evaluation binaries.
+# Usage: check.sh [options]
+#  Check evaluation binaries.
 #
+# OPTIONS:
+#   -k ----------------- keep going after finding an error
+#   -d NAME ------------ directory name
+#                        (default: results)
+#   -c CHECKS ---------- ,-delimited list of checks
+#                        (default: pie,no-pie,errno)
+#
+SCRIPT="$0"
+help(){
+    local HELP_TEXT=$(cat "$SCRIPT" \
+        |sed '/^[^#]/q' \
+        |tail -n +3 \
+        |sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' \
+        |sed '$ d' \
+        |cut -c3-)
+    echo "$HELP_TEXT"
+    exit 1
+}
+
 unset KEEP
-if [ ! -z $1 ];then
-    if [ $1 == "-k" ];then
-        KEEP=yes
-    else
-        echo "Only valid argument is '-k'"
-    fi
-fi
+DIRECTORY=results
+CHECKS=pie,no-pie,errno
+
+while [ $# -gt 0 ];do
+    case $1 in
+        -h|--help) help;;
+        -k) KEEP=yes;;
+        -d) shift; DIRECTORY=$1;;
+        -c) shift; CHECKS=$1;;
+        (--) shift; break;;
+        (-*) error "unrecognized option $1";;
+        (*)  break;;
+    esac
+    shift
+done
 
 function report(){
     echo "$1" >&2
     if [ -z $KEEP ];then exit 2;fi
 }
 
-echo "========================================================================"
-echo "== PIE/No-PIE"
-echo "========================================================================"
-for elf in results/*.pie.elf;do
-    if ! $(readelf -h $elf|grep Type|grep -qw DYN);then
-        report "$elf is actually not PIE"
-    fi
-done
-for elf in results/*.nopie.elf;do
-    if ! $(readelf -h $elf|grep Type|grep -qw EXEC);then
-        report "$elf is actually PIE"
-    fi
-done
-
-echo "========================================================================"
-echo "== Functionality of the originals"
-echo "========================================================================"
-for elf in results/*.elf;do
-    BASE=results/$(basename $elf .elf)
-    if [ -f $BASE.errno ];then
-        if ! $(grep -q "^0$" $BASE.errno);then
-            report "$BASE.elf has bad exit $(cat $BASE.errno)"
+function check_pie(){
+    echo "========================================================================"
+    echo "== PIE"
+    echo "========================================================================"
+    for elf in results/*.pie.*elf;do
+        if ! $(readelf -h $elf|grep Type|grep -qw DYN);then
+            report "$elf is not PIE"
         fi
-    else
-        report "$BASE.errno does not exist"
-    fi;
+    done
+}
+
+function check_nopie(){
+    echo "========================================================================"
+    echo "== no-PIE"
+    echo "========================================================================"
+    for elf in results/*.nopie.*elf;do
+        if ! $(readelf -h $elf|grep Type|grep -qw EXEC);then
+            report "$elf is PIE"
+        fi
+    done
+}
+
+function check_errno(){
+    echo "========================================================================"
+    echo "== Functionality of the originals"
+    echo "========================================================================"
+    for elf in results/*.elf;do
+        BASE=results/$(basename $elf .elf)
+        if [ -f $BASE.errno ];then
+            if ! $(grep -q "^0$" $BASE.errno);then
+                report "$BASE.elf has bad exit $(cat $BASE.errno)"
+            fi
+        else
+            report "$BASE.errno does not exist"
+        fi;
+    done
+}
+
+for check in $(echo "$CHECKS"|tr ',' ' ');do
+    case $check in
+        pie) check_pie;;
+        nopie) check_nopie;;
+        errno) check_errno;;
+    esac
 done
