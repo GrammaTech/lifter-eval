@@ -37,6 +37,9 @@ $(foreach subject,$(CAN_ONLY_PIE), \
 			$(foreach exe_flag,$(EXE_FLAGS), \
 				$(eval $(call make-can-only-pie-target,$(subject),$(compiler),$(opt_flag),$(exe_flag)))))))
 
+results/bitcoind.gcc.%.pie.elf:
+	@echo "$@ does not build non-PIE";exit 2
+
 results/vim.clang.%.pie.elf results/vim.icx.%.pie.elf results/postfix.clang.%.pie.elf results/postfix.icx.%.pie.elf:
 	@echo "$@ does not build PIE";exit 2
 
