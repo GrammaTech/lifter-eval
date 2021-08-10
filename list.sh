@@ -8,6 +8,8 @@
 #   -a,--asm-diff ------ count of different instructions
 #   -p,--perf ---------- tool runtime and max memory
 #   -f,--functional ---- functionality of binaries
+#   -d NAME ------------ directory name
+#                        (default: results)
 #
 SCRIPT="$0"
 help(){
@@ -22,6 +24,7 @@ help(){
 }
 
 TYPE=reassemble
+DIRECTORY=results
 
 while [ $# -gt 0 ];do
     case $1 in
@@ -30,6 +33,7 @@ while [ $# -gt 0 ];do
         -a|--asm-diff) TYPE=asm;;
         -p|--perf) TYPE=perf;;
         -f|--functional) TYPE=functional;;
+        -d) shift; DIRECTORY=$1;;
         (--) shift; break;;
         (-*) error "unrecognized option $1";;
         (*)  break;;
@@ -79,17 +83,17 @@ function functional(){
 }
 
 echo -e "Binary\t${TOOLS}"
-for original in results/*.{nostrip,strip}.elf;do
+for original in ${DIRECTORY}/*.{nostrip,strip}.elf;do
     base=$(basename $original .elf)
     echo -ne "$base\t"
     for tool in $TOOLS;do
-        rewritten=results/$base.$tool.rewritten
+        rewritten=${DIRECTORY}/$base.$tool.rewritten
         case $TYPE in
             reassemble) VALUE=$(reassemble $rewritten || echo "∅");;
             size) VALUE=$(size $original $rewritten || echo "∅");;
             asm) VALUE=$(asm $original $rewritten || echo "∅");;
-            perf) VALUE=$(perf results/$base.$tool.*.time || echo "∅");;
-            functional) VALUE=$(functional results/$base.$tool.errno || echo "∅");;
+            perf) VALUE=$(perf ${DIRECTORY}/$base.$tool.*.time || echo "∅");;
+            functional) VALUE=$(functional ${DIRECTORY}/$base.$tool.errno || echo "∅");;
         esac
         echo -ne "$VALUE\t"
     done
