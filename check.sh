@@ -33,14 +33,14 @@ while [ $# -gt 0 ];do
         -d) shift; DIRECTORY=$1;;
         -c) shift; CHECKS=$1;;
         (--) shift; break;;
-        (-*) error "unrecognized option $1";;
+        (-*) echo "unrecognized option $1";exit 1;;
         (*)  break;;
     esac
     shift
 done
 
 function report(){
-    echo "$1" >&2
+    echo "$1"
     if [ -z $KEEP ];then exit 2;fi
 }
 
@@ -48,7 +48,7 @@ function check_pie(){
     echo "========================================================================"
     echo "== PIE"
     echo "========================================================================"
-    for elf in results/*.pie.*elf;do
+    for elf in ${DIRECTORY}/*.pie.*elf;do
         if ! $(readelf -h $elf|grep Type|grep -qw DYN);then
             report "$elf is not PIE"
         fi
@@ -59,7 +59,7 @@ function check_nopie(){
     echo "========================================================================"
     echo "== no-PIE"
     echo "========================================================================"
-    for elf in results/*.nopie.*elf;do
+    for elf in ${DIRECTORY}/*.nopie.*elf;do
         if ! $(readelf -h $elf|grep Type|grep -qw EXEC);then
             report "$elf is PIE"
         fi
@@ -70,8 +70,8 @@ function check_errno(){
     echo "========================================================================"
     echo "== Functionality of the originals"
     echo "========================================================================"
-    for elf in results/*.elf;do
-        BASE=results/$(basename $elf .elf)
+    for elf in ${DIRECTORY}/*.elf;do
+        BASE=${DIRECTORY}/$(basename $elf .elf)
         if [ -f $BASE.errno ];then
             if ! $(grep -q "^0$" $BASE.errno);then
                 report "$BASE.elf has bad exit $(cat $BASE.errno)"
@@ -84,8 +84,8 @@ function check_errno(){
 
 for check in $(echo "$CHECKS"|tr ',' ' ');do
     case $check in
-        pie) check_pie;;
         nopie) check_nopie;;
+        pie) check_pie;;
         errno) check_errno;;
     esac
 done
