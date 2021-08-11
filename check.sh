@@ -8,7 +8,7 @@
 #   -d NAME ------------ directory name
 #                        (default: results)
 #   -c CHECKS ---------- ,-delimited list of checks
-#                        (default: pie,no-pie,errno)
+#                        (default: pie,no-pie,errno,dups)
 #
 SCRIPT="$0"
 help(){
@@ -22,6 +22,7 @@ help(){
     exit 1
 }
 
+EXIT=0
 unset KEEP
 DIRECTORY=results
 CHECKS=pie,no-pie,errno
@@ -41,7 +42,8 @@ done
 
 function report(){
     echo "$1"
-    if [ -z $KEEP ];then exit 2;fi
+    EXIT=2
+    if [ -z $KEEP ];then exit $EXIT;fi
 }
 
 function check_pie(){
@@ -82,10 +84,23 @@ function check_errno(){
     done
 }
 
+function check_dups(){
+    echo "========================================================================"
+    echo "== Duplicates"
+    echo "========================================================================"
+    duplicates=$(md5sum ${DIRECTORY}/*|awk '{ if(byhash[$1]){ byhash[$1] = byhash[$1] "," $2 } else { byhash[$1] = $2}} END {for (key in byhash) { print key, byhash[key] }}')
+    if $(echo "$duplicates"|grep -q ,);then
+        report "$(echo "$duplicates"|grep ,|sed 's/,/ /')"
+    fi
+}
+
 for check in $(echo "$CHECKS"|tr ',' ' ');do
     case $check in
         nopie) check_nopie;;
         pie) check_pie;;
         errno) check_errno;;
+        dups) check_dups;;
     esac
 done
+
+exit $EXIT
