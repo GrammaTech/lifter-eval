@@ -1,0 +1,4 @@
+Removed because many of the programs were actually duplicates
+(most likely due to ignored optimization flags during compilation).
+
+Instead see the replacement at: results.2021-08-10.wo-dups.tar.xz
