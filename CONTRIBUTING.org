@@ -34,6 +34,14 @@ docker run --rm -it -v $(pwd):/lifter-eval -v $(pwd)/results-16:/lifter-eval/res
 #+end_src
 
 ** Checking important properties of a binary
+You should perform the following checks before releasing a new subject
+binary.
+- [ ] It is actually PIE/no-PIE as advertised.
+- [ ] It passes its test suite.
+- [ ] The different variants are actually unique.  Check by running
+      ~md5sum~ on all variants and looking for duplicates or by using
+      the ~dups~ check in ~./check.sh~.
+
 You can use ~readelf~ to confirm if a binary is really position
 independent (PIE) or not.
 
