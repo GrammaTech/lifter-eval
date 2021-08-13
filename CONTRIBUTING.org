@@ -168,8 +168,10 @@ docker run --rm -it -v $(pwd):/lifter-eval -v $(pwd)/results-ddisasm:/lifter-eva
       for comp in gcc clang icx;do
           echo results/2021-08-10.wo-dups.${comp}.${flag}.${TOOL}-S.txt
           (
-              for elf in results/*.${comp}.${flag}.pie.nostrip.elf;do
-                  make results/$(basename $elf .elf).${TOOL}.S;
+              for elf in results/*.${comp}.${flag}.*.elf;do
+                if [ ! -f results/$(basename $elf .elf).${TOOL}.S ];then
+                    make results/$(basename $elf .elf).${TOOL}.S;
+                fi
               done > results/2021-08-10.wo-dups.${comp}.${flag}.${TOOL}-S.txt
           ) &
       done
@@ -179,7 +181,7 @@ docker run --rm -it -v $(pwd):/lifter-eval -v $(pwd)/results-ddisasm:/lifter-eva
 #+begin_src shell
   for asm in results/*.{gcc,clang}.*.S;do
     make results/$(basename $asm .S).rewritten
-  done|tee results/results.$TOOL.gcc-clang.txt
+  done|tee results/
   for asm in results/*.icx.*.S;do
     make results/$(basename $asm .S).rewritten
   done|tee results/results.$TOOL.icx.txt
