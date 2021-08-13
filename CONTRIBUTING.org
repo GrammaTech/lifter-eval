@@ -156,7 +156,10 @@ results/bitcoind.gcc.O2.pie.errno does not exist
 |  79 | nginx     |
 |  58 | zip       |
 
-* Tasks [6/7]
+* Tasks [6/8]
+** TODO some more packages
+Install ~libexpat-dev~ into the icx image.
+
 ** DONE safe parallel run
 #+begin_src shell
 docker run --rm -it -v $(pwd):/lifter-eval -v $(pwd)/results-ddisasm:/lifter-eval/results registry.gitlab.com/metis/lifter-eval
