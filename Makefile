@@ -28,7 +28,7 @@ PRECIOUS_ELF = $(foreach compiler,$(COMPILERS), \
 
 CAN_ONLY_PIE = lighttpd memcached openssh redis
 define make-can-only-pie-target
-results/$1.$2.$3.pie.elf:
+results/$1.$2.$3.nopie.elf:
 	@echo "$1 does not build non-PIE";exit 2
 endef
 $(foreach subject,$(CAN_ONLY_PIE), \
