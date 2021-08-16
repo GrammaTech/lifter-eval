@@ -1,4 +1,4 @@
-# docker build -t registry.gitlab.com/metis/lifter-eval/obfuscator-llvm .
+# docker build -t registry.gitlab.com/metis/lifter-eval/ollvm .
 
 FROM ubuntu:20.04
 
