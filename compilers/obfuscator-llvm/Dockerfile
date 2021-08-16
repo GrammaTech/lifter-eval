@@ -26,4 +26,4 @@ RUN cd / \
 RUN mkdir /build \
  && cd /build \
  && cmake -DCMAKE_BUILD_TYPE=Release -DLLVM_INCLUDE_TESTS=OFF /obfuscator \
- && make -j7 install
+ && make -j install
