@@ -6,6 +6,8 @@ OPT_FLAGS := O0 O1 O2 O3 Os Ofast
 EXE_FLAGS := pie nopie static
 STRIPPED := nostrip strip
 
+OBF_FLAGS := fla sub bcf
+
 ########################################################################
 # Build binaries
 pie_flags = $(shell echo $(1)|grep -q nopie && echo "-fno-pie" ||echo -fpie)
@@ -25,6 +27,21 @@ PRECIOUS_ELF = $(foreach compiler,$(COMPILERS), \
 	$(foreach opt_flag,$(OPT_FLAGS), \
 	$(foreach exe_flag,$(EXE_FLAGS), \
 		results/%.$(compiler).$(opt_flag).$(exe_flag).elf)))
+
+ollvm_flags = $(shell echo $(1)|sed 's/fla/-mllvm -fla/;s/sub/-mllvm -sub/;s/bcf/-mllvm -bcf -mllvm -bcf_prob=100/')
+
+define make-ollvm-target
+results/%.ollvm.$1.$2.elf: subjects/%.sh
+	env CC=clang CFLAGS="$(call ollvm_flags,$1) $(call pie_flags,$2)" $(call pie_ld_flags,$3) ./$$< compile $$@
+	./$$< binaries > $$@.list
+endef
+$(foreach obf_flag,$(OBF_FLAGS), \
+	$(foreach exe_flag,$(EXE_FLAGS), \
+		$(eval $(call make-ollvm-target,$(obf_flag),$(exe_flag)))))
+
+PRECIOUS_ELF += $(foreach obf_flag,$(OBF_FLAGS), \
+	$(foreach exe_flag,$(EXE_FLAGS), \
+		results/%.ollvm.$(obf_flag).$(exe_flag).elf))
 
 CAN_ONLY_PIE = lighttpd memcached openssh redis
 define make-can-only-pie-target
