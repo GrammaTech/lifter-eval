@@ -22,7 +22,7 @@ function compile(){
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
-    $CC $CFLAGS $dirname/hello.c -o $dirname/hello
+    $CC $CFLAGS $LDFLAGS $dirname/hello.c -o $dirname/hello
     cp $dirname/hello $target
 }
 
