@@ -42,3 +42,7 @@
 	path = subjects/gnome-calculator
 	url = https://github.com/GNOME/gnome-calculator.git
 	ignore = dirty
+[submodule "subjects/poppler"]
+	path = subjects/poppler
+	url = https://anongit.freedesktop.org/git/poppler/poppler.git
+	ignore = dirty
