@@ -211,10 +211,10 @@ results/nginx%.map: results/nginx%.afl
 results/%.size: results/%
 	bloaty --csv $< > $@
 
-subject_name = $(shell basename $(1)|sed 's/\..*$//')
+subject_name = $(shell basename $(1)|sed 's/\..*$$//')
 
 results/%.func: results/%
-	./subjects/$(call subject_name $<).sh evaluate $<
+	./subjects/$(call subject_name,$<).sh evaluate $<
 	echo $$? > $@
 
 ########################################################################
