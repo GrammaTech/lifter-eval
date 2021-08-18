@@ -86,6 +86,8 @@ RUN add-apt-repository ppa:apandada1/libhandy-1
 RUN apt-get -y update
 RUN apt-get -y install libhandy-1-0 libhandy-1-dev
 
+# docker client
+COPY --from=docker:dind /usr/local/bin/docker /usr/local/bin/
 
 # Normal run:
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval

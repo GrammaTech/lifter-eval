@@ -14,7 +14,14 @@ pie_flags = $(shell echo $(1)|grep -q nopie && echo "-fno-pie" ||echo -fpie)
 pie_ld_flags = $(shell echo $(1)|grep -q nopie && echo 'LDFLAGS="-no-pie"' ||echo 'LDFLAGS="-pie"')
 
 define make-binary-target
+
+# compile using shell script
 results/%.$1.$2.$3.elf: subjects/%.sh
+	env CC=$1 CFLAGS="$(addprefix -,$2) $(call pie_flags,$3)" $(call pie_ld_flags,$3) ./$$< compile $$@
+	./$$< binaries > $$@.list
+
+# compile using python script
+results/%.$1.$2.$3.elf: subjects/%.py
 	env CC=$1 CFLAGS="$(addprefix -,$2) $(call pie_flags,$3)" $(call pie_ld_flags,$3) ./$$< compile $$@
 	./$$< binaries > $$@.list
 endef
@@ -220,7 +227,10 @@ results/%.size: results/%
 subject_name = $(shell basename $(1)|sed 's/\..*$$//')
 
 results/%.func: results/%
-	./subjects/$(call subject_name,$<).sh evaluate $<
+    # use either shell or python script
+	(test -f ./subjects/$(call subject_name,$<).sh\
+		&& ./subjects/$(call subject_name,$<).sh evaluate $<)\
+		|| ./subjects/$(call subject_name,$<).py evaluate $<
 	echo $$? > $@
 
 ########################################################################
