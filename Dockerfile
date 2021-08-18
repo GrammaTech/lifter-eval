@@ -8,7 +8,8 @@ RUN git clone https://github.com/google/bloaty.git /bloaty
 WORKDIR /bloaty
 RUN git submodule update --init --recursive
 RUN cmake .
-RUN make install -j
+# Do not use "-j" unless you have to - it might cause the build to fail (OOM?)
+RUN make install 
 
 
 FROM ubuntu:20.04
