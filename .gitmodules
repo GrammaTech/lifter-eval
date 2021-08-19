@@ -38,3 +38,7 @@
 	path = subjects/squid
 	url = https://github.com/squid-cache/squid.git
 	ignore = dirty
+[submodule "subjects/gnome-calculator"]
+	path = subjects/gnome-calculator
+	url = https://github.com/GNOME/gnome-calculator.git
+	ignore = dirty

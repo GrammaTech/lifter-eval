@@ -78,6 +78,14 @@ RUN sed -Ei 's/^# deb-src /deb-src /' /etc/apt/sources.list
 RUN apt-get update
 RUN apt-get -y build-dep postfix
 
+#Packages for Gnome calculator
+RUN DEBIAN_FRONTEND=noninteractive apt-get -y install keyboard-configuration
+RUN apt-get -y install libgtk-3-dev libgtksourceview-4-0 itstool libgee-0.8-dev libsoup-gnome2.4-dev meson valac libmpc-dev libgtksourceview-4-dev
+RUN add-apt-repository ppa:apandada1/libhandy-1
+RUN apt-get -y update
+RUN apt-get -y install libhandy-1-0 libhandy-1-dev
+
+
 # Normal run:
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
 #
