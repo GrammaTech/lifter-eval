@@ -56,9 +56,6 @@ $(foreach subject,$(CAN_ONLY_PIE), \
 results/bitcoind.gcc.%.nopie.elf:
 	@echo "$@ does not build non-PIE";exit 2
 
-results/vim.clang.%.pie.elf results/vim.icx.%.pie.elf:
-	@echo "$@ does not build PIE";exit 2
-
 results/squid.clang.O3.pie.elf results/squid.clang.Ofast.pie.elf results/squid.clang.Os.pie.elf:
 	@echo "$@ does not build PIE";exit 2
 
