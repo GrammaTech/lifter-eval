@@ -23,6 +23,7 @@ function compile(){
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
     cd $dirname/
+    git clean -dfx
     if ! [ -f Makefile ];then
         ./autogen.sh
         ./configure --disable-wallet
