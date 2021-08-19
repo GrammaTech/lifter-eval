@@ -24,7 +24,7 @@ function compile(){
 
     cd $dirname/
     make tidy
-    make makefiles CC=$CC OPT=$CFLAGS
+    make makefiles CC=$CC OPT="$CFLAGS $LDFLAGS"
     make
     cd -
     cp $dirname/bin/postfix $target
