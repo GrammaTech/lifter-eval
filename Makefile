@@ -56,10 +56,10 @@ $(foreach subject,$(CAN_ONLY_PIE), \
 results/bitcoind.gcc.%.nopie.elf results/postfix.gcc.%.nopie.elf:
 	@echo "$@ does not build non-PIE";exit 2
 
-results/vim.clang.%.pie.elf results/vim.icx.%.pie.elf results/postfix.clang.%.pie.elf results/postfix.icx.%.pie.elf results/zip.icx.%.pie.elf results/zip.icx.%.pie.elf:
+results/vim.clang.%.pie.elf results/vim.icx.%.pie.elf results/postfix.clang.%.pie.elf results/postfix.icx.%.pie.elf:
 	@echo "$@ does not build PIE";exit 2
 
-results/squid.clang.O3.pie.elf results/squid.clang.Ofast.pie.elf results/squid.clang.Os.pie.elf results/zip.clang.O0.pie.elf results/zip.clang.Ofast.pie.elf results/zip.clang.Os.pie.elf results/zip.icx.O0.pie.elf results/zip.icx.Ofast.pie.elf:
+results/squid.clang.O3.pie.elf results/squid.clang.Ofast.pie.elf results/squid.clang.Os.pie.elf:
 	@echo "$@ does not build PIE";exit 2
 
 %.nostrip.elf: %.elf
