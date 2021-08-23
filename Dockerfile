@@ -86,8 +86,13 @@ RUN add-apt-repository ppa:apandada1/libhandy-1
 RUN apt-get -y update
 RUN apt-get -y install libhandy-1-0 libhandy-1-dev
 
+#Packages for "poppler"
+RUN apt update -y\
+    && DEBIAN_FRONTEND=noninteractive\
+        apt install -y build-essential cmake git libboost-dev libcairo-dev liblcms2-dev libjpeg-dev libfontconfig-dev libfreetype6-dev libgtk-3-dev libopenjp2-7-dev libtiff-dev qt5-default
+
 # docker client
-COPY --from=docker:dind /usr/local/bin/docker /usr/local/bin/
+# COPY --from=docker:dind /usr/local/bin/docker /usr/local/bin/
 
 # Normal run:
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval

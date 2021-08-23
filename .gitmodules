@@ -46,3 +46,7 @@
 	path = subjects/poppler
 	url = https://anongit.freedesktop.org/git/poppler/poppler.git
 	ignore = dirty
+[submodule "subjects/poppler_test"]
+	path = subjects/poppler_test
+	url = https://gitlab.freedesktop.org/poppler/test
+	ignore = dirty

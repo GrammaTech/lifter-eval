@@ -50,12 +50,12 @@ def main(handler: Handler):
     args = parser.parse_args()
     args.func(args)
 
-def run_cmd(cmd, capture_stdout=False):
+def run_cmd(cmd, cwd=None, env=None, capture_stdout=False):
     print(" ".join(map(shlex.quote, cmd)))
     sys.stdout.flush()
 
     f = subprocess.check_output if capture_stdout else subprocess.check_call
-    return f(cmd)
+    return f(cmd, cwd=cwd, env=env)
 
 def as_bash_args(cmds):
     return ["bash", "-x", "-c", " && ".join(cmds)]
