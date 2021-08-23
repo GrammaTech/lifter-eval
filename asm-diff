@@ -109,12 +109,17 @@ clean(){
     local SED_CMD=''
     if [ ! -z $CLEAN ] || [ ! -z $FN_CLEAN ];then
         SED_CMD+='s/[0-9a-f]\+\([: ]\)/ADDR\1/;'
-        SED_CMD+='s/\(callq\|jmp\|jmpq\|jne\|je\|js\)\( *\)[0-9a-f]\+/\1\2ADDR/;'
+        SED_CMD+='s/\(call\|callq\|jmp\|jmpq\|jne\|je\|js\|jg\|jl\|jns\|ja\|jae\|jb\|jbe\|jp\)\( *\)[0-9a-f]\+/\1\2ADDR/;'
     fi
     if [ $CLEAN == REALLY ];then
-        SED_CMD+='s/[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]/ADDR/g;'
-        SED_CMD+='s/0x[0-9a-f][0-9a-f][0-9a-f][0-9a-f](%rip)/0xADDR(%rip)/;'
-        SED_CMD+='s/0x[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f](%rip)/0xADDR(%rip)/;'
+        SED_CMD+='s/\([[:space:],]\)0x[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]/\10xADDR/g;'
+        SED_CMD+='s/+0x[0-9a-f]\+>/+OFFSET>/g;'
+        SED_CMD+='s/# [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]/# ADDR/g;'
+        SED_CMD+='s/# [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]/# ADDR/g;'
+        SED_CMD+='s/# [0-9a-f][0-9a-f][0-9a-f][0-9a-f]/# ADDR/g;'
+        SED_CMD+='s/0x[0-9a-f]\+(%rip)/0xADDR(%rip)/;'
+        SED_CMD+='s/-0x[0-9a-f]\+(%rip)/-0xADDR(%rip)/;'
+        SED_CMD+='s/_disambig_[0-9]\+//;'
     fi
     if [ ! -z $FN_CLEAN ];then
         SED_CMD+='s/<[^>]*>/<FUNCTION>/g;'
