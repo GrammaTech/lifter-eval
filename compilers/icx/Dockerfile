@@ -35,3 +35,8 @@ RUN apt-get install -y autoconf automake libboost-chrono-dev libboost-filesystem
 RUN sed -Ei 's/^# deb-src /deb-src /' /etc/apt/sources.list
 RUN apt-get update
 RUN apt-get -y build-dep postfix
+
+#Packages for "poppler"
+RUN apt update -y\
+    && DEBIAN_FRONTEND=noninteractive\
+        apt install -y build-essential cmake git libboost-dev libcairo-dev liblcms2-dev libjpeg-dev libfontconfig-dev libfreetype6-dev libgtk-3-dev libopenjp2-7-dev libtiff-dev qt5-default

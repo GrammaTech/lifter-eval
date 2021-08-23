@@ -15,7 +15,7 @@ class Handler(driver.Handler):
         os.makedirs(self.build_dir, exist_ok=True)
         compiler = os.environ["CC"]
         cflags = os.environ["CFLAGS"]
-        cpp_compiler = {"gcc": "g++", "clang": "clang++"}
+        cpp_compiler = {"gcc": "g++", "clang": "clang++", "icx": "icpx"}
         env = os.environ.copy()
         env.update({"CC": compiler, "CXX": cpp_compiler[compiler],
                "CFLAGS": cflags, "CXXFLAGS": cflags,
