@@ -1,0 +1,62 @@
+#!/bin/bash
+#
+# Control script for poppler.
+#
+set -ex
+
+function help(){
+    cat <<EOF
+Driver script supporting the following commands:
+
+compile .... build the subject
+binaries ... print the names of the subject binaries
+evaluate ... evaluate functionality exiting 0 on success
+
+EOF
+    exit 0;
+}
+
+this_dir=$(realpath $(dirname $0))
+poppler_dir=$this_dir/poppler
+poppler_test_dir=$this_dir/poppler_test
+build_dir=$poppler_dir/build
+binary_name=libpoppler.so.112.0.0
+binary_path=$build_dir/$binary_name
+
+function compile(){
+    target=$1
+
+    declare -A cpp_compiler=(["gcc"]="g++" ["clang"]="clang++" ["icx"]="icpx")
+    CC=${CC:?Please specify the compiler with CC}
+    CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
+    
+    mkdir -p $build_dir
+    cd $build_dir
+    rm -f CMakeCache.txt
+    CXX=${cpp_compiler[$CC]} CXXFLAGS=$CFLAGS\
+        cmake -DTESTDATADIR=$poppler_test_dir\
+              -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON ..
+    make
+    cd -
+
+    cp $binary_path $target
+}
+
+function binaries(){
+    echo $binary_path
+}
+
+function evaluate(){
+    target=$1
+    cp $target $binary_path
+    cd $build_dir
+    make test
+    cd -
+}
+
+case $1 in
+    compile) compile $2;;
+    binaries) binaries;;
+    evaluate) evaluate $2;;
+    *) help;;
+esac
