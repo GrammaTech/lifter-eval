@@ -16,7 +16,6 @@ pie_ld_flags = $(shell echo $(1)|grep -q nopie && echo 'LDFLAGS="-no-pie"' ||ech
 define make-binary-target
 results/%.$1.$2.$3.elf: subjects/%.sh
 	env CC=$1 CFLAGS="$(addprefix -,$2) $(call pie_flags,$3)" $(call pie_ld_flags,$3) ./$$< compile $$@
-	./$$< binaries > $$@.list
 endef
 $(foreach compiler,$(COMPILERS), \
 	$(foreach opt_flag,$(OPT_FLAGS), \
@@ -33,7 +32,6 @@ ollvm_flags = $(shell echo $(1)|sed 's/fla/-mllvm -fla/;s/sub/-mllvm -sub/;s/bcf
 define make-ollvm-target
 results/%.ollvm.$1.$2.elf: subjects/%.sh
 	env CC=clang CFLAGS="$(call ollvm_flags,$1) $(call pie_flags,$2)" $(call pie_ld_flags,$3) ./$$< compile $$@
-	./$$< binaries > $$@.list
 endef
 $(foreach obf_flag,$(OBF_FLAGS), \
 	$(foreach exe_flag,$(EXE_FLAGS), \
