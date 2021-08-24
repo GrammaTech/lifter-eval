@@ -23,7 +23,7 @@ function compile(){
     local OPT2='-O2'
     local OPT3='-O3'
     local OPTS='-Os'
-    local meson_opt='--optimization=0'
+    local meson_opt=''
 
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
@@ -45,18 +45,19 @@ function compile(){
         meson_opt='--optimization=s'
         ;;
         *)
-        return 0
+        # if no optimization - set it to 0
+        meson_opt='--optimization=0'
         ;;
     esac
-    # pie not supported - skip
-    if [[ $CFLAGS == *"-fpie"* ]]; then
-        return 0
+    # no-pie not supported - skip
+    if ! [[ $CFLAGS == *"-fpie"* ]]; then
+        return 2
     fi
     # gcc is the only official gnome compiler
     # theoretically clang can be used via `update-alternatives --set cc /usr/bin/clang`
     if [ $CC != 'gcc' ]
     then
-        return 0
+        return 2
     fi
 
     # CC CFLAG and LDFLAGS interfere with the meson-generated build config so clear them
@@ -64,12 +65,12 @@ function compile(){
     export CFLAGS=''
     export LDFLAGS=''
 
-    cd $dirname/
-    rm -rf build
-    mkdir build && cd build
+    rm -rf $dirname/build
+    mkdir $dirname/build 
+    cd $dirname/build
     meson --prefix=/usr $meson_opt ..
     ninja
-    cd ../../..
+    cd -
     cp $dirname/build/src/gnome-calculator $target
 }
 
