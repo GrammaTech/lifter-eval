@@ -100,4 +100,8 @@ RUN apt update -y\
 # Run with "docker in docker":
 # docker run --rm -it -v $(pwd):/lifter-eval --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock lifter-eval /bin/bash
 #
-# make -C lifter-eval -k results/{hello,bitcoind,lighttpd,memcached,nginx,openssh,postfix,redis,sqlite,squid,vim,zip}.{gcc,clang,icx}.{O0,O1,O2,O3,Os,Ofast}.{pie,nopie}.{strip,nostrip}.elf
+# Run with a non-standard local results folder (useful to keep results organized locally):
+# docker run --rm -it -v $(pwd):/lifter-eval -v $(pwd)/results-$SUBJECT:/lifter-eval/results registry.gitlab.com/metis/lifter-eval
+
+# Pre-Populate shell history with useful command lines
+RUN echo 'make -C lifter-eval -k results/$SUBJECT.{gcc,clang,icx}.{O0,O1,O2,O3,Os,Ofast}.{pie,nopie}.{strip,nostrip}.elf' > /root/.bash_history
