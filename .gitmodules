@@ -54,3 +54,7 @@
 	path = subjects/unrealircd
 	url = https://github.com/unrealircd/unrealircd.git
 	ignore = dirty
+[submodule "subjects/anope"]
+	path = subjects/anope
+	url = https://github.com/anope/anope
+	ignore = dirty
