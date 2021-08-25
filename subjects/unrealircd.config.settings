@@ -1,0 +1,13 @@
+# disable PIE enforcing
+EXTRAPARA=--enable-hardening=no
+
+BASEPATH=$(realpath $(dirname $0))/inst
+BINDIR="$BASEPATH/bin"
+DATADIR="$BASEPATH/data"
+CONFDIR="$BASEPATH/conf"
+MODULESDIR="$BASEPATH/modules"
+LOGDIR="$BASEPATH/logs"
+CACHEDIR="$BASEPATH/cache"
+DOCDIR="$BASEPATH/doc"
+TMPDIR="$BASEPATH/tmp"
+PRIVATELIBDIR="$BASEPATH/lib"

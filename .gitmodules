@@ -50,3 +50,7 @@
 	path = subjects/poppler_test
 	url = https://gitlab.freedesktop.org/poppler/test
 	ignore = dirty
+[submodule "subjects/unrealircd"]
+	path = subjects/unrealircd
+	url = https://github.com/unrealircd/unrealircd.git
+	ignore = dirty
