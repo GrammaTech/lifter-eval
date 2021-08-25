@@ -1,0 +1,13 @@
+diff --git a/Config b/Config
+index 3ed55eb8..1b17a12b 100755
+--- a/Config
++++ b/Config
+@@ -325,7 +325,7 @@ elif [ "$ADVANCED" = "1" ]; then
+ 	ADVANCED=""
+ fi
+ 
+-if [ "`id -u`" = "0" ]; then
++if [ "`false`" = "0" ]; then
+ 	echo "ERROR: You cannot build or run UnrealIRCd as root"
+ 	echo ""
+ 	echo "Please create a separate account for building and running UnrealIRCd."
