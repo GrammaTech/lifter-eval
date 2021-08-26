@@ -40,3 +40,50 @@ RUN apt-get -y build-dep postfix
 RUN apt update -y\
     && DEBIAN_FRONTEND=noninteractive\
         apt install -y build-essential cmake git libboost-dev libcairo-dev liblcms2-dev libjpeg-dev libfontconfig-dev libfreetype6-dev libgtk-3-dev libopenjp2-7-dev libtiff-dev qt5-default
+
+#Packages for "samba"
+RUN apt update -y\
+    && DEBIAN_FRONTEND=noninteractive\
+        apt install -y\
+            bison \
+            flex \
+            glusterfs-common \
+            heimdal-multidev \
+            libacl1-dev \
+            libarchive-dev \
+            libattr1-dev \
+            libavahi-common-dev \
+            libblkid-dev \
+            libbsd-dev \
+            libcap-dev \
+            libcephfs-dev \
+            libcups2-dev \
+            libdbus-1-dev \
+            libglib2.0-dev \
+            libgnutls28-dev \
+            libgpgme11-dev \
+            libicu-dev \
+            libjansson-dev \
+            libjs-jquery \
+            libjson-perl \
+            libkrb5-dev \
+            libldap2-dev \
+            liblmdb-dev \
+            libncurses5-dev \
+            libpam0g-dev \
+            libparse-yapp-perl \
+            libpcap-dev \
+            libpopt-dev \
+            libreadline-dev \
+            libsystemd-dev \
+            libtasn1-bin \
+            libtasn1-dev \
+            libtracker-sparql-2.0-dev \
+            libunwind-dev \
+            lmdb-utils \
+            perl \
+            perl-modules \
+            pkg-config \
+            swig \
+            xsltproc
+RUN bash -c ". /opt/intel/oneapi/setvars.sh && pip install dnspython gpg iso8601 markdown matplotlib setproctitle"
