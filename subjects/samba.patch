@@ -1,0 +1,56 @@
+diff --git a/buildtools/wafsamba/wafsamba.py b/buildtools/wafsamba/wafsamba.py
+index 4fe9daf160e..a513c45b1c0 100644
+--- a/buildtools/wafsamba/wafsamba.py
++++ b/buildtools/wafsamba/wafsamba.py
+@@ -413,6 +413,9 @@ def SAMBA_BINARY(bld, binname, source,
+     if bld.env['ENABLE_PIE'] is True:
+         pie_cflags.extend(TO_LIST('-fPIE'))
+         pie_ldflags.extend(TO_LIST('-pie'))
++    else:
++        pie_cflags.extend(TO_LIST('-fno-pie'))
++        pie_ldflags.extend(TO_LIST('-no-pie'))
+     if bld.env['ENABLE_RELRO'] is True:
+         pie_ldflags.extend(TO_LIST('-Wl,-z,relro,-z,now'))
+ 
+diff --git a/third_party/waf/waflib/Tools/python.py b/third_party/waf/waflib/Tools/python.py
+index b1c8dd01285..0bf1eca396c 100644
+--- a/third_party/waf/waflib/Tools/python.py
++++ b/third_party/waf/waflib/Tools/python.py
+@@ -364,6 +364,8 @@ def check_python_headers(conf, features='pyembed pyext'):
+ 				if dct['Py_ENABLE_SHARED'] and dct['LIBDIR']:
+ 					env.append_unique('LIBPATH_PYEMBED', [dct['LIBDIR']])
+ 					conf.test_pyembed(xx)
++				elif _try_remove_invalid_python_config_flag(env, 'PYEMBED'):
++					conf.test_pyembed(xx)
+ 				else:
+ 					raise
+ 
+@@ -378,6 +380,8 @@ def check_python_headers(conf, features='pyembed pyext'):
+ 				if dct['Py_ENABLE_SHARED'] and dct['LIBDIR']:
+ 					env.append_unique('LIBPATH_PYEXT', [dct['LIBDIR']])
+ 					conf.test_pyext(xx)
++				elif _try_remove_invalid_python_config_flag(env, 'PYEXT'):
++					conf.test_pyext(xx)
+ 				else:
+ 					raise
+ 
+@@ -457,6 +461,19 @@ def check_python_headers(conf, features='pyembed pyext'):
+ 	# See if it compiles
+ 	conf.check(header_name='Python.h', define_name='HAVE_PYTHON_H', uselib='PYEMBED', fragment=FRAG, errmsg='Distutils not installed? Broken python installation? Get python-config now!')
+ 
++# icx image has python3-config that gives out "-flto-partition=none" flag and 
++# for some reason this flag is not suppported by icx compiler. Trying to
++# workaround configure's fail: remove this flag.
++def _try_remove_invalid_python_config_flag(env, uselib_store):
++	result = False
++	invalid_flag = '-flto-partition=none'
++	for k in [f'CFLAGS_{uselib_store}', f'CXXFLAGS_{uselib_store}']:
++		flags = env[k]
++		if invalid_flag in flags:
++			flags.remove(invalid_flag)
++			result = True
++	return result
++
+ @conf
+ def check_python_version(conf, minver=None):
+ 	"""

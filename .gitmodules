@@ -58,3 +58,7 @@
 	path = subjects/anope
 	url = https://github.com/anope/anope
 	ignore = dirty
+[submodule "subjects/samba"]
+	path = subjects/samba
+	url = https://gitlab.com/samba-team/samba
+	ignore = dirty
