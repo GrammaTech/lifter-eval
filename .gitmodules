@@ -62,3 +62,7 @@
 	path = subjects/samba
 	url = https://gitlab.com/samba-team/samba
 	ignore = dirty
+[submodule "subjects/dnsmasq"]
+	path = subjects/dnsmasq
+	url = http://thekelleys.org.uk/git/dnsmasq.git
+	ignore = dirty
