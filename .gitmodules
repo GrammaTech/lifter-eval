@@ -66,3 +66,7 @@
 	path = subjects/dnsmasq
 	url = http://thekelleys.org.uk/git/dnsmasq.git
 	ignore = dirty
+[submodule "subjects/bind"]
+	path = subjects/bind
+	url = https://gitlab.isc.org/isc-projects/bind9.git
+	ignore = dirty
