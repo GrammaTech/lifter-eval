@@ -145,6 +145,10 @@ RUN apt update -y\
             python3-setproctitle \
             xsltproc
 
+#Packages for "bind"
+RUN apt update -y\
+    && apt install -y libuv1-dev libnghttp2-dev
+
 # docker client
 # COPY --from=docker:dind /usr/local/bin/docker /usr/local/bin/
 

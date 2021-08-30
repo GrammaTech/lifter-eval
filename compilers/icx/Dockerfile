@@ -87,3 +87,7 @@ RUN apt update -y\
             swig \
             xsltproc
 RUN bash -c ". /opt/intel/oneapi/setvars.sh && pip install dnspython gpg iso8601 markdown matplotlib setproctitle"
+
+#Packages for "bind"
+RUN apt update -y\
+    && apt install -y libuv1-dev libnghttp2-dev
