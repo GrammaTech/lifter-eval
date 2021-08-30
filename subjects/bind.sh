@@ -18,8 +18,9 @@ EOF
 
 this_dir=$(realpath $(dirname $0))
 subject_dir=$this_dir/bind
+prefix=$subject_dir/inst
 binary_name=named
-binary_path=$subject_dir/bin/named/.libs/$binary_name
+binary_path=$prefix/sbin/$binary_name
 
 function compile(){
     target=$1
@@ -29,12 +30,11 @@ function compile(){
 
     cd $subject_dir    
 
-    # Patch to support custom CFLAGS/LDFLAGS
-    #git checkout -- Makefile && git apply $this_dir/dnsmasq.patch
-
+    git clean -dfx
     autoreconf -fi
-    ./configure
+    ./configure --prefix=$prefix
     make
+    make install
     cd -
 
     cp $binary_path $target
