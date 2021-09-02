@@ -52,3 +52,5 @@ The `firefox` binary cannot start alone. So all content of the `bin` should be c
 ## Additional information
 Additional information can be found here:
 - https://firefox-source-docs.mozilla.org/setup/linux_build.html#building-firefox-on-linux
+## Build Firefox for Windows
+Build instructions located here - https://firefox-source-docs.mozilla.org/setup/windows_build.html
