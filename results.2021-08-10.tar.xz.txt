@@ -1,4 +1,3 @@
-Removed because many of the programs were actually duplicates
-(most likely due to ignored optimization flags during compilation).
-
-Instead see the replacement at: results.2021-08-10.wo-dups.tar.xz
+version https://git-lfs.github.com/spec/v1
+oid sha256:f0b5945c8503b6d722231f3b40972d5808550764948e999fd6ef242a9961a219
+size 197
