@@ -71,4 +71,4 @@ Unfortunately, setting `is_clang=false` causes compilation error. So, only 2 bin
 Additional information can be found here:
 - https://chromium.googlesource.com/chromium/src/+/HEAD/docs/linux/build_instructions.md
 - https://gn.googlesource.com/gn/+/main/docs/quick_start.md
-## Part G
+## Part H
