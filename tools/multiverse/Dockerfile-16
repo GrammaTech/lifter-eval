@@ -27,3 +27,5 @@ RUN make install
 
 WORKDIR /multiverse
 RUN make
+
+RUN echo y|pip uninstall capstone
