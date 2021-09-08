@@ -149,6 +149,9 @@ RUN apt update -y\
 RUN apt update -y\
     && apt install -y libuv1-dev libnghttp2-dev
 
+#Packages for pidgin
+RUN apt install -y intltool libgtk2.0-dev libsasl2-dev
+
 # docker client
 # COPY --from=docker:dind /usr/local/bin/docker /usr/local/bin/
 
