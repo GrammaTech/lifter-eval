@@ -90,3 +90,4 @@
 [submodule "subjects/vlc"]
 	path = subjects/vlc
 	url = https://github.com/videolan/vlc.git
+	ignore = dirty
