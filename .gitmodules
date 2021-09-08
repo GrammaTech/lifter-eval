@@ -38,6 +38,7 @@
 	path = subjects/squid
 	url = https://github.com/squid-cache/squid.git
 	ignore = dirty
+<<<<<<< HEAD
 [submodule "subjects/gnome-calculator"]
 	path = subjects/gnome-calculator
 	url = https://github.com/GNOME/gnome-calculator.git
@@ -86,3 +87,6 @@
 	path = subjects/asterisk
 	url = https://github.com/asterisk/asterisk
 	ignore = dirty
+[submodule "subjects/vlc"]
+	path = subjects/vlc
+	url = https://github.com/videolan/vlc.git
