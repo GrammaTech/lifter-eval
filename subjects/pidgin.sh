@@ -16,11 +16,11 @@ EOF
 }
 
 function compile(){
-    #local target=$1
+    local target=$1
     local dirname=$(dirname $0)/pidgin-2.14.6/
 
-    #CC=${CC:?Please specify the compiler with CC}
-    #CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
+    CC=${CC:?Please specify the compiler with CC}
+    CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
     if [ ! -d $dirname ]; then
        tar -xf $(dirname $0)/pidgin-2.14.6.tar.bz2
@@ -29,6 +29,8 @@ function compile(){
     cd $dirname 
     ./configure --disable-screensaver --disable-gtkspell --disable-gevolution --disable-vv --disable-idn --disable-meanwhile --disable-avahi --disable-dbus --disable-perl --disable-tcl --disable-nss --disable-gnutls
     make
+    cp $dirname/pidgin/pidgin $target
+
 }
 
 function binaries(){
