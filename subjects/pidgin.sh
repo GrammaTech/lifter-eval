@@ -17,7 +17,7 @@ EOF
 
 function compile(){
     local target=$1
-    local dirname=$(dirname $0)/pidgin-2.14.6/
+    local dirname=$(dirname $0)/pidgin/
 
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
@@ -33,7 +33,7 @@ function binaries(){
 }
 
 function evaluate(){
-    local dirname=$(dirname $0)/pidgin-2.14.6/pidgin
+    local dirname=$(dirname $0)/pidgin/pidgin
     cd $dirname
     ./pidgin --help
 }
