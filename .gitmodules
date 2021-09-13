@@ -74,3 +74,6 @@
 	path = subjects/mysql-server
 	url = https://github.com/mysql/mysql-server.git
 	ignore = dirty
+[submodule "subjects/libreoffice"]
+	path = subjects/libreoffice
+	url = https://github.com/LibreOffice/core.git
