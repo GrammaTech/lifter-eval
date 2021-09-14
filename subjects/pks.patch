@@ -1,0 +1,13 @@
+diff --git a/Makefile.in b/Makefile.in
+index 0fa23a8..284a53b 100644
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -61,7 +61,7 @@ PURIFY = purify
+ INCLUDES = -I$(DBDIR)
+ DBG = -DDEBUG
+ DEFINES = $(DBG) @DEFS@
+-CFLAGS = @gcc_cflags@ -g -O $(INCLUDES) $(DEFINES)
++CFLAGS = @gcc_cflags@ @CFLAGS@ $(INCLUDES) $(DEFINES)
+ 
+ LIBDB = $(DBDIR)/libdb.a
+ 
