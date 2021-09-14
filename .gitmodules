@@ -77,3 +77,4 @@
 [submodule "subjects/libreoffice"]
 	path = subjects/libreoffice
 	url = https://github.com/LibreOffice/core.git
+	ignore = dirty
