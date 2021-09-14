@@ -1,0 +1,11 @@
+diff --git a/devtools/Site/site.config.m4 b/devtools/Site/site.config.m4
+new file mode 100644
+index 0000000..27c1ded
+--- /dev/null
++++ b/devtools/Site/site.config.m4
+@@ -0,0 +1,4 @@
++APPENDDEF(`confLIBS', `-lresolv')
++define(`confOPTIMIZE', `${CFLAGS_}')
++define(`confCC', `${CC_}')
++define(`confLDOPTS', `${LDFLAGS_}')
+\ No newline at end of file
