@@ -42,6 +42,7 @@ PRECIOUS_ELF += $(foreach obf_flag,$(OBF_FLAGS), \
 		results/%.ollvm.$(obf_flag).$(exe_flag).elf))
 
 CAN_ONLY_PIE = lighttpd memcached openssh redis
+CAN_ONLY_PIE += libzmq # produces shared library
 define make-can-only-pie-target
 results/$1.$2.$3.nopie.elf:
 	@echo "$1 does not build non-PIE";exit 2
