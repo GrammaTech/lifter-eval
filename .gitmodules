@@ -82,3 +82,7 @@
 	path = subjects/libzmq
 	url = https://github.com/zeromq/libzmq
 	ignore = dirty
+[submodule "subjects/asterisk"]
+	path = subjects/asterisk
+	url = https://github.com/asterisk/asterisk
+	ignore = dirty

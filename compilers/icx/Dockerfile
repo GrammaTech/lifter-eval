@@ -91,3 +91,6 @@ RUN bash -c ". /opt/intel/oneapi/setvars.sh && pip install dnspython gpg iso8601
 #Packages for "bind"
 RUN apt update -y\
     && apt install -y libuv1-dev libnghttp2-dev
+
+#Packages for "asterisk"
+RUN apt install -y libblocksruntime-dev libedit-dev

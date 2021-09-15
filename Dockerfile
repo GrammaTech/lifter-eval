@@ -152,6 +152,9 @@ RUN apt update -y\
 #Packages for pidgin
 RUN apt install -y intltool libgtk2.0-dev libsasl2-dev
 
+#Packages for "asterisk"
+RUN apt install -y libblocksruntime-dev libedit-dev
+
 # docker client
 # COPY --from=docker:dind /usr/local/bin/docker /usr/local/bin/
 
