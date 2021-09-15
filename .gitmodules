@@ -78,3 +78,7 @@
 	path = subjects/libreoffice
 	url = https://github.com/LibreOffice/core.git
 	ignore = dirty
+[submodule "subjects/libzmq"]
+	path = subjects/libzmq
+	url = https://github.com/zeromq/libzmq
+	ignore = dirty
