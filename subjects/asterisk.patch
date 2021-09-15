@@ -1,0 +1,35 @@
+diff --git a/Makefile.rules b/Makefile.rules
+index 934e44a92d..0a34f37983 100644
+--- a/Makefile.rules
++++ b/Makefile.rules
+@@ -62,7 +62,7 @@ else
+     CMD_PREFIX=
+ endif
+ 
+-OPTIMIZE?=-O3
++OPTIMIZE=
+ 
+ ifneq ($(findstring darwin,$(OSARCH)),)
+   ifeq ($(shell if test `/usr/bin/sw_vers -productVersion | cut -c4` -gt 5; then echo 6; else echo 0; fi),6)
+diff --git a/main/Makefile b/main/Makefile
+index 299998c049..6c20bedb2c 100644
+--- a/main/Makefile
++++ b/main/Makefile
+@@ -49,6 +49,7 @@ AST_LIBS+=$(URIPARSER_LIB)
+ AST_LIBS+=$(UUID_LIB)
+ AST_LIBS+=$(CRYPT_LIB)
+ AST_LIBS+=$(AST_CLANG_BLOCKS_LIBS)
++AST_LIBS+=$(AST_ICX_BLOCKS_LIBS)
+ AST_LIBS+=$(RT_LIB)
+ AST_LIBS+=$(SYSTEMD_LIB)
+ 
+@@ -146,6 +147,9 @@ GMIMELDFLAGS+=$(GMIME_LIB)
+ GMIMECFLAGS+=$(GMIME_INCLUDE)
+ endif
+ 
++_ASTCFLAGS+=$(MAIN_PIE_CFLAGS)
++_ASTLDFLAGS+=$(MAIN_PIE_LDFLAGS)
++
+ # Alter CFLAGS for specific sources
+ stdtime/localtime.o: _ASTCFLAGS+=$(AST_NO_STRICT_OVERFLOW) -Wno-format-nonliteral
+ 
