@@ -1,0 +1,75 @@
+#!/bin/bash
+#
+# Control script for mosh.
+#
+set -ex
+
+function help(){
+    cat <<EOF
+Driver script supporting the following commands:
+
+compile .... build the subject
+binaries ... print the names of the subject binaries
+evaluate ... evaluate functionality exiting 0 on success
+
+EOF
+    exit 0;
+}
+
+this_dir=$(realpath $(dirname $0))
+subject_dir=$this_dir/mosh
+binary_name=mosh-server
+prefix=$subject_dir/inst
+binary_path=$prefix/bin/$binary_name
+
+function compile(){
+    target=$1
+
+    declare -A cpp_compiler=(["gcc"]="g++" ["clang"]="clang++" ["icx"]="icpx")
+    CC=${CC:?Please specify the compiler with CC}
+    CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
+
+    confgure_options="--prefix=$prefix"
+    if [[ $LDFLAGS =~ "-no-pie" ]]; then
+        confgure_options="$confgure_options --enable-hardening=no"
+        # leave "no-pie" flags as is, "confgure" does not add them
+    else
+        confgure_options="$confgure_options --enable-hardening=yes"
+        # these flags will be added by "configure", remove them
+        LDFLAGS=${LDFLAGS//"-pie"}
+        CFLAGS=${CFLAGS//"-fpie"}
+    fi
+
+    if [[ $CC =~ "icx" ]]; then
+        # current icx image finds "/opt/intel/oneapi/intelpython/latest/bin/protoc"
+        # first and it does not work
+        PROTOC=/usr/bin/protoc
+    fi
+
+    cd $subject_dir    
+    git clean -dfx
+    ./autogen.sh
+    CXX=${cpp_compiler[$CC]} CXXFLAGS=$CFLAGS PROTOC=$PROTOC\
+        ./configure $confgure_options
+    make AM_DEFAULT_VERBOSITY=1
+    make install
+    cd -
+
+    cp $binary_path $target
+}
+
+function binaries(){
+    echo $binary_path
+}
+
+function evaluate(){
+    target=$1
+    $target --version | grep mosh
+}
+
+case $1 in
+    compile) compile $2;;
+    binaries) binaries;;
+    evaluate) evaluate $2;;
+    *) help;;
+esac

@@ -155,6 +155,9 @@ RUN apt install -y intltool libgtk2.0-dev libsasl2-dev
 #Packages for "asterisk"
 RUN apt install -y libblocksruntime-dev libedit-dev
 
+#Packages for "mosh"
+RUN apt install -y libprotobuf-dev protobuf-compiler
+
 # docker client
 # COPY --from=docker:dind /usr/local/bin/docker /usr/local/bin/
 

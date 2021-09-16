@@ -94,3 +94,6 @@ RUN apt update -y\
 
 #Packages for "asterisk"
 RUN apt install -y libblocksruntime-dev libedit-dev
+
+#Packages for "mosh"
+RUN apt install -y libprotobuf-dev protobuf-compiler
