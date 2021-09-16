@@ -90,3 +90,7 @@
 	path = subjects/vlc
 	url = https://github.com/videolan/vlc.git
 	ignore = dirty
+[submodule "subjects/mosh"]
+	path = subjects/mosh
+	url = https://github.com/mobile-shell/mosh
+	ignore = dirty
