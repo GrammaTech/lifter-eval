@@ -1,0 +1,401 @@
+# translation of lt_LT_updated.po to Lithuanian
+#
+# Darius Žitkevičius <skystis@splius.lt>, 2006.
+# Tomas Jakstas <bizabrazija@gmail.com>, 2008.
+# Darius Žitkevičius <skystis@gmail.lt>, 2008.
+# Algimantas Margevičius <algimantas@margevicius.lt>, 2012-2014.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lt_LT_updated\n"
+"Report-Msgid-Bugs-To: https://trac.filezilla-project.org/\n"
+"POT-Creation-Date: 2021-08-31 16:48+0200\n"
+"PO-Revision-Date: 2016-09-14 13:55+0300\n"
+"Last-Translator: Algimantas Margevičius <algimantas@margevicius.lt>\n"
+"Language-Team: Lietuvių <>\n"
+"Language: lt_LT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n"
+"%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: Poedit 1.8.9\n"
+
+#: ../lib/tls_layer_impl.cpp:1629
+msgid "A certificate in the chain was signed using an insecure algorithm"
+msgstr "Sertifikatas gijoje buvo pasirašytas nesaugiu algoritmu"
+
+#: ../lib/tls_layer_impl.cpp:1633
+msgid "An issuer in the certificate chain is not a certificate authority"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:94
+msgid "Argument buffer overflow"
+msgstr "Argumento buferio perpildymas"
+
+#: ../lib/socket_errors.cpp:58
+msgid "Bad file descriptor"
+msgstr "Blogas failo deskriptorius"
+
+#: ../lib/tls_layer_impl.cpp:1619
+msgid "Beware! Certificate has been revoked"
+msgstr "Saugokitės! Liudijimas buvo panaikintas"
+
+#: ../lib/socket_errors.cpp:114
+msgid "Cannot assign requested address"
+msgstr "Neįmanoma priskirti prašomo adreso"
+
+#: ../lib/tls_layer_impl.cpp:305
+msgid "Certificate file too big."
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1695
+msgid "Certificate of connection does not match expected certificate."
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1625
+msgid "Certificate signature verification failed"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1167
+msgid "Client did not properly shut down TLS connection"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:72
+msgid "Connection aborted"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:65
+msgid "Connection attempt timed out"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:59
+msgid "Connection refused by server"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:68
+msgid "Connection reset by network"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:73
+msgid "Connection reset by peer"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1777
+msgid "Could not add certificate to temporary trust list"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1769
+msgid "Could not copy certificate"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1313
+msgid "Could not extract validity period of certificate"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1380
+msgid ""
+"Could not get distinguished name of certificate issuer, "
+"gnutls_x509_get_issuer_dn failed"
+msgstr ""
+"Nepavyko gauti liudijimo išdavėjo vardo, gnutls_x509_get_issuer_dn nepavyko"
+
+#: ../lib/tls_layer_impl.cpp:1361
+msgid ""
+"Could not get distinguished name of certificate subject, gnutls_x509_get_dn "
+"failed"
+msgstr ""
+"Nepavyko gauti liudijimo objekto unikalaus vardo, gnutls_x509_get_dn nepavyko"
+
+#: ../lib/tls_layer_impl.cpp:298
+msgid "Could not open certificate file."
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:328
+msgid "Could not open key file."
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:314
+msgid "Could not read certificate file."
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:340
+msgid "Could not read key file."
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1600
+msgid "Could not sort peer certificates"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1740 ../lib/tls_layer_impl.cpp:1791
+msgid "Failed to verify peer certificate"
+msgstr "Nepavyko patikrinti siuntėjo liudijimo"
+
+#: ../lib/socket_errors.cpp:64
+msgid "File descriptor not a socket"
+msgstr "Failo deskriptorius ne socket'as"
+
+#: ../lib/tls_layer_impl.cpp:567
+#, c-format
+msgid "GnuTLS error %d"
+msgstr "GnuTLS klaida %d"
+
+#: ../lib/tls_layer_impl.cpp:570
+#, c-format
+msgid "GnuTLS error %d in %s"
+msgstr "GnuTLS klaida %d viduje %s"
+
+#: ../lib/tls_layer_impl.cpp:562
+#, c-format
+msgid "GnuTLS error %d in %s: %s"
+msgstr "GnuTLS klaida %d viduje %s: %s"
+
+#: ../lib/tls_layer_impl.cpp:559
+#, c-format
+msgid "GnuTLS error %d: %s"
+msgstr "GnuTLS klaida %d: %s"
+
+#: ../lib/socket_errors.cpp:75
+msgid "Host is down"
+msgstr "Serveris atsijungęs"
+
+#: ../lib/socket_errors.cpp:61
+msgid "Interrupted by signal"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:49
+msgid "Invalid argument passed"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:105
+msgid "Invalid characters in hostname"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:82
+msgid "Invalid value for ai_flags"
+msgstr "Neteisinga ai_flags reikšmė"
+
+#: ../lib/socket_errors.cpp:84
+msgid "Invalid value for hints"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:333
+msgid "Key file too big."
+msgstr ""
+
+#: ../lib/socket_errors.cpp:46
+msgid "Local address in use"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:74
+msgid "Local endpoint has been closed"
+msgstr "Vietinis pabaigos taškas buvo uždarytas"
+
+#: ../lib/tls_layer_impl.cpp:1679 ../lib/tls_layer_impl.cpp:1841
+msgid "Man-in-the-Middle attack detected, aborting connection."
+msgstr ""
+
+#: ../lib/socket_errors.cpp:88
+msgid "Memory allocation failure"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:71
+msgid "Message too large"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:92
+msgid "Neither nodename nor servname provided, or not known"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:79
+msgid ""
+"Network host does not have any network addresses in the requested address "
+"family"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:63
+msgid "Network unreachable"
+msgstr "Tinklas nepasiekiamas"
+
+#: ../lib/socket_errors.cpp:90
+msgid "No address associated with nodename"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:66
+msgid "No route to host"
+msgstr "Jokio kelio iki serverio"
+
+#: ../lib/socket_errors.cpp:86
+msgid "Nonrecoverable failure in name resolution"
+msgstr "Neatstatoma klaida vardo atpažinime"
+
+#: ../lib/socket_errors.cpp:110
+msgid "Not initialized, need to call WSAStartup"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:57
+msgid "Operation already in progress"
+msgstr "Operacija jau yra progrese"
+
+#: ../lib/socket_errors.cpp:48
+msgid "Operation in progress"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:69
+msgid "Operation not supported"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:102
+msgid "Other system error"
+msgstr "Kita sistemos klaida"
+
+#: ../lib/socket_errors.cpp:52 ../lib/socket_errors.cpp:53
+msgid "Out of memory"
+msgstr "Nepakanka atminties"
+
+#: ../lib/socket_errors.cpp:45 ../lib/socket_errors.cpp:54
+msgid "Permission denied"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:50
+msgid "Process file table overflow"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:55
+msgid "Protocol not supported"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:112
+msgid "Protocol not supported on given socket type"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:582
+#, c-format
+msgid "Received TLS alert from the client: %s (%d)"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:582
+#, c-format
+msgid "Received TLS alert from the server: %s (%d)"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1648
+msgid "Received certificate chain could not be verified."
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1651
+#, c-format
+msgid ""
+"Received certificate chain could not be verified. Verification status is %d."
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:587
+#, c-format
+msgid "Received unknown TLS alert %d from the client"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:587
+#, c-format
+msgid "Received unknown TLS alert %d from the server"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1286
+msgid "Remote certificate not trusted."
+msgstr "Nutolusiu sertifikatu nėra pasitikima."
+
+#: ../lib/socket_errors.cpp:97
+msgid "Resolved protocol is unknown"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:56
+msgid "Resource temporarily unavailable"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1167
+msgid "Server did not properly shut down TLS connection"
+msgstr "Serveris tinkamai neužbaigė TLS susijungimo"
+
+#: ../lib/tls_layer_impl.cpp:1603
+msgid ""
+"Server sent unsorted certificate chain in violation of the TLS specifications"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:60
+msgid "Socket address outside address space"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:62
+msgid "Socket already connected"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:70
+msgid "Socket has been shut down"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:67
+msgid "Socket not connected"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:113
+msgid "Socket type not supported for address family"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:51
+msgid "System limit of open files exceeded"
+msgstr "Pasiektas atidarytų failų sistemos limitas"
+
+#: ../lib/socket_errors.cpp:111
+msgid "System's network subsystem has failed"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:81
+msgid "Temporary failure in name resolution"
+msgstr "Laikinas sutrikimas vardo atpažinime"
+
+#: ../lib/socket_errors.cpp:87
+msgid "The ai_family member is not supported"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:100
+msgid "The ai_socktype member is not supported"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1642
+msgid ""
+"The certificate requires the server to include an OCSP status in its "
+"response, but the OCSP status is missing."
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1637
+msgid "The server's hostname does not match the certificate's hostname"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:99
+msgid "The servname parameter is not supported for ai_socktype"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:47
+msgid "The specified address family is not supported"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:115
+msgid "The specified network name is no longer available"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1667
+msgid "Unsupported certificate type"
+msgstr "Nepalaikomas tapatybės liudijimo tipas"
+
+#: ../lib/tls_layer_impl.cpp:1812
+msgid "Verifying certificate..."
+msgstr "Tikrinamas sertifikatas..."
+
+#: ../lib/tls_layer_impl.cpp:1573
+msgid "gnutls_certificate_get_peers returned no certificates"
+msgstr "gnutls_certificate_get_peers negrąžino liudijimų"
+
+#: ../lib/tls_layer_impl.cpp:1896 ../lib/tls_layer_impl.cpp:1934
+#: ../lib/tls_layer_impl.cpp:1950 ../lib/tls_layer_impl.cpp:1966
+msgid "unknown"
+msgstr "nežinomas"

@@ -1,0 +1,399 @@
+# Slovak translations of FileZilla 3
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the FileZilla 3 package.
+# Juraj Halcak <juraj@halcak.sk>, 2006.
+# Ivan Masár <helix84@centrum.sk>, 2006, 2007, 2008, 2009, 2010, 2011.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: FileZilla 3\n"
+"Report-Msgid-Bugs-To: https://trac.filezilla-project.org/\n"
+"POT-Creation-Date: 2021-08-31 16:48+0200\n"
+"PO-Revision-Date: 2011-12-22 13:08+0100\n"
+"Last-Translator: Ivan Masár <helix84@centrum.sk>\n"
+"Language-Team: Slovak <sk-i18n@lists.linux.sk>\n"
+"Language: sk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+#: ../lib/tls_layer_impl.cpp:1629
+msgid "A certificate in the chain was signed using an insecure algorithm"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1633
+msgid "An issuer in the certificate chain is not a certificate authority"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:94
+msgid "Argument buffer overflow"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:58
+msgid "Bad file descriptor"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1619
+msgid "Beware! Certificate has been revoked"
+msgstr "Pozor! Platnosť certifikátu bola odvolaná"
+
+#: ../lib/socket_errors.cpp:114
+msgid "Cannot assign requested address"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:305
+msgid "Certificate file too big."
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1695
+msgid "Certificate of connection does not match expected certificate."
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1625
+msgid "Certificate signature verification failed"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1167
+msgid "Client did not properly shut down TLS connection"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:72
+msgid "Connection aborted"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:65
+msgid "Connection attempt timed out"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:59
+msgid "Connection refused by server"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:68
+msgid "Connection reset by network"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:73
+msgid "Connection reset by peer"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1777
+msgid "Could not add certificate to temporary trust list"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1769
+msgid "Could not copy certificate"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1313
+msgid "Could not extract validity period of certificate"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1380
+msgid ""
+"Could not get distinguished name of certificate issuer, "
+"gnutls_x509_get_issuer_dn failed"
+msgstr ""
+"Nepodarilo sa získať DN (distinguished name) vydavateľa certifikátu, zlyhala "
+"funkcia gnutls_x509_get_issuer_dn"
+
+#: ../lib/tls_layer_impl.cpp:1361
+msgid ""
+"Could not get distinguished name of certificate subject, gnutls_x509_get_dn "
+"failed"
+msgstr ""
+"Nepodarilo sa získať DN (distinguished name) predmetu certifikátu, zlyhala "
+"funkcia gnutls_x509_get_dn"
+
+#: ../lib/tls_layer_impl.cpp:298
+msgid "Could not open certificate file."
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:328
+msgid "Could not open key file."
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:314
+msgid "Could not read certificate file."
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:340
+msgid "Could not read key file."
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1600
+msgid "Could not sort peer certificates"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1740 ../lib/tls_layer_impl.cpp:1791
+msgid "Failed to verify peer certificate"
+msgstr "Nepodarilo sa overiť certifikát rovesníka"
+
+#: ../lib/socket_errors.cpp:64
+msgid "File descriptor not a socket"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:567
+#, c-format
+msgid "GnuTLS error %d"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:570
+#, c-format
+msgid "GnuTLS error %d in %s"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:562
+#, c-format
+msgid "GnuTLS error %d in %s: %s"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:559
+#, c-format
+msgid "GnuTLS error %d: %s"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:75
+msgid "Host is down"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:61
+msgid "Interrupted by signal"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:49
+msgid "Invalid argument passed"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:105
+msgid "Invalid characters in hostname"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:82
+msgid "Invalid value for ai_flags"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:84
+msgid "Invalid value for hints"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:333
+msgid "Key file too big."
+msgstr ""
+
+#: ../lib/socket_errors.cpp:46
+msgid "Local address in use"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:74
+msgid "Local endpoint has been closed"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1679 ../lib/tls_layer_impl.cpp:1841
+msgid "Man-in-the-Middle attack detected, aborting connection."
+msgstr ""
+
+#: ../lib/socket_errors.cpp:88
+msgid "Memory allocation failure"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:71
+msgid "Message too large"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:92
+msgid "Neither nodename nor servname provided, or not known"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:79
+msgid ""
+"Network host does not have any network addresses in the requested address "
+"family"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:63
+msgid "Network unreachable"
+msgstr "Sieť nedostupná"
+
+#: ../lib/socket_errors.cpp:90
+msgid "No address associated with nodename"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:66
+msgid "No route to host"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:86
+msgid "Nonrecoverable failure in name resolution"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:110
+msgid "Not initialized, need to call WSAStartup"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:57
+msgid "Operation already in progress"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:48
+msgid "Operation in progress"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:69
+msgid "Operation not supported"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:102
+msgid "Other system error"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:52 ../lib/socket_errors.cpp:53
+msgid "Out of memory"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:45 ../lib/socket_errors.cpp:54
+msgid "Permission denied"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:50
+msgid "Process file table overflow"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:55
+msgid "Protocol not supported"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:112
+msgid "Protocol not supported on given socket type"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:582
+#, c-format
+msgid "Received TLS alert from the client: %s (%d)"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:582
+#, c-format
+msgid "Received TLS alert from the server: %s (%d)"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1648
+msgid "Received certificate chain could not be verified."
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1651
+#, c-format
+msgid ""
+"Received certificate chain could not be verified. Verification status is %d."
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:587
+#, c-format
+msgid "Received unknown TLS alert %d from the client"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:587
+#, c-format
+msgid "Received unknown TLS alert %d from the server"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1286
+msgid "Remote certificate not trusted."
+msgstr "Vzdialený certifikát nie je dôveryhodný."
+
+#: ../lib/socket_errors.cpp:97
+msgid "Resolved protocol is unknown"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:56
+msgid "Resource temporarily unavailable"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1167
+msgid "Server did not properly shut down TLS connection"
+msgstr "Server neuzatvoril správnym spôsobom TLS spojenie."
+
+#: ../lib/tls_layer_impl.cpp:1603
+msgid ""
+"Server sent unsorted certificate chain in violation of the TLS specifications"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:60
+msgid "Socket address outside address space"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:62
+msgid "Socket already connected"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:70
+msgid "Socket has been shut down"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:67
+msgid "Socket not connected"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:113
+msgid "Socket type not supported for address family"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:51
+msgid "System limit of open files exceeded"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:111
+msgid "System's network subsystem has failed"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:81
+msgid "Temporary failure in name resolution"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:87
+msgid "The ai_family member is not supported"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:100
+msgid "The ai_socktype member is not supported"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1642
+msgid ""
+"The certificate requires the server to include an OCSP status in its "
+"response, but the OCSP status is missing."
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1637
+msgid "The server's hostname does not match the certificate's hostname"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:99
+msgid "The servname parameter is not supported for ai_socktype"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:47
+msgid "The specified address family is not supported"
+msgstr ""
+
+#: ../lib/socket_errors.cpp:115
+msgid "The specified network name is no longer available"
+msgstr ""
+
+#: ../lib/tls_layer_impl.cpp:1667
+msgid "Unsupported certificate type"
+msgstr "Nepodporovaný typ certifikátu"
+
+#: ../lib/tls_layer_impl.cpp:1812
+msgid "Verifying certificate..."
+msgstr "Overuje sa certifikát..."
+
+#: ../lib/tls_layer_impl.cpp:1573
+msgid "gnutls_certificate_get_peers returned no certificates"
+msgstr "gnutls_certificate_get_peers nevrátil žiadne certifikáty"
+
+#: ../lib/tls_layer_impl.cpp:1896 ../lib/tls_layer_impl.cpp:1934
+#: ../lib/tls_layer_impl.cpp:1950 ../lib/tls_layer_impl.cpp:1966
+msgid "unknown"
+msgstr "neznáma"
