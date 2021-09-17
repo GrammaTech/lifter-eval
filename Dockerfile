@@ -20,10 +20,14 @@ SHELL ["/bin/bash", "-c"]
 RUN export DEBIAN_FRONTEND=noninteractive
 RUN ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime
 RUN apt-get -y update && \
-    apt-get -y install autoconf build-essential clang cmake curl wget \
+    apt-get -y install autoconf build-essential clang-12 cmake curl wget \
         git libtool libboost-dev software-properties-common \
         tclsh time libpcre++-dev libz-dev libfcgi-dev libssl-dev \
         bsdmainutils bc colordiff afl++
+
+# clang-12 -> clang
+RUN update-alternatives --install /usr/bin/clang   clang   /usr/bin/clang-12 100 && \
+    update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-12 100
 
 # Bring in bloaty
 COPY --from=bloaty /usr/local/bin/bloaty /usr/local/bin/bloaty
@@ -157,6 +161,11 @@ RUN apt install -y libblocksruntime-dev libedit-dev
 
 #Packages for "mosh"
 RUN apt install -y libprotobuf-dev protobuf-compiler
+
+#Packages for "filezilla"
+RUN apt-get -y update && apt install -y libwxgtk3.0-gtk3-dev xdg-utils xvfb
+RUN wget -O - https://www.gnupg.org/ftp/gcrypt/gnutls/v3.6/gnutls-3.6.16.tar.xz | tar -xJ
+RUN cd gnutls-3.6.16 && ./configure --with-included-unistring && make && make install && cd .. && rm -r gnutls-3.6.16
 
 # docker client
 # COPY --from=docker:dind /usr/local/bin/docker /usr/local/bin/
