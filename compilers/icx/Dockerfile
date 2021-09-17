@@ -97,3 +97,8 @@ RUN apt install -y libblocksruntime-dev libedit-dev
 
 #Packages for "mosh"
 RUN apt install -y libprotobuf-dev protobuf-compiler
+
+#Packages for "filezilla"
+RUN apt-get -y update && DEBIAN_FRONTEND=noninteractive apt install -y libwxgtk3.0-gtk3-dev xdg-utils xvfb
+RUN wget -O - https://www.gnupg.org/ftp/gcrypt/gnutls/v3.6/gnutls-3.6.16.tar.xz | tar -xJ
+RUN cd gnutls-3.6.16 && ./configure --with-included-unistring && make && make install && cd .. && rm -r gnutls-3.6.16
