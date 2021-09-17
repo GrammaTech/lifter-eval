@@ -1,0 +1,3423 @@
+2021-03-27  Matthias Andree <matthias.andree@gmx.de>
+
+	* Move mailing list and release 1.11.12.
+
+	  M	NEWS
+	  M	README
+	  M	configure.ac
+	  M	doc_german/README_de
+	  M	website/download.shtml
+	  M	website/maillist.shtml
+
+2020-01-10  Matthias Andree <matthias.andree@gmx.de>
+
+	* Mention web service updates.
+
+	  M	NEWS
+
+	* Update website, and support nginx.
+
+	  www.leafnode.org is now being hosted on nginx, which does not support
+	  LAST_MODIFIED in SSI variable expansions, so forgo that.
+
+	  Update URLs to https:// where needed to reduce number of redirects.
+
+	  Comment out links to defunct GMANE.org archives.
+
+	  M	website/download.shtml
+	  M	website/maillist.shtml
+	  M	website/navi.shtml
+	  M	website/upload.sh
+
+	* Add static directory index and generator script, based on tree(1).
+
+	  A	website/wuerzburg-ftp/.makeindex.sh
+	  A	website/wuerzburg-ftp/index.html
+
+2019-11-08  Matthias Andree <matthias.andree@gmx.de>
+
+	* Fix spelink of M. Gerstner's name.
+
+	  M	NEWS
+
+	* Bump version to 1.11.12.
+
+	  M	configure.ac
+
+	* Prevent stack overruns if /message.id contains filenames >= 1000.
+
+	  Reported by Matthias Gerster through Gitlab merge request !1,
+	  which proposed another fix.
+
+	  M	NEWS
+	  M	miscutil.c
+
+	* Make C89 compatible.
+
+	  M	masock_sa2name.c
+
+2018-09-02  Matthias Andree <matthias.andree@gmx.de>
+
+	* Mention Gary R. Schmidt's EEXIST support for rmdir().
+
+	  M	NEWS
+
+2018-09-01  Michael Bäuerle <michael.baeuerle@stz-e.de>
+
+	* Unbreak compilation --without-ipv6.
+
+	  M	NEWS
+	  M	checkpeerlocal.c
+
+2016-12-13  Gary R. Schmidt <grschmidt@acm.org>
+
+	* Accept EEXIST response the same as ENOTEMPTY for rmdir().
+
+	  The EEXIST is POSIX-conformant, as pointed out by Gary R. Schmidt, who
+	  also submitted the patch - thanks.
+
+	  M	xoverutil.c
+
+2016-10-11  Matthias Andree <matthias.andree@gmx.de>
+
+	* Temporary location for website - home.pages.de pointing into Nirvana again.
+
+	  M	website/download.shtml
+
+	* Update one more link to 1.11.11.
+
+	  M	website/download.shtml
+
+2016-09-12  Matthias Andree <matthias.andree@gmx.de>
+
+	* Update links.
+
+	  M	website/maillist.shtml
+
+2016-06-25  Matthias Andree <matthias.andree@gmx.de>
+
+	* #define _DEFAULT_SOURCE for newer glibc features.h
+
+	  Fixes compiler warnings about deprecation of other _*_SOURCE macros.
+
+	  M	leafnode.h
+
+2015-08-25  Matthias Andree <matthias.andree@gmx.de>
+
+	* Update.
+
+	  M	website/NEWS.txt
+
+	* Update.
+
+	  M	website/navi.shtml
+	  M	website/status.shtml
+
+	* Reset to Aug 24 UTC.
+
+	  M	NEWS
+
+	* Update ChangeLog
+
+	  M	ChangeLog
+
+2015-08-25  Matthias Andree <matthias.andree@gmx.de>
+
+	* Prepare for release.
+
+	  M	NEWS
+
+	* Drop upload to defunct BerliOS site.
+
+	  M	website/upload.sh
+
+	* Update URLs.
+
+	  M	README
+	  M	doc_german/README_de
+
+	* Bump version.
+
+	  M	configure.ac
+
+	* Update copyright years.
+
+	  M	checkpeerlocal.c
+
+2015-08-24  Matthias Andree <matthias.andree@gmx.de>
+
+	* Fix for IPv4-mapped IPv6 addresses (::ffff:10.9.8.7).
+
+	  M	NEWS
+	  M	checkpeerlocal.c
+
+	* Extend matchv6addr doxygen docs.
+
+	  M	checkpeerlocal.c
+
+2014-07-30  Matthias Andree <matthias.andree@gmx.de>
+
+	* Ignore test-driver.
+
+	  M	.gitignore
+
+2014-02-25  Matthias Andree <matthias.andree@gmx.de>
+
+	* Update copyright.
+
+	  M	checkpeerlocal.c
+
+2013-09-16  Matthias Andree <matthias.andree@gmx.de>
+
+	* Record old fetch script.
+
+	  A	website/fetch-ftp_wpxx02.toxi.uni-wuerzburg.de_pub
+
+	* Make sure upload.sh uses proper source directory if != cwd.
+
+	  M	website/upload.sh
+
+	* Add website, without Würzburg archive.
+
+	  C097	NEWS	website/NEWS.txt
+	  A	website/doc_de/.htaccess
+	  A	website/doc_de/applyfilter.8.html
+	  A	website/doc_de/applyfilter.8.pdf
+	  A	website/doc_de/checkgroups.8.html
+	  A	website/doc_de/checkgroups.8.pdf
+	  A	website/doc_de/fetchnews.8.html
+	  A	website/doc_de/fetchnews.8.pdf
+	  A	website/doc_de/leafnode-version.1.html
+	  A	website/doc_de/leafnode-version.1.pdf
+	  A	website/doc_de/leafnode.8.html
+	  A	website/doc_de/leafnode.8.pdf
+	  A	website/doc_de/newsq.1.html
+	  A	website/doc_de/newsq.1.pdf
+	  A	website/doc_de/texpire.8.html
+	  A	website/doc_de/texpire.8.pdf
+	  A	website/doc_en/.htaccess
+	  A	website/doc_en/README-FQDN.pdf
+	  A	website/doc_en/applyfilter.8.html
+	  A	website/doc_en/applyfilter.8.pdf
+	  A	website/doc_en/checkgroups.8.html
+	  A	website/doc_en/checkgroups.8.pdf
+	  A	website/doc_en/fetchnews.8.html
+	  A	website/doc_en/fetchnews.8.pdf
+	  A	website/doc_en/leafnode-version.1.html
+	  A	website/doc_en/leafnode-version.1.pdf
+	  A	website/doc_en/leafnode.8.html
+	  A	website/doc_en/leafnode.8.pdf
+	  A	website/doc_en/newsq.1.html
+	  A	website/doc_en/newsq.1.pdf
+	  A	website/doc_en/texpire.8.html
+	  A	website/doc_en/texpire.8.pdf
+	  A	website/download.shtml
+	  A	website/head.html
+	  A	website/index.shtml
+	  A	website/leafnode-SA-2002-01
+	  C100	leafnode-SA-2002-01.txt	website/leafnode-SA-2002-01.txt
+	  A	website/leafnode-SA-2003-01
+	  C100	leafnode-SA-2003-01.txt	website/leafnode-SA-2003-01.txt
+	  A	website/leafnode-SA-2004-01
+	  C098	leafnode-SA-2004-01.txt	website/leafnode-SA-2004-01.txt
+	  C097	leafnode-SA-2005-01.txt	website/leafnode-SA-2005-01.txt
+	  C096	leafnode-SA-2005-02.txt	website/leafnode-SA-2005-02.txt
+	  A	website/links.shtml
+	  A	website/ln.css
+	  A	website/logo16x16.png
+	  A	website/logo_tiny.png
+	  A	website/maillist.shtml
+	  A	website/navi.shtml
+	  A	website/overview.shtml
+	  A	website/press.shtml
+	  A	website/security.shtml
+	  A	website/status.shtml
+	  A	website/template.shtml
+	  A	website/upload.sh
+
+2013-07-10  Matthias Andree <matthias.andree@gmx.de>
+
+	* C99 comment -> C89
+
+	  M	configutil.c
+
+	* Fix configfile comment handling for unquoted data.
+
+	  The configfile parser now strips whitespace between a configuration
+	  parameter's value and a trailing comment. Found by Cecil Westerhof.
+
+	  M	NEWS
+	  M	configutil.c
+
+2013-06-15  Matthias Andree <matthias.andree@gmx.de>
+
+	* Render hyphen/minus/endash properly in roff sources.
+
+	  M	NEWS
+	  M	applyfilter.8.in
+	  M	checkgroups.8.in
+	  M	doc_german/applyfilter.8.in
+	  M	doc_german/checkgroups.8.in
+	  M	doc_german/fetchnews.8.in
+	  M	doc_german/leafnode-version.1.in
+	  M	doc_german/leafnode.8.in
+	  M	doc_german/newsq.1.in
+	  M	doc_german/texpire.8.in
+	  M	fetchnews.8.in
+	  M	leafnode-version.1.in
+	  M	leafnode.8.in
+	  M	newsq.1.in
+	  M	texpire.8.in
+
+2013-06-11  Matthias Andree <matthias.andree@gmx.de>
+
+	* Skip ibiblio upload.
+
+	  M	release.sh
+
+	* Update ChangeLog for 1.11.10.
+
+	  M	ChangeLog
+
+	* Update NEWS.
+
+	  M	NEWS
+
+	* Fix regression in snprintf detection.
+
+	  Assume working snprintf when cross-compiling.
+
+	  M	configure.ac
+
+	* More %hd/%hu -> %d/%u changes for compatibility with our own snprintf.c.
+
+	  First ones debugged and reported by Alexey Markov <redrat@mail.ru>,
+	  https://sourceforge.net/p/leafnode/bugs/19 and FreeBSD PR#179483.
+
+	  M	configutil.c
+	  M	nntputil.c
+
+2013-06-10  Matthias Andree <matthias.andree@gmx.de>
+
+	* Misc. script updates, disabling RPM.
+
+	  M	addfiles.sh
+	  M	release.sh
+
+	* Update ChangeLog for 1.11.9.
+
+	  M	ChangeLog
+
+	* Misc. updates to make invocations.
+
+	  M	release.sh
+
+	* Chase changes in Git and configure.ac.
+
+	  M	release.sh
+
+	* Remove LSM; metalab is no longer accepting uploads.
+
+	  M	Makefile.am
+	  M	configure.ac
+	  D	genlsm.sh.in
+
+	* Insert 1.11.9 release date.
+
+	  M	NEWS
+
+	* Remove some items.
+
+	  M	TODO
+
+	* Remove some compiler warnings that were enabled during development.
+
+	  M	NEWS
+	  M	configure.ac
+
+	* Reword autoconf-related changes.
+
+	  M	NEWS
+
+2013-06-06  Matthias Andree <matthias.andree@gmx.de>
+
+	* Fix AM_INIT_AUTOMAKE obsoletion warning.
+
+	  M	configure.ac
+
+	* Avoid -Wstrict-prototypes warning on some gcc versions for conftest.c.
+
+	  M	configure.ac
+
+	* configure.ac changes to avoid autoconf warnings
+
+	  M	NEWS
+	  M	configure.ac
+
+	* On getuid() trouble, report real/effective uid.
+
+	  M	NEWS
+	  M	miscutil.c
+
+	* Propagate --with-user setting to leafnode.xinetd.
+
+	  Inspired by Ken Robinson's problem report 2013-06-06.
+
+	  M	Makefile.am
+	  M	NEWS
+	  M	leafnode.xinetd.in
+	  M	makesubst
+	  M	subst.in
+
+2013-06-04  Matthias Andree <matthias.andree@gmx.de>
+
+	* Bump copyright years, and mention IN6_IS_ADDR_V4MAPPED macro.
+
+	  M	COPYING
+	  M	NEWS
+	  M	masock_sa2name.c
+
+	* Work around broken IN6_IS_ADDR_V4MAPPED macro.
+
+	  Ubuntu 12.04 LTS ships with a broken eglibc 2.15 where some IN6*()
+	  macros from netinet/in.h access in6_addr members s6_addr32 that are not
+	  exposed in standards conforming mode (the macros should be looking at
+	  s6_addr[] instead).  #define _GNU_SOURCE to work around that by exposing
+	  the internal s6_addr32 members.
+
+	  Filed as https://bugs.launchpad.net/ubuntu/+source/eglibc/+bug/1187301
+
+	  M	masock_sa2name.c
+
+2012-11-02  Matthias Andree <matthias.andree@gmx.de>
+
+	* update.
+
+	  M	NEWS
+
+	* Sed-related changes:
+
+	  - Let configure figure out sed command to use.
+	  - Run sed command under LC_ALL=C environment.
+
+	  In an attempt to fix a MacOS X 10.8 build failure,
+	  SourceForge ID#3575233, "sed: RE error: illegal byte sequence",
+	  reported by Martin Krischik (krischik@ SF)
+
+	  M	configure.ac
+	  M	makesubst
+	  M	subst.in
+
+2012-04-23  Matthias Andree <matthias.andree@gmx.de>
+
+	* Do not delete news spool on "make uninstall", ...
+
+	  which would lose all data, but instead only print instructions how the
+	  user could do that.
+	  Reported by Pasi Kallinen, fixes SourceForge bug #3520120.
+
+	  M	Makefile.am
+	  M	NEWS
+
+2012-04-17  Matthias Andree <matthias.andree@gmx.de>
+
+	* Remove unused variable after Robert's fix.
+
+	  M	miscutil.c
+
+	* List Robert's whoami() fix.
+
+	  M	NEWS
+
+2012-04-16  Robert Grimm <rob@robgri.de>
+
+	* Avoid segfault in whoami().
+
+	  Signed-off-by: Robert Grimm <rob@robgri.de>
+
+	  M	miscutil.c
+
+2011-09-25  Matthias Andree <matthias.andree@gmx.de>
+
+	* Update ChangeLog.
+
+	  M	ChangeLog
+
+	* update.
+
+	  M	TODO
+
+2011-09-25  Matthias Andree <matthias.andree@gmx.de>
+
+	* Bump version.
+
+	  M	configure.ac
+
+	* Move post-1.11.8 changes out of 1.11.8 section.
+
+	  M	NEWS
+
+	* Fix unused assignment warning.
+
+	  M	checkpeerlocal.c
+
+	* Add IPv6 support to whoami().
+
+	  Code by Boris Manojlovic <boris@steki.net>, taken from openSUSE,
+	  submitted by Andreas Stieger <andreas.stieger@gmx.de>
+
+	  M	NEWS
+	  M	miscutil.c
+
+	* Use AF_UNSPEC for getaddrinfo, ...
+
+	  ...not a guessed AF_INET6 or AF_INET.  Let getaddrinfo() figure out
+	  what kind of address it is looking at.
+
+	  M	checkpeerlocal.c
+
+	* Use fop now that newer versions are up to the task.
+
+	  M	Makefile.am
+
+2010-11-14  Matthias Andree <matthias.andree@gmx.de>
+
+	* Remove support for PCRE < 2.06.
+
+	  M	NEWS
+	  M	configure.ac
+	  M	filterutil.c
+	  M	groupselect.c
+	  M	pcre_extract.c
+
+2010-06-13  Matthias Andree <matthias.andree@gmx.de>
+
+	* Clarify license.
+
+	  M	COPYING
+
+2010-06-12  Matthias Andree <matthias.andree@gmx.de>
+
+	* Work around RPM issues, chase SourceForge FRS updates.
+
+	  M	addfiles.sh
+	  M	release.sh
+
+2010-06-12  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.11.8 ===
+
+	* Update ChangeLog for release.
+
+	  M	ChangeLog
+
+	* Release 1.11.8.
+
+	  M	NEWS
+	  M	configure.ac
+
+	* lzma -> xz.
+
+	  M	addfiles.sh
+
+2010-06-11  Matthias Andree <matthias.andree@gmx.de>
+
+	* Fix -pre1 regression: 64-bit maxage misparse/warning
+
+	  SourceForge Bug #3013975 reported by Werner Flamme. On computers where
+	  the long data type was more than 16 bits (exclusively) wider than the
+	  int data type, leafnode would erroneously complain about maxage and
+	  clamp it to 24854.
+
+	  This bug was only in 1.11.8-pre1, -pre2, and -rc1, but not in 1.11.7.
+
+	  M	configutil.c
+
+2010-06-05  Matthias Andree <matthias.andree@gmx.de>
+
+	--- snapshot 1.11.8-rc1 ---
+	* lzma -> xz
+
+	  M	release.sh
+
+	* Credit M. G. Berberich with IPv6 global addr issue.
+
+	  While the issue was known, his report triggered the implementation.
+
+	  M	NEWS
+
+	* Prepare 1.11.8-rc1.
+
+	  M	ChangeLog
+	  M	configure.ac
+
+2010-06-03  Matthias Andree <matthias.andree@gmx.de>
+
+	* Extra error checking and reporting for set[re]{g|u}id.
+
+	  M	miscutil.c
+
+	* Remove dead assignments found with clang 2.7 analyzer.
+
+	  M	activutil.c
+	  M	fetchnews.c
+
+2010-05-28  Matthias Andree <matthias.andree@gmx.de>
+
+	* Fix compiler warnings on Fedora 13.
+
+	  M	artutil.c
+	  M	checkpeerlocal.c
+	  M	configure.ac
+	  M	fetchnews.c
+	  M	fetchnews_check_date.c
+	  M	getaline.c
+	  M	grouplist.c
+	  M	leafnode-version.c
+	  M	leafnode.h
+	  M	log_unlink.c
+	  M	mysigact.c
+	  M	nntputil.c
+	  M	pcre_extract.c
+	  M	subst.in
+	  M	syslog.c
+	  M	system.h
+	  M	validatefqdn.c
+	  M	writes.c
+	  M	xsnprintf.c
+
+2010-05-24  Matthias Andree <matthias.andree@gmx.de>
+
+	* Fix some types to const char * for correctness.
+
+	  M	checkpeerlocal.c
+	  M	fetchnews.c
+	  M	texpire.c
+
+	* Also accept local address of point-to-point interfaces.
+
+	  M	checkpeerlocal.c
+
+	* Request -Wwrite-strings where supported by GCC.
+
+	  M	configure.ac
+
+2010-05-23  Matthias Andree <matthias.andree@gmx.de>
+
+	* Prepare 1.11.8-pre2.
+
+	  M	ChangeLog
+	  M	configure.ac
+
+2010-05-23  Matthias Andree <matthias.andree@gmx.de>
+
+	--- snapshot 1.11.8-pre2 ---
+
+	* Make logging incoming connections clearer.
+
+	  M	nntpd.c
+
+	* Revise test mode printout.
+
+	  M	checkpeerlocal.c
+
+	* Document matchv6addr() and pat() static functions.
+
+	  M	checkpeerlocal.c
+
+	* Fix typo in test mode.
+
+	  M	checkpeerlocal.c
+
+	* Skip point-to-point i'faces without peer address.
+
+	  M	checkpeerlocal.c
+
+2010-05-13  Matthias Andree <matthias.andree@gmx.de>
+
+	* Report HAVE_GETIFADDRS.
+
+	  M	leafnode-version.c
+
+	* Update documentation to track recent IPv6 change.
+
+	  M	config.example
+
+	* Snapshot ChangeLog.
+
+	  M	ChangeLog
+
+	--- snapshot 1.11.8-pre1 ---
+
+	* Use getifaddrs() where avail to support IPv6 global address matching.
+
+	  M	NEWS
+	  M	checkpeerlocal.c
+	  M	configure.ac
+
+2010-03-30  Matthias Andree <matthias.andree@gmx.de>
+
+	* Optimize.
+
+	  M	crunchunsigned.cc
+
+2010-02-03  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS entry for "Fix file descriptor leak in getbody_newno()".
+
+	  M	NEWS
+
+2010-02-03  Robert Grimm <rob@robgri.de>
+
+	* Fix file descriptor leak in getbody_newno()
+
+	  Signed-off-by: Robert Grimm <rob@robgri.de>
+
+	  M	fetchnews.c
+
+2010-01-22  Matthias Andree <matthias.andree@gmx.de>
+
+	* Fix warning: comparison is always false due to limited range of data type...
+
+	  ...where sizeof(time_t) < sizeof(long).
+
+	  M	NEWS
+	  M	configure.ac
+	  M	fetchnews_check_date.c
+
+	* Assume that handlers for signal() do not return a value.
+
+	  Remove AC_TYPE_SIGNAL and replace RETSIGTYPE by void.
+
+	  M	NEWS
+	  M	configure.ac
+	  M	fetchnews.c
+	  M	leafnode.h
+	  M	mgetaline.c
+	  M	mysigact.c
+	  M	mysigact.h
+	  M	texpire.c
+
+	* Use const for read-only argument.
+
+	  M	checkpeerlocal.c
+
+	* Fix warning: dereferencing type-punned pointer will break strict-aliasing rules
+
+	  M	NEWS
+	  M	checkpeerlocal.c
+
+	* fix warning: comparison is always false due to limited range of data type
+
+	  M	NEWS
+	  M	configutil.c
+
+	* Enable IPv6 support by default. Use --without-ipv6 to disable.
+
+	  M	NEWS
+	  M	configure.ac
+
+	* Always compile in maintainer mode, computers are fast enough today.
+
+	  M	NEWS
+	  M	configure.ac
+
+2010-01-15  Matthias Andree <matthias.andree@gmx.de>
+
+	* Add local .rsyncs file to ignore list.
+
+	  M	.gitignore
+
+2010-01-08  Matthias Andree <matthias.andree@gmx.de>
+
+	* Fix typo in recent config.example change.
+
+	  M	config.example
+
+2010-01-08  Robert Grimm <rob@robgri.de>
+
+	* Fix spelling.
+
+	  Signed-off-by: Robert Grimm <rob@robgri.de>
+
+	  M	leafnode.8.in
+
+2009-12-22  Matthias Andree <matthias.andree@gmx.de>
+
+	* config.example/expire=...: Point to texpire arguments and manual page.
+
+	  M	config.example
+
+	* Remove trailing whitespace from config.example.
+
+	  M	config.example
+
+	* Improve config.example comments for expire=...
+
+	  M	NEWS
+	  M	config.example
+
+2009-11-26  Matthias Andree <matthias.andree@gmx.de>
+
+	* Skip over arbitrary amount of contiguous CR before LF.
+
+	  Reported by John R. Myers.
+
+	  M	NEWS
+	  M	getaline.c
+
+2009-11-04  Matthias Andree <matthias.andree@gmx.de>
+
+	* Record conflict between fetchnews -x 12345 and maxfetch
+
+	  "Marcin Dziwnowski" m<.dziwnowski.gmail.com> reported that on
+	  2009-11-04 to the list and in private mail (his server doesn't support
+	  XOVER on 600000 articles, but I couldn't offer him to use -x in
+	  incremental steps).
+
+	  M	TODO
+
+2009-09-07  Matthias Andree <matthias.andree@gmx.de>
+
+	* Ignore crunchunsigned (built file).
+
+	  M	.gitignore
+
+	* Validate FAQ.xml if xmllint (libxml2) is installed.
+
+	  M	Makefile.am
+	  A	t.validate-xml
+
+	* FAQ: slrn: how to fix unsubscring low-traffic groups
+
+	  M	FAQ.xml
+	  M	NEWS
+
+2009-07-23  Matthias Andree <matthias.andree@gmx.de>
+
+	* Really sort Message-ID trees by domain first, found by Gary R. Schmidt.
+
+	  M	NEWS
+	  M	miscutil.c
+
+2009-05-15  Matthias Andree <matthias.andree@gmx.de>
+
+	* Update FAQ: how to copy the spool.
+
+	  Also, MacOS X two-level namespace info was removed,
+	  as it pertained to the pcre/ directory that no longer
+	  ships with leafnode.
+
+	  M	FAQ.xml
+	  M	NEWS
+
+	* Drop README.FIRST, it's obsolete.
+
+	  M	Makefile.am
+	  M	NEWS
+	  D	README.FIRST
+
+2009-05-14  Matthias Andree <matthias.andree@gmx.de>
+
+	* Pack more aggressively for web.
+
+	  M	export.sh
+
+2009-04-20  Matthias Andree <matthias.andree@gmx.de>
+
+	* Add hashes for .tar.lzma.
+
+	  M	addfiles.sh
+
+	* Use lftp instead of Ubuntu ftp(1); use ./export.sh.
+
+	  M	release.sh
+
+	* Update for new SourceForge.net FRS.
+
+	  M	addfiles.sh
+	  M	release.sh
+
+	* Update ChangeLog for release.
+
+	  M	ChangeLog
+
+2009-04-20  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.11.7 ===
+	* Release 1.11.7.
+
+	  M	NEWS
+	  M	configure.ac
+
+	* Document how fop could be used.
+
+	  M	Makefile.am
+
+2009-04-14  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.11.7.rc4 ---
+	* Drop PCRE-free work item from sibling branch.
+
+	  M	TODO
+
+	* Mark 'make update' PHONY.
+
+	  M	Makefile.am
+
+	* Respect NEWS_USER/NEWS_GROUP in "make update".
+
+	  M	Makefile.am
+	  M	update.sh
+
+	* "make update" depends on lsort.
+
+	  M	Makefile.am
+
+	* Assorted update.sh fixes, backport from leafnode-2.
+
+	  Create lockfile safer and with PID.
+	  Restore groupinfo backup if lsort fails.
+	  chmod groupinfo and other files to 0660 (not 0664).
+	  Use EXIT (0) trap to release lockfile.
+
+	  M	update.sh
+
+	* lsort: Fix error detection and reporting.
+
+	  If open fails, print file path and errno message.  Check for write
+	  errors, and if there are any, abort writing and exit with EXIT_FAILURE.
+
+	  M	lsort.c
+
+2009-04-08  Matthias Andree <matthias.andree@gmx.de>
+
+	* "mids" -> MIDSFILE, for consistency.
+
+	  M	texpire.c
+
+2009-04-06  Matthias Andree <matthias.andree@gmx.de>
+
+	* Need to backport update.sh/lsort.c fixes from ln2.
+
+	  M	TODO
+
+2009-03-31  Matthias Andree <matthias.andree@gmx.de>
+
+	* Record two work items.
+
+	  M	TODO
+
+	* FreeBSD build fixes for interface enumeration.
+
+	  M	checkpeerlocal.c
+	  M	configure.ac
+
+2009-03-27  Matthias Andree <matthias.andree@gmx.de>
+
+	* Use git log -C -C to find copies, use -- path sep.
+
+	  M	git-commityears.sh
+
+	* document use for LN_SUPPRESS_DATE.
+
+	  M	NEWS
+
+	* Need to update copyrights, plus helper tools.
+
+	  M	TODO
+	  A	crunchunsigned.cc
+	  A	git-commityears.sh
+
+	* Un-wrap phone number.
+
+	  M	COPYING
+
+	* Add -v to leafnode-version, with docs.
+
+	  This enables leafnode-2-style output of leafnode-version. Note that leafnode-2,
+	  as of March 2009, ignores all options to leafnode-version, so it's safe to
+	  always run leafnode-version -v in your software products.
+
+	  M	NEWS
+	  M	doc_german/leafnode-version.1.in
+	  M	leafnode-version.1.in
+	  M	leafnode-version.c
+
+2009-03-24  Matthias Andree <matthias.andree@gmx.de>
+
+	* Revise getifaddrs() wording.
+
+	  M	NEWS
+
+2009-03-23  Matthias Andree <matthias.andree@gmx.de>
+
+	* Update ChangeLog for 1.11.7.rc3.
+
+	  M	ChangeLog
+
+	--- 1.11.7.rc3 ---
+	* Bump version to 1.11.7.rc3.
+
+	  M	configure.ac
+
+	* Add support for getting IP alias netmasks on BSD.
+
+	  Add support for SIOCGIFALIAS where available (BSD) in order to obtain
+	  netmasks for 4.4BSD-style IP aliases.
+	  The alternative getifaddrs() isn't available everywhere else (only Linux, BSD,
+	  but not Solaris), so we cannot use that.
+
+	  M	NEWS
+	  M	checkpeerlocal.c
+	  M	configure.ac
+
+	* Drop autoconf tests for ANSI C standard headers.
+
+	  M	configure.ac
+	  M	leafnode.h
+
+	* Push GIT tree out on release.
+
+	  M	release.sh
+
+	* Fix bogus connection refusals in NNTPD on NetBSD 5.
+
+	  Change interface enumeration to track incompatible NetBSD 5 changes.  The
+	  latter led to bogus connection refusals in NNTPD.  SourceForge Bug #2700756,
+	  by Aleksey Cheusov, fix suggested by Roy Marples.
+
+	  M	NEWS
+	  M	checkpeerlocal.c
+
+2009-02-19  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.11.7.rc2 ---
+	* Bump version to 1.11.7.rc2.
+
+	  M	configure.ac
+
+	* Add signed .tar.lzma.
+
+	  M	release.sh
+
+	* CVS -> Git for uncommitted changes, drop cvsup
+
+	  M	release.sh
+
+	* CVS -> Git.
+
+	  M	README-MAINTAINER
+
+	* Update ChangeLog since 1.11.7.rc1.
+
+	  M	ChangeLog
+
+	* Add empty line after Git change banner (asterisk line.)
+
+	  M	makechangelog.sh
+
+	* Add makechangelog.sh, based on leafnode-2's script.
+
+	  A	makechangelog.sh
+
+	* Don't see article present if 0-sized in message.id/
+
+	  This fixes a problem observed by Peter Bauernfeind (posted to
+	  de.comm.software.newsserver in May 2008), particularly after upgrading from
+	  leafnode <= 1.11.5 to 1.11.6; fetchnews -x NNN would not backfill corrupted
+	  (including b0rked References headers, leafnode <= 1.11.5 validated them more
+	  strictly than does 1.11.6) articles without prior texpire run.
+
+	  The cause was that the XOVER code would truncate the inode to 0 bytes, unlink
+	  the article number file from the news/group directory, but not the
+	  message.id/NNN/<foo@bar> link. fetchnews then considered the article still
+	  present.
+
+	  Now, when encountering a 0-sized Message-ID file, fetchnews will unlink it and
+	  consider the article missing.
+
+	  M	NEWS
+	  M	TODO
+	  M	fetchnews.c
+
+	* Explain illegal XOVER vs. fetchnews -x issue (ref. header broken).
+
+	  M	TODO
+
+2009-01-30  Matthias Andree <ma@merlin.emma.line.org>
+
+	* Add TeX preamble used in pod -> tex conversions of documents.
+
+	  A	preamble.tex
+
+	* Drop config.guess/config.sub from distribution.
+
+	  config.guess/config.sub are needed for canonicalization only - we do not
+	  make use of that, and autoreconf does not install these scripts. Drop them.
+
+	  M	Makefile.am
+
+2008-12-11  Matthias Andree <matthias.andree@gmx.de>
+
+	* Add LN_SUPPRESS_DATE env' to suppress fetchnews's DATE consistency check.
+
+	  - fetchnews: If the LN_SUPPRESS_DATE environment variable is defined and set
+	    to any value or empty, fetchnews will not test the upstream server's time by
+	    means of the "DATE" NNTP command.
+
+	  M	NEWS
+	  M	TODO
+	  M	fetchnews.8.in
+	  M	fetchnews.c
+
+	* Fixed authors through git fast-export | sed | git fast-import pipe.
+
+	  M	TODO
+
+2008-12-04  Matthias Andree <matthias.andree@gmx.de>
+
+	* add TODO: fix authors.
+
+	  M	TODO
+
+	* Only emit warning that no server with posting permission was found if needed.
+
+	  Reported by Christian Weiske.
+
+	  M	NEWS
+	  M	fetchnews.c
+
+	* Also ignore *~ files.
+
+	  M	.gitignore
+
+	* Rename .cvsignore to .gitignore.
+
+	  R100	.cvsignore	.gitignore
+
+2008-11-10  Matthias Andree <matthias.andree@gmx.de>
+
+	* Fix typo in David W. Hodgin's name.
+
+	  M	NEWS
+
+2008-11-09  Matthias Andree <matthias.andree@gmx.de>
+
+	* Log connected to..., reply: also to console if verbosity level permits.
+
+	  M	NEWS
+	  M	nntputil.c
+
+	* Fix Mandriva Bug #45605, logs bogus IP in connected to... message if IPv6 is disabled; uninitialized data structure.
+
+	  M	NEWS
+	  M	nntputil.c
+
+2008-09-19  Matthias Andree <matthias.andree@gmx.de>
+
+	* Back out patch - introduces inconsistencies with doxover() etc.
+
+	  M	NEWS
+	  M	nntpd.c
+
+	* two more TODO items
+
+	  M	TODO
+
+	* Include a timestamp in Message-ID so that the pseudoarticle isn't considered
+
+	  read and thus hidden by newsreaders that cache Message-IDs (for instance,
+	  Emacs+Gnus)
+
+	  M	NEWS
+	  M	nntpd.c
+
+2008-08-07  Matthias Andree <matthias.andree@gmx.de>
+
+	* Fix noactive again - to be overridden by fetchnews -f, as documented in config.example, needs testing.
+
+	  M	NEWS
+	  M	fetchnews.c
+	  M	leafnode.h
+
+2008-06-26  Matthias Andree <matthias.andree@gmx.de>
+
+	* Drop mysetvbuf, AC_FUNC_SETVBUF_REVERSED and thereabouts.
+
+	  Obsolete, and in recent autoconf versions a no-op.
+
+	  M	Makefile.am
+	  M	NEWS
+	  M	configure.ac
+	  M	fetchnews.c
+	  M	leafnode.h
+	  D	mysetvbuf.c
+
+2008-06-06  Matthias Andree <matthias.andree@gmx.de>
+
+	* Document texpire vs. texpire -r when checking if relinking needed.
+
+	  M	texpire.c
+
+	* Describe lookup() function.
+
+	  M	miscutil.c
+
+	* Mark one more item.
+
+	  M	TODO
+
+2008-05-29  Matthias Andree <matthias.andree@gmx.de>
+
+	* Two trivial changes to wording of 1.11.7 changes.
+
+	  M	NEWS
+
+2008-04-09  Matthias Andree <matthias.andree@gmx.de>
+
+	* TODO: Add facility to disable DATE check.
+
+	  A	TODO
+
+2008-02-25  Matthias Andree <matthias.andree@gmx.de>
+
+	* Allow Cygwin bootstrapping, autoconf-2.61 would create Makefile\r and cause
+
+	  config.status to fail, unable to find Makefile\r.in.
+
+	  M	NEWS
+	  M	configure.ac
+
+2008-01-25  Matthias Andree <matthias.andree@gmx.de>
+
+	* ignore autobuild and build.
+
+	  M	.cvsignore
+
+	--- 1.11.7.rc1 ---
+	* ChangeLog: update
+	* NEWS, fetchnews.c: Fix potential segfault on libcs that do not
+	  catch NULL for %s formatting (several GNU libc versions do) when
+	  trying to retrieve delayed bodies from corrupt article headers.
+	  Pretend success, to purge article no. from subscription file.  Bug
+	  reported by Chris Carr.
+	* UNINSTALL-daemontools: Add copyright and license header, reformat
+	  comment.
+	* configure.ac: dash -> dot in version number, update copyright
+
+2008-01-12  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, nntpd.c: Fix Debian Bug#459980 (Michael Weitzel, Uni
+	  Siegen), by making the Path: component not-for-mail instead of the
+	  NEWS_USER (news).
+
+2008-01-10  Matthias Andree <matthias.andree@gmx.de>
+
+	* configure.ac: Bump version.
+	* COPYING, NEWS, README-FQDN.pod: Relicense README-FQDN under
+	  leafnode 1's license. Suggested by Mark Brown.
+
+2008-01-08  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog: update
+	* NEWS: document UNINSTALL-daemontools change, revise errno change
+	  reason
+	* UNINSTALL-daemontools: document.
+
+2007-11-15  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, texpire.c: Fix texpire logging if it unlinks files without
+	  hardlinks from message.id/NNN/
+
+2007-11-12  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, nntpd.c: If writing to client fails, log strerror(errno),
+	  too.  To debug issue reported by Michael Gerhards in
+	  de.comp.os.unix.bsd.
+
+2007-08-04  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, nntputil.c: do not log authentication success unless in
+	  verbose mode.
+
+2007-07-28  Matthias Andree <matthias.andree@gmx.de>
+
+	* subst.in: Add subst.in to ease bootstrapping.
+
+2007-03-22  Matthias Andree <matthias.andree@gmx.de>
+
+	* release.sh: Allow forcing a release.  Copy tarballs if .tar.bz2
+	  missing in destination directory.
+
+2007-03-17  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.11.6 ===
+	* NEWS, configure.ac: Release 1.11.6.
+
+2007-02-25  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.11.6.rc1 ---
+	* configure.ac: Bump version.
+	* NEWS, makesubst: Support autoconf 2.60, fixing
+	  datarootdir-related warnings.
+	* INSTALL: Minor revisions.
+	* NEWS, xoverutil.c: Do not delete articles if the References:
+	  lines are malformatted.  Reported by Adam Funk.
+
+2006-10-15  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, mastring.h: apply patch from Georg Schwarz to fix
+	  compilation with SGI IDO cc
+
+2006-06-09  Matthias Andree <matthias.andree@gmx.de>
+
+	* INSTALL, NEWS: Minor changes to INSTALL.
+
+2006-06-08  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, README-FQDN.pod: fix minor typos in README-FQDN
+
+2006-05-14  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS: Fix typo.
+
+2006-04-28  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, validatefqdn.c: Reject *.site fqdn.
+
+2006-04-09  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.11.5 ===
+	* filters.example: Consistency: indent documentation with ##.
+	* configure.ac: Bump version.
+	* NEWS, filters.example: Add a slew of filter examples (with docs)
+	  from Michael R. McCarrey.
+
+2006-03-26  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.11.5.rc3 ---
+	* configure.ac: Bump version.
+
+2006-03-23  Matthias Andree <matthias.andree@gmx.de>
+
+	* applyfilter.8.in: Warn about some programs passing full header
+	  and some passing header line-wise.
+	* filters.example: Add a new example with (?i) PCRE_CASELESS
+	  option.
+	* NEWS, applyfilter.8.in, applyfilter.c, filters.example:
+	  - Applyfilter unfolds headers before matching, to match fetchnews
+	    behavior.
+	  - Applyfilter no longer unconditionally removes messages without
+	    body if delaybody is off. The interesting.groups/group.name file
+	    might still have pointers so that fetchnews will download the bodies
+	    later.
+	  - The filtering documentation (applyfilter(8) man page and
+	    filters.example) was overhauled, at the suggestion of Michael R.
+	    McCarrey.
+
+2006-03-20  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS: credit Ivo Maintz for unterminated line bug report.
+	* ChangeLog: Update WRT 1.11.5.rc2.
+
+	--- 1.11.5.rc2 ---
+	* configure.ac: Bump version to 1.11.5.rc2.
+	* Makefile.am, NEWS, getaline.c: Allow unterminated lines in
+	  regular files.
+
+2006-03-18  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.8.in, NEWS: Mention -f is not to be used in cron jobs.
+
+2006-03-16  Matthias Andree <matthias.andree@gmx.de>
+
+	* README, leafnode-SA-2004-01.txt, leafnode-SA-2005-01.txt,
+	  leafnode-SA-2005-02.txt, nntpd.c, doc_german/README_de: Update
+	  URLs.
+	* leafnode.spec.in: Add inn/cnews to conflicts.
+
+2006-03-15  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS: Mention website update.
+
+2006-03-04  Matthias Andree <matthias.andree@gmx.de>
+
+	* INSTALL, NEWS: Instruct user to create a UNIX group 'news' if he
+	  doesn't have one. Reported by Julien Sansonnens.
+
+2006-03-03  Matthias Andree <matthias.andree@gmx.de>
+
+	* release.sh: barf if ChangeLog doesn't have an entry from release
+	  day (UTC days)
+	* ChangeLog: update
+
+	--- 1.11.5.rc1 ---
+	* TODO, configure.ac: Call this rc1.
+	* NEWS, TODO, fetchnews.c: Keep non-expiring groups (negative
+	  groupexpire date) in active file even if they have expired upstream.
+	  Sourceforge Bug #1230256, Thomas Zajic.
+	* configure.ac: Bump version.
+	* COPYING, ChangeLog.old, activutil.c, configutil.c, lockfile.c,
+	  mgetaline.c, nntpd.c, nntputil.c: web.de -> gmx.de for
+	  matthias.andree
+	* grouplist.c, texpire.c: Move -nnn deescaping in group name
+	  components from expiregroup() to get_grouplist().
+	* Makefile.am, NEWS: Build "grouplist" program in "make check".
+
+2006-01-22  Matthias Andree <matthias.andree@gmx.de>
+
+	* leafnode.spec.in: Clean up builddir.
+	* NEWS, leafnode.spec.in: Build -debuginfo package on newer RPM
+	  versions.
+
+2006-01-15  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, configutil.c, leafnode.8.in: Support nodesc = 0.
+	* NEWS, configutil.c, leafnode.8.in: Fix Debian Bug#329760 Ignores
+	  value of noactive (Reporter: Rahul Maj).
+
+2006-01-12  Matthias Andree <matthias.andree@gmx.de>
+
+	* README-FQDN.pod: Add copyright and author.
+	* README-FQDN.pod: Update.
+
+2005-12-06  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, TODO: Mention that 'killed ..., already killed before' has
+	  been demoted from LOG_INFO to LOG_DEBUG.
+	* NEWS, configutil.c, fetchnews.c, getaline.c, ln_log.c,
+	  mgetaline.c: Make sure that nothing is logged at LOG_DEBUG
+	  priority, unless debugmode is enabled.
+	* NEWS, TODO, nntpd.c: Do not trash delaybody download markers if
+	  the interesting.group/* files are writeable by NEWS_USER ("news")
+	  but owned by somebody else. Found debugging a problem described by
+	  David Aldred.
+
+2005-12-05  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, TODO: update.
+
+2005-12-04  Matthias Andree <matthias.andree@gmx.de>
+
+	* nntpd.c: Add comments
+
+2005-11-25  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, checkgroups.c, configutil.c, validatefqdn.c: Fix logging of
+	  invalid FQDN.
+
+2005-11-23  Matthias Andree <matthias.andree@gmx.de>
+
+	* Makefile.am, doc_german/Makefile.am: Add docs target (local, for
+	  web site).  Revise document creation so it can work with BSD make.
+
+	=== RELEASE 1.11.4 ===
+
+	* ChangeLog, NEWS, configure.ac: Release 1.11.4.
+
+2005-11-15  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, fetchnews.c: Do not mark the active for refetch when the
+	  failed server has "noread" set or fetchnews is in -P (post only)
+	  mode. Patch by Brian Sammon.
+
+2005-10-27  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS, OLDNEWS, leafnode-SA-2002-01.txt,
+	  leafnode-SA-2003-01.txt, leafnode-SA-2004-01.txt,
+	  leafnode-SA-2005-01.txt, leafnode-SA-2005-02.txt: Chase
+	  CAN-YYYY-NNNN -> CVE-YYYY-NNNN rename of 2005-10-19.
+
+2005-10-24  Matthias Andree <matthias.andree@gmx.de>
+
+	* Makefile.am, NEWS: Work around new coreutils 5.92 'mkdir -p
+	  blah/.' bug. Reported by Michael Shigorin.
+
+2005-10-22  Matthias Andree <matthias.andree@gmx.de>
+
+	* Makefile.am, FAQ.book, NEWS: Switch FAQ.pdf to xmlto/XEP
+	  rendering.
+
+2005-07-17  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, fetchnews.c: Skip to next server if posting fails.
+	* fetchnews.c: Don't try to POST if the server goes away after
+	  STAT.
+
+2005-06-08  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.11.3.rel ===
+	* leafnode-SA-2005-02.txt: Revise Danger section, drop License:
+	  line from head to avoid someone mistaking that for the software
+	  license.
+	* leafnode-SA-2005-02.txt: Add missing 'German' to the license
+	  name.
+	* configure.ac: Bump version.
+	* leafnode-SA-2005-02.txt: Fill in dates, URLs and CVE name.
+	* NEWS: Mention security fix.
+	* KNOWNBUGS: Add some more known bugs.
+	* leafnode-SA-2005-02.txt: Revise license wording.
+	* Makefile.am, leafnode-SA-2005-02.txt: Add leafnode-SA-2005-02.txt
+	* OLDNEWS: Add CVE names for older vulnerabilities.
+	* fetchnews.c, getfoldedline.c, leafnode.h, artutil.c: Change
+	  getfoldedline API so the caller can choose between getaline and
+	  mgetaline.
+
+2005-06-07  Matthias Andree <matthias.andree@gmx.de>
+
+	* FAQ.xml, NEWS: Extend stop fetchnews from unsubscribing FAQ.
+	  Debian bug #307685.
+	* NEWS, leafnode.8.in, doc_german/leafnode.8.in: leafnode(8)
+	  mentions that LIST ACTIVE keeps an existing subscription fresh.
+	* FAQ.xml, NEWS: Add FAQ entry to explain influence of Gnus'
+	  gnus-read-active-file setting on lost subscriptions. Debian tracker
+	  #307685.  Drop FAQ entry on why old articles aren't posted, obsolete
+	  since 1.9.33.
+	* NEWS, configutil.c: if debugmode and verbose are set, print a fat
+	  warning and sleep 3 s, so as to avoid users sending in screenshots
+	  rather than syslog output.
+	* config.example, NEWS: Add a hint to edit syslog.conf to
+	  debugmode.
+	* INSTALL, NEWS, doc_german/INSTALL_de: INSTALL and INSTALL_de
+	  polishing
+
+2005-06-06  Matthias Andree <matthias.andree@gmx.de>
+
+	* FAQ.xml, NEWS: Drop license issues section from FAQ.
+	* NEWS, texpire.c: Tag message.id expire counts with "message.id"
+	  rather than "total:", this is clearer and less irritating for the
+	  users. Sourceforge Bug #1215453.
+	* FAQ.xml, NEWS: Add entry why texpire message.id counts need not
+	  match group count sum.  Divide run-time into program specific
+	  sect3-level subsubsections.  Reindent with vim.
+
+2005-06-03  Matthias Andree <matthias.andree@gmx.de>
+
+	* Makefile.am: Fix subst.in path for VPATH build.
+	* NEWS, makesubst: Fix sed regexp so that the caret (^) is really
+	  the first character, so that it can actually match with non-GNU sed
+	  implementations.  Drop CXXFLAGS from the SUBSTNAMES list.
+
+2005-05-08  Matthias Andree <matthias.andree@gmx.de>
+
+	* leafnode-SA-2004-01.txt: Add release history.
+
+2005-05-07  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, leafnode-SA-2002-01.txt, leafnode-SA-2003-01.txt,
+	  leafnode-SA-2004-01.txt, leafnode-SA-2005-01.txt: Add CVE names.
+
+2005-05-04  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.11.2.rel ===
+	* ChangeLog, NEWS, configure.ac, leafnode-SA-2005-01.txt: Release
+	  leafnode 1.11.2.
+	* Makefile.am: Chase DSSSL update.
+	* Makefile.am, NEWS, leafnode-SA-2005-01.txt: Add
+	  leafnode-SA-2005-01.txt.
+	* fetchnews.c: Fix segfault when timeout or connection reset
+	  encountered while article header is read.
+	* NEWS, fetchnews.c: fetchnews will no longer re-fetch the active
+	  file for a server if it has been completely received even if
+	  fetching articles from this server encounters a problem.
+	  Long-standing bug.  Debian bug #70052.
+	  fetchnews will now properly mark the active for complete re-fetch if
+	  it says so. Previously, it forgot the mark in some circumstances.
+	  A problem fetching the active file or descriptions for a newly added
+	  server will now mark the active for re-fetch even if articles have
+	  successfully been retrieved from the same server.
+	* activutil.c: Add a comment to document killactiveread()'s
+	  purpose.
+	* NEWS, fetchnews.c: Fix use-after-free segfault when server dies
+	  while body is being received.
+
+2005-04-26  Matthias Andree <matthias.andree@gmx.de>
+
+	* doc_german/: leafnode.8.in, newsq.1.in: Fix run-together lines
+	  starting with .PP
+
+2005-04-25  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.11.1.rel ===
+	* Makefile.am, configure.ac, t/.cvsignore, t/Makefile.am: List t/
+	  directory contents on top level, to get rid of one subdirectory in
+	  automake. Reduces size of distribution, too.
+	* configure.ac: Revise ./configure --help and config.h now that
+	  fetchnews supports IPv6.
+
+2005-04-22  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS: Reword PORTABILITY section.
+	* NEWS, leafnode.8.in, doc_german/leafnode.8.in: Clarify
+	  differences between global and server-specific parameters in
+	  leafnode(8) manual pages.
+
+2005-04-17  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.11.1.rc1 ---
+	* ChangeLog, NEWS: Snapshot leafnode-1.11.1rc1
+	* README, doc_german/README_de: Update links, addresses, add
+	  missing IPv6/configuration change documentation.
+	* nntpd.c: Update link.
+
+2005-04-14  Matthias Andree <matthias.andree@gmx.de>
+
+	* release.sh: Remove borked command left over from last commit.
+
+2005-04-11  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, configure.ac: Backport leafnode-2 code to use
+	  /usr/xpg4/bin/id, to improve portability on Solaris and avoid bogus
+	  warnings.
+
+2005-04-05  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS, configure.ac: Update
+	* activutil.c, applyfilter.c, configutil.c, fetchnews.c, texpire.c,
+	  xoverutil.c: More plural fixes.
+	* NEWS, fetchnews.c, leafnode.h: Fix Debian Bug #303157,
+	  pluralization in "N articles posted" (reported by Don Geddis)
+
+2005-04-04  Matthias Andree <matthias.andree@gmx.de>
+
+	* Makefile.am, NEWS, TODO, leafnode.spec.in, release.sh: Remove
+	  TODO file.
+
+2005-03-26  Matthias Andree <matthias.andree@gmx.de>
+
+	* release.sh: Update.
+	* GMakefile.doc: gsc -> gs
+	* OLDNEWS: Correct pointer to -1.9.18 Changelog to ChangeLog.old
+
+2005-03-16  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.11.0.rel ===
+
+2005-03-12  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.11.0.rc3 ---
+	* ChangeLog, configure.ac: leafnode 1.11.0 release candidate 3
+	* NEWS, configutil.c, leafnode.8.in, doc_german/leafnode.8.in:
+	  Support quoted strings on the right hand side of configuration
+	  lines.  Sourceforge ID leafnode-Bugs-1161551, reported by Stephen
+	  Lee.
+
+2005-03-06  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, configure.ac: leafnode 1.11.0 release candidate 2
+
+	--- 1.11.0.rc2 ---
+	* Makefile.am: Support RPM 4 that split into rpm and rpmbuild.
+	* NEWS, configure.ac, xsnprintf.c: Fix configure test for working
+	  snprintf. Regression in 1.10.7 (xsnprintf.c 1.10) reported by Bruno
+	  Rohee.
+	* leafnode.h: Fix test for __GNUC__ macro (lacked the trailing _).
+
+2005-03-04  Matthias Andree <matthias.andree@gmx.de>
+
+	* Makefile.am: Make distcheck happy.
+	* configure.ac: Support systems that lack AI_ADDRCONFIG.
+	* FAQ.xml: Revise; mention SA_RESETHAND problem.
+	* README-MAINTAINER: Mention DocBook Open Source conversion.
+	* Makefile.am: Revise FAQ build again.
+	* FAQ.book: Memorize how 'htmldoc --batch FAQ.book >FAQ.pdf' works.
+
+2005-02-28  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog: snapshot 1.11.0.rc1
+
+	--- 1.11.0.rc1 ---
+	* nntputil.c: Mark i volatile to prevent longjmp clobber.
+	* nntputil.c: Fix preprocessor warnings, use #ifdef rather than
+	  #if.
+	* texpire.c: Fix compiler warning - %m is lightly supported.
+	* INSTALL, NEWS, configure.ac, nntputil.c: Support IPv6 in
+	  fetchnews as well.
+
+2005-01-21  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.10.8.rel ===
+	* ChangeLog, NEWS, configure.ac: release leafnode-1.10.8.rel.
+
+2005-01-12  Matthias Andree <matthias.andree@gmx.de>
+
+	* Makefile.am, leafnode-SA-2002-01, leafnode-SA-2002-01.txt,
+	  leafnode-SA-2003-01, leafnode-SA-2003-01.txt,
+	  leafnode-SA-2004-01, leafnode-SA-2004-01.txt: Rename
+	  leafnode-SA-YYYY-NN to leafnode-SA-YYYY-NN.txt.
+	* texpire.c: Plug minor memory leak.
+
+	--- 1.10.8.rc1 ---
+
+2005-01-08  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, nntpd.c: In LIST ACTIVE/GROUP, keep group interesting in
+	  spite of being pseudo (which includes empty) as long as it is
+	  interesting. Avoids unsubscription of low-traffic groups that fall
+	  empty. Reported by Brian Sammon.
+	* configure.ac: Bump version
+
+2004-11-20  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.10.7.rel ===
+	* ChangeLog, NEWS, configure.ac: RELEASE 1.10.7.rel
+
+2004-11-04  Matthias Andree <matthias.andree@gmx.de>
+
+	* texpire.c: our minimal snprintf does not support %.3s, use %s
+	instead.
+
+2004-11-03  Matthias Andree <matthias.andree@gmx.de>
+
+	* Makefile.am, NEWS, configure.ac, leafnode.h, snprintf.c,
+	xsnprintf.c: Rename our replacement [v]snprintf to ln_[v]snprintf,
+	to avoid polluting libc which may have functions to call into
+	vsnprintf, for instance syslog. The pollution caused an abort on %m
+	that got passed back this way. Reported by Michael BÃ¤uerle.
+	* NEWS, snprintf.c: Support %m in our replacement snprintf, to
+	avoid a crash when we're called back by Linux libc5's vsyslog.
+	Reported by Michael BÃ¤uerle.
+	* nntputil.c: Factor out \r\n stripping, getting rid of %.*s inside
+	syslog().
+
+2004-11-01  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, configure.ac: Support FORCE_SHIPPED_SNPRINTF to force test
+	our own snprintf replacement.
+	* NEWS, snprintf.c: Fix test9 xsnprintf test failure, returning
+	proper length for literals.
+
+2004-10-07  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.c: Print GROUP.NAME not found in groupinfo file only at
+	verbose level >= 2.  Reported by Berthold HÃ¶llmann.
+
+2004-09-22  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.10.6.rel ===
+	* Makefile.am: Use current 1.66 style sheets.  Use XEP
+	(RenderX.com) for processing FO.
+	* ChangeLog, NEWS, configure.ac: Release 1.10.6
+
+2004-09-10  Matthias Andree <matthias.andree@gmx.de>
+
+	* configure.ac: Drop tools/Makefile from OUTPUTS.
+	* leafnode.8.in, nntpd.c, doc_german/leafnode.8.in: Add
+	LN_REJECT_POST_PRE and LN_REJECT_POST_POST to aid tin debugging.
+
+2004-09-04  Matthias Andree <matthias.andree@gmx.de>
+
+	* Makefile.am, tools/Makefile.am: Drop tools as subdir but package
+	files from top directory.
+
+2004-09-03  Matthias Andree <matthias.andree@gmx.de>
+
+	* KNOWNBUGS: Update.
+	* NEWS, configure.ac, fetchnews.c: Bugfix: don't mark active for
+	redownload if noactive is set for a failing server.
+	* Makefile.am, NEWS, OLDNEWS, leafnode.spec.in: Split OLDNEWS out
+	of NEWS.
+	* FAQ.xml: Use iso-8859-1, we don't need -15 yet.
+
+2004-08-26  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.10.5.rel ===
+	* configure.ac: Bump version.
+
+2004-08-22  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.10.5.rc1 ---
+	* configure.ac: Bump version.
+	* CREDITS, KNOWNBUGS, fetchnews.c, NEWS: Fix classic getbody mode
+	bug that didn't strip blanks from headers after reading and hence
+	stored the article with an inaccessible Message-ID with leading
+	blank and mistook the host name for a group ID with blank.  This
+	caused duplicates. Reported by Til Schubbe.
+
+2004-08-15  Matthias Andree <matthias.andree@gmx.de>
+
+	* addfiles.sh: rpm -> rpmbuild
+
+	=== RELEASE 1.10.4.rel ===
+	* configure.ac: Bump version to 1.10.4.rel.
+	* KNOWNBUGS: Document texpire relink/premature message.id expiry
+	bug fix.
+	* texpire.c:
+	(cleanmids) Switch from unchecked xsnprintf to mastr.
+
+2004-08-14  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, miscutil.c, texpire.c: Do not delete mids file before we
+	have the lock. Prevents loss of articles that can happen when
+	fetchnews is run while texpire is still grinding away.  Tracked down
+	by Rein Klazes.
+
+2004-08-11  Matthias Andree <matthias.andree@gmx.de>
+
+	* texpire.c: Add comments.  Fix debugmode message unlinked ->
+	unlinking.
+	* leafnode.h, miscutil.c, texpire.c: Clean up message ID tree
+	handling.
+
+2004-08-05  Matthias Andree <matthias.andree@gmx.de>
+
+	* texpire.c: Minor optimization, saves one lookup() call.
+
+2004-08-04  Matthias Andree <matthias.andree@gmx.de>
+
+	* log_unlink.c: Add missing string, noted by Rein Klazes.
+	* configure.ac: Bump version.
+	* texpire.c: In debug mode, log reason why a message.id file was
+	unlinked.
+	* log_unlink.c: In debug mode, log file deletions.
+	* Makefile.am, agetcwd.c, leafnode.h, xoverutil.c: Move agetcwd to
+	a file of its own.
+
+2004-07-28  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.10.3.rel ===
+
+2004-07-26  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS: Note LIST [ACTIVE] vs. pseudogroup fix.
+	* nntpd.c: Five proper 'high' figure for pseudo groups. Reported by
+	Brian Sammon.
+	* nntpd.c: Add two comments.
+
+2004-07-22  Matthias Andree <matthias.andree@gmx.de>
+
+	* configure.ac: Bump version.
+	* NEWS: Mark change.
+	* CREDITS: Add Brian Sammon.
+	* nntpd.c: Refresh group subscription on list active with a group
+	name, too, in order to avoid unsubscription on low traffic groups
+	when newsreaders to LIST ACTIVE rather than GROUP to check the
+	counts. Suggested by Brian Sammon.
+
+2004-07-20  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.10.2.rel ===
+	* KNOWNBUGS: Restore information about Xref information missing
+	from overview.
+	* ChangeLog, KNOWNBUGS, NEWS, configure.ac: Release 1.10.2.
+
+2004-07-07  Matthias Andree <matthias.andree@gmx.de>
+
+	* texpire.c, xoverutil.c, NEWS: Clean out left-over
+	.overview.?????? files from earlier crashes.  Reported by Johannes
+	Berg, Debian bug #257281.
+
+2004-06-24  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog: Fix copy & paste error.
+
+2004-06-23  Matthias Andree <matthias.andree@gmx.de>
+	=== RELEASE 1.10.1.rel ===
+	* ChangeLog, NEWS, configure.ac: RELEASE 1.10.1
+
+2004-06-22  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, KNOWNBUGS, NEWS: Update information WRT the XRef bug.
+
+2004-06-21  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS: Reword to be less technical.
+
+2004-06-20  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.10.1.rc1 ---
+	* CREDITS: Mention Jörg Lüders.
+	* configure.ac, leafnode.h, xoverutil.c: Make sure that
+	legalxoverline does not cut off the Xref information.  Discovered by
+	"SINNER" in news.software.readers and Jörg Lüders.  The code that
+	cut off the Xref dates back to the earliest leafnode version I could
+	find, leafnode 1.0.1.ELF, from 1996, and got activated in 1.9.50 when
+	the data legalxoverline had looked at and modified got reused.
+
+2004-06-11  Matthias Andree <matthias.andree@gmx.de>
+
+	* leafnode.spec.in: Change BuildPrereq to list the library rather
+	than the package, for easier build on Mandrake 10.0, reported and
+	fix tested by Kevin Bulgrien.
+
+2004-06-10  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.10.0.rel ===
+	* NEWS, configure.ac: Bump version to 1.10.0.
+
+2004-06-05  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.10.0.rc3 ---
+	* ChangeLog, configure.ac: 1.10.0.rc3
+	* CREDITS, NEWS, miscutil.c: Fix potential segfault when numeric
+	components are in the path.  Reported by José María Mateos.
+	* texpire.c: Drop bogus splint annotation.
+
+2004-06-02  Matthias Andree <matthias.andree@gmx.de>
+
+	* Makefile.am, configure.ac: Update copyright.
+
+	--- 1.10.0.rc2 ---
+	* configure.ac: Bump version.
+	* leafnode.spec.in: PCRE_README was dropped.
+
+	--- 1.10.0.rc1 ---
+	* INSTALL, KNOWNBUGS, Makefile.am, NEWS, PCRE_README, README,
+	configure.ac: Update: PCRE is no longer part of the distribution.
+	* texpire.c: Don't export 'repair' variable.
+
+2004-05-31  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.9.55.rc2 ---
+	* ChangeLog, NEWS: 1.9.55.rc2
+	* configure.ac: Bump version
+	* texpire.c: Fix some NULL dereferences, the first dogroup()
+	argument may be NULL when the group is on disk but not longer in the
+	active file, Debian bug #248824, Johannes Berg.  Add some SPLint
+	annotations.  Fix some memory leaks in error handling paths, found
+	by SPLint.  Print expiry information in verbose mode even for groups
+	that are no longer in the active file.
+	* leafnode.h: Add some splint annotations.
+
+2004-05-27  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS, configure.ac: 1.9.55.rc1
+	* CREDITS: Mention Volker Stolz and Jeff King.
+
+2004-05-26  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.9.55.rc1 ---
+	* applyfilter.c: binary ^H -> \b.
+
+2004-05-24  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.c: Do not use %p, unsupported by our fetchnews
+	replacement code.  Reported by Jeff King, FreeBSD PR #67111.
+
+2004-05-20  Matthias Andree <matthias.andree@gmx.de>
+
+	* leafnode.spec.in: Ship security announcements.
+
+	=== RELEASE 1.9.54.rel ==
+	* ChangeLog, NEWS: 1.9.54.rel
+	* configure.ac: Set version tag to .rel.
+
+2004-05-18  Matthias Andree <matthias.andree@gmx.de>
+
+	* CREDITS, INSTALL, NEWS: Add preparation section to INSTALL,
+	suggested by Andreas Kneib.
+
+2004-05-17  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.9.54.rc3 ---
+	* NEWS, texpire.8.in, doc_german/texpire.8.in: Document texpire -r.
+	* leafnode.h: Consistency: Track rename of free_expire to
+	freexpire.
+	* configutil.c, texpire.c: Bugfix: Plug memory leak, moving
+	free_expire where it belongs.  Feature: Implement -r option in
+	texpire.
+
+2004-05-14  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS: Update.
+	* texpire.8.in, doc_german/newsq.1.in, doc_german/texpire.8.in: Fix
+	formatting.
+
+2004-05-13  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS: 1.9.54.rc2
+
+	--- 1.9.54.rc2 ---
+	* configure.ac: Bump version.
+	* texpire.c: Make mids file reading and writing more robust,
+	in-depth: Write a whole record (size + content) atomically to avoid
+	corrupt files on abort. Try to truncate mids file back to old size
+	on short write, just in case. Sanity check mids file to see if the
+	length of the read string matches the expected length.
+	* miscutil.c: Cleanup: Kill old mids files at start-up. Prevents
+	texpire from stumbling over corrupt files.
+
+2004-05-07  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.9.54.rc1 ---
+	* leafnode.cron.daily.in: Add timeout_lock and LN_LOCK_TIMEOUT.
+	* NEWS, applyfilter.8.in, applyfilter.c, checkgroups.8.in,
+	checkgroups.c, config.example, configutil.c, fetchnews.8.in,
+	fetchnews.c, leafnode.8.in, leafnode.h, texpire.8.in, texpire.c,
+	doc_german/applyfilter.8.in, doc_german/checkgroups.8.in,
+	doc_german/fetchnews.8.in, doc_german/leafnode.8.in,
+	doc_german/texpire.8.in: Add timeout_lock and LN_LOCK_TIMEOUT.
+	* configure.ac: Bump version.
+
+2004-05-05  Matthias Andree <matthias.andree@gmx.de>
+
+	* doc_german/leafnode.8.in: since -> seit
+	* NEWS2HTML.pl, addfiles.sh, release.sh: Add helper files to CVS so
+	they are mirrored.
+
+	=== RELEASE 1.9.53.rel ==
+	* ChangeLog, NEWS: 1.9.53.rel.
+	* configure.ac: Bump version.
+
+2004-05-03  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.c: Move initialization a bit so that mlgroups 1.9.52
+	patch applies, with fuzz, rather than rejects a hunk.
+	* leafnode.h, miscutil.c: Minor type fixes
+
+2004-05-02  Matthias Andree <matthias.andree@gmx.de>
+
+	* miscutil.c: Fix Date format string with time zone (printed %02l
+	instead of the time).  Reported by Wolfgang Weisselberg against
+	Debian.
+
+	--- 1.9.53.rc6 ---
+	* ChangeLog, NEWS: 1.9.53.rc6
+	* configure.ac: Bump version.
+
+2004-05-01  Matthias Andree <matthias.andree@gmx.de>
+
+	* texpire.c: Repair spool even when groupexpire < 0. Reported by
+	Dirk-Lüder Kreie.  Enhance "relinked..." logging (prefix group
+	name), log if a duplicate article is killed.
+	* ChangeLog: Correct typo.
+	* fetchnews.c: Enhance one error message.
+
+2004-04-27  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.9.53.rc5 ---
+	* ChangeLog, configure.ac: 1.9.53.rc5
+	* config.example, configutil.c, fetchnews.c, leafnode.8.in,
+	leafnode.h, nntputil.c, doc_german/leafnode.8.in: Kill forceauth,
+	revert to 1.9.51 volunteered authentication, logging that a
+	potential authentication failure may have been caused by a premature
+	authentication. Fetchnews will still re-try authentication when
+	requested later by a 480 code.
+	* miscutil.c: Format string type fix, for 64-bit machines. Bug
+	introduced in 1.9.53.rc4.
+	* config.example: Use sane server= defaults/examples.
+
+2004-04-24  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.9.53.rc4 ---
+	* configure.ac: Bump version.
+	* config.example, configutil.c, fetchnews.c, leafnode.8.in,
+	leafnode.h, nntputil.c, doc_german/leafnode.8.in: Implement
+	forceauth option to work around defective servers. Report by Wouter
+	Verhelst.
+	* doc_german/fetchnews.8.in: Add (ENVIRONMENT) tag to section
+	heading.
+
+2004-04-22  Matthias Andree <matthias.andree@gmx.de>
+
+	* leafnode.8.in, doc_german/leafnode.8.in: Document time zone
+	offset dependency on tm_gmtoff.
+	* Makefile.am, t.rfctime.c: Add t.rfctime test (prints current
+	local time in RFC-822 format).
+	* miscutil.c: Add time zone if struct tm contains tm_gmtoff member
+	(GNU, BSD).
+	* configutil.c, miscutil.c: Use the greater of the LN_DEBUG
+	environment variable and the debugmode setting.
+	* configure.ac: Check for tm_gmtoff in struct tm.
+
+	--- 1.9.53.rc3 ---
+	* configure.ac: bump version.
+	* fetchnews.c: Try to make sure we don't pass 0 as 'last read from
+	server' to getgroup().
+	* nntputil.c: xnntpreply: Log problems before returning 498
+	(protocol error).
+
+2004-04-20  Matthias Andree <matthias.andree@gmx.de>
+
+	* nntpd.c: Split string for C89 conformance. - string literals
+	should not exceed 509 chars.
+
+2004-04-19  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS: Update.
+
+	--- 1.9.53.rc2 ---
+	* fetchnews.c: Read comma-separated list of wildmats from
+	LN_SKIP_GROUPS.
+	* fetchnews.8.in, doc_german/fetchnews.8.in: Update LN_SKIP_GROUPS
+	documentation.
+	* configure.ac: Bump version.
+	* fetchnews.8.in, doc_german/fetchnews.8.in: Document
+	LN_SKIP_GROUPS.
+	* fetchnews.c: Cleanup: prefix 'skipped %s, not in
+	only_groups_pcre' message with server name.  Feature: LN_SKIP_GROUPS
+	environment variable will skip all groups to match the wildmat
+	pattern stored in this variable.
+	* lockfile.c: Print try_lock() debug message to stdout in verbose
+	mode, rather than stderr via ln_log. Reported by Kieron Dunbar.
+	* texpire.c: Cleanup: Kill dead struct exp member "mid".
+
+2004-04-13  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS: Mention bugfix.
+
+	--- 1.9.53.rc1 ---
+	* configure.ac: Bump version.
+
+2004-04-05  Matthias Andree <matthias.andree@gmx.de>
+
+	* nntputil.c: Prevent authentication loop when server responds 480
+	during an authentication attempt.
+	* fetchnews.c: Do not volunteer authentication, but wait until
+	requested.  Remove extra LF from 'Cannot obtain lock file' log
+	message.  In debug mode, log response to LIST NEWSGROUPS.  Clean up
+	handling response of GROUP command.
+	* nntputil.c: Drop unused variables. Do not store authenticated state,
+	but re-authenticate every time the server requests so.
+
+2004-04-03  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.9.52.rel ===
+	* ChangeLog: Complete 1.9.52 ChangeLog.
+	* configure.ac: Bump version to 1.9.52.rel.
+	* NEWS: Set release date.
+	* NEWS: Add a summary.
+
+2004-03-31  Matthias Andree <matthias.andree@gmx.de>
+
+	* configutil.c: Reworded maxage overflow warning.
+	* CREDITS, NEWS, ln_log.c, ln_log.h, nntpd.c: nntpd will now
+	disable ln_log()'s sending its logging to the console (stderr
+	usually), to prevent them from being seen by the newsreader, which
+	then gets confused. Reported by Martin Klaiber.
+	* texpire.c: Print version in verbose or debug mode.
+
+2004-03-30  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.9.52.rc13 ---
+	* leafnode.spec.in: don't ship message.id/* directories
+	* ChangeLog, NEWS: rc13 updates
+	* configure.ac: 1.9.52.rc13
+	* Makefile.am, configure.ac: quickmkdir is no longer needed.
+	* fetchnews.c, texpire.c: Usage fixes, supporting -h without
+	documenting it.
+	* fetchnews.c: Update usage information.
+	* fetchnews.c: Cleanup: No need to create message.id directory any
+	longer.
+	* miscutil.c: Bugfix: Fix memory leaks.  Cleanup: Create missing
+	message.id directories.
+	* texpire.c: Fix memory leaks.
+	* config.example: Swap expire and server sections to have the
+	global stuff first.
+
+2004-03-28  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.c: Fix "cannot post" regression that sneaked into the
+	release candidates, reported by William Hooper: When MODE READER
+	failed, use the greeting code instead of the MODE READER code.
+
+	--- 1.9.52.rc12 ---
+	* NEWS: rc12 updates
+	* configure.ac: 1.9.52.rc12
+	* Makefile.am: Replaced gmtoff.c by timegm.c. gmtoff was junk, the
+	  suggested setenv/tzset workaround is not thread-safe.
+	* fetchnews.c: Bugfix: Do not fetch newgroups since last full
+	active fetch, but rather since last NEWGROUPS.
+	* gmtoff.c: Drop this file, its function didn't work right.
+	* fetchnews_check_date.c: Use timegm(), get rid of gmtoff()
+	brokenness.
+	* leafnode.h: Replace gmtoff prototype/declaration by the timegm()
+	one.
+	* timegm.c: Add timegm() replacement, taken from Heimdal. (Uses
+	modified BSD license.)
+	* nntpd.c: Use timegm where appropriate.
+	* miscutil.c: Kill time zone from generated dates, use GMT and
+	-0000.
+
+2004-03-27  Matthias Andree <matthias.andree@gmx.de>
+
+	* CREDITS, NEWS, quickmkdir.c: Portability: quickmkdir will not
+	start the file name with a double slash.  Patch sent by A. Alper
+	Atici.
+
+	--- 1.9.52.rc11 ---
+	* configure.ac: release candidate #11
+
+2004-03-26  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.8.in, doc_german/fetchnews.8.in: minor update
+	* texpire.c: Add code to expire from message.id/NNN even when some
+	rogue user has created a hard link to another directory such as
+	/var/tmp.
+	* leafnode.h, miscutil.c: Add message-ID tree traversal function.
+	* nntpd.c: Bugfix: Article zero-size check was not applied when the
+	article was to be opened by Message-ID. Now done for access by
+	number and by message-ID.
+	* xoverutil.c: Truncate "illegal" article files so they are
+	inaccessible even before texpire runs.  Remove trailing LF from some
+	syslog/ln_log calls.
+	* fetchnews.8.in, fetchnews.c, doc_german/fetchnews.8.in, NEWS: Add
+	-w option to run XOVER updates in foreground.
+
+2004-03-25  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS, configure.ac: 1.9.52.rc10
+
+	--- release 1.9.52.rc10 ---
+	* configutil.c: Use pcre_free rather than free to free the compiled
+	PCRE
+	* xoverutil.c: Revise XOVER error logging.
+	* texpire.c: Fix up the counts of pseudo groups that have no
+	corresponding article directory.
+	* miscutil.c: Abort migrate() without calling chdir() unless an
+	all-numeric component is found.
+	* fetchnews.c: Suppress "backing up from 1 to N" message for new
+	groups fetched with -x N flag set.
+	* nntpd.c, leafnode.8.in, doc_german/leafnode.8.in: Let GROUP %s
+	mark the group interesting iff it is interesting.  This is a
+	backport from leafnode-2 and avoids unsubscription of low-traffic
+	groups. Reported by Oliver Brakmann.
+	* leafnode.h, texpire.c: Change legalxoverline() API: it now stores
+	an error message pointer rather than reporting problems itself.
+	* INSTALL: Mention new --with-news and --with-group options.
+	* configutil.c: Plug minor memory leaks around only_groups_pcre -
+	didn't free the pcre at program exit.
+	* ChangeLog, NEWS, configure.ac: 1.9.52.rc9
+
+	--- release 1.9.52.rc9 ---
+	* fetchnews.c: Use formatserver() to format the
+	leaf.node/server.name[:port] message when checking if the active for
+	a particular server has already been read.  This fixes "fetchnews
+	always gets all newsgroups for allnews.readfreenews.net" issues
+	reported by Cory C. Albrecht and Joshua Crawford.  This error
+	affected all servers with a non-standard port that did not have
+	noactive=1 set.
+	* xoverutil.c: Propagate "getxoverline: cannot open PATH: ERR" to
+	an error message.
+
+2004-03-23  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog: leafnode-1.9.52.rc8
+
+	--- release 1.9.52.rc8 ---
+	* fetchnews.c: Add more log messages on abort.
+	* nntputil.c: authenticate: abort on internal error.  authenticate:
+	Log as error when AUTHINFO USER is rejected.
+	* NEWS: Update.
+	* Makefile.am, configure.ac, configutil.c, miscutil.c, nntpd.c,
+	quickmkdir.c, CREDITS: Make user and group account names
+	configurable to support OpenBSD's policy to use deamon and system
+	user names that start with an underscore.  Based on patches by Cory
+	C. Albrecht.
+
+2004-03-22  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS: leafnode-1.9.52.rc7
+
+	--- release 1.9.52.rc7 ---
+	* fetchnews.c: Bugfix: Log amount of new newsgroups read.  Bugfix:
+	Log (not only print) intention to get all newsgroups from upstream,
+	with dbug info active/forceactive.  Bugfix: Reword "premature
+	disconnect" messages to "server disconnect or timeout".  Cleanup:
+	move nntpquit() function into nntputil.c.  Bugfix: Try to
+	authenticate only after MODE READER.  Cleanup: Minor polishing to
+	various messages.
+	* nntputil.c: Cleanup: Drop bogus shutdown(2) call.  Cleanup: Move
+	nntpquit() function here (from fetchnews.c), where it belongs.
+	Cleanup: Prefix error/warning messages with error: or warning:,
+	respectively.  Bugfix: Report fdopen() or dup() error conditions.
+	Bugfix: Try next IP when the server disconnected or timed out before
+	sending the greeting.  Bugfix: Try next IP when the server runs
+	NNTPcache server V2.3.  Bugfix: Log when the greeting was not a 200
+	or 201 NNTP code.  Bugfix: Log when the IP address list (from
+	gethostbyname) was exhausted without establishing a connection.
+	* configure.ac: Bump version to .rc7.
+	* leafnode.h: nntpquit() is now in nntputil, declare it.
+	* fetchnews_check_date.c: Bugfix: Check the DATE reply line rather
+	than the reply of the command preceding DATE against
+	timeout/disconnect.  Bugfix: Several logging fixes, propagated some
+	messages to a warning.
+	* xoverutil.c: Add error/warning prefix to messages.
+
+2004-03-20  Matthias Andree <matthias.andree@gmx.de>
+
+	* config.example, leafnode.8.in, doc_german/leafnode.8.in: Note
+	that only_groups_pcre requires fetchnews -f.
+	* GMakefile.doc: New file to generate HTML/PDF docs from
+	subst-processed roff sources.
+	* ChangeLog, NEWS, configure.ac: 1.9.52.rc6
+
+	--- release 1.9.52.rc6 ---
+	* fetchnews.c: Cleanup: if servers are skipped on only_groups_pcre
+	grounds, only print a message at verbose 2 or higher, for
+	consistency.  Cleanup: When a signal causes program termination, log
+	and print the signal and disconnect cleanly.  Cleanup: When any
+	server has not been queried, suppress 'found no server with posting
+	permission' warning, suggested by Al Bogner.  Cleanup: When any
+	server has not been queried (rc == 2), log a warning unless -q is
+	set.  Cleanup: change 'disconnected' message to 'conversation
+	completed, disconnected' to not let it look like a problem.
+	* nntputil.c: Bugfix: Log and Print resolver and connection errors.
+	Bugfix: When the connection to a particular IP of a server fails,
+	try other IPs as well.
+
+2004-03-16  Matthias Andree <matthias.andree@gmx.de>
+
+	--- release 1.9.52.rc5 ---
+	* fetchnews.c: Add only_groups_match_all option.  Prepend
+	postarticles logging with server where appropriate.
+	* config.example, configutil.c, leafnode.8.in, leafnode.h,
+	doc_german/leafnode.8.in: Add only_groups_match_all option.
+	* nntputil.c: Log commands sent in debugmode 1.
+	* fetchnews.c: Bugfix: isgrouponserver used to check only the first
+	group if it was unmatched by only_groups_pcre.
+	* ChangeLog, configure.ac: 1.9.52.rc4
+
+	--- release 1.9.52.rc4 ---
+	* fetchnews.c: Drop prototypes for is{group,msgid}onserver, move
+	static attribute to implementation.
+	* artutil.c: Enhance comment.
+	* fetchnews.c: Correct line ordering, free first, then goto.
+	* fetchnews.c: Fix logging in 'server does not carry Newsgroups:'
+	message. It used to log only the first Newsgroup of the header.
+	Demote 'skipping ..., not complete' message from NOTICE to INFO
+	level.
+
+2004-03-08  Matthias Andree <matthias.andree@gmx.de>
+
+	* CREDITS: Mention David Houlden and Bastian Blank in CREDITS.
+	* NEWS: Fix typo in David Houlden's last name.
+	* ChangeLog: 1.9.52.rc3
+
+	--- release 1.9.52.rc3 ---
+	* NEWS, getaline.c: Only log ERROR: when ferror is asserted, to fix
+	bogus ERROR messages in the debug log.  Log EOF for debug > 1.
+	(Moving tag.)
+	* NEWS, fetchnews.c: Fix a leaf.node/server.name high watermark
+	file corruption when aborting.  Bug introduced into 1.9.50, reported
+	by Bastian Blank <waldi@debian.org>.
+	* NEWS, configutil.c: Return error in readconfig() when there are
+	two definitions for the same server/port pair.
+	* fetchnews.c: Add some freeconfig() calls.
+	* Makefile.am: Split rsync into rsynconly and rsync, make rsync*
+	targets .PHONY.
+
+2004-03-07  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS: Mention Ralf's cleanup.
+
+2004-03-07  Ralf Wildenhues <ralf.wildenhues@gmx.de>
+
+	* critmem.c, fetchnews.c, texpire.c: Rename variables to not match
+	math builtins.
+	* getaline.c: Include string.h for strerror.
+
+2004-03-05  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS, configure.ac: 1.9.52.rc2
+	* README: Explain news.debug vs. news.=debug difference in
+	syslog.conf and recommend the former.
+
+2004-03-04  Matthias Andree <matthias.andree@gmx.de>
+
+	--- release 1.9.52.rc2 ---
+	* fetchnews.c: Print getting newsgroup descriptions once per server
+	rather than once per new group.
+
+2004-03-01  Matthias Andree <matthias.andree@gmx.de>
+
+	* getaline.c, mgetaline.c: Enhance logging to easier retrieve
+	errors and timeouts, look for ERROR: in the debug log to find
+	problems.
+
+2004-02-28  Matthias Andree <matthias.andree@gmx.de>
+
+	* config.example: Documentation fix by David Houlden.
+
+2004-02-26  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS, configure.ac: Release 1.9.52.rc1.
+
+	--- release 1.9.52.rc1 ---
+	* config.example, configutil.c, fetchnews.c, leafnode.8.in,
+	leafnode.h, doc_german/leafnode.8.in: Implement timeout_fetchnews.
+	* leafnode.h, mgetaline.c, nntpd.c: Add mgetaline_settimeout() to
+	configure the timeout in mgetaline().
+	* leafnode.h: Drop unused tgetaline declaration.
+	* NEWS, leafnode.8.in, doc_german/leafnode.8.in: timeout_client
+	history documented.
+	* fetchnews.c: Various logging fixes. Prefix server name or group
+	name when reasonable, for easy correlation of logs.  Use lock file
+	in postonly mode to avoid articles from being posted twice (relevant
+	for moderated groups).
+	* checkgroups.c: Bugfix: Store current working directory before
+	initvars, which runs chdir(), and restore afterwards. This allows
+	for checkgroupsfile paths relative to the cwd.
+
+2004-02-19  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.9.51.rel ===
+	* fetchnews.c: Fix stat()/errno logic bug that checked errno rather
+	than the stat() return value. Symptom: "groupinfo file ... is not
+	present or too short".  First reported by Thomas Zajic (SourceForge
+	Bug #900583), Adam Sampson (with patch, by mail).
+	* ChangeLog, NEWS, configure.ac: Release 1.9.50.rel.
+
+2004-02-18  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.9.50.rel ===
+	* fetchnews.8.in, leafnode.8.in, doc_german/fetchnews.8.in,
+	doc_german/leafnode.8.in: Minor updates, focused on nopost, UTF-8
+	and the BUGS section. Replaced news02.bigprovider.com by
+	news02.example.com.
+
+2004-02-16  Matthias Andree <matthias.andree@gmx.de>
+
+	* README-FQDN.pod: Update after separation of news.cis.dfn.de and
+	news.individual.net.
+
+2004-02-12  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.9.50.rc4 ---
+	* texpire.8.in, doc_german/texpire.8.in: update documentation.
+	* texpire.c: Fix logic bugs in expiremsgid(): only increment
+	deleted++ when the article was really unlinked, but don't jump into
+	"kept" branch when unlinking was attempted but failed.
+	* texpire.c: Add signal handler to save the active file after an
+	interrupt.  Make sure that when relinking from message.id, the
+	article file is always visible in the article directory (where it
+	will not be deleted before it expires) so we don't lose an article
+	on interrupt/crash that happens while we're relinking.
+	* activutil.c: unlink groupinfo.new before trying to write it.
+	* texpire.c: Revert expire.id progress. Doesn't belong here.
+	Relinking articles now works for crossposted articles.  Files in
+	wrong message.id/XXX directories are moved into the right one.
+
+2004-02-10  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS, configure.ac: release candidate #3 to 1.9.50.
+
+	--- 1.9.50.rc3 ---
+	* leafnode.h, mysigact.c: Use the right types in sigaction() and
+	lookup()/LOOKUP_FREE arguments.
+	* strlcpy.c: Use ANSI prototype.
+	* fetchnews.c: When adding new groups, set last to 0 and first to
+	1, to match common expectations in other parts of the code (first >
+	last is true for empty groups).  When the active file cannot be
+	read, fake one to get proper water marks.  When the active file is
+	non-existent or readactive fails, force fetching a new one.
+	* checkgroups.c: Bugfix: add missing groups from checkgroups file.
+	Bugfix: If active file cannot be read, fake one to have proper group
+	lowwater/highwater marks, in case one of our local groups is listed
+	in the checkgroups file.
+	* texpire.c: If active file cannot be read, fake one. Texpire is
+	still useful without groupinfo to get the spool in a somewhat usable
+	state.
+	* activutil.c, leafnode.h: New function: newgroupdesc, to change
+	the description of a not-yet merged group. Useful for checkgroups.
+	* activutil.c: If groupinfo file cannot be read for any other
+	reason than "no such file", abort the program.
+	* activutil.c: When building an active file from group directories,
+	use killactiveread() to force groupinfo reading at next fetchnews
+	run.
+	* activutil.c: When building an active file from group directories,
+	use the directories' ctime for group age.
+	* activutil.c, leafnode.h: Make 2nd argument of changegroupdesc
+	const char *.
+	* activutil.c, fetchnews.c, leafnode.h: Move activeread() and
+	killactiveread() from fetchnews.c into activutil.c.
+	* nntpd.c: Use g->first as-is for pseudo groups in GROUP. This is
+	usually g->last + 1 and means we use a NEW number for the pseudo
+	article. Reported by Andreas Muck.
+	* artutil.c: article low-/highwater mark fixes again.
+	* nntpd.c: Rearrange functions to get rid of forward declarations.
+	* Makefile.am: when pod2html/pod2text fail, remove output file.
+	Fix rsync for VPATH build.
+
+2004-02-08  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS, configure.ac: release candidate #2 to 1.9.50.
+
+	--- 1.9.50.rc2 ---
+	* configure.ac: Check for ICC before checking
+	AC_FUNC_SETVBUF_REVERSED.
+	* fetchnews.c: Fix: (regression in 1.9.50.rc1): when server returns
+	a 411 response, do not abort fetching from the server. Reported by
+	William Whooper, thanks a lot! Logging: when aborting the fetch from
+	a server, log a warning.
+	* fetchnews.c: Align console and syslog output when an article was
+	filtered, to avoid confusion.
+
+2004-02-05  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog: ICC cleanups.
+	* configure.ac: Fix typo.
+
+	--- 1.9.50.rc1 ---
+	* NEWS: Mention ICC 8 compatibility and fetchnews format string
+	fixes.
+	* Makefile.am: #include "leafnode.h" in config.c
+	* configure.ac: Do not add GCC options for ICC.  Do not run
+	AC_FUNC_SETVBUF_REVERSED for ICC, broken.
+	* leafnode.h: #include <setjmp.h> Declare extern sigjmp_buf
+	timeout.  Make timer() declaration an extern.
+	* configutil.c: Unexport global linebuffer.
+	* fetchnews.c: Unexport some global variables.  Fix some format
+	strings for integers.  Drop unused variable srv.  Drop unused global
+	variable artno.
+	* checkgroups.c: Unexport process_input().
+	* filterutil.c: Unexport struct filter.
+	* applyfilter.c: Drop unneeded /*@notreached@*/ and return NULL;
+	* nntpd.c: Unexport our private functions. Move parser() way down
+	so as to avoid forward declarations.
+	* miscutil.c: Drop unneeded external declaration _res.  Drop unused
+	variable gmt.
+	* nntputil.c: Drop unneeded global struct current_server.  Drop
+	unneeded external _res declaration.  Move timeout and timer()
+	declarations into leafnode.h.  Unexport authenticated.
+	* quickmkdir.c: Unexport die().
+	* texpire.c: Drop unneeded global variable now. Unexport quiet,
+	use_atime, default_expire.
+	* validatefqdn.c: Kill unneeded variable t in is_validfqdn.
+	* xoverutil.c: Drop unneeded _res declaration.
+	* activutil.c: Unexport newgroup.
+	* ln_log.c, ln_log.h: Move extern int verbose; from ln_log.c into
+	ln_log.h.
+	* ChangeLog, NEWS, configure.ac: Release Candidate #1 to 1.9.50.
+	* leafnode.8.in, doc_german/leafnode.8.in: Minor update to the
+	only_groups_pcre documentation. Mention pcregrep example as checking
+	aid.
+	* fetchnews.8.in, doc_german/fetchnews.8.in: Minor update to the -x
+	documentation.
+
+2004-02-04  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.c: Free memory before exit, to ease leak checking.
+	getgroup() returns 0 when fetchnews should proceed to the next
+	server immediately (for instance after losing the connection or
+	failing authentication).  Revise stufftoget() memory handling.
+	* texpire.8.in, doc_german/texpire.8.in: Document new -q and -h
+	options.
+	* leafnode.h: Add freexover(), freegetaline(), freelastreply(),
+	freeconfig() and freefilter() prototypes.  Add a LOOKUP_FREE
+	#define, it is (void *)-2.  Move xoverutil related declarations to
+	the same place.
+	* texpire.c: Revise option parser, use a switch.  Change
+	error-related printf to ln_log.  Support a new "quiet" option (-q)
+	to suppress stats.  Explicitly support "help" option (-h) that exits
+	0 instead of 1.  Free memory where needed (there were no leaks).
+	* applyfilter.c: Free memory before exit. If active is NULL after
+	readactive(), complain and exit.
+	* miscutil.c: Support lookup(LOOKUP_FREE) to free storage.
+	* xoverutil.c: Initialize overview to NULL.
+	* nntputil.c: Add freelastreply().  syslog -> ln_log.
+	* configutil.c: In freeconfig, call freefilter, lookup(LOOKUP_FREE)
+	and freelastreply().
+	* getaline.c: Reorder functions to fix a compiler warning.
+	* filterutil.c: Add freefilter() function to release memory
+	allocated to filters.
+	* filters.example: Capitalize first word in a sentence.
+	* configutil.c: Fix critmalloc error branch tag, server name ->
+	server.  freeserver: free the server struct itself.  freeservers:
+	set servers to NULL after freeing (robustness).  add a new
+	freeconfig() function.
+	* miscutil.c:
+	(lookup): critrealloc -> free;critmalloc. There's no point in
+	keeping data that we overwrite right away.
+	* checkgroups.8.in: Fix typo.
+	* getaline.c: Add a freegetaline() function to allow freeing the
+	static memory.
+	* nntpd.c: Free memory before exit to ease leak checking. (No leaks
+	known ATM.)
+	* newsq.c: Plug minor memory leak.
+	* checkgroups.c: Use lockfile.  Plug memory leaks (don't hurt much
+	as we aren't running long).  Cleanup: only check open file in
+	process_input.  Cleanup: log errors to syslog.
+	* xoverutil.c: Plug memory leak after agetcwd. Split out freexover
+	and expot it.
+	* fetchnews.c: Make sure all warnings and errors are printed to
+	stderr rather than stdout.  Print ..saw header in high-verbose mode
+	only when debugmode is 2.  Log when lock file cannot be obtained.
+	* fetchnews.c: Logging cleanup. Minor severity adjustments. Make
+	sure all warnings and errors are in the log and on the console.
+	* fetchnews.c: Bugfix: noactive wasn't taken into account with
+	forceactive in effect (after fetchnews -f or timeout_active days had
+	passed since the last update).  Reported by Andrew Cranson. Broken
+	since introduction in v1.9.25.
+
+2004-01-18  Matthias Andree <matthias.andree@gmx.de>
+
+	* texpire.c, xoverutil.c: More robust XOVER data handling. When
+	generating XOVER data, skip linear white space at beginning of
+	header.  Texpire updates .overview.
+	* fetchnews.c: Allow for tab after some headers.
+	* update.sh: Remind user to delete groupinfo.old.
+	* leafnode.h: xoverutil.c exports legalxoverline for texpire.
+	* activutil.c, lsort.c: PATH_MAX fixes.
+	* leafnode.h: mygetcwd replaced by agetcwd. Drop MAXPATHLEN.
+	* configure.ac: Use GCC_FLAGS rather than adding to CFLAGS. Check
+	for -Wformat=2 and add if supported.
+
+2004-01-09  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS, configure.ac: RELEASE 1.9.49.rel.
+
+	=== RELEASE 1.9.49.rel ===
+	* fetchnews.c: Fix delaybody mode.  Broken since 1.9.48.rel
+	security fix.  Reported by Berthold Höllmann.
+	* amiroot.c: Rearrange #includes to match SUS.
+	* leafnode-SA-2004-01: Fix Affects: line.
+	* configure.ac: bump version.
+	* Makefile.am, leafnode-SA-2004-01: Add leafnode security
+	announcement leafnode-SA-2004-01.
+	* NEWS: Mention autoconf 2.59.
+	* ChangeLog, NEWS, configure.ac: RELEASE 1.9.48.rel.
+
+	=== RELEASE 1.9.48.rel ===
+	* fetchnews.c: Security fix: Do not call ignore_answer() when the
+	header ends prematurely (i. e. server sends CRLF.CRLF before the
+	blank line), this causes fetchnews to lock up and prevents any
+	further articles to be fetched from that server. Workaround:
+	minlines=1 (or some bigger value) in config file.  Reported by Toni
+	Viemerö, SourceForge.net bug #873149, 2004-01-08.
+	Log group name for killed articles.
+
+2004-01-07  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS, configure.ac, doc_german/.cvsignore: RELEASE
+	1.9.47.rel.
+
+	=== RELEASE 1.9.47.rel ===
+
+2004-01-03  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, Makefile.am, NEWS, configure.ac: snapshot 1.9.47.rc3
+
+	--- 1.9.47.rc3 ---
+	* lsort.c: Revise memory handling, free memory, suppress critmem
+	syslog, use critstrdup.
+	* critmem.c, critmem.h: Allow suppression of syslog, through
+	critsyslog(0).
+	* fetchnews.c: Consolidate one printf/syslog to ln_log.
+	* miscutil.c: Replace malloc/realloc + exclicit check by
+	crit*alloc.
+	* leafnode.h: Add mygetcwd prototype.
+	* xoverutil.c, texpire.c: Avoid barfing on NULL return from getcwd,
+	place "(unknown)" into buffer instead.
+	* strdup.c: Quench one line. :-)
+	* activutil.c, checkgroups.c, filterutil.c, lsort.c: Eliminate all
+	strdup() calls, changed to critstrdup(), to catch out-of-memory
+	conditions.
+
+2004-01-02  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS, TODO, configure.ac: snapshot 1.9.47.rc2
+
+	--- 1.9.47.rc2 ---
+	* config.example, leafnode.8.in, doc_german/leafnode.8.in: Revise
+	port documentation to tell the user that only fetchnews cares for
+	the port and he'll have to use [x]inetd.conf/tcpsvd/tcpserver to set
+	the leafnode LISTEN port.
+	* fetchnews.c: Check crosspostlimit against Xref: headers, if
+	present, to avoid downloading excessively crossposted articles. This
+	may miss some articles that are then later filtered after
+	Newsgroups:.  Revise logging. The log file will contain information
+	when XOVER mode leads to article rejections. Uses ln_log.
+	* configutil.c, leafnode.h, nntpd.c: New newsadmin option.
+
+2003-12-19  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.9.47.rc1 ---
+	* fetchnews.c: Bugfixes for Bytes and Date in XHDR mode.  Implement
+	missing Lines support for XHDR.  No longer require that Bytes, Date
+	or Line replies are in same order and with same amount as Message-ID
+	in XHDR mode.  Do not try to fetch past the end of the stufftoget[]
+	array in XHDR mode when Date, Lines or Bytes filtered an article.
+	Fixes valgrind complaints.
+	* nntpd.c: Support XOVER without argument, which will return data
+	for the current article.
+	* configutil.c: Do not pass uninitialized data to setrlimit. Found
+	by valgrind.
+	* miscutil.c: Fix memory leak in migrate(), found by valgrind.
+	* nntpd.c: Accelerate list newsgroups and list active when the
+	pattern does not contain wildmat meta characters, by using findgroup
+	rather than iterating and printing a single match.  Detect list
+	active.times when trailing garbage (group name) is present.
+	* fetchnews.c: Implement noxover option.  Do not insist on Xref:
+	field in XOVER replies, reported by Brian Sammon.  Heed
+	minlines/maxlines/maxbytes when reading XOVER info.
+	* configure.ac: Revert version to rc1.  Bugfix snprintf check.
+	* config.example, configutil.c, leafnode.8.in, leafnode.h,
+	doc_german/leafnode.8.in: New server specific option: noxover.
+	* ChangeLog, NEWS, configure.ac: Release 1.9.47.rel. (was later
+	reverted).
+	* FAQ.xml, README, config.example: Minor revisions.
+
+2003-12-04  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, fetchnews.c: Avoid (sig)longjmp(3) clobbering our variable
+	'quiet'.
+	* fetchnews.8.in, fetchnews.c, doc_german/fetchnews.8.in: Implement
+	-q flag to suppress no-posting server warning. Requested by Joey
+	Hess.
+
+2003-11-06  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.9.46.rel ===
+	* fetchnews.c: Fix 1.9.44.rc1 regression: -n was ignored.  Print
+	and log the reason why the active will be re-fetched.
+
+2003-11-02  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, nntputil.c: ntl changed the banner of their still-broken
+	  NNTP software. Apply STAT workaround also to the new banner.
+	Reported by Grahame Cooper.
+
+2003-11-01  Matthias Andree <matthias.andree@gmx.de>
+
+	* doc_german/: applyfilter.8.in, checkgroups.8.in, fetchnews.8.in,
+	leafnode-version.1.in, leafnode.8.in, newsq.1.in, texpire.8.in: .SH
+	cleanup
+	* doc_german/leafnode-version.1.in: Translate section headings to
+	German.
+
+2003-10-30  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, Makefile.am, NEWS, configure.ac: Release 1.9.45.rel.
+
+	=== RELEASE 1.9.45.rel ===
+	* fetchnews.c: Fix SIGSEGV introduced with last post-1.9.44
+	fetchnews commit.
+
+2003-10-29  Matthias Andree <matthias.andree@gmx.de>
+
+	* activutil.c: Skip group with dot in first or last position or two
+	adjacent dots.
+	* fetchnews.c: Check if we get "." rather than something that
+	starts with a dot.
+
+2003-10-22  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS, configure.ac: Release 1.9.44.rel.
+
+	=== RELEASE 1.9.44.rel ===
+
+2003-10-19  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS: 1.9.44.rc4
+
+	--- 1.9.44.rc4 ---
+	* Makefile.am, attributes.h, configure.ac, getfoldedline.c,
+	ln_log.h, mastring.c: Drop __attribute__ macro definition, rather
+	use __attribute__ only when __GNUC__ is defined. Let autoconf handle
+	the "inline" issue.
+
+2003-10-16  Matthias Andree <matthias.andree@gmx.de>
+
+	* xoverutil.c: Fix comment.
+	* NEWS: Mention .spec fixes (%config(noreplace)), bug reported by
+	William Hooper.
+	* CREDITS: Add missing circumflex to Dâniel Fraga's name.
+	* ChangeLog, NEWS, configure.ac: snapshot ln-1-9-44-rc3
+
+	--- 1.9.44.rc3 ---
+	* xoverutil.c, NEWS: Skip over files unless the first character of
+	the name is a digit. Sourceforge Bug #824991, Dâniel Fraga.
+
+2003-10-15  Matthias Andree <matthias.andree@gmx.de>
+
+	* leafnode.spec.in: Remind user of editing xinetd.d/leafnode in
+	%post section.
+
+2003-10-14  Matthias Andree <matthias.andree@gmx.de>
+
+	* leafnode.spec.in: Make xinetd.d/leafnode and cron.daily/leafnode
+	%config(noreplace).  Reported by William Hooper.
+	* ChangeLog, NEWS, configure.ac: snapshot ln-1-9-44-rc2
+
+	--- 1.9.44.rc2 ---
+	* fetchnews.c: Add proper postarticles: tag to logging of this
+	function.
+	* fetchnews.c: Print 'server does not carry Newsgroup' in -vvv
+	verbose mode.
+	* ln_log.c: Align verbosity to better match leafnode-1. Still
+	imperfect, but usable.
+	* fetchnews.c: Removed the 'current_server' global variable.  Do
+	not stat articles that we kill for age or size (faster).  Major
+	overhaul of the postarticles() function, more detailed reporting, do
+	not move article to failed.postings if server refuses POST before
+	looking at the article.
+	* fetchnews.h, fetchnews_check_date.c, leafnode.h, nntputil.c:
+	Removed the 'current_server' global variable.
+
+2003-10-07  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS, configure.ac: Snapshot RC #1.
+
+	--- 1.9.44.rc1 ---
+	* configure.ac, mastring.c: Exclude glibc 2.3 dependent stuff so
+	the binary compiles work with glibc 2.2.
+	* leafnode.spec.in: Add /etc/xinetd.d/leafnode, README.rpm
+	* INSTALL, doc_german/INSTALL_de: Note that xinetd is default.
+	* doc_german/: Makefile.am, leafnode-version.1.in: Add German
+	manual page for leafnode-version.
+	* leafnode-version.1.in: Fix formatting.
+	* Makefile.am, leafnode.xinetd.in: Add leafnode.xinetd file for use
+	in RPM.
+	* leafnode.spec.in: Fix typo ADD_ONS -> ADD-ONS. Shuffle around and
+	clean up German documentation.  Leave man page compression to
+	package manager.
+
+2003-10-06  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS, configure.ac: snapshot
+	* xsnprintf.c: Add test #9 from mlgroups patch documentation.
+	* activutil.c: Initialize newgroup to NULL (from Nikita's mlgroups
+	patch).
+	* CREDITS: Add Nikita's name in Cyrillic letters.
+	* xoverutil.c: Remove strerror, not meaningful in this place.
+	Reported by Nikita V. Youshchenko.
+	* CREDITS: Add Nikita V. Youshchenko, drop a mail address that has
+	apparently expired.
+	* ADD-ONS, Makefile.am, NEWS, leafnode.spec.in, README: New ADD-ONS
+	file.
+	* fetchnews.c: Bugfix (cleanup): Move interesting.groups expire
+	code out of getgroup, call it before main loop. Reported by Nikita
+	V. Youshchenko.
+	* texpire.c: Fix SIGSEGV when expiring groups that are no longer in
+	groupinfo.  Reported by Iain D. Broadfoot by way of Mark Brown
+	(Debian).
+
+2003-09-23  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.c: Accept any 2XX reply to NEWGROUPS. Problem with
+	MC-link Custom News-server V1.06 encountered by Paolo Amoroso.
+
+2003-09-21  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.c, nntputil.c: Clean up debugmode.
+	* texpire.c: In verbose mode, print 'Expiring message.id...'.
+	* config.example, leafnode.8.in, doc_german/leafnode.8.in: document
+	debugmode
+
+2003-09-04  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.9.43.rel ===
+	* Makefile.am: Ship KNOWNBUGS and security announcements.  
+	* KNOWNBUGS: Add KNOWNBUGS document.  
+	* leafnode-SA-2002-01, leafnode-SA-2003-01: Add security
+	announcements.  
+	* configure.ac: Bump version.  
+	* FAQ.xml: Add 'version 3' note to stunnel pointers, document how
+	to run leafnode as NNTPS server.  
+	* INSTALL: Reword section 13 about news readers, suggested by Steve
+	Mansfield.  Add a pointer to stunnel for SSL.  
+	* README-FQDN.pod: Mention 'SuSEconfig.hostname removes aliases
+	when CHECK_ETC_HOSTS=yes' bug.  Reported by Steve Mansfield.  
+
+2003-09-02  Matthias Andree <matthias.andree@gmx.de>
+
+	* xoverutil.c: Kill "article ... is below/above the *-water  mark"
+	messages.  These can only happen when fetchnews stores an article
+	while leafnode tries to obtain an updates .overview file. Reported
+	by Rein Klazes.  Change remaining printf to ln_log.  
+
+2003-08-26  Matthias Andree <matthias.andree@gmx.de>
+
+	* configure.ac: Bump version.  
+	* xoverutil.c: Revert stat() to figure if there are subdirectories
+	in groups such as alt.games.simcity.3000, it's way too slow.
+	Reported by Rein Klazes.  
+	* texpire.c: Bugfix: groupexpire = 0 would expire immediately
+	rather than use the global default.  Strip leading - from group
+	components that grouplist lookup returns.  
+	* miscutil.c: Directories with all-numeric names now get a '-' as
+	prefix, so that example.1234 is stored into .../example/-1234.  
+	
+	This allows xoverutil to get rid of two stat() calls per article.  
+
+2003-08-17  Matthias Andree <matthias.andree@gmx.de>
+
+	* checkpeerlocal.c: In TEST mode, print sa_len if available.  
+	* fetchnews.c: Make sure nntpactive() prints an error message
+	before returning error condition.  Found by Tim Daneliuk.  
+
+2003-07-25  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.8.in, leafnode.8.in, doc_german/fetchnews.8.in,
+	doc_german/leafnode.8.in: document ctime for interesting.groups 
+	* fetchnews.8.in, leafnode.8.in, doc_german/fetchnews.8.in,
+	doc_german/leafnode.8.in: u+x -> u+r documentation fixes.  
+
+2003-07-02  Matthias Andree <matthias.andree@gmx.de>
+
+	* texpire.c: Fix groupinfo lines for lines that are set to "never
+	expire" (groupexpire -1). Reported by Sytse van Slooten.  
+	* configutil.c: Warn if groupexpire is 0 (which means default
+	rather than never).  
+	* CREDITS: Add Sytse van Slooten.  
+	* fetchnews.c: Avoid abort on fflush before forking when stdout is
+	disconnected: ignore SIGPIPE. Reported by Sytse van Slooten.  
+	* leafnode.8.in, doc_german/leafnode.8.in: Refine expire and
+	groupexpire documentation.  
+
+2003-06-29  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS, fetchnews.c: Commit Mark Brown's ln-flush.diff,
+	putting stdout into line buffered mode.  
+
+2003-06-29  Mark Brown  <broonie@sirena.org.uk>
+
+	* fetchnews.c (main): Set line buffering for stdout to ensure
+	prompt display of output even when the output device is not a
+	terminal.
+
+2003-06-21  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.9.42.rel ===
+	* ChangeLog, ChangeLog.old, Makefile.am, leafnode.spec.in: Split
+	ChangeLog at leafnode-1.9.31.rel.  
+	* ChangeLog, configure.ac: 1.9.42.rc1 
+
+2003-06-20  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.c: Fix a bug that got introduced after 1.9.41.rel:
+	bodies of articles were no longer downloaded at all.  Fix
+	long-standing bug: when a mandatory header was missing from an 
+	upstream article, fetchnews would behave strangely; a hang was
+	reported by Joshua Crawford <mortarn@softhome.net>.  
+	* activutil.c: Change comment.  
+
+2003-06-06  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.c: Fix bogus "Cannot open
+	/var/spool/news/interesting.groups/group.name for reading" after
+	unsubscribing; reported by Andreas Muck.  
+
+2003-05-26  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.c, nntputil.c: Check lastreply() against NULL. Reported
+	by Bruno Rohee.  
+
+2003-05-22  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, configure.ac: Release 1.9.41.rel.  
+	=== RELEASE 1.9.41.rel ===
+	* NEWS, leafnode.8.in, doc_german/leafnode.8.in: Doc update.  
+	* Makefile.am: Remove FAQ.xml.valid cruft.  Ship .lclintrc. 
+	Hardcode XSL style sheet path for DocBook->XSL-FO translation, 1.60+
+	style sheets break passivetex 2002-08 and 2003-01 versions, while
+	passivetex 2003-03 itself is twisted.  
+
+2003-05-20  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS: snapshot 1.9.41.devel1 
+
+	--- snapshot 1.9.41.devel1 ---
+	* config.example, configutil.c, fetchnews.c, leafnode.8.in,
+	leafnode.h, doc_german/leafnode.8.in: Commit delaybody_in_situ
+	option.  
+	* fetchnews.c: Be more careful not to write the interesting.groups
+	file unless it is really needed, to avoid keeping a group
+	interesting when the last user has already unsubscribed.  
+	* fetchnews.c: EXPERIMENTAL patch to append article bodies in situ,
+	to improve compatibility.  
+	* fetchnews.c: Improve error message and one comment.  
+	* Makefile.am: Fix trashing t.pcre_extract at make clean time.  
+
+2003-05-18  Matthias Andree <matthias.andree@gmx.de>
+
+	* FAQ.xml, fetchnews.c: Add nodesc=1 instructions when reading the
+	newsgroup descriptions fails.  
+
+2003-05-15  Matthias Andree <matthias.andree@gmx.de>
+
+	* doc_german/leafnode.8.in: Fix typo.  
+
+2003-05-11  Matthias Andree <matthias.andree@gmx.de>
+
+	* configure.ac: Patch by Bruno Rohee to let configure find tcpd on
+	OpenBSD.  
+
+2003-05-08  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.c: Reword messages around forking the xover updater
+	process to be less technical.  
+	* ChangeLog, NEWS, configure.ac: Release 1.9.40.rel.  
+
+	=== RELEASE 1.9.40.rel ===
+	* snprintf.c: Support '+' format flag.  
+
+2003-05-07  Matthias Andree <matthias.andree@gmx.de>
+
+	* xsnprintf.c: Add more tests.  
+
+2003-05-04  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.9.39.rel ===
+	* ChangeLog, NEWS, configure.ac: Release 1.9.39.rel.  
+	* nntpd.c: Fix: STAT <mess@ge.id> returned OK in pseudogroups even
+	when the wrong message- id has been requested.  
+
+2003-04-23  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS, configure.ac: Release 1.9.38.rel.  
+
+	=== RELEASE 1.9.38.rel ===
+	* leafnode.spec.in: Insist on pcre.h in /usr/include/pcre or
+	/usr/include before unpacking the tar.  Require pcre for the build.  
+	* snprintf.c: Do not overwrite buffer with hash marks when width is
+	insufficient.  
+	* xsnprintf.c: Add more tests.  
+
+2003-04-21  Matthias Andree <matthias.andree@gmx.de>
+
+	* Makefile.am: Add nntputil_CFLAGS, fix validatefqdn_CFLAGS and
+	move them up.  
+	* nntputil.c: Revise NewsCache whitelist strings.  Add test mode
+	(with -DMAIN, see Makefile.am).  
+	* configure.ac: Bump version.  
+
+2003-04-20  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS: Release 1.9.37.rel.  
+
+2003-04-19  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.9.37.rel ===
+	* xsnprintf.c: Revamp snprintf tests.  
+	* configure.ac: Use backticks to pull xsnprintf.c in as test for
+	snprintf correctness.  
+	* snprintf.c: Avoid unterminated loop when unrecognized modifiers
+	are in a format string.  Support width and 0 modifiers for decimal
+	formats %[l]{u|i|d}.  
+	* fetchnews.c: Replace %hu by %u as %hu is unsupported by our
+	replacement snprintf.  
+	* snprintf.c: Assorted bug fixes.  
+	* system.h: Include <dirent.h>, not "system.h" #if HAVE_DIRENT_H.  
+	* activutil.c, applyfilter.c, checkgroups.c, fetchnews.c,
+	grouplist.c, miscutil.c, newsq.c, nntpd.c, system.h, texpire.c,
+	xoverutil.c: Make dirent.h stuff portable.  
+	* configure.ac, malloc.c, realloc.c, critmem.c: Kill AC_FUNC_MALLOC
+	and AC_FUNC_REALLOC, substituting in critmem.c instead.  
+	* Makefile.am, grouplist.c, ln_log.c, mastring.c, wantassert.h: New
+	header wantassert.h to configure if assertions are wanted or no.  
+	* configure.ac: Bump version
+	* config.example, configutil.c, fetchnews.c, leafnode.8.in,
+	leafnode.h, doc_german/leafnode.8.in: Rename post_nogroup to
+	post_anygroup 
+
+2003-04-13  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS: Release 1.9.37.rc1 
+	* configure.ac: Get LDFLAGS right, enabling SPARC64 builds with
+	embedded pcre.  
+	* Makefile.am: Work around pcre/Makefile LDCONFIG bug.  
+	* configutil.c: Fix 64-bit warning in assignment.  
+	* configure.ac, leafnode.h: Check snprintf quality at compile time,
+	and replace with out own snprintf function if needed (Slackware
+	4.0). We're only doing that because it's cheap maintenance-wise.  
+	* snprintf.c: Clean up types.  
+	* snprintf.c: Calls to variadic functions (with "..." arguments)
+	promote char arguments to int. We need to take this into account.  
+	* xsnprintf.c: Always print the test that failed.  
+
+2003-03-24  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.c: Debugging output enhanced, courtesy of Matt Gibson
+	<gothick@gothick.org.uk>.  
+
+2003-03-21  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS, configure.ac: Release 1.9.37.devel2.  
+
+	--- release 1.9.37.devel2 ---
+	* nntputil.c: Allow DATE check on NewsCache versions 0.99.2X with X
+	> 2.  
+	* config.example, configutil.c, fetchnews.c, leafnode.8.in,
+	leafnode.h, nntputil.c, doc_german/leafnode.8.in: Add post_nogroup
+	option to suppress the isgrouponserver check.  Problem reported by
+	Dmitry Samersoff.  Do not check DATE on NewsCache servers with
+	versions other than 0.99.22p1, previous versions return local time
+	rather than GMT.  
+
+2003-03-17  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.8.in, doc_german/fetchnews.8.in: Document -x as being
+	useful to pull from a class of certain broken servers.  
+
+2003-03-15  Matthias Andree <matthias.andree@gmx.de>
+
+	--- release 1.9.37.devel1 ---
+	* ChangeLog, NEWS, miscutil.c: Don't abort if the permission bits
+	or group membership of directories are wrong, as this might break
+	existing setups and is therefore unsuitable for a stable branch.  
+	* fetchnews.c: When reading all newsgroups fails, call
+	killactiveread().  Print last line returned from the server when
+	reading new or all newsgroups fails.  
+
+2003-03-13  Matthias Andree <matthias.andree@gmx.de>
+
+	* leafnode.spec.in: Rename lockfile to "lock.file", ship temp.files
+	directory in RPM.  
+	* INSTALL, README, configure.ac, doc_german/INSTALL_de: Change
+	default lockfile to $spooldir/leaf.node/lock.file 
+	* miscutil.c: Switch directory creation to a loop rather than
+	linear code.  Try to open spooldir for reading to avoid
+	postarticles() barfing later.  Initialize umask to 02.  
+	* .cvsignore: Add validatefqdn and pcre_extract.  
+	* configure.ac: Bump version to 1.9.37.devel1.  
+	* fetchnews.c: Add error message when saving the current working
+	directory fails in postarticles.  
+
+2003-02-25  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.9.36.rel ===
+
+2003-02-24  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.c: When discarding an article, properly flush the body.
+	Found by Oliver Schwabedissen.  
+	* README, doc_german/README_de: Remove reference to preferxhdr, it
+	was never implemented in the baseline versions. Found by Oliver
+	Schwabedissen <Oliver.Schwabedissen@web.de>.  
+
+2003-02-22  Matthias Andree <matthias.andree@gmx.de>
+
+	* configure.ac: Bump version, just to be sure.  
+	* NEWS: Fix manual manual maintenance to manual maintenance. Patch
+	by Bruno Rohee <bruno@rohee.com>.  
+	* texpire.8.in: Fix manual manual maintenance to manual
+	maintenance. Patch by Bruno Rohee <bruno@rohee.com>.  
+
+2003-02-21  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.9.35.rel ===
+	* NEWS: Add 1.9.35.  
+	* pcre_extract.c: Fix abort when extracting string, introduced with
+	  previous strlcpy -> xstrlcpy commit.  Reported by Joshua Crawford 
+	<mortarn@softhome.net> Add debug variable to conditional TEST part
+	to use this code standalone.  
+	* Makefile.am, t.pcre_extract: Add t.pcre_extract regression test
+	to see if simple extraction works.  
+
+2003-02-19  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS, configure.ac: Release 1.9.34.rel.  
+
+2003-02-18  Matthias Andree <matthias.andree@gmx.de>
+
+	=== RELEASE 1.9.34.rel ===
+	* Makefile.am: Minor correctness patch to config.c rebuilding.  
+	* miscutil.c, TODO: Change to spooldir at the end of initvars()
+	(after changing uid/gid) to avoid barfing when run from
+	misconfigured cron.  
+	* activutil.c, configutil.c, getfoldedline.c, nntpd_dodate.c,
+	pcre_extract.c: Minor cosmetic type/warning fixes.  
+	* README: Rename DEBUGGING to TROUBLESHOOTING, and reword
+	introduction to PROBLEMS section.  
+	* fetchnews.8.in: Point to filters.example.  
+
+2003-02-12  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews_check_date.c: Check for overflow of time difference.
+	Paranoia mode, someone needs to hose his clock by at least 68 years
+	to run into this.  
+	* fetchnews_check_date.c: Portability: don't pass time_t to
+	syslog(...%ld...), sizeof time_t != sizeof long on 64bit FreeBSD,
+	reported by Christian Weisgerber <naddy@mips.inka.de>.  
+
+2003-02-03  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, TODO, configure.ac, configutil.c: Release 1.9.33.rel.  
+
+	=== RELEASE 1.9.33.rel ===
+
+2003-01-29  Matthias Andree <matthias.andree@gmx.de>
+
+	* README: Note that /var/log/news.all must be touched before
+	sending SIGHUP to syslogd.  
+
+2003-01-28  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS, README: Remove u+x stuff from README, we use u+r instead.
+	Add corresponding note to NEWS.  
+	* configure.ac: Bump version.  
+	* fetchnews.c: Use u+r (S_IRUSR) instead of S_IXUSR (u+x) as marker
+	for "complete" postings, to enhance compatibility with leafnode up
+	to 1.9.22.  Robustness: save and restore old working directory
+	across postarticles().  
+	* newsq.c, nntpd.c: Use u+r (S_IRUSR) instead of S_IXUSR (u+x) as
+	marker for "complete" postings, to enhance compatibility with
+	leafnode up to 1.9.22.  
+	* artutil.c: Robustness: always chdirgroup before storing articles.  
+	* README: Clarify "articles not posted" issue.  
+	* nntpd.c: Defer program exit by 3 seconds to avoid process
+	ID-induced file name collisions.  
+
+2003-01-27  Matthias Andree <matthias.andree@gmx.de>
+
+	* Makefile.am, activutil.c, activutil.h, activutil_resolve.c: Break
+	"different case" resolving code out of activutil.c 
+	* NEWS: clarify 
+	* fetchnews.c: Bugfix: when nodesc is set for a server, do not try
+	to download the newsgroup descriptions when getting /all/ newsgroups
+	(the flag only applied to /new/ newsgroups prior to the fix).
+	Bugfix: run mergegroups after the servers loop, to avoid bogus
+	errors from flooding the display when fetchnews is interrupted while 
+	downloading newsgroup lists.  
+	* activutil.c: In verbose mode, print if the active file has been
+	written and its line count.  
+	* configure.ac: Bump version.  
+	* xoverutil.c: Bugfix: skip over non-regular files when scanning
+	    directories, to avoid barfing on names such as alt.games.simcity and
+	alt.games.simcity.3000.  
+
+2003-01-26  Matthias Andree <matthias.andree@gmx.de>
+
+	* FAQ.xml: Add two speedup hints for fetchnews.  
+	* leafnode.8.in, newsq.1.in, doc_german/leafnode.8.in,
+	doc_german/newsq.1.in: Document when recent options have been
+	introduced.  
+	* NEWS: Revamp 1.9.33 section.  
+	* doc_german/leafnode.8.in: Track rename of uncommitted (in code)
+	name "filter_after_body" to "article_despite_filter".  
+	* fetchnews.c: Bugfix: Always run getmarked() to retrieve marked
+	  articles, to let leafnode retrieve articles that were marked in
+	  delaybody mode even after delaybody has been switched off.  Cleanup:
+	  Change logging format in getmarked() and avoid getmarked output if 
+	nothing is to be retrieved when delaybody mode is off. (uses
+	fstat()) Change: use "ARTICLE" to request bodies if no filter is
+	  defined 
+	(compatibility) or if article_despite_filter is set.  Cleanup:
+	Rename _ignore_answer() to ignore_answer().  Cleanup: Drop
+	headerbody variable and related dead code.  
+	* NEWS, config.example, leafnode.8.in, doc_german/leafnode.8.in: 
+	Document article_despite_filter.  
+	* configutil.c, leafnode.h: Implement article_despite_filter.  
+	* nntpd.c: Mark article bodies for download if missing regardless
+	of "delaybody" setting.  
+
+2003-01-24 14:54  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.c: Major speedup: if delaybody is off, send ARTICLE
+	    command rather than HEAD and BODY. This halves the network latency
+	incurred. Also simplifies code.  Cleanup: Let store() create group
+	directories.  
+
+2003-01-24 14:49  Matthias Andree <matthias.andree@gmx.de>
+
+	* nntpd.c: Don't create newsgroup directories. That's fetchnews'
+	task. Set first pointer to last pointer when entering pseudo groups.  
+
+2003-01-24 14:48  Matthias Andree <matthias.andree@gmx.de>
+
+	* configure.ac: Bump version.  
+
+2003-01-24 14:48  Matthias Andree <matthias.andree@gmx.de>
+
+	* artutil.c: Bugfix: article numbering for pseudo articles with
+	numbers other than 1 was hosed. Complain if group directory cannot
+	be created.  
+
+2003-01-24 12:53  Matthias Andree <matthias.andree@gmx.de>
+
+	* nntpd.c: Bugfix: present pseudo article even if group->first is
+	lower than group->last.  This can happen when a group directory is
+	lost so that texpire cannot correct the group->first counter.  
+
+2003-01-19 17:48  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog: Release 1.9.33.devel.1 
+
+2003-01-19 17:31  Matthias Andree <matthias.andree@gmx.de>
+
+	* Makefile.am, NEWS, fetchnews.c, fetchnews.h,
+	fetchnews_check_date.c: Implement client-side DATE checks to warn
+	if the clocks are too far apart.  
+
+2003-01-19 17:31  Matthias Andree <matthias.andree@gmx.de>
+
+	* Makefile.am, NEWS, fetchnews.c, fetchnews.h,
+	fetchnews_check_date.c: Implement client-side DATE checks to warn
+	if the clocks are too far apart.  
+
+2003-01-19 14:02  Matthias Andree <matthias.andree@gmx.de>
+
+	* validatefqdn.c: Fix memory leak introduced with last commit.  
+
+2003-01-19 14:01  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, Makefile.am, validatefqdn.c: Build validatefqdn test
+	program.  
+
+2003-01-19 12:35  Matthias Andree <matthias.andree@gmx.de>
+
+	* Makefile.am: Add nntpd.h to leafnode_SOURCES.  
+
+2003-01-19 12:25  Matthias Andree <matthias.andree@gmx.de>
+
+	* Makefile.am, NEWS, leafnode.8.in, nntpd.c, nntpd.h,
+	nntpd_dodate.c, doc_german/leafnode.8.in: Implement DATE NNTP
+	command.  
+
+2003-01-17 01:45  Matthias Andree <matthias.andree@gmx.de>
+
+	* CREDITS: Add Fumiaki Miura, change WWWW's address to use the
+	Polish L-stroke character.  
+
+2003-01-17 01:22  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS: Move the post-1.9.32 bits to the 1.9.33 section.  Update.  
+
+2003-01-17 01:22  Matthias Andree <matthias.andree@gmx.de>
+
+	* CREDITS, config.example, configutil.c, fetchnews.c,
+	leafnode.8.in, leafnode.h, doc_german/leafnode.8.in: Merge Dmitry
+	Samersoff's patch to add the "noread" option.  
+
+2003-01-17 01:04  Matthias Andree <matthias.andree@gmx.de>
+
+	* TODO: Some new items.  
+
+2003-01-17 01:01  Matthias Andree <matthias.andree@gmx.de>
+
+	* fetchnews.c: Bugfix: Don't crash on short XOVER lines without
+	article number.  Log these instead.  
+
+2003-01-15 19:34  Matthias Andree <matthias.andree@gmx.de>
+
+	* nntpd.c: Fix Fumiaki's fix: use strcspn + q to find the new
+	string. This caters for HTAB characters and avoids passing NULL into
+	strstr.  
+
+2003-01-15 19:25  Matthias Andree <matthias.andree@gmx.de>
+
+	* nntpd.c: Bugfix: Merge patch from Fumiaki Miura
+	<fm@mml.yrp.nttdocomo.co.jp>: take the RIGHT group when the current
+	group is abc and the Xref: line looks like this: "Xref:
+	news.example.com abcabc:20 abc:10". No infinite loop involved
+	though, just the wrong article number extracted.  
+
+2003-01-14 18:56  Ralf Wildenhues <ralf.wildenhues@gmx.de>
+
+	* fetchnews.c: brown paper bag: DO NOT EVER MIX signal and
+	sigaction.  
+
+2003-01-14 18:15  Ralf Wildenhues <ralf.wildenhues@gmx.de>
+
+	* fetchnews.c: Unify nested variable names.  
+
+2003-01-14 18:14  Ralf Wildenhues <ralf.wildenhues@gmx.de>
+
+	* fetchnews.c, mgetaline.c, mysigact.c, mysigact.h, nntputil.c: 
+	mgetaline now allows passing an additional signal which is to be
+	blocked within the handler (else 0).  Use within fetchnews'
+	SIGINT/TERM handler to block pending alarms, turn off any alarms and
+	ignore SIGALRM afterwards.  
+
+2003-01-13 15:05  Ralf Wildenhues <ralf.wildenhues@gmx.de>
+
+	* mastring.c: Minor optimization: use memcpy for known length
+	strings.  
+
+2003-01-13 11:08  Ralf Wildenhues <ralf.wildenhues@gmx.de>
+
+	* fetchnews.c: Race between sigaction and sigsetjmp fixed.  
+
+2003-01-10 02:23  Matthias Andree <matthias.andree@gmx.de>
+
+	* nntpd.c: Log corrupt articles regardless of debugmode and at
+	LOG_WARNING rather than LOG_DEBUG level.  
+
+2003-01-10 01:01  Matthias Andree <matthias.andree@gmx.de>
+
+	* nntpd.c: If the Message-ID of an article cannot be retrieved,
+	consider it broken and remove it. (The original error message
+	printed in this case lacked the CRLF. Found and reported by Andrey
+	Ulanov <drey@rt.mipt.ru>.  
+
+2003-01-10 01:00  Matthias Andree <matthias.andree@gmx.de>
+
+	* configure.ac: Bump version.  
+
+2003-01-10 00:59  Matthias Andree <matthias.andree@gmx.de>
+
+	* Makefile.am, leafnode.h, log_unlink.c: Import log_unlink from
+	leafnode-2.  
+
+2003-01-08 23:16  tag ln-1-9-32-rel
+
+2003-01-08 23:16  Matthias Andree <matthias.andree@gmx.de>
+
+	* configutil.c: Fix format string argument from %ld to %d 
+
+2003-01-08 23:10  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS: Release 1.9.32.rel.  
+
+2003-01-08 23:09  Matthias Andree <matthias.andree@gmx.de>
+
+	* configutil.c: Don't bail out if maxage is too large, but fix it
+	and log a warning.  
+
+2003-01-08 23:00  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, configure.ac: Release 1.9.32.rel.  
+
+2003-01-08 22:54  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS: Release 1.9.32.rel.  
+
+2003-01-08 23:16  Matthias Andree <matthias.andree@gmx.de>
+
+	* configutil.c: Fix format string argument from %ld to %d 
+
+2003-01-08 23:10  Matthias Andree <matthias.andree@gmx.de>
+
+	* NEWS: Release 1.9.32.rel.  
+
+2003-01-08 23:09  Matthias Andree <matthias.andree@gmx.de>
+
+	* configutil.c: Don't bail out if maxage is too large, but fix it
+	and log a warning.  
+
+2003-01-08 23:00  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, configure.ac: Release 1.9.32.rel.  
+
+2003-01-08 22:54  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS: Release 1.9.32.rel.  
+
+2003-01-08 23:00  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, configure.ac: Release 1.9.32.rel.  
+
+2003-01-08 22:54  Matthias Andree <matthias.andree@gmx.de>
+
+	* ChangeLog, NEWS: Release 1.9.32.rel.  
+
+2003-01-03 02:36  Matthias Andree <matthias.andree@gmx.de>
+
+	* COPYING, configutil.c, fetchnews.c, mgetaline.c, nntputil.c,
+	texpire.c, xoverutil.c: Fix copyright, credit Richard van der Hoff.  
+
+2003-01-02 12:38  tag ln-1-9-32-devel1
+
+2003-01-02  Matthias Andree <matthias.andree@gmx.de>
+
+	--- 1.9.32.devel1 ---
+	* texpire.c, xoverutil.c: Do not try to remove a directory that is
+	the cwd, Solaris returns EINVAL. Also check for errors. Reported by
+	Radoslaw Gancarz <radekg@elektrownia-lagisza.com.pl> 
+	* fetchnews.c: Log child PID.  
+	* leafnode.h: Include stdarg.h earlier than stdio.h for Solaris.  
+	* configutil.c: Check argument of maxage against overflow.  
+	* nntputil.c: Kill _XOPEN_SOURCE feature test macro, it breaks
+	Solaris.  #Include system.h early to pull the time definitions in.
+	Should help Solaris compile.  
+	* mgetaline.c: Kill _XOPEN_SOURCE feature test macro, it breaks
+	Solaris.  
+
+2002-12-29  Matthias Andree <matthias.andree@gmx.de>
+
+	* configure.ac: Bump version.  
+	* Makefile.am: Fix packaging error: leafnode.cron.daily must be
+	regenerated during the build, not at packaging time.

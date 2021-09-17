@@ -1,0 +1,3 @@
+#! /bin/sh
+
+./pcre_extract 'xx<test>xx' '<(.*)>' 2 | grep 'substring #1: "test"' >/dev/null
