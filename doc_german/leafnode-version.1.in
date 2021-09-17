@@ -1,0 +1,16 @@
+.TH leafnode\-version 1 "@VERSION@" Leafnode "Leafnode Benutzerhandbuch" \" -*- nroff -*-
+.SH NAME
+leafnode\-version \- gibt die Leafnode-Version aus
+.SH ÜBERSICHT
+.B leafnode\-version [\fB\-v\fR]
+.SH "BESCHREIBUNG"
+.B leafnode\-version
+gibt die Leafnode-Version, und im "verbosen" Modus weitere Informationen wie das Verzeichnis für die Artikel oder die Sperrdatei aus und beendet sich anschließend mit dem Fehlercode 0.
+.SH "OPTIONEN"
+.TP
+.B \-v
+(seit v1.11.7) schaltet den "verbosen" Modus ein. Er ist gewöhnlich nicht
+aktiviert, um mit dem Verhalten älterer leafnode-1-Versionen verträglich zu
+sein.
+.SH AUTOR
+Matthias Andree.

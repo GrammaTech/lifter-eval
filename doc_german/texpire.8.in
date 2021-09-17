@@ -1,0 +1,143 @@
+.TH texpire 8 "@VERSION@" leafnode \" -*- nroff -*-
+.\" DO NOT EDIT: @configure_input@
+.\"
+.\" Written by Arnt Gulbrandsen <agulbra@troll.no> and copyright 1995 Troll
+.\" Tech AS, Postboks 6133 Etterstad, 0602 Oslo, Norway, fax +47 22646949.
+.\"
+.\" Use, modification and distribution is allowed without limitation,
+.\" warranty, or liability of any kind.
+.\"
+.\" $Id: texpire.8.in,v 1.10 2004/05/17 09:01:21 emma Exp $
+.\"
+.\" hilit19 is stupid: "
+.SH NAME
+texpire \- lösche alte Newsartikel und repariere Leafnode-Newsspool.
+
+.SH ÜBERSICHT
+.B texpire
+[\fB\-v\fR[...]] [\fB\-f\fR] [\fB\-q\fR] [\fB\-h\fR]
+
+.SH BESCHREIBUNG
+
+.B Leafnode
+ist ein USENET-Software-Paket, das für kleine Sites gedacht ist, wo es
+wenige User und nur geringe Festplatten-Kapazität gibt, aber trotzdem
+eine große Zahl von Gruppen gewünscht wird.
+.PP
+.B Texpire
+ist das Programm, das alte Artikel vom lokalen Rechner löscht und die
+meisten Probleme des Newsspools beheben kann. Es kann Hardlinks
+wiederherstellen, message.id-Dateien ins richtige Verzeichnis
+einsortieren (wichtig nach einem Umzug des Spoolverzeichnisses) und die
+Übersichtsdaten (für XOVER) aktualisieren (nach fetchnews-Abbruch). Es
+kann den Verlust von @spooldir@/news/group/*-Dateien \fBnicht\fR
+kompensieren.
+
+.SH OPTIONEN
+.TP
+.B \-v
+(verbose = wortreich) Veranlaßt texpire, mehr Ausgaben zu produzieren.
+Bis zu vier
+.B \-v
+können angegeben werden, je mehr
+.BR \-v ,
+desto mehr Text wird ausgegeben. Erwarten sie nicht, daß alle
+Ausgaben von texpire Sinn ergeben. \fB\-v\fR hebt die Wirkung
+vorausgegangener \fB\-q\fR auf.
+.TP
+.B \-f
+(force) Erzwingt das Löschen von Artikeln unabhängig davon, wann zum
+letzten Mal auf sie zugegriffen wurde.
+.TP
+.B \-q
+(quiet) Unterdrückt Meldungen, die keine Fehler beschreiben, und hebt
+die Wirkung vorausgehender \-v-Optionen auf.
+.TP
+.B \-r
+Reparieren (seit v1.9.54). Texpire prüft auf eine aufwendigere, aber
+langsamere Weise, ob die "Links" zwischen Artikel und
+Message.ID-Datei noch stimmen.
+.TP
+.B \-h
+Hilfe: gibt eine Kurzhilfe zu den Parametern aus und beendet texpire mit
+dem Rückgabewert 0.
+
+.SH DATEIEN
+Lesen sie bitte in
+.B leafnode
+(8) nach, um eine Aufstellung der relevanten Dateien zu erhalten.
+
+.SH ANMERKUNGEN
+.B Texpire
+löscht diejenigen Artikel, die in den letzten N Tagen nicht gelesen
+wurden.
+.PP
+Es wäre schön, wenn
+.B texpire
+N selbst bestimmen könnte, z. B. indem es solange Artikel löscht, bis
+X Megabyte auf der Festplatte frei sind, aber es ist schwierig, den
+freien Plattenspeicher auf unterschiedlichen Systemen zu bestimmen.
+Diese Vorgehensweise würde auch dazu führen, daß der News-Server nur
+den Platz zur Verfügung hätte, den die anderen Benutzer übriglassen;
+dies ist aber meiner Meinung nach eine	schlechte Idee, da die
+Qualität des Dienstes mit der Menge des von anderen Benutzern
+verbrauchten Platzes sinken würde,
+.I ohne daß man eine bewußte Entscheidung getroffen hätte,
+weniger Speicherplatz für USENET-News zu verwenden.
+.PP
+Texpire setzt seine UID auf "news", da fast alle Probleme, die ich mit
+leafnode hatte, auf Dateien zurückzuführen waren, für die der User
+"news" keine Schreibberechtigung hatte.
+
+.SH FEHLER
+
+.B Texpire
+löscht Artikel manchmal nicht so früh, wie es sollte, sondern erst
+später.
+.PP
+Wird eine Newsgruppe manuell aus der Datei
+.I @SPOOLDIR@/leaf.node/groupinfo
+gelöscht, ohne auch die Artikel dieser Gruppe zu löschen, wird
+.B texpire
+diese Artikel niemals löschen.
+.PP
+.B Texpire
+ignoriert "Expires"-Header.
+.PP
+.B Texpire
+kann Artikel in Gruppen mit stark unterschiedlichen Zahlen nicht
+löschen.
+
+.SH UMGEBUNGSVARIABLEN ("ENVIRONMENT")
+.TP
+.B
+LN_LOCK_TIMEOUT
+Diese Variable wird als nicht-negative ganze Zahl gelesen und gibt an, wie
+viele Sekunden texpire auf die Lock-Datei warten soll, 0 bedeutet,
+unbegrenzt zu warten. Diese Variable genießt Vorrang vor der
+Konfigurationsdatei.
+
+.SH AUTOR
+Die ersten Versionen von texpire wurden von Arnt Gulbrandsen
+<agulbra@troll.no> geschrieben; Copyright 1995 Troll Tech AS,
+Postboks 6133 Etterstad, 0602 Oslo, Norway, fax +47 22646949.
+.PP
+Weiterentwickelt wurde texpire von Cornelius  Krasel
+<krasel@wpxx02.toxi.uni\-wuerzburg.de>. Copyright (an den
+Veränderungen) 1997 \[en] 1999.
+.PP
+Copyright/urheberrechtlich geschützte Änderungen von Ralf Wildenhues
+<ralf.wildenhues@gmx.de> 2002.
+.PP
+Copyright/urheberrechtlich geschützte Änderungen von Matthias Andree
+<matthias.andree@gmx.de> 2002 \[en] 2004.
+.PP
+Deutsche Übersetzung: Alexander Reinwarth <a.reinwarth@gmx.de>,
+ergänzt von Ralf Wildenhues.
+
+.SH SIEHE AUCH
+.BR tcpd (8),
+.BR hosts.allow (5),
+.BR leafnode (8),
+.BR fetchnews (8),
+.BR "RFC 977".

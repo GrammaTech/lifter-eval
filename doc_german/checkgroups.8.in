@@ -1,0 +1,78 @@
+.TH checkgroups 8 "@VERSION@" "leafnode" \" -*- nroff -*-
+.\" DO NOT EDIT: @configure_input@
+.\"
+.\" Written by Arnt Gulbrandsen <agulbra@troll.no> and copyright 1995-96 Troll
+.\" Tech AS, Postboks 6133 Etterstad, 0602 Oslo, Norway, fax +47 22646949.
+.\"
+.\" Use, modification and distribution is allowed without limitation,
+.\" warranty, or liability of any kind.
+.\"
+.\" $Id: checkgroups.8.in,v 1.6 2004/05/07 08:34:16 emma Exp $
+.\"
+.\" hilit19 is stupid: "
+.SH NAME
+checkgroups \- Updaten von Gruppenbeschreibungen
+
+.SH ÜBERSICHT
+.B checkgroups
+.I Skript
+
+.SH BESCHREIBUNG
+.B Leafnode
+ist ein USENET-Software-Paket, das für kleine Sites gedacht  ist, wo
+es wenige User und nur geringe Festplatten-Kapazität gibt, aber
+trotzdem eine große Zahl von Gruppen gewünscht wird.
+.PP
+.B Checkgroups
+ist das Programm, das sogenannte Checkgroups-Skripte verarbeitet, um
+neue, bzw. erneuerte Gruppenbeschreibungen in die groupinfo-Datei
+(üblicherweise @SPOOLDIR@/leaf.node/groupinfo) aufzunehmen.
+.PP
+.B Checkgroups
+setzt dabei seine UID auf "news".
+
+.SH OPTIONEN
+.TP
+.I Skript
+ist eine Datei, die in jeder Zeile den Namen und die Kurzbeschreibung
+einer Gruppe enthält, die durch Leerzeichen getrennt sein müssen.
+Solche Skripte werden häufiger von Newsadministratoren gepostet, z. B.
+in der bionet.*-Hierarchie.
+
+.SH UMGEBUNGSVARIABLEN ("ENVIRONMENT")
+.TP
+.B
+LN_LOCK_TIMEOUT
+Diese Variable wird als nicht-negative ganze Zahl gelesen und gibt an, wie
+viele Sekunden checkgroups auf die Lock-Datei warten soll, 0 bedeutet,
+unbegrenzt zu warten. Diese Variable genießt Vorrang vor der
+Konfigurationsdatei.
+
+.SH AUTOR
+Cornelius Krasel <krasel@wpxx02.toxi.uni\-wuerzburg.de>.
+.PP
+Die ersten Versionen von leafnode wurden von Arnt Gulbrandsen
+<agulbra@troll.no> geschrieben; Copyright 1995 Troll Tech AS,
+Postboks 6133 Etterstad, 0602 Oslo, Norway, fax +47 22646949.
+.PP
+Weiterentwickelt wurde leafnode von Cornelius  Krasel
+<krasel@wpxx02.toxi.uni\-wuerzburg.de>, Randolf Skerka
+<Randolf.Skerka@gmx.de>  und Markus Enzenberger
+<enz@cip.physik.uni\-muenchen.de>.
+Copyright (an den Veränderungen) 1997 \[en] 1999.
+.PP
+Modifiziert von Matthias Andree <matthias.andree@gmx.de>.
+Copyright 2002 \[en] 2004.
+.PP
+Die ursprüngliche Entwicklung wurde durch Uninett AS
+(http://www.uninett.no/) finanziert.
+.PP
+Deutsche Übersetzung: Alexander Reinwarth <a.reinwarth@gmx.de>,
+ergänzt von Ralf Wildenhues.
+
+.SH SIEHE AUCH
+.BR tcpd (8),
+.BR hosts.allow (5),
+.BR leafnode (8),
+.BR texpire (8),
+.BR "RFC 977".

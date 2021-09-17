@@ -1,0 +1,14 @@
+This file documents third-party add-ons or companion software for
+leafnode. The mention of a software does not imply recommendation or
+endorsement, and particularly does not imply any guarantees whatsoever.
+
+* mlgroups patch
+  By:   Nikita V. Youshchenko
+  Desc: A patch to enable leafnode 1.9 to act as a two-way mailing list <->
+        newsgroup gateway.
+  WWW:  http://zigzag.lvk.cs.msu.su/leafnode/
+
+* leafwa
+  By:   Phil Hunt, maintained by Andy Piper
+  Desc: PHP web-based administration package for leafnode
+  WWW:  http://leafwa.sourceforge.net/
