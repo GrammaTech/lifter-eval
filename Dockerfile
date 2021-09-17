@@ -176,6 +176,10 @@ RUN cd libosip2-4.1.0 && ./autogen.sh && ./configure && make && make install && 
 RUN wget -O - http://download.savannah.nongnu.org/releases/exosip/libeXosip2-4.1.0.tar.gz | tar -xz
 RUN cd libeXosip2-4.1.0 && ./autogen.sh && ./configure --enable-openssl=no && make && make install && cd .. && rm -r libeXosip2-4.1.0
 
+#Packages for "openvpn"
+RUN apt -y update && apt install -y liblz4-dev liblzo2-dev
+
+
 # docker client
 # COPY --from=docker:dind /usr/local/bin/docker /usr/local/bin/
 
