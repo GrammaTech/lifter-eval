@@ -98,3 +98,7 @@
 	path = subjects/proftpd
 	url = https://github.com/proftpd/proftpd
 	ignore = dirty
+[submodule "subjects/sipwitch"]
+	path = subjects/sipwitch
+	url = https://git.savannah.gnu.org/git/sipwitch.git
+	ignore = dirty
