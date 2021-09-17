@@ -94,3 +94,7 @@
 	path = subjects/mosh
 	url = https://github.com/mobile-shell/mosh
 	ignore = dirty
+[submodule "subjects/proftpd"]
+	path = subjects/proftpd
+	url = https://github.com/proftpd/proftpd
+	ignore = dirty
