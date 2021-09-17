@@ -102,3 +102,7 @@
 	path = subjects/sipwitch
 	url = https://git.savannah.gnu.org/git/sipwitch.git
 	ignore = dirty
+[submodule "subjects/openvpn"]
+	path = subjects/openvpn
+	url = https://github.com/OpenVPN/openvpn.git
+	ignore = dirty
