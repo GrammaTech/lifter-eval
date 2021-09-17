@@ -1,0 +1,10 @@
+#! /bin/sh
+
+DOC=FAQ.xml
+
+type xmllint >/dev/null 2>&1 || exit 77
+a=0
+for i in $DOC; do
+    xmllint --noout --postvalid ${srcdir}/${i}|| a=1
+done
+exit $a

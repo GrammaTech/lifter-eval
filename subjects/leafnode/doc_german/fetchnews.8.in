@@ -1,0 +1,260 @@
+.TH fetchnews 8 "@VERSION@" leafnode \" -*- nroff -*-
+.\" DO NOT EDIT: @configure_input@
+.\"
+.\" Written by Arnt Gulbrandsen <agulbra@troll.no> and copyright 1995-96 Troll
+.\" Tech AS, Postboks 6133 Etterstad, 0602 Oslo, Norway, fax +47 22646949.
+.\"
+.\" Use, modification and distribution is allowed without limitation,
+.\" warranty, or liability of any kind.
+.\"
+.\" $Id: fetchnews.8.in,v 1.19 2004/05/07 08:34:16 emma Exp $
+.\"
+.\" hilit19 is stupid: "
+.SH NAME
+fetchnews \- holen und senden von News via NNTP
+
+.SH ÜBERSICHT
+.B fetchnews
+[\fB\-q\fR] [\fB\-v\fR] ... [\fB\-x\fR \fIZahl\fR] [\fB\-l\fR] [\fB\-n\fR] [\fB\-f\fR]
+[\fB\-P\fR] [\fB\-w\fR]
+
+.SH BESCHREIBUNG
+.B Leafnode
+ist ein USENET-Software-Paket, das für kleine Sites
+gedacht ist, wo es wenige User und nur geringe
+Festplatten-Kapazität gibt, aber trotzdem eine große Zahl von
+Gruppen gewünscht wird.
+.PP
+.B Leafnode
+ist so geschrieben, daß es Fehler selbständig reparieren
+und keinerlei manuelle Pflege benötigen soll.
+.PP
+.B Fetchnews
+(das bis Version 1.9.2 "fetch" hieß)
+ist das Programm, das neue Artikel vom Upstream-Server
+lädt und lokal geschriebene Artikel an diesen weiterreicht.
+
+.SH OPTIONEN
+.TP
+.B \-q
+unterdrückt einige Warnungen und hebt zuvor gesehene \fB\-v\fR-Schalter
+auf.
+.TP
+.B \-v
+hebt die Wirkung voriger \fB\-q\fR-Schalter auf und veranlaßt
+.BR fetchnews ,
+mehr Ausgaben zu produzieren (verbose = wortreich). Maximal vier
+.B \-v
+können angegeben werden, je mehr
+.BR \-v,
+desto mehr Text wird ausgegeben:
+.TP
+.B \-v
+Zeigt unkritische Fehler an.
+.TP
+.B \-vv
+Zeigt alle Gruppen-Befehle an
+.TP
+.B \-vvv
+Zeigt alle Artikel-Befehle an.
+.TP
+.B \-vvvv
+Für Debugging-Zwecke. Erwarten Sie nicht, daß die zusätzlichen Ausgaben
+Sinn ergeben.
+.TP
+.B \-w
+Warten. Damit laufen die XOVER-Aktualisierungen (nach der Abholphase) im
+Vordergrund ab. Ohne diese Option laufen die XOVER-Aktualisierungen auf
+Systemen, die fork(2) unterstützen, im Hintergrund. Nützlich zum
+Debugging, oder um bei manuellem Start Unordnung in der Terminalanzeige
+zu vermeiden.
+.TP
+\fB\-x\fR \fIZahl\fR
+Gehe Zahl Artikel zurück und lade fehlende Artikel vom
+Upstream-Server. Das hilft, wenn der Upstream seine neuen Artikel nicht in
+Reihenfolge der Artikelnummer erzeugt oder wenn seine Übersicht
+(NOV/XOVER)-Daten nicht mit den Gruppeninhalten synchronisiert sind.
+.TP
+.B \-l
+Verwende nur den ersten Upstream-Server (l = local). Dies erhöht
+die Geschwindigkeit des Vorganges erheblich.
+.TP
+.B \-n
+Keine Newsgruppen abbestellen. Technisch: Lösche die Verknüpfungen im
+Verzeichnis
+.I @SPOOLDIR@/interesting.groups
+nicht.
+.TP
+.B \-f
+Löschen der Datei active.read.  Dadurch wird die Liste der verfügbaren Newsgruppen
+vom Upstream-Server neu geladen (force). Dies sollte nur selten geschehen, da
+es einige Zeit benötigt.
+Siehe auf \fItimeout_active\fR in \fBleafnode\fR(8).
+.TP
+.B \-P
+Sende nur die Artikel, die sich in
+.I @SPOOLDIR@/out.going
+befinden und lade keine neuen Artikel vom Server.
+
+.SH RÜCKGABEWERT
+.BR fetchnews
+gibt den Wert 0 zurück, wenn es alle Server erreichen konnte und keine
+weiteren Fehler aufgetreten sind.  Es gibt 2 zurück, wenn mindestens
+einer der Server nicht erreichbar waren, und 1 bei sonstigen Fehlern.
+
+.SH DATEIEN UND KONFIGURATION
+.TP
+@SPOOLDIR@/leaf.node/active.read
+Diese Datei wird nach erfolgreichem Laden der Liste der verfügbaren Newsgruppen
+von den Upstream-Servern angelegt.  Fehlt sie, so werden sie analog zum \fB\-f\fR
+Parameter geladen.
+.PP
+Bitte lesen sie in
+.B leafnode (8)
+nach, um eine Aufstellung der weiteren betroffenen Dateien und der
+Konfigurationsmöglichkeiten von fetchnews zu erhalten.
+
+.SH UMGEBUNGSVARIABLEN ("ENVIRONMENT")
+.TP
+\fBLN_SKIP_GROUPS=\fR\fIpattern[,pattern[...]]\fR (seit v1.9.53)
+Alle Gruppen, die einem der
+.BR wildmat (3)-
+Muster
+.I pattern
+entsprechen, werden übersprungen. Damit können zum
+Beispiel Binärgruppen tagsüber schnell ausgelassen werden. Beispiel:
+.IP
+env 'LN_SKIP_GROUPS=*binary*,alt.*' @sbindir@/fetchnews \-nq
+
+.TP
+.B
+LN_LOCK_TIMEOUT
+Diese Variable wird als nicht-negative ganze Zahl gelesen und gibt an, wie
+viele Sekunden fetchnews auf die Lock-Datei warten soll, 0 bedeutet,
+unbegrenzt zu warten. Diese Variable genießt Vorrang vor der
+Konfigurationsdatei.
+
+.SH ALGORITHMUS
+
+Dies ist eine kurze Beschreibung dessen, was
+.B fetchnews
+tut.
+.PP
+Zuerst sendet
+.B fetchnews
+, nachdem eine Verbindung mit dem
+Upstream-Server hergestellt wurde, alle Artikel, die sich in
+.I @SPOOLDIR@/out.going
+befinden und Leserechte für den Benutzer besitzen (u+r, owner/user read
+permission), mittels
+.BR POST .
+Schlägt dieses Kommando fehl, wird der betreffende Artikel in das
+Verzeichnis
+.I @SPOOLDIR@/failed.postings
+verschoben, das der Systemadministrator von Zeit zu Zeit aufräumen
+sollte. Die Dateien zurück nach
+.I @SPOOLDIR@/out.going
+zu verschieben reicht aus, um die entsprechenden Artikel beim nächsten
+Lauf von
+.B fetchnews
+zu versenden.  Das Ausführungsrecht (u+r) wird abgefragt, um das Versenden
+unvollständiger Artikel zu verhindern, die \fBleafnode\fR(8) zur gleichen
+Zeit empfängt. Wenn
+.B POST
+erfolgreich ist, wird der Artikel aus
+.I out.going
+entfernt, um ihn nicht zweifach in eine moderierte Newsgroup eines
+anderen Servers zu posten (was dem Moderator mehrere Kopien des Artikels
+zustellen würde).
+.B Hinweis:
+ältere fetchnews-Versionen haben versucht, auf allen Servern zu posten,
+dies ist aber dann fehlgeschlagen, wenn nicht alle Server erreicht
+werden konnten. Wenn Sie einen etwas fragwürdigen Upstream-Server
+verwenden wollen, der beispielsweise schnell ist, aber Ihre Postings
+nicht zuverlässig weiterleitet, können Sie fetchnews verbieten, auf
+diesem Server zu posten, indem sie in der Konfigurationsdatei die
+Server-Option "nopost" verwenden, siehe
+.BR leafnode (8).
+.PP
+Als nächstes empfängt
+.B fetchnews
+die Liste der vorrätigen Gruppen des Upstream-Servers mittels
+"LIST ACTIVE" und "LIST NEWSGROUPS" und fertigt daraus die von
+.B leafnode
+an (falls der Zeitraum timeout_active seit dem letzten Laden der Liste vergangen
+ist oder die Datei active.read nicht vorhanden ist;  ansonsten wird die Liste
+mittels "NEWGROUPS" aktualisiert).
+.PP
+Zuletzt durchläuft
+.B fetchnews
+die Liste der Newsgruppen, indem es ein "GROUP-", ein XOVER (falls vom
+Server unterstützt) oder "XHDR Message\-ID"- und eine Anzahl von "HEAD"-
+und "BODY"- oder "ARTICLE"-Kommandos für jede Gruppe ausführt, die in
+letzter Zeit gelesen wurde.  Dabei werden nur Artikel geholt die nicht
+älter als "maxage" Tage alt sind.  Dabei wird maxage kleiner als oder
+gleich expire bzw. groupexpire angenommen.
+
+.SH ANMERKUNGEN
+.B Fetchnews
+benutzt kein "NEWNEWS".  "NEWNEWS" wird nicht
+eingesetzt, da dies oft eine große Belastung für den Upstream-Server
+darstellt.
+.PP
+Die einzige Möglichkeit, zu kontrollieren, welche Newsgruppen
+lokale Benutzer lesen können, besteht darin, welche Gruppen
+.B fetchnews
+beim Upstream-Server lesen kann. Dies beschränkt
+allerdings keine Crosspostings. Wenn Ihre Site groß genug ist,
+daß Sie den Zugriff auf Newsgruppen kontrollieren müssen,
+sollten Sie sich überlegen, einen Newsserver einzusetzen, der
+für große Sites geplant ist.
+.PP
+.B Fetchnews
+setzt seine UID auf "news", falls es von root gestartet wurde, und bricht
+ab, wenn es UID "news" nicht bekommen kann.
+
+.SH FEHLER
+.B Fetchnews
+ignoriert "Supersedes:"- und "Control:"-Header.
+.PP
+.B Fetchnews
+löscht niemals eine Gruppe aus der Liste der aktiven
+Newsgruppen.
+
+.SH ENTWICKLUNG
+Ältere Versionen von
+.B fetchnews
+haben alle Artikel in out.going verschickt.  Seit Version 1.9.23
+versendet
+.B fetchnews
+nur noch Artikel in Dateien, deren Ausführungs-Bit (executable)
+gesetzt ist.
+.B Leafnode
+setzt dieses Bit nach einem vollständigen POST.  Diese Änderung
+verhindert, daß unvollständige Artikel verschickt werden, falls
+.B leafnode
+einen Artikel erhält, während
+.B fetchnews
+gerade sendet.
+
+.SH AUTOR
+Die ersten Versionen von fetchnews wurden von Arnt Gulbrandsen
+<agulbra@troll.no>  unter dem Namen fetch geschrieben;
+Copyright 1995 Troll Tech AS,
+Postboks 6133 Etterstad, 0602 Oslo, Norway, fax +47 22646949.
+.PP
+Weiterentwickelt wurde fetch von Cornelius  Krasel
+<krasel@wpxx02.toxi.uni\-wuerzburg.de>, Randolf Skerka
+<Randolf.Skerka@gmx.de>  und Markus Enzenberger
+<enz@cip.physik.uni\-muenchen.de>.
+Copyright (an den Veränderungen) 1997 \[en] 1999.
+.PP
+Modifiziert von Matthias Andree <matthias.andree@gmx.de>.
+Copyright 2002 \[en] 2004.
+.PP
+Deutsche Übersetzung: Alexander Reinwarth <a.reinwarth@gmx.de>,
+ergänzt von Ralf Wildenhues.
+
+.SH SIEHE AUCH
+.BR leafnode (8),
+.BR newsq (1).
