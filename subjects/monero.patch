@@ -1,0 +1,51 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 1b9ba570d..19933b21e 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -320,7 +320,7 @@ endif()
+ if(WIN32 OR ARM OR PPC64LE OR PPC64 OR PPC)
+   set(OPT_FLAGS_RELEASE "-O2")
+ else()
+-  set(OPT_FLAGS_RELEASE "-Ofast")
++  #set(OPT_FLAGS_RELEASE "-Ofast")
+ endif()
+ 
+ # BUILD_TAG is used to select the build type to check for a new version
+@@ -856,9 +856,9 @@ else()
+     # Windows dynamically-linked binaries die on startup with PIE regardless of GCC version
+     if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang")
+       # Clang does not support -pie flag
+-      add_linker_flag_if_supported("-Wl,-pie" LD_SECURITY_FLAGS)
++      # add_linker_flag_if_supported("-Wl,-pie" LD_SECURITY_FLAGS)
+     else()
+-      add_linker_flag_if_supported("-pie" LD_SECURITY_FLAGS)
++      # add_linker_flag_if_supported("-pie" LD_SECURITY_FLAGS)
+     endif()
+   endif()
+   add_linker_flag_if_supported(-Wl,-z,relro LD_SECURITY_FLAGS)
+@@ -991,9 +991,9 @@ else()
+     #From Android 5: "only position independent executables (PIE) are supported" 
+     message(STATUS "Enabling PIE executable")
+     set(PIC_FLAG "")
+-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fPIE")
+-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIE")
+-    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_CXX_FLAGS} -fPIE -pie")
++    #set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fPIE")
++    #set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIE")
++    #set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_CXX_FLAGS} -fPIE -pie")
+   endif()
+ 
+   if(APPLE)
+diff --git a/Makefile b/Makefile
+index 928942721..193c0fd66 100644
+--- a/Makefile
++++ b/Makefile
+@@ -100,7 +100,7 @@ release-test:
+ 
+ release-all:
+ 	mkdir -p $(builddir)/release
+-	cd $(builddir)/release && cmake -D BUILD_TESTS=ON -D CMAKE_BUILD_TYPE=release $(topdir) && $(MAKE)
++	cd $(builddir)/release && cmake -D BUILD_TESTS=ON -D CMAKE_BUILD_TYPE=release -DCMAKE_VERBOSE_MAKEFILE=ON $(topdir) && $(MAKE)
+ 
+ release-static:
+ 	mkdir -p $(builddir)/release

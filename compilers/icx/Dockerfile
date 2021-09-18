@@ -114,3 +114,6 @@ RUN cd libeXosip2-4.1.0 && ./autogen.sh && ./configure --enable-openssl=no && ma
 
 #Packages for "openvpn"
 RUN apt -y update && apt install -y liblz4-dev liblzo2-dev
+
+#Packages for "monero"
+RUN apt -y update && apt install -y libboost-locale-dev libunbound-dev libzmq3-dev

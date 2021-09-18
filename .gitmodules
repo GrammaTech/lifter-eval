@@ -106,3 +106,7 @@
 	path = subjects/openvpn
 	url = https://github.com/OpenVPN/openvpn.git
 	ignore = dirty
+[submodule "subjects/monero"]
+	path = subjects/monero
+	url = https://github.com/monero-project/monero.git
+	ignore = dirty
