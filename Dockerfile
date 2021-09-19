@@ -182,6 +182,9 @@ RUN apt -y update && apt install -y liblz4-dev liblzo2-dev
 #Packages for "monero"
 RUN apt -y update && apt install -y libboost-locale-dev libunbound-dev libzmq3-dev
 
+#Packages for "snort"
+RUN apt -y update && apt install -y libhwloc-dev libluajit-5.1-dev
+
 # docker client
 # COPY --from=docker:dind /usr/local/bin/docker /usr/local/bin/
 

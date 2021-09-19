@@ -1,0 +1,12 @@
+diff --git a/configure_cmake.sh b/configure_cmake.sh
+index b5c6dc392..4e6bb2461 100755
+--- a/configure_cmake.sh
++++ b/configure_cmake.sh
+@@ -483,6 +483,7 @@ cmake "$gen" \
+     -DCMAKE_C_FLAGS:STRING="$CFLAGS $CPPFLAGS" \
+     -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+     -DCMAKE_BUILD_TYPE:STRING=$build_type \
++    -DCMAKE_VERBOSE_MAKEFILE=ON \
+     $CMakeCacheEntries $sourcedir
+ 
+ echo "# This is the command used to configure this build" > config.status

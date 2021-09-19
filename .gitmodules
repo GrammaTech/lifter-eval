@@ -110,3 +110,15 @@
 	path = subjects/monero
 	url = https://github.com/monero-project/monero.git
 	ignore = dirty
+[submodule "subjects/snort3/snort3"]
+	path = subjects/snort3/snort3
+	url = https://github.com/snort3/snort3.git
+	ignore = dirty
+[submodule "subjects/snort3/libdaq"]
+	path = subjects/snort3/libdaq
+	url = https://github.com/snort3/libdaq.git
+	ignore = dirty
+[submodule "subjects/snort3/libdnet"]
+	path = subjects/snort3/libdnet
+	url = https://github.com/ofalk/libdnet.git
+	ignore = dirty
