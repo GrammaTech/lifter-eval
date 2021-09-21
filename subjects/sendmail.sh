@@ -28,7 +28,7 @@ function compile(){
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
     cd $subject_dir    
-    git clean -dfx && git apply $this_dir/sendmail.patch
+    git clean -dfx && git apply --directory=subjects/sendmail $this_dir/sendmail.patch
     CC_="$CC" CFLAGS_="$CFLAGS" LDFLAGS_="$LDFLAGS" ./Build
     cd -
 
