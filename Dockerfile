@@ -192,7 +192,7 @@ RUN apt -y update && apt install -y libhwloc-dev libluajit-5.1-dev
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
 #
 # Run with "docker in docker":
-# docker run --rm -it -v $(pwd):/lifter-eval --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock lifter-eval /bin/bash
+# docker run --rm -it -v $(pwd):/lifter-eval --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock registry.gitlab.com/metis/lifter-eval /bin/bash
 #
 # Run with a non-standard local results folder (useful to keep results organized locally):
 # docker run --rm -it -v $(pwd):/lifter-eval -v $(pwd)/results-$SUBJECT:/lifter-eval/results registry.gitlab.com/metis/lifter-eval
