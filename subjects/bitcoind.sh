@@ -2,6 +2,7 @@
 #
 # Control script for bitcoind.
 #
+set -ex
 
 function help(){
     cat <<EOF
@@ -43,14 +44,13 @@ function binaries(){
 }
 
 function evaluate(){
-    local dirname=$(dirname $0)/bitcoin/
-    $dirname/src/bitcoind --version || return 1
-    $dirname/src/bench/bench_bitcoin
+    target=$1
+    $target --version | grep Bitcoin
 }
 
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
-    evaluate) evaluate;;
+    evaluate) evaluate $2;;
     *) help;;
 esac
