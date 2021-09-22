@@ -45,7 +45,8 @@ function compile(){
     make install
 
     cd $subject_dir/snort3
-    git checkout -- . && git apply $this_dir/snort3.patch
+    git checkout -- .
+    git apply $this_dir/snort3.patch
     git clean -dfx
     CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
         ./configure_cmake.sh

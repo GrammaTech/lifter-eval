@@ -28,7 +28,8 @@ function compile(){
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
     cd $subject_dir    
-    git checkout -- . && git apply --directory=subjects/pks $this_dir/pks.patch
+    git checkout -- .
+    git apply --directory=subjects/pks $this_dir/pks.patch
     git clean -dfx
     ./configure
     make

@@ -43,7 +43,8 @@ function compile(){
     fi
     
     # Patch to support pie options and building with icx
-    git checkout -- . && git apply $this_dir/samba.patch
+    git checkout -- .
+    git apply $this_dir/samba.patch
 
     git clean -dfx
     waf configure --prefix=$prefix $pie_arg

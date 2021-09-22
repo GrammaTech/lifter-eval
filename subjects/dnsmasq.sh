@@ -30,7 +30,8 @@ function compile(){
     cd $subject_dir    
 
     # Patch to support custom CFLAGS/LDFLAGS
-    git checkout -- Makefile && git apply $this_dir/dnsmasq.patch
+    git checkout -- Makefile
+    git apply $this_dir/dnsmasq.patch
 
     make clean
     make all
