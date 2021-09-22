@@ -58,6 +58,9 @@ def main():
                         help="use a separate docker volume for the results")
     parser.add_argument("--ubuntu16", action="store_true", default=False,
                         help="use Ubuntu 16 as a base image")
+    parser.add_argument("--cleanup", action="store_true", default=False,
+                        help="clean subject's subdirectory after each"
+                             " individual binary build")
     options = parser.parse_args()
 
     subjects = options.subject or all_subjects()
@@ -68,7 +71,8 @@ def main():
                   options.strip,
                   options.use_volume,
                   options.results_volume,
-                  options.ubuntu16
+                  options.ubuntu16,
+                  options.cleanup
                   )
 
 def all_subjects():
@@ -89,7 +93,8 @@ def make_subjects(subjects,
                   strip_options=None,
                   volume=None,
                   results_volume=None,
-                  ubuntu16=False
+                  ubuntu16=False,
+                  each_binary_cleanup=False
                   ):
     all = []
     fails = []
@@ -97,16 +102,22 @@ def make_subjects(subjects,
                     subjects,
                     compilers or Compiler,
                     pie_options or Pie,
-                    optimizations or Optimization,
-                    strip_options or Strip):
-        try:
-            t = Target(*args)
-            all.append(t)
-            make_subject(t, volume, results_volume, ubuntu16)
-            print("OK!")
-        except Exception as x:
-            fails.append(t)
-            print(f"failed: {x}")
+                    optimizations or Optimization):
+        env = SubjectEnv(args[0], args[1], volume, results_volume, ubuntu16)
+        cleanup = each_binary_cleanup
+        for strip in (strip_options or Strip):
+            try:
+                t = Target(*args, strip)
+                all.append(t)
+                make_subject(t, env)
+                print("OK!")
+            except Exception as x:
+                fails.append(t)
+                cleanup = False
+                print(f"failed: {x}")
+        
+        if cleanup:
+            env.cleanup()
 
     if fails:
         print("failed subjects:\n{}".format("\n".join(map(binary_name, fails))))
@@ -117,60 +128,49 @@ def binary_name(t: Target):
     return f"{t.subject}.{t.compiler.value}.{t.optimize.value}.{t.pie.value}"\
            f".{t.strip.value}.elf"
 
-def make_subject(target: Target,
-                 volume: UseVolume,
-                 results_volume,
-                 ubuntu16: bool):
-    image = _image(target.compiler, ubuntu16)
+class SubjectEnv:
     root_dir = "/gt"
     results_subdir = "results"
-    root_volume = "lifter-eval" if volume == UseVolume.root else os.getcwd()
-    results_dir = f"{root_dir}/{results_subdir}"
-    subject_dir = f"{root_dir}/subjects/{target.subject}"
-    volumes = {root_volume: root_dir}
-    if volume == UseVolume.subject_only:
-        volumes[target.subject] = subject_dir
-    if results_volume:
-        volumes[results_volume] = results_dir
-    elif ubuntu16 and volume != UseVolume.root:
-        volumes[os.path.join(os.getcwd(), "results-16")] = results_dir
 
-    result_bin = f"{results_subdir}/" + binary_name(target)
-    run_cmd(_docker_run_cmd(
-        image,
-        _make_cmd(target.compiler, result_bin + ".func"),
-        cwd=root_dir,
-        volumes=volumes))
+    def __init__(self, subject, compiler, volume: UseVolume, results_volume, ubuntu16):
+        root_volume = "lifter-eval" if volume == UseVolume.root else os.getcwd()
+        results_dir = f"{self.root_dir}/{self.results_subdir}"
+        subject_dir = f"{self.root_dir}/subjects/{subject}"
+        volumes = {root_volume: self.root_dir}
+        if volume == UseVolume.subject_only:
+            volumes[subject] = subject_dir
+        if results_volume:
+            volumes[results_volume] = results_dir
+        elif ubuntu16 and volume != UseVolume.root:
+            volumes[os.path.join(os.getcwd(), "results-16")] = results_dir
+
+        self.__subject_dir = subject_dir
+        self.__volumes = volumes
+        self.__image = _image(compiler, ubuntu16)
+
+    def run_cmd(self, cmd, cwd=None, capture_stdout=False):
+        docker_run = ["docker", "run", "--rm", "-w", cwd or self.root_dir]
+        docker_run.extend(itertools.chain(*(
+                ["-v", f"{k}:{v}"] for k, v in self.__volumes.items())))
+        docker_run += [self.__image] + cmd
+        return run_cmd(docker_run, capture_stdout=capture_stdout)
+
+    def cleanup(self):
+        self.run_cmd(["git", "clean", "-dfx"], cwd=self.__subject_dir)
+
+def make_subject(target: Target, env: SubjectEnv):
+    result_bin = f"{env.results_subdir}/" + binary_name(target)
+
+    make_cmd = ["make", result_bin + ".func"]
+    if target.compiler == Compiler.icx:
+        make_cmd = as_bash_args([". /opt/intel/oneapi/setvars.sh",
+                                 " ".join(map(shlex.quote, make_cmd))])
+    env.run_cmd(make_cmd)
 
     print(f"checking if the result actually {target.pie.value}...")
-    check_pie_cmd = _docker_run_cmd(
-        image,
-        ["file", result_bin],
-        cwd=root_dir,
-        volumes=volumes)
-    pie_result = _check_pie(check_pie_cmd)
+    pie_result = _check_pie(env, result_bin)
     if pie_result != target.pie:
         raise Exception(f"unexpected pie: {pie_result}")
-
-    # cleanup
-    run_cmd(_docker_run_cmd(
-        image, ["git", "clean", "-dfx"], cwd=subject_dir, volumes=volumes))
-
-def _docker_run_cmd(image, cmd, cwd=None, volumes=None):
-    args = ["docker", "run", "--rm"]
-    if cwd:
-        args += ["-w", cwd]
-    if volumes:
-        args.extend(itertools.chain(*(
-            ["-v", f"{k}:{v}"] for k, v in volumes.items())))
-    return args + [image] + cmd
-
-def _make_cmd(compiler, target):
-    result = ["make", target]
-    if compiler == Compiler.icx:
-        result = as_bash_args([". /opt/intel/oneapi/setvars.sh",
-                               " ".join(map(shlex.quote, result))])
-    return result
 
 def _image(compiler=None, ubuntu16=False):
     result = "registry.gitlab.com/metis/lifter-eval"
@@ -180,8 +180,8 @@ def _image(compiler=None, ubuntu16=False):
         result += ":16"
     return result
 
-def _check_pie(cmd):
-    output = run_cmd(cmd, capture_stdout=True)
+def _check_pie(env: SubjectEnv, result_bin):
+    output = env.run_cmd(["file", result_bin], capture_stdout=True)
     map = {Pie.nopie: "executable", Pie.pie: "shared object"}
     for k, v in map.items():
         expect = f"ELF 64-bit LSB {v}, x86-64"
