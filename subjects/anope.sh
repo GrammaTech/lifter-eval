@@ -34,7 +34,8 @@ function compile(){
     rm -f build/CMakeCache.txt
     echo -e '\n\n\n\n\n\n\n\n-DCMAKE_BUILD_TYPE:STRING=None -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON'\
         | CXX=${cpp_compiler[$CC]} CXXFLAGS=$CFLAGS ./Config -nocache
-    cd build && make $binary_name
+    cd build
+    make $binary_name
 
     cd $save_cwd
 

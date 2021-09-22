@@ -45,7 +45,8 @@ function compile(){
     fi
 
     cd $subject_dir    
-    git checkout -- . && git apply $this_dir/asterisk.patch
+    git checkout -- .
+    git apply $this_dir/asterisk.patch
     git clean -dfx
     CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS"\
         ./configure NOISY_BUILD=yes

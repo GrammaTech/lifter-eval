@@ -30,7 +30,8 @@ function compile(){
     cd $subject_dir
 
     # Remove the check for building under root (assuming we are in docker)
-    git checkout Config && git apply $this_dir/unrealircd.patch
+    git checkout Config 
+    git apply $this_dir/unrealircd.patch
     
     # Use these settings to avoid user interaction
     cp $this_dir/unrealircd.config.settings $subject_dir/config.settings

@@ -29,7 +29,8 @@ function compile(){
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
     cd $subject_dir    
-    git checkout -- . && git apply $this_dir/monero.patch
+    git checkout -- .
+    git apply $this_dir/monero.patch
     git clean -dfx
     CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS"\
         make

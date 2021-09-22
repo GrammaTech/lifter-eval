@@ -30,7 +30,8 @@ function compile(){
     cd $subject_dir    
 
     # Patch to fix building
-    git checkout -- . && git apply --directory=subjects/qmail $this_dir/qmail.patch
+    git checkout -- .
+    git apply --directory=subjects/qmail $this_dir/qmail.patch
     git clean -dfx
     echo "$CC $CFLAGS" > conf-cc
     echo "$CC $LDFLAGS" > conf-ld
