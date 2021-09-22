@@ -35,6 +35,10 @@ RUN apt-get -y update && \
         tclsh time libpcre++-dev libz-dev libfcgi-dev libssl-dev \
         bsdmainutils bc colordiff afl++
 
+# Install git-lfs
+RUN curl -s https://packagecloud.io/install/repositories/github/git-lfs/script.deb.sh | bash
+RUN apt install -y git-lfs
+
 # Bring in bloaty
 COPY --from=bloaty /usr/local/bin/bloaty /usr/local/bin/bloaty
 
