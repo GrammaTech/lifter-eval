@@ -2,6 +2,7 @@
 #
 # Control script for gnome-calculator.
 #
+set -ex
 
 function help(){
     cat <<EOF
@@ -15,9 +16,13 @@ EOF
     exit 0;
 }
 
+this_dir=$(realpath $(dirname $0))
+subject_dir=$this_dir/gnome-calculator
+binary_name=gnome-calculator
+binary_path=$subject_dir/build/src/$binary_name
+
 function compile(){
     local target=$1
-    local dirname=$(dirname $0)/gnome-calculator/
     local OPT0='-O0'
     local OPT1='-O1'
     local OPT2='-O2'
@@ -65,13 +70,13 @@ function compile(){
     export CFLAGS=''
     export LDFLAGS=''
 
-    rm -rf $dirname/build
-    mkdir $dirname/build 
-    cd $dirname/build
+    rm -rf $subject_dir/build
+    mkdir $subject_dir/build 
+    cd $subject_dir/build
     meson --prefix=/usr $meson_opt ..
     ninja
     cd -
-    cp $dirname/build/src/gnome-calculator $target
+    cp $binary_path $target
 }
 
 function binaries(){
@@ -79,15 +84,16 @@ function binaries(){
 }
 
 function evaluate(){
-    local dirname=$(dirname $0)/gnome-calculator/
-    $dirname/build/src/gnome-calculator --version || return 1
-    cd $dirname/build
+    target=$1
+    cp -a $target $binary_path
+    $binary_path --version
+    cd $subject_dir/build
     ninja test
 }
 
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
-    evaluate) evaluate;;
+    evaluate) evaluate $2;;
     *) help;;
 esac
