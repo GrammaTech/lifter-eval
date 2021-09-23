@@ -35,7 +35,6 @@ class Target:
     compiler: Compiler
     pie: Pie
     optimize: Optimization
-    strip: Strip
 
 class UseVolume(Enum):
     root = "root"
@@ -50,8 +49,6 @@ def main():
                         help=_enum_help(Pie), type=Pie)
     parser.add_argument("--optimize", nargs="+",
                         help=_enum_help(Optimization), type=Optimization)
-    parser.add_argument("--strip", nargs="+",
-                        help=_enum_help(Strip), type=Strip)
     parser.add_argument("--use-volume", help=_enum_help(UseVolume),
                         type=UseVolume)
     parser.add_argument("--results-volume",
@@ -61,6 +58,8 @@ def main():
     parser.add_argument("--cleanup", action="store_true", default=False,
                         help="clean subject's subdirectory after each"
                              " individual binary build")
+    parser.add_argument("--dry-run", action="store_true", default=False,
+                        help="only print what is going to be run")
     options = parser.parse_args()
 
     subjects = options.subject or all_subjects()
@@ -68,11 +67,11 @@ def main():
                   options.compiler,
                   options.pie,
                   options.optimize,
-                  options.strip,
                   options.use_volume,
                   options.results_volume,
                   options.ubuntu16,
-                  options.cleanup
+                  options.cleanup,
+                  options.dry_run
                   )
 
 def all_subjects():
@@ -90,49 +89,61 @@ def make_subjects(subjects,
                   compilers=None,
                   pie_options=None,
                   optimizations=None,
-                  strip_options=None,
                   volume=None,
                   results_volume=None,
                   ubuntu16=False,
-                  each_binary_cleanup=False
+                  each_binary_cleanup=False,
+                  dry_run=False
                   ):
-    all = []
-    fails = []
+    ok = []
+    failed = []
+    skipped = []
     for args in itertools.product(
                     subjects,
                     compilers or Compiler,
                     pie_options or Pie,
                     optimizations or Optimization):
-        env = SubjectEnv(args[0], args[1], volume, results_volume, ubuntu16)
-        cleanup = each_binary_cleanup
-        for strip in (strip_options or Strip):
+        env = SubjectEnv(args[0], args[1], volume, results_volume, ubuntu16,
+                         dry_run)
+        t = Target(*args)
+        if should_be_skipped(t, ubuntu16):
+            skipped.append(t)
+        else:
             try:
-                t = Target(*args, strip)
-                all.append(t)
                 make_subject(t, env)
+                ok.append(t)
                 print("OK!")
             except Exception as x:
-                fails.append(t)
-                cleanup = False
+                failed.append(t)
                 print(f"failed: {x}")
         
-        if cleanup:
-            env.cleanup()
+            if each_binary_cleanup:
+                env.cleanup()
 
-    if fails:
-        print("failed subjects:\n{}".format("\n".join(map(binary_name, fails))))
+    format_subjects = lambda subjects: "\n".join(map(binary_name, subjects))
+    if ok:
+        print("successful subjects:\n" + format_subjects(ok))
+    if skipped:
+        print("skipped subjects:\n" + format_subjects(skipped))
+    if failed:
+        print("failed subjects:\n" + format_subjects(failed))
     else:
         print("All subjects are OK!")
 
-def binary_name(t: Target):
-    return f"{t.subject}.{t.compiler.value}.{t.optimize.value}.{t.pie.value}"\
-           f".{t.strip.value}.elf"
+def binary_name(t: Target, s: Strip=None):
+    result = f"{t.subject}.{t.compiler.value}.{t.optimize.value}.{t.pie.value}"
+    if s:
+        result += f".{s.value}"
+    result += ".elf"
+    return result
 
 class SubjectEnv:
     root_dir = "/gt"
     results_subdir = "results"
 
-    def __init__(self, subject, compiler, volume: UseVolume, results_volume, ubuntu16):
+    def __init__(
+            self, subject, compiler, volume: UseVolume, results_volume,
+            ubuntu16, dry_run=False):
         root_volume = "lifter-eval" if volume == UseVolume.root else os.getcwd()
         results_dir = f"{self.root_dir}/{self.results_subdir}"
         subject_dir = f"{self.root_dir}/subjects/{subject}"
@@ -144,6 +155,7 @@ class SubjectEnv:
         elif ubuntu16 and volume != UseVolume.root:
             volumes[os.path.join(os.getcwd(), "results-16")] = results_dir
 
+        self.dry_run = dry_run
         self.__subject_dir = subject_dir
         self.__volumes = volumes
         self.__image = _image(compiler, ubuntu16)
@@ -153,24 +165,109 @@ class SubjectEnv:
         docker_run.extend(itertools.chain(*(
                 ["-v", f"{k}:{v}"] for k, v in self.__volumes.items())))
         docker_run += [self.__image] + cmd
+        if self.dry_run:
+            print_cmd(docker_run)
+            return None
+            
         return run_cmd(docker_run, capture_stdout=capture_stdout)
 
     def cleanup(self):
         self.run_cmd(["git", "clean", "-dfx"], cwd=self.__subject_dir)
 
+def should_be_skipped(t: Target, ubuntu16):
+    if ubuntu16:
+        if t.subject in [
+            "asterisk", # requires libjansson >= 2.11.
+            "bitcoin",  # requires C++17 support
+            "filezilla",# requires C++17 support
+            "gnome-calculator", # new dependencies required (gee-0.8 found: NO found 0.18.0 but need: '>= 0.20.0')
+            "libreoffice", # gcc/clang too old
+            "poppler",  # gcc/clang compile errors
+            "samba",    # python version >= 3.6.0 required
+            "sipwitch", # gcc/clang compile errors
+            "unrealircd", # libargon2 required
+            ]:
+            return True
+
+        if t.compiler == Compiler.icx:
+            return True
+        
+        if t.compiler == Compiler.clang:
+            if t.subject in ["mysql"]:
+                # compilation error
+                return True
+            if t.subject == "monero" and t.optimize != Optimization._0:
+                # linking error
+                return True
+
+    if t.pie != Pie.pie:
+        if t.subject in [
+            "libzmq",
+            "lighttpd",
+            "memcached",
+            "openssh",
+            "poppler", # .so
+            "redis"
+            ]:
+            return True
+
+    default_compiler_pie = [(Compiler.gcc, Pie.pie),
+                            (Compiler.clang, Pie.nopie),
+                            (Compiler.icx, Pie.nopie)]
+    if (t.compiler, t.pie) not in default_compiler_pie:
+        if t.subject in ["libreoffice"]:
+            # cannot specify pie options but still possible to get binary with
+            # compiler's default pie
+            return True
+
+    if (    t.compiler == Compiler.gcc
+        and t.optimize == Optimization._1
+        and t.subject == "libreoffice"):
+        # linking error
+        return True
+
+    if t.compiler == Compiler.clang:
+        if t.subject in ["bind"]: # clang compiler error
+            return True
+
+    if t.compiler == Compiler.icx:
+        if t.subject in [
+            "mysql",        #error __FAST_MATH__ defined, refusing to compile
+            "libreoffice"   # compilation error
+            ]:
+            return True
+
+        if t.optimize not in [Optimization._0, Optimization._1]:
+            if t.subject in ["bitcoin"]:
+                # link errors
+                return True
+
+    if t.subject == "gnome-calculator"\
+            and (t.compiler != Compiler.gcc or t.pie != Pie.pie):
+        return True
+
+    if t.optimize == Optimization.fast and t.subject == "mysql":
+        # extra/duktape/duktape-2.6.0/src/duk_config.h:2893:2: error: #error __FAST_MATH__ defined, refusing to compile
+        return True
+
+    return False
+
 def make_subject(target: Target, env: SubjectEnv):
     result_bin = f"{env.results_subdir}/" + binary_name(target)
 
-    make_cmd = ["make", result_bin + ".func"]
+    make_cmd = ["make"] + [f"{env.results_subdir}/{binary_name(target, s)}.func"
+                           for s in Strip]
     if target.compiler == Compiler.icx:
         make_cmd = as_bash_args([". /opt/intel/oneapi/setvars.sh",
                                  " ".join(map(shlex.quote, make_cmd))])
     env.run_cmd(make_cmd)
+    if env.dry_run:
+        return
 
     print(f"checking if the result actually {target.pie.value}...")
     pie_result = _check_pie(env, result_bin)
     if pie_result != target.pie:
-        raise Exception(f"unexpected pie: {pie_result}")
+        raise Exception(f"unexpected pie: {pie_result.value}")
 
 def _image(compiler=None, ubuntu16=False):
     result = "registry.gitlab.com/metis/lifter-eval"
@@ -189,8 +286,11 @@ def _check_pie(env: SubjectEnv, result_bin):
             return k
     raise Exception("unexpected pie-checking output:\n" + output.decode())
 
-def run_cmd(cmd, cwd=None, env=None, capture_stdout=False):
+def print_cmd(cmd):
     print(" ".join(map(shlex.quote, cmd)))
+
+def run_cmd(cmd, cwd=None, env=None, capture_stdout=False):
+    print_cmd(cmd)
     sys.stdout.flush()
 
     f = subprocess.check_output if capture_stdout else subprocess.check_call
