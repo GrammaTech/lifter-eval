@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Control script for bitcoind.
+# Control script for bitcoin.
 #
 set -ex
 
@@ -20,21 +20,16 @@ function compile(){
     local target=$1
     local dirname=$(dirname $0)/bitcoin/
 
+    declare -A cpp_compiler=(["gcc"]="g++" ["clang"]="clang++" ["icx"]="icpx")
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
     cd $dirname/
     git clean -dfx
-    if ! [ -f Makefile ];then
-        ./autogen.sh
+    ./autogen.sh
+    CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
         ./configure --disable-wallet
-    fi
-    find . -name "Makefile" -exec sed 's/-Qunused-arguments //' -i {} \+
-    find . -name "Makefile" -exec sed "s/^CFLAGS =/CFLAGS = $CFLAGS/" -i {} \+
-    find . -name "Makefile" -exec sed "s/^LDFLAGS =/LDFLAGS = $LDFLAGS/" -i {} \+
-    find . -name "Makefile" -exec sed "s/^CC =/CC = $CC/" -i {} \+
-    touch config.status
-    make src/bitcoind CC=$CC CFLAGS="$CFLAGS"
+    make src/bitcoind CC=$CC CFLAGS="$CFLAGS" AM_DEFAULT_VERBOSITY=1
     cd -
     cp $dirname/src/bitcoind $target
 }
