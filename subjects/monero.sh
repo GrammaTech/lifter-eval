@@ -19,7 +19,7 @@ EOF
 this_dir=$(realpath $(dirname $0))
 subject_dir=$this_dir/monero
 binary_name=monerod
-binary_path=$subject_dir/build/Linux/master/release/bin/$binary_name
+binary_path=$subject_dir/build/release/bin/$binary_name
 
 function compile(){
     target=$1
