@@ -2,6 +2,7 @@
 #
 # Control script for postfix.
 #
+set -ex
 
 function help(){
     cat <<EOF
@@ -55,7 +56,8 @@ function binaries(){
 function evaluate(){
     local dirname=$(dirname $0)/postfix/
     # We need to think how to test postfix. Calling with the `--version` option just gives the `invalid option` error. Only postconf gives reasonable output
-    $dirname/bin/postfix --version
+    target=$1
+    $target --version 2>&1 | grep postfix
     #$dirname/bin/postalias --version
     #$dirname/bin/postcat --version
     #$dirname/bin/postconf -d
@@ -80,6 +82,6 @@ function evaluate(){
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
-    evaluate) evaluate;;
+    evaluate) evaluate $2;;
     *) help;;
 esac
