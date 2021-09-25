@@ -2,6 +2,7 @@
 #
 # Control script for openssh.
 #
+set -ex
 
 function help(){
     cat <<EOF
@@ -45,8 +46,10 @@ function binaries(){
 }
 
 function evaluate(){
-    local dirname=$(dirname $0)/openssh/
-    $dirname/ssh -v || return 1
+    target=$1
+    $target 2>&1 | grep ssh
+
+    #local dirname=$(dirname $0)/openssh/
     # Test commands for other programs are the same
     #$dirname/sshd -v || return 1
     #$dirname/ssh-keygen -v || return 1
@@ -55,13 +58,15 @@ function evaluate(){
     #$dirname/sftp -v || return 1
     #$dirname/ssh-keyscan -v || return 1
     #$dirname/sftp-server -v || return 1
-    cd $dirname/
-    make tests # 'make tests' does not work for some compilation flags combinations
+
+    # 'make tests' does not work for some compilation flags combinations
+    # cd $dirname/
+    # make tests 
 }
 
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
-    evaluate) evaluate;;
+    evaluate) evaluate $2;;
     *) help;;
 esac
