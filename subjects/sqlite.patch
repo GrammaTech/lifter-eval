@@ -1,0 +1,29 @@
+diff --git a/Makefile.in b/Makefile.in
+index c771b5bad..50bacc766 100644
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -781,13 +781,13 @@ sqlite3.lo:	sqlite3.c
+ # Rules to build the LEMON compiler generator
+ #
+ lemon$(BEXE):	$(TOP)/tool/lemon.c $(TOP)/tool/lempar.c
+-	$(BCC) -o $@ $(TOP)/tool/lemon.c
++	$(BCC) -o $@ $(TOP)/tool/lemon.c @LDFLAGS@
+ 	cp $(TOP)/tool/lempar.c .
+ 
+ # Rules to build the program that generates the source-id
+ #
+ mksourceid$(BEXE):	$(TOP)/tool/mksourceid.c
+-	$(BCC) -o $@ $(TOP)/tool/mksourceid.c
++	$(BCC) -o $@ $(TOP)/tool/mksourceid.c @LDFLAGS@
+ 
+ # Rules to build individual *.o files from generated *.c files. This
+ # applies to:
+@@ -1076,7 +1076,7 @@ sqlite3rc.h:	$(TOP)/src/sqlite3.rc $(TOP)/VERSION
+ 	echo '#endif' >>sqlite3rc.h
+ 
+ keywordhash.h:	$(TOP)/tool/mkkeywordhash.c
+-	$(BCC) -o mkkeywordhash$(BEXE) $(OPT_FEATURE_FLAGS) $(OPTS) $(TOP)/tool/mkkeywordhash.c
++	$(BCC) -o mkkeywordhash$(BEXE) $(OPT_FEATURE_FLAGS) $(OPTS) $(TOP)/tool/mkkeywordhash.c @LDFLAGS@
+ 	./mkkeywordhash$(BEXE) >keywordhash.h
+ 
+ # Source files that go into making shell.c

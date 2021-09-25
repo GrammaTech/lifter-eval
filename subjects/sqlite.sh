@@ -2,6 +2,7 @@
 #
 # Control script for sqlite.
 #
+set -ex
 
 function help(){
     cat <<EOF
@@ -15,6 +16,10 @@ EOF
     exit 0;
 }
 
+this_dir=$(realpath $(dirname $0))
+subject_dir=$this_dir/sqlite
+binary_path=$subject_dir/sqlite3
+
 function compile(){
     local target=$1
     local dirname=$(dirname $0)/sqlite/
@@ -22,27 +27,36 @@ function compile(){
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
-    cd $dirname
+    cd $subject_dir
+
+    # Patch to support nopie option
+    git checkout -- .
+    git apply $this_dir/sqlite.patch
+
+    git clean -dfx
+    
     ./configure
     make sqlite3.c
-    $CC $CFLAGS shell.c sqlite3.c -lpthread -ldl -lm -o sqlite3
+    $CC $CFLAGS shell.c sqlite3.c $LDFLAGS -lpthread -ldl -lm -o sqlite3
     cd -
-    cp $(binaries|sed "s|^|$dirname|"|tr '\n' ' ') $target
+    cp $binary_path $target
 }
 
 function binaries(){
-    echo sqlite3
+    echo $binary_path
 }
 
 function evaluate(){
-    local dirname=$(dirname $0)/sqlite/
-    cd $dirname
-    make test
+    # local dirname=$(dirname $0)/sqlite/
+    # cd $dirname
+    # make test
+    target=$1
+    $target --help 2>&1 | grep SQLite
 }
 
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
-    evaluate) evaluate;;
+    evaluate) evaluate $2;;
     *) help;;
 esac
