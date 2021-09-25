@@ -33,6 +33,17 @@ function compile(){
     mkdir -p $build_dir
     cd $build_dir
     rm -f CMakeCache.txt
+
+    # Passing CFLAGS/LDFLAGS directly causes "configure" errors:
+    # remove pie-related flags, currently we are building .so library anyway.
+    if [[ $LDFLAGS =~ "-no-pie" ]]; then
+        LDFLAGS=${LDFLAGS//"-no-pie"}
+        CFLAGS=${CFLAGS//"-fno-pie"}
+    else
+        LDFLAGS=${LDFLAGS//"-pie"}
+        CFLAGS=${CFLAGS//"-fpie"}
+    fi
+
     CXX=${cpp_compiler[$CC]} CXXFLAGS=$CFLAGS\
         cmake -DTESTDATADIR=$poppler_test_dir\
               -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON ..
