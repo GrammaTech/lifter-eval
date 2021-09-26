@@ -32,7 +32,7 @@ RUN update-alternatives --install /usr/bin/clang   clang   /usr/bin/clang-12 100
 # Bring in bloaty
 COPY --from=bloaty /usr/local/bin/bloaty /usr/local/bin/bloaty
 
-COPY compilers/afl-as/afl-ins-as.sh /usr/bin/afl-ins-as
+COPY afl-as/afl-ins-as.sh /usr/bin/afl-ins-as
 
 ########################################################################
 ## Tools
@@ -186,7 +186,7 @@ RUN apt -y update && apt install -y libboost-locale-dev libunbound-dev libzmq3-d
 RUN apt -y update && apt install -y libhwloc-dev libluajit-5.1-dev
 
 #Packages for "unrealirc"
-RUN apt -y update && RUN apt install -y libargon2-dev
+RUN apt -y update && apt install -y libargon2-dev
 
 # Make possible to evaluate already built gcc/clang binaries using existing build directories produced for icx compiler.
 # These build directories might have additional dynamic libraries with dependencies on intel linraries.
