@@ -120,3 +120,6 @@ RUN apt -y update && apt install -y libboost-locale-dev libunbound-dev libzmq3-d
 
 #Packages for "snort"
 RUN apt -y update && apt install -y libhwloc-dev libluajit-5.1-dev
+
+#Packages for "unrealirc"
+RUN apt -y update && RUN apt install -y libargon2-dev
