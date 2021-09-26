@@ -28,6 +28,7 @@ function compile(){
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
     
     cd $subject_dir
+    git clean -dfx
 
     # Remove the check for building under root (assuming we are in docker)
     git checkout Config 

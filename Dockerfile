@@ -185,6 +185,9 @@ RUN apt -y update && apt install -y libboost-locale-dev libunbound-dev libzmq3-d
 #Packages for "snort"
 RUN apt -y update && apt install -y libhwloc-dev libluajit-5.1-dev
 
+#Packages for "unrealirc"
+RUN apt -y update && RUN apt install -y libargon2-dev
+
 # Make possible to evaluate already built gcc/clang binaries using existing build directories produced for icx compiler.
 # These build directories might have additional dynamic libraries with dependencies on intel linraries.
 COPY --from=registry.gitlab.com/metis/lifter-eval/icx /opt/intel/oneapi/compiler/2021.3.0/linux/compiler/lib/intel64_lin /opt/intel/oneapi/compiler/2021.3.0/linux/compiler/lib/intel64_lin
