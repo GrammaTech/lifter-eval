@@ -2,6 +2,7 @@
 #
 # Control script for squid.
 #
+set -ex
 
 function help(){
     cat <<EOF
@@ -15,35 +16,44 @@ EOF
     exit 0;
 }
 
+this_dir=$(realpath $(dirname $0))
+subject_dir=$this_dir/squid
+binary_name=squid
+binary_path=$subject_dir/src/$binary_name
+
 function compile(){
     local target=$1
-    local dirname=$(dirname $0)/squid/
 
+    declare -A cpp_compiler=(["gcc"]="g++" ["clang"]="clang++" ["icx"]="icpx")
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
-    cd $dirname
+    cd $subject_dir
+    git clean -dfx
     ./bootstrap.sh
-    ./configure --prefix=/usr/local/squid
+    CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
+        ./configure --prefix=/usr/local/squid
     make all
     make install
     cd -
-    cp $dirname/src/squid $target
+    cp $binary_path $target
 }
 
 function binaries(){
-    echo src/squid
+    echo $binary_path
 }
 
 function evaluate(){
-    local dirname=$(dirname $0)/squid/
-    cd $dirname
-    make check
+    # local dirname=$(dirname $0)/squid/
+    # cd $dirname
+    # make check
+    target=$1
+    $target --version | grep squid
 }
 
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
-    evaluate) evaluate;;
+    evaluate) evaluate $2;;
     *) help;;
 esac
