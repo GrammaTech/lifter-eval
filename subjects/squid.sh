@@ -30,6 +30,9 @@ function compile(){
 
     cd $subject_dir
     git clean -dfx
+    git checkout -- .
+    git apply $this_dir/squid.patch
+
     ./bootstrap.sh
     CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
         ./configure --prefix=/usr/local/squid
