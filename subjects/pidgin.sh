@@ -17,13 +17,13 @@ EOF
 
 function compile(){
     local target=$1
-    local dirname=$(dirname $0)/pidgin/
+    local dirname=$(dirname $0)/pidgin
 
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
     cd $dirname 
-    ./configure --disable-screensaver --disable-gtkspell --disable-gevolution --disable-vv --disable-idn --disable-meanwhile --disable-avahi --disable-dbus --disable-perl --disable-tcl --disable-nss --disable-gnutls
+    ./configure --disable-gstreamer --disable-screensaver --disable-gtkspell --disable-gevolution --disable-vv --disable-idn --disable-meanwhile --disable-avahi --disable-dbus --disable-perl --disable-tcl --disable-nss --disable-gnutls
     make
     cp $dirname/pidgin/pidgin $target
 }
