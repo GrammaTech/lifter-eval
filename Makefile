@@ -57,9 +57,6 @@ $(foreach subject,$(CAN_ONLY_PIE), \
 		$(foreach opt_flag,$(OPT_FLAGS), \
 			$(eval $(call make-can-only-pie-target,$(subject),$(compiler),$(opt_flag))))))
 
-results/squid.clang.O3.pie.elf results/squid.clang.Ofast.pie.elf results/squid.clang.Os.pie.elf:
-	@echo "$@ does not build PIE";exit 2
-
 CAN_ONLY_GCC = gnome-calculator
 OTHER_COMPILERS = clang icx
 define make-can-only-gcc-target
