@@ -35,7 +35,7 @@ function compile(){
 
     ./bootstrap.sh
     CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
-        ./configure --prefix=/usr/local/squid
+        ./configure --prefix=/usr/local/squid --disable-strict-error-checking
     make all
     make install
     cd -
