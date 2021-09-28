@@ -125,7 +125,7 @@ RUN wget -O - http://download.savannah.nongnu.org/releases/exosip/libeXosip2-4.1
 RUN cd libeXosip2-4.1.0 && ./autogen.sh && ./configure --enable-openssl=no && make && make install && cd .. && rm -r libeXosip2-4.1.0
 
 #Packages for "openvpn"
-RUN apt -y update && apt install -y liblz4-dev liblzo2-dev
+RUN apt -y update && apt install -y liblz4-dev liblzo2-dev libpam0g-dev
 
 #Packages for "monero"
 RUN apt -y update && apt install -y libboost-locale-dev libunbound-dev libzmq3-dev
