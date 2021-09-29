@@ -28,8 +28,9 @@ function compile(){
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
-    if [[ $LDFLAGS =~ "-no-pie" ]]; then
+    if [[ $CFLAGS =~ "-fno-pie" ]]; then
         LDFLAGS=${LDFLAGS//"-no-pie"}
+        LDFLAGS=${LDFLAGS//"-nopie"}
         CFLAGS=${CFLAGS//"-fno-pie"}
         MAIN_PIE_LDFLAGS=-no-pie
         MAIN_PIE_CFLAGS=-fno-pie
