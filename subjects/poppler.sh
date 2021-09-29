@@ -36,8 +36,9 @@ function compile(){
 
     # Passing CFLAGS/LDFLAGS directly causes "configure" errors:
     # remove pie-related flags, currently we are building .so library anyway.
-    if [[ $LDFLAGS =~ "-no-pie" ]]; then
+    if [[ $CFLAGS =~ "-fno-pie" ]]; then
         LDFLAGS=${LDFLAGS//"-no-pie"}
+        LDFLAGS=${LDFLAGS//"-nopie"}
         CFLAGS=${CFLAGS//"-fno-pie"}
     else
         LDFLAGS=${LDFLAGS//"-pie"}

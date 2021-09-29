@@ -32,9 +32,10 @@ function compile(){
     
     # Passing CFLAGS/LDFLAGS directly causes "configure" errors:
     # remove pie-related flags and use configure's options instead.
-    if [[ $LDFLAGS =~ "-no-pie" ]]; then
+    if [[ $CFLAGS =~ "-fno-pie" ]]; then
         pie_arg=--without-pie
         LDFLAGS=${LDFLAGS//"-no-pie"}
+        LDFLAGS=${LDFLAGS//"-nopie"}
         CFLAGS=${CFLAGS//"-fno-pie"}
     else
         pie_arg=--with-pie
