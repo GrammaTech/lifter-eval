@@ -2,6 +2,7 @@
 #
 # Control script for mysql.
 #
+set -ex
 
 function help(){
     cat <<EOF
@@ -15,35 +16,54 @@ EOF
     exit 0;
 }
 
+this_dir=$(realpath $(dirname $0))
+subject_dir=$this_dir/mysql-server
+build_dir=$subject_dir/build
+binary_name=mysqld
+binary_path=$build_dir/bin/$binary_name
+
 function compile(){
     local target=$1
-    local dirname=$(dirname $0)/mysql-server/
 
+    declare -A cpp_compiler=(["gcc"]="g++" ["clang"]="clang++" ["icx"]="icpx")
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
-    cd $dirname
-    mkdir bld
-    cd bld
-    cmake ..
-    make
+    save_cwd=$(pwd)
+    cd $subject_dir
+    local boost_name=boost_1_73_0
+    git clean -dfx -e $boost_name
+    if [ ! -d $boost_name ]; then
+        wget -O - https://boostorg.jfrog.io/artifactory/main/release/1.73.0/source/$boost_name.tar.gz \
+            | tar -xz
+    fi
+    mkdir -p $build_dir
+    cd $build_dir
+    CFLAGS="$CFLAGS -DNDEBUG" # trying to workaround "error: use of undeclared identifier 'debug_sync_set_action'"
+    CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
+        cmake -DWITH_BOOST=$subject_dir/$boost_name -DCMAKE_BUILD_TYPE:STRING=None -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON ..
+    make -j 2
     make install
-    cp $dirname/bld/bin/mysqld $target
+    
+    cd $save_cwd
+    cp $binary_path $target
 }
 
 function binaries(){
-    echo /bld/bin/mysqld
+    echo $binary_path
 }
 
 function evaluate(){
-    local dirname=$(dirname $0)/mysql-server/bld
-    cd $dirname
-    make test
+    local target=$1
+    $target --help | grep MySQL
+    # local dirname=$(dirname $0)/mysql-server/bld
+    # cd $dirname
+    # make test
 }
 
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
-    evaluate) evaluate;;
+    evaluate) evaluate $2;;
     *) help;;
 esac
