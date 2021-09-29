@@ -2,6 +2,7 @@
 #
 # Control script for libreoffice
 #
+set -ex
 
 function help(){
     cat <<EOF
@@ -15,33 +16,56 @@ EOF
     exit 0;
 }
 
+this_dir=$(realpath $(dirname $0))
+subject_dir=$this_dir/libreoffice
+binary_name=soffice.bin
+binary_path=$subject_dir/instdir/program/$binary_name
+
 function compile(){
     local target=$1
     local dirname=$(dirname $0)/libreoffice/
 
+    declare -A cpp_compiler=(["gcc"]="g++" ["clang"]="clang++" ["icx"]="icpx")
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
-    #apt-get install -y autoconf automake libtool m4 libpcre3-dev pkg-config
-    cd $dirname
-    ./autogen.sh
-    make
-    cp $dirname/instdir/program/soffice $target
+    # Won't build with pie options
+    if [[ $CFLAGS =~ "-fno-pie" ]]; then
+        LDFLAGS=${LDFLAGS//"-no-pie"}
+        LDFLAGS=${LDFLAGS//"-nopie"}
+        CFLAGS=${CFLAGS//"-fno-pie"}
+    else
+        LDFLAGS=${LDFLAGS//"-pie"}
+        CFLAGS=${CFLAGS//"-fpie"}
+    fi
+
+    cd $subject_dir
+    git clean -dfx -e /external/tarballs
+    CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
+        ./autogen.sh
+    make GMAKE_OPTIONS='VERBOSE=1'
+    make install
+    cd -
+
+    cp $binary_path $target
 }
 
 function binaries(){
-    echo instdir/program/soffice
+    echo $binary_path
 }
 
 function evaluate(){
-    local dirname=$(dirname $0)/libreoffice/
-    cd $dirname
-    make check
+    local target=$1
+    cp $target $binary_path
+    $binary_path --version | grep LibreOffice
+    # local dirname=$(dirname $0)/libreoffice/
+    # cd $dirname
+    # make check
 }
 
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
-    evaluate) evaluate;;
+    evaluate) evaluate $2;;
     *) help;;
 esac

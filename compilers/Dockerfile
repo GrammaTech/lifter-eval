@@ -188,6 +188,17 @@ RUN apt -y update && apt install -y libhwloc-dev libluajit-5.1-dev
 #Packages for "unrealirc"
 RUN apt -y update && apt install -y libargon2-dev
 
+#Packages for "LibreOffice"
+RUN apt-get update -y && apt-get -y install \ 
+        git zip ccache junit4 libkrb5-dev nasm \
+        graphviz qtbase5-dev libkf5coreaddons-dev \
+        libkf5i18n-dev libkf5config-dev libkf5windowsystem-dev \
+        libkf5kio-dev autoconf libcups2-dev libfontconfig1-dev \
+        gperf default-jdk doxygen libxslt1-dev xsltproc libxml2-utils \
+        libxrandr-dev bison flex libgtk-3-dev \
+        libgstreamer-plugins-base1.0-dev libgstreamer1.0-dev \
+        ant ant-optional
+
 # Make possible to evaluate already built gcc/clang binaries using existing build directories produced for icx compiler.
 # These build directories might have additional dynamic libraries with dependencies on intel linraries.
 COPY --from=registry.gitlab.com/metis/lifter-eval/icx /opt/intel/oneapi/compiler/2021.3.0/linux/compiler/lib/intel64_lin /opt/intel/oneapi/compiler/2021.3.0/linux/compiler/lib/intel64_lin
