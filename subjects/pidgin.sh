@@ -2,6 +2,7 @@
 #
 # Control script for pidgin2.14.6
 #
+set -ex
 
 function help(){
     cat <<EOF
@@ -15,32 +16,39 @@ EOF
     exit 0;
 }
 
+this_dir=$(realpath $(dirname $0))
+subject_dir=$this_dir/pidgin
+binary_name=pidgin
+binary_path=$subject_dir/pidgin/.libs/$binary_name
+
 function compile(){
     local target=$1
-    local dirname=$(dirname $0)/pidgin
 
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
-    cd $dirname 
+    cd $subject_dir 
+    git clean -dfx
+    autoreconf -fi
     ./configure --disable-gstreamer --disable-screensaver --disable-gtkspell --disable-gevolution --disable-vv --disable-idn --disable-meanwhile --disable-avahi --disable-dbus --disable-perl --disable-tcl --disable-nss --disable-gnutls
-    make
-    cp $dirname/pidgin/pidgin $target
+    make AM_DEFAULT_VERBOSITY=1
+    cd -
+    cp $binary_path $target
 }
 
 function binaries(){
-    echo pidgin/pidgin
+    echo $binary_path
 }
 
 function evaluate(){
-    local dirname=$(dirname $0)/pidgin/pidgin
-    cd $dirname
-    ./pidgin --help
+    local target=$1
+    LD_LIBRARY_PATH=$subject_dir/libpurple/.libs:$LD_LIBRARY_PATH \
+        $target --version | grep Pidgin
 }
 
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
-    evaluate) evaluate;;
+    evaluate) evaluate $2;;
     *) help;;
 esac

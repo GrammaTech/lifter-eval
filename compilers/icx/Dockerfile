@@ -92,6 +92,9 @@ RUN bash -c ". /opt/intel/oneapi/setvars.sh && pip install dnspython gpg iso8601
 RUN apt update -y\
     && apt install -y libuv1-dev libnghttp2-dev
 
+#Packages for pidgin
+RUN apt install -y intltool libgtk2.0-dev libsasl2-dev libxml2-dev
+
 #Packages for "asterisk"
 RUN apt install -y libblocksruntime-dev libedit-dev
 
