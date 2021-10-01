@@ -201,8 +201,11 @@ RUN apt-get update -y && apt-get -y install \
 
 # Make possible to evaluate already built gcc/clang binaries using existing build directories produced for icx compiler.
 # These build directories might have additional dynamic libraries with dependencies on intel linraries.
-COPY --from=registry.gitlab.com/metis/lifter-eval/icx /opt/intel/oneapi/compiler/2021.3.0/linux/compiler/lib/intel64_lin /opt/intel/oneapi/compiler/2021.3.0/linux/compiler/lib/intel64_lin
-ENV LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/opt/intel/oneapi/compiler/2021.3.0/linux/compiler/lib/intel64_lin
+COPY --from=registry.gitlab.com/metis/lifter-eval/icx /opt/intel/oneapi/compiler/latest/linux/compiler/lib/intel64_lin /opt/intel/oneapi/compiler/latest/linux/compiler/lib/intel64_lin
+COPY --from=registry.gitlab.com/metis/lifter-eval/icx /opt/intel/oneapi/intelpython/latest/lib /opt/intel/oneapi/intelpython/latest/lib
+RUN    echo "/opt/intel/oneapi/compiler/latest/linux/compiler/lib/intel64_lin" >  /etc/ld.so.conf.d/zzz_lifter_eval_intel.conf \
+    && echo "/opt/intel/oneapi/intelpython/latest/lib"                         >> /etc/ld.so.conf.d/zzz_lifter_eval_intel.conf \
+    && rm /etc/ld.so.cache && ldconfig
 
 # docker client
 # COPY --from=docker:dind /usr/local/bin/docker /usr/local/bin/
