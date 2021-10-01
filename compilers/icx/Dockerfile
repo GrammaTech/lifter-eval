@@ -126,3 +126,6 @@ RUN apt -y update && apt install -y libhwloc-dev libluajit-5.1-dev
 
 #Packages for "unrealirc"
 RUN apt -y update && apt install -y libargon2-dev
+
+RUN echo "/opt/intel/oneapi/intelpython/latest/lib" >> /etc/ld.so.conf.d/zzz_lifter_eval_intel.conf \
+    && rm /etc/ld.so.cache && ldconfig
