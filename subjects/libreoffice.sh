@@ -18,8 +18,9 @@ EOF
 
 this_dir=$(realpath $(dirname $0))
 subject_dir=$this_dir/libreoffice
-binary_name=soffice.bin
-binary_path=$subject_dir/instdir/program/$binary_name
+binary_name=libsofficeapp.so
+program_dir=$subject_dir/instdir/program
+binary_path=$program_dir/$binary_name
 
 function compile(){
     local target=$1
@@ -57,7 +58,7 @@ function binaries(){
 function evaluate(){
     local target=$1
     cp $target $binary_path
-    $binary_path --version | grep LibreOffice
+    $program_dir/soffice.bin --version | grep LibreOffice
     # local dirname=$(dirname $0)/libreoffice/
     # cd $dirname
     # make check
