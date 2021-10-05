@@ -35,10 +35,10 @@ Only PIE versions:
 - "openssh"
 - "poppler": dynamic library
 - "redis"
+- "libreoffice": dynamic library, only gcc without -O1
 
 
 Partially built:    
-- "libreoffice": only gcc/PIE without -O1 and clang/no-PIE
 - "bind": only gcc/icx (clang compile error)
 - "gnome-calculator" is gcc and PIE only
 - "mysql": only gcc/clang without -Ofast (compile error)

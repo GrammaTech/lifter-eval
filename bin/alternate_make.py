@@ -211,6 +211,7 @@ def should_be_skipped(t: Target, ubuntu16):
 
     if t.pie != Pie.pie:
         if t.subject in [
+            "libreoffice", # .so
             "libzmq",
             "lighttpd",
             "memcached",
@@ -218,15 +219,6 @@ def should_be_skipped(t: Target, ubuntu16):
             "poppler", # .so
             "redis"
             ]:
-            return True
-
-    default_compiler_pie = [(Compiler.gcc, Pie.pie),
-                            (Compiler.clang, Pie.nopie),
-                            (Compiler.icx, Pie.nopie)]
-    if (t.compiler, t.pie) not in default_compiler_pie:
-        if t.subject in ["libreoffice"]:
-            # cannot specify pie options but still possible to get binary with
-            # compiler's default pie
             return True
 
     if t.compiler == Compiler.gcc:
