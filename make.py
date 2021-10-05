@@ -138,7 +138,7 @@ def binary_name(t: Target, s: Strip=None):
     return result
 
 class SubjectEnv:
-    root_dir = "/gt"
+    root_dir = "/lifter-eval"
     results_subdir = "results"
 
     def __init__(
