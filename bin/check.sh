@@ -96,7 +96,7 @@ function check_dups(){
 
 for check in $(echo "$CHECKS"|tr ',' ' ');do
     case $check in
-        nopie) check_nopie;;
+        no-pie) check_nopie;;
         pie) check_pie;;
         errno) check_errno;;
         dups) check_dups;;
