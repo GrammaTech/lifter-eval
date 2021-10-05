@@ -46,29 +46,6 @@ PRECIOUS_ELF += $(foreach obf_flag,$(OBF_FLAGS), \
 	$(foreach exe_flag,$(EXE_FLAGS), \
 		results/%.ollvm.$(obf_flag).$(exe_flag).elf))
 
-CAN_ONLY_PIE = lighttpd memcached openssh redis
-CAN_ONLY_PIE += libzmq # produces shared library
-define make-can-only-pie-target
-results/$1.$2.$3.nopie.elf:
-	@echo "$1 does not build non-PIE";exit 2
-endef
-$(foreach subject,$(CAN_ONLY_PIE), \
-	$(foreach compiler,$(COMPILERS), \
-		$(foreach opt_flag,$(OPT_FLAGS), \
-			$(eval $(call make-can-only-pie-target,$(subject),$(compiler),$(opt_flag))))))
-
-CAN_ONLY_GCC = gnome-calculator
-OTHER_COMPILERS = clang icx
-define make-can-only-gcc-target
-results/$1.$2.$3.$4.elf:
-	@echo "$1 does not build non-GCC";exit 2
-endef
-$(foreach subject,$(CAN_ONLY_GCC), \
-	$(foreach compiler,$(OTHER_COMPILERS), \
-		$(foreach opt_flag,$(OPT_FLAGS), \
-			$(foreach exe_flag,$(EXE_FLAGS), \
-				$(eval $(call make-can-only-gcc-target,$(subject),$(compiler),$(opt_flag),$(exe_flag)))))))
-
 %.nostrip.elf: %.elf
 	cp $< $@
 
