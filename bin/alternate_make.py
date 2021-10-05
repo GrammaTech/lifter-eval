@@ -7,6 +7,7 @@ import os
 import shlex
 import subprocess
 import sys
+from typing import List, Sequence, Tuple
 
 class Pie(Enum):
     pie = "pie"
@@ -62,64 +63,72 @@ def main():
                         help="only print what is going to be run")
     options = parser.parse_args()
 
-    subjects = options.subject or all_subjects()
-    make_subjects(subjects,
-                  options.compiler,
-                  options.pie,
-                  options.optimize,
-                  options.use_volume,
-                  options.results_volume,
-                  options.ubuntu16,
-                  options.cleanup,
-                  options.dry_run
-                  )
+    targets, skipped = collect_targets(
+        options.ubuntu16,
+        options.subject, options.compiler, options.pie, options.optimize)
+    ok, failed = make_targets(
+        targets, 
+        options.use_volume,
+        options.results_volume,
+        options.ubuntu16,
+        options.cleanup,
+        options.dry_run)
+    dump_stat(ok, skipped, failed)
+
+repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def all_subjects():
     result = []
-    for f in os.listdir("subjects"):
+    for f in os.listdir(os.path.join(repo_root, "subjects")):
         name, ext = os.path.splitext(f)
         if ext == ".sh":
             result.append(name)
     return result
 
+def collect_targets(
+        ubuntu16,
+        subjects=None, compilers=None, pie_options=None, optimizations=None
+        ) -> Tuple[List[Target], List[Target]]:
+    targets = []
+    skipped = []
+    for args in itertools.product(
+            subjects or all_subjects(),
+            compilers or Compiler,
+            pie_options or Pie,
+            optimizations or Optimization):
+        t = Target(*args) 
+        (skipped if should_be_skipped(t, ubuntu16) else targets).append(t)
+    
+    return targets, skipped
+
 def _enum_help(e: Enum):
     return "{%s}" % ",".join(v.value for v in e)
 
-def make_subjects(subjects,
-                  compilers=None,
-                  pie_options=None,
-                  optimizations=None,
-                  volume=None,
-                  results_volume=None,
-                  ubuntu16=False,
-                  each_binary_cleanup=False,
-                  dry_run=False
-                  ):
+def make_targets(targets: Sequence[Target],
+                 volume=None,
+                 results_volume=None,
+                 ubuntu16=False,
+                 each_binary_cleanup=False,
+                 dry_run=False
+                 ):
     ok = []
     failed = []
-    skipped = []
-    for args in itertools.product(
-                    subjects,
-                    compilers or Compiler,
-                    pie_options or Pie,
-                    optimizations or Optimization):
-        env = SubjectEnv(args[0], args[1], volume, results_volume, ubuntu16,
+    for t in targets:
+        env = SubjectEnv(t.subject, t.compiler, volume, results_volume, ubuntu16,
                          dry_run)
-        t = Target(*args)
-        if should_be_skipped(t, ubuntu16):
-            skipped.append(t)
-        else:
-            try:
-                make_subject(t, env)
-                ok.append(t)
-                print("OK!")
-            except Exception as x:
-                failed.append(t)
-                print(f"failed: {x}")
-        
-            if each_binary_cleanup:
-                env.cleanup()
+        try:
+            make_subject(t, env)
+            ok.append(t)
+            print("OK!")
+        except Exception as x:
+            failed.append(t)
+            print(f"failed: {x}")
+    
+        if each_binary_cleanup:
+            env.cleanup()
+    return ok, failed
 
+def dump_stat(ok, skipped, failed):
     format_subjects = lambda subjects: "\n".join(map(binary_name, subjects))
     if ok:
         print("successful subjects:\n" + format_subjects(ok))
