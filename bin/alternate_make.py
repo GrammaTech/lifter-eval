@@ -229,14 +229,26 @@ def should_be_skipped(t: Target, ubuntu16):
             # compiler's default pie
             return True
 
-    if (    t.compiler == Compiler.gcc
-        and t.optimize == Optimization._1
-        and t.subject == "libreoffice"):
-        # linking error
-        return True
+    if t.compiler == Compiler.gcc:
+        if t.optimize == Optimization._1 and t.subject == "libreoffice":
+            # linking error
+            return True
+        if t.optimize == Optimization._2 and t.subject == "hello":
+            # the same as O3
+            return True
+        if t.optimize == Optimization.fast and t.subject == "qmail":
+            # the same as O3
+            return True
 
     if t.compiler == Compiler.clang:
         if t.subject in ["bind"]: # clang compiler error
+            return True
+        if t.subject == "hello"\
+                and t.optimize in [Optimization._1, Optimization._2]:
+            # the same as O3
+            return True
+        if t.optimize == Optimization.fast and t.subject == "qmail":
+            # the same as O3
             return True
 
     if t.compiler == Compiler.icx:
@@ -246,10 +258,21 @@ def should_be_skipped(t: Target, ubuntu16):
             ]:
             return True
 
+        if t.subject == "hello"\
+                and t.optimize in [Optimization._1, Optimization._2]:
+            # the same as O3
+            return True
+
         if t.optimize not in [Optimization._0, Optimization._1]:
             if t.subject in ["bitcoin"]:
                 # link errors
                 return True
+
+        if t.optimize == Optimization.fast\
+                and t.subject in ["dnsmasq", "nginx", "qmail", "openssh", "pks",
+                                  "sendmail", "zip"]:
+            # the same as O3
+            return True
 
     if t.subject == "gnome-calculator"\
             and (t.compiler != Compiler.gcc or t.pie != Pie.pie):
