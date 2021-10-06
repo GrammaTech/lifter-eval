@@ -211,6 +211,7 @@ def should_be_skipped(t: Target, ubuntu16):
 
     if t.pie != Pie.pie:
         if t.subject in [
+            "gnome-calculator",
             "libreoffice", # .so
             "libzmq",
             "lighttpd",
@@ -233,7 +234,9 @@ def should_be_skipped(t: Target, ubuntu16):
             return True
 
     if t.compiler == Compiler.clang:
-        if t.subject in ["bind"]: # clang compiler error
+        if t.subject in ["bind",  # clang compiler error
+                         "gnome-calculator" # gcc only supported
+                        ]:
             return True
         if t.subject == "hello"\
                 and t.optimize in [Optimization._1, Optimization._2]:
@@ -246,7 +249,8 @@ def should_be_skipped(t: Target, ubuntu16):
     if t.compiler == Compiler.icx:
         if t.subject in [
             "mysql",        #error __FAST_MATH__ defined, refusing to compile
-            "libreoffice"   # compilation error
+            "libreoffice",  # compilation error
+            "gnome-calculator"  # gcc only supported
             ]:
             return True
 
@@ -266,12 +270,10 @@ def should_be_skipped(t: Target, ubuntu16):
             # the same as O3
             return True
 
-    if t.subject == "gnome-calculator"\
-            and (t.compiler != Compiler.gcc or t.pie != Pie.pie):
-        return True
-
-    if t.optimize == Optimization.fast and t.subject == "mysql":
-        # extra/duktape/duktape-2.6.0/src/duk_config.h:2893:2: error: #error __FAST_MATH__ defined, refusing to compile
+    if t.optimize == Optimization.fast\
+            and t.subject in ["gnome-calculator", # not supported
+                              "mysql" # extra/duktape/duktape-2.6.0/src/duk_config.h:2893:2: error: #error __FAST_MATH__ defined, refusing to compile
+                             ]:
         return True
 
     return False

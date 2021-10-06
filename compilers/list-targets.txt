@@ -135,7 +135,6 @@ gnome-calculator.gcc.O1.pie.elf
 gnome-calculator.gcc.O2.pie.elf
 gnome-calculator.gcc.O3.pie.elf
 gnome-calculator.gcc.Os.pie.elf
-gnome-calculator.gcc.Ofast.pie.elf
 hello.gcc.O0.pie.elf
 hello.gcc.O1.pie.elf
 hello.gcc.O3.pie.elf

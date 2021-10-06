@@ -40,7 +40,7 @@ Only PIE versions:
 
 Partially built:    
 - "bind": only gcc/icx (clang compile error)
-- "gnome-calculator" is gcc and PIE only
+- "gnome-calculator" is gcc and PIE only, -Ofast is not supported
 - "mysql": only gcc/clang without -Ofast (compile error)
 - "bitcoin": no icx with -O1 and -O2 (link errors)
 
