@@ -238,10 +238,13 @@ def should_be_skipped(t: Target, ubuntu16):
                          "gnome-calculator" # gcc only supported
                         ]:
             return True
-        if t.subject == "hello"\
-                and t.optimize in [Optimization._1, Optimization._2]:
-            # the same as O3
-            return True
+        if t.subject == "hello":
+            if ( t.optimize in [Optimization._1, Optimization._2]
+                or (t.optimize == Optimization.s
+                    and t.pie == Pie.pie
+                    and ubuntu16)):
+                # the same as O3
+                return True
         if t.optimize == Optimization.fast and t.subject == "qmail":
             # the same as O3
             return True

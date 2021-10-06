@@ -70,7 +70,6 @@ hello.gcc.Os.nopie.elf
 hello.gcc.Ofast.nopie.elf
 hello.clang.O0.pie.elf
 hello.clang.O3.pie.elf
-hello.clang.Os.pie.elf
 hello.clang.Ofast.pie.elf
 hello.clang.O0.nopie.elf
 hello.clang.O3.nopie.elf
