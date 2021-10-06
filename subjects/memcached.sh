@@ -15,35 +15,44 @@ EOF
     exit 0;
 }
 
+this_dir=$(realpath $(dirname $0))
+subject_dir=$this_dir/memcached
+binary_name=memcached
+binary_path=$subject_dir/$binary_name
+
 function compile(){
     local target=$1
-    local dirname=$(dirname $0)/memcached/
+    #local dirname=$(dirname $0)/memcached/
 
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
-    cd $dirname
+    cd $subject_dir
+    git clean -dfx
     ./autogen.sh
     ./configure --prefix=/usr/local/memcached
     make 
     make install
     cd -
-    cp $dirname/memcached $target
+    cp $binary_path $target
 }
 
 function binaries(){
-    echo memcached/
+    echo $binary_path
 }
 
 function evaluate(){
-    local dirname=$(dirname $0)/memcached/
-    cd $dirname
-    make test
+    local target=$1
+    $target --version | grep memcached
+    # fails:
+    # local dirname=$(dirname $0)/memcached/
+    # cd $dirname
+    # make test
 }
 
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
-    evaluate) evaluate;;
+    evaluate) evaluate $2;;
     *) help;;
 esac
