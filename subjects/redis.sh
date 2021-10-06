@@ -28,6 +28,7 @@ function compile(){
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
     cd $dirname
+    git clean -dfx
     make MALLOC=libc
     cd -
     cp $binary_path $target
