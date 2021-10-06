@@ -7,5 +7,7 @@ for file_name, ubuntu16, icx in [
         ("list-targets-16.txt",  True, False)]:
     compilers = [Compiler.icx] if icx else [Compiler.gcc, Compiler.clang]
     targets = collect_targets(ubuntu16, compilers=compilers)[0]
+    print(f"generating '{file_name}'...")
     with open(file_name, "w") as f:
-        f.write(" ".join(map(binary_name, targets)))
+        f.write("\n".join(map(binary_name, targets)))
+print("OK!")
