@@ -28,6 +28,7 @@ function compile(){
     local OPT2='-O2'
     local OPT3='-O3'
     local OPTS='-Os'
+    local OPTFAST='-Ofast'
     local meson_opt=''
 
     CC=${CC:?Please specify the compiler with CC}
@@ -48,6 +49,10 @@ function compile(){
         ;;
         *"$OPTS"*)
         meson_opt='--optimization=s'
+        ;;
+        *"$OPTFAST"*)
+        echo "$OPTFAST is not supported" >&2
+        return 2
         ;;
         *)
         # if no optimization - set it to 0
@@ -74,7 +79,7 @@ function compile(){
     mkdir $subject_dir/build 
     cd $subject_dir/build
     meson --prefix=/usr $meson_opt ..
-    ninja
+    ninja -v
     cd -
     cp $binary_path $target
 }
