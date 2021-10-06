@@ -28,6 +28,7 @@ function compile(){
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
     cd $subject_dir
+    git clean -dfx
     ./configure
     make
     cd -
