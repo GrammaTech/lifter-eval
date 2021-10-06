@@ -43,3 +43,13 @@ Partially built:
 - "gnome-calculator" is gcc and PIE only
 - "mysql": only gcc/clang without -Ofast (compile error)
 - "bitcoin": no icx with -O1 and -O2 (link errors)
+
+## Building binaries
+
+3 docker images are used for building different sets of binaries: [Ubuntu 20](compilers/Dockerfile), [Ubuntu 16](compilers/Dockerfile-16) and [Intel compiler](compilers/icx/Dockerfile). There are also pre-generated lists of all make targets to build each set: [Ubuntu 20](compilers/list-targets.txt), [Ubuntu 16](compilers/list-targets-16.txt), [Intel compiler](compilers/list-targets-icx.txt).
+
+```shell
+make $(sed 's|^|results/|' compilers/list-targets.txt)
+```
+
+On adding a new subject binary you can update these target lists using [gen-list-targets.py](bin/gen-list-targets.py).
