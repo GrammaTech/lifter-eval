@@ -2,6 +2,7 @@
 #
 # Control script for zip.
 #
+set -ex
 
 function help(){
     cat <<EOF
@@ -10,14 +11,19 @@ Driver script supporting the following commands:
 compile .... build the subject
 binaries ... print the names of the subject binaries
 evaluate ... evaluate functionality exiting 0 on success
+smoke-test . run functional tests
 
 EOF
     exit 0;
 }
 
+this_dir=$(realpath $(dirname $0))
+subject_dir=$this_dir/zip30
+binary_name=zip
+binary_path=$subject_dir/$binary_name
+
 function compile(){
     local target=$1
-    local dirname=$(dirname $0)/zip30/
 
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
@@ -31,25 +37,27 @@ function compile(){
     git apply --directory=subjects/zip30 $this_dir/zip.patch
 
     make -f unix/Makefile generic
-    # Restore the original version of configure and Makefile
-    mv unix/configure.bak unix/configure
-    mv unix/Makefile.bak unix/Makefile
     cd -
-    cp $dirname/zip $target
+    cp $binary_path $target
 }
 
 function binaries(){
-    echo zip
+    echo $binary_path
+}
+
+function smoke-test(){
+    local target=$1
+    $target --version | grep Zip
 }
 
 function evaluate(){
-    local dirname=$(dirname $0)/zip30/
-    $dirname/zip --version || return 1
+    smoke-test $1
 }
 
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
-    evaluate) evaluate;;
+    evaluate) evaluate $2;;
+    smoke-test) smoke-test $2;;
     *) help;;
 esac

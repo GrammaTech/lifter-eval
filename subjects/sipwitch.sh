@@ -11,6 +11,7 @@ Driver script supporting the following commands:
 compile .... build the subject
 binaries ... print the names of the subject binaries
 evaluate ... evaluate functionality exiting 0 on success
+smoke-test . run functional tests
 
 EOF
     exit 0;
@@ -43,15 +44,20 @@ function binaries(){
     echo $binary_path
 }
 
-function evaluate(){
+function smoke-test(){
     target=$1
     LD_LIBRARY_PATH=$subject_dir/common/.libs:$LD_LIBRARY_PATH:/usr/local/lib \
         $target --version | grep "SIP Witch"
+}
+
+function evaluate(){
+    smoke-test $1
 }
 
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
     evaluate) evaluate $2;;
+    smoke-test) smoke-test $2;;
     *) help;;
 esac

@@ -11,30 +11,35 @@ Driver script supporting the following commands:
 compile .... build the subject
 binaries ... print the names of the subject binaries
 evaluate ... evaluate functionality exiting 0 on success
+smoke-test . run functional tests
 
 EOF
     exit 0;
 }
 
+this_dir=$(realpath $(dirname $0))
+subject_dir=$this_dir/openssh
+binary_name=ssh
+binary_path=$subject_dir/$binary_name
+
 function compile(){
     local target=$1
-    local dirname=$(dirname $0)/openssh/
 
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
-    cd $dirname/
+    cd $subject_dir
     make clean
     autoreconf
     ./configure
     # make uses $CC and $CFLAGS to select compiler and set flag when building the programs
     make
     cd -
-    cp $dirname/ssh $target
+    cp $binary_path $target
 }
 
 function binaries(){
-    echo ssh
+    echo $binary_path
     # There are number of other programs generated. They are commented below.
     #echo sshd
     #echo ssh-keygen
@@ -45,7 +50,7 @@ function binaries(){
     #echo sftp-server
 }
 
-function evaluate(){
+function smoke-test(){
     target=$1
     $target 2>&1 | grep ssh
 
@@ -58,15 +63,21 @@ function evaluate(){
     #$dirname/sftp -v || return 1
     #$dirname/ssh-keyscan -v || return 1
     #$dirname/sftp-server -v || return 1
+}
 
+function evaluate(){
     # 'make tests' does not work for some compilation flags combinations
-    # cd $dirname/
-    # make tests 
+    local target=$1
+    cp $target $binary_path
+    cd $subject_dir
+    make tests 
+    cd -
 }
 
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
     evaluate) evaluate $2;;
+    smoke-test) smoke-test $2;;
     *) help;;
 esac

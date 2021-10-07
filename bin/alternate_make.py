@@ -284,7 +284,8 @@ def should_be_skipped(t: Target, ubuntu16):
 def make_subject(target: Target, env: SubjectEnv):
     result_bin = f"{env.results_subdir}/" + binary_name(target)
 
-    make_cmd = ["make", f"{env.results_subdir}/{binary_name(target)}.func"]
+    make_cmd = ["make"] + [f"{env.results_subdir}/{binary_name(target)}.{ext}" 
+                           for ext in ["func", "errno"]]
     if target.compiler == Compiler.icx:
         make_cmd = as_bash_args([". /opt/intel/oneapi/setvars.sh",
                                  " ".join(map(shlex.quote, make_cmd))])
