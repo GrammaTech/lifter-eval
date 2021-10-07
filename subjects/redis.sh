@@ -11,6 +11,7 @@ Driver script supporting the following commands:
 compile .... build the subject
 binaries ... print the names of the subject binaries
 evaluate ... evaluate functionality exiting 0 on success
+smoke-test . run functional tests
 
 EOF
     exit 0;
@@ -38,17 +39,23 @@ function binaries(){
     echo $binary_path
 }
 
-function evaluate(){
-    #local dirname=$(dirname $0)/redis/
-    #cd $dirname
-    #make test
+function smoke-test(){
     target=$1
     $target --version | grep Redis
+}
+
+function evaluate(){
+    local target=$1
+    cp $target $binary_path
+    cd $subject_dir
+    make test
+    cd -
 }
 
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
     evaluate) evaluate $2;;
+    smoke-test) smoke-test $2;;
     *) help;;
 esac

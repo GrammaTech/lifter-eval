@@ -11,6 +11,7 @@ Driver script supporting the following commands:
 compile .... build the subject
 binaries ... print the names of the subject binaries
 evaluate ... evaluate functionality exiting 0 on success
+smoke-test . run functional tests
 
 EOF
     exit 0;
@@ -53,7 +54,7 @@ function binaries(){
     #echo bin/smtp-source
 }
 
-function evaluate(){
+function smoke-test(){
     local dirname=$(dirname $0)/postfix/
     # We need to think how to test postfix. Calling with the `--version` option just gives the `invalid option` error. Only postconf gives reasonable output
     target=$1
@@ -79,9 +80,14 @@ function evaluate(){
     #$dirname/bin/smtp-source --version
 }
 
+function evaluate(){
+    smoke-test $1
+}
+
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
     evaluate) evaluate $2;;
+    smoke-test) smoke-test $2;;
     *) help;;
 esac

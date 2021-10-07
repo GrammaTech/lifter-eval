@@ -11,6 +11,7 @@ Driver script supporting the following commands:
 compile .... build the subject
 binaries ... print the names of the subject binaries
 evaluate ... evaluate functionality exiting 0 on success
+smoke-test . run functional tests
 
 EOF
     exit 0;
@@ -40,18 +41,24 @@ function binaries(){
     echo src/vim
 }
 
-function evaluate(){
+function smoke-test(){
     target=$1
     $target --version | grep VIM
-    
-    # Commented out: currently some of tests fail
-    # cd $subject_dir
-    # make test
+}
+
+function evaluate(){
+    # Currently some of tests fail
+    local target=$1
+    cp $target $binary_path
+    cd $subject_dir
+    make test
+    cd -
 }
 
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
     evaluate) evaluate $2;;
+    smoke-test) smoke-test $2;;
     *) help;;
 esac
