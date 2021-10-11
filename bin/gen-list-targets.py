@@ -9,5 +9,6 @@ for file_name, ubuntu16, icx in [
     targets = collect_targets(ubuntu16, compilers=compilers)[0]
     print(f"generating '{file_name}'...")
     with open(file_name, "w") as f:
-        f.write("\n".join(map(binary_name, targets)))
+        for t in targets:
+            print(binary_name(t), file=f)
 print("OK!")
