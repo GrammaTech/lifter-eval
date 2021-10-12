@@ -1,0 +1,70 @@
+diff --git a/unix/Makefile b/unix/Makefile
+index abd0c44..5075a7c 100644
+--- a/unix/Makefile
++++ b/unix/Makefile
+@@ -22,7 +22,8 @@ SHELL = /bin/sh
+ LN = ln -s
+ 
+ # (to use the GNU compiler, change cc to gcc in CC)
+-CC = cc
++# USNS Commented direct compiler set below
++#CC = cc
+ BIND = $(CC)
+ AS = $(CC) -c
+ CPP = /lib/cpp
+@@ -58,8 +59,10 @@ IZ_OUR_BZIP2_DIR = bzip2
+ #   LFLAGS1   flags after output file spec, before obj file list
+ #   LFLAGS2   flags after obj file list (libraries, etc)
+ CFLAGS_NOOPT = -I. -DUNIX $(LOCAL_ZIP)
+-CFLAGS = -O2 $(CFLAGS_NOOPT)
+-LFLAGS1 =
++#USNS Commented direct CFLAGS setting.
++#CFLAGS = -O2 $(CFLAGS_NOOPT)
++#USNS Set LDFLAGS
++LFLAGS1 = $(LDFLAGS)
+ LFLAGS2 = -s
+ 
+ # object file lists
+@@ -177,7 +180,9 @@ uninstall:
+ 
+ 
+ flags:  unix/configure
+-	sh unix/configure "${CC}" "${CFLAGS_NOOPT}" "${IZ_BZIP2}"
++# USNS Pass CFLAGS to the configuration script
++#	sh unix/configure "${CC}" "${CFLAGS_NOOPT}" "${IZ_BZIP2}"
++	sh unix/configure "${CC}" "${CFLAGS} ${CFLAGS_NOOPT}" "${IZ_BZIP2}"
+ 
+ # These symbols, when #defined using -D have these effects on compilation:
+ # ZMEM                  - includes C language versions of memset(), memcpy(),
+diff --git a/unix/configure b/unix/configure
+index 73ba803..d437c6f 100644
+--- a/unix/configure
++++ b/unix/configure
+@@ -18,7 +18,8 @@ trap "rm -f conftest* core a.out; exit 1" 1 2 3 15
+ 
+ CC=${1-cc}
+ CFLAGS=${2-"-I. -DUNIX"}
+-LFLAGS1=''
++#USNS Set the $LDFLAGS
++LFLAGS1=$LDFLAGS
+ LFLAGS2=''
+ LN="ln -s"
+ 
+@@ -117,12 +118,12 @@ _EOF_
+   fi
+ fi
+ 
++#USNS commented using detected opt flag because we set optimization flag directly
+ # optimization flags
+-if test -n "${CFLAGS_OPT}"; then
+-  CFLAGS="${CFLAGS} ${CFLAGS_OPT}"
+-  CFLAGS_BZ="${CFLAGS_BZ} ${CFLAGS_OPT}"
+-fi
+-
++#if test -n "${CFLAGS_OPT}"; then
++#  CFLAGS="${CFLAGS} ${CFLAGS_OPT}"
++#  CFLAGS_BZ="${CFLAGS_BZ} ${CFLAGS_OPT}"
++#fi
+ 
+ # bzip2
+ 
