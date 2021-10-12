@@ -78,12 +78,13 @@ results/%.zipr.rewritten: results/%.elf
 results/%.egalito.rewritten: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- /egalito/app/etelf -m $< $@
 
+# Extract dependency libs and RUNPATH
 libs = $(shell ldd $(1) \
 	|grep -v "\(libc\.\|ld-linux\|linux-vdso\.\)" \
-	|sed 's/libevent-2.1/libevent/g' \
-        |sed 's/libevent_pthreads-2.1/libevent_pthreads/g' \
-	|sed 's/^.*lib/-l/;s/.so.*$$//' \
-	|tr '\n' ' ')
+	|sed 's/^\slib.*=>\s//;s/(0x[a-f0-9]*)$$//' \
+	|tr '\n' ' ' \
+    && readelf -d $(1) | grep RUNPATH | sed 's/^.*\[/-Wl,-rpath=/;s/\]$$//')
+
 base = $(basename $(basename $(1))).elf
 pie = $(shell file $(1)|grep -q "LSB executable" && echo -no-pie)
 
