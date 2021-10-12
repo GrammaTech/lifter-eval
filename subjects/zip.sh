@@ -22,14 +22,14 @@ function compile(){
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
-    cd $dirname/
-    # Save the original version of configure and Makefile
-    mv unix/configure unix/configure.bak
-    mv unix/Makefile unix/Makefile.bak
-    # Copy modifed ones
-    cp ../zip30-build/configure unix/configure
-    cp ../zip30-build/Makefile unix/Makefile
-    make -f unix/Makefile clean
+    cd $subject_dir
+    git clean -dfx
+
+    # Unfortunately, the configuration and build scripts contain hard-coded info about a compiler and build flag. So we need to use modified versions of the scripts
+    # This folder contains modified scripts that are used by the zip.sh script to build the target program with selected compiler.
+    git checkout -- .
+    git apply --directory=subjects/zip30 $this_dir/zip.patch
+
     make -f unix/Makefile generic
     # Restore the original version of configure and Makefile
     mv unix/configure.bak unix/configure
