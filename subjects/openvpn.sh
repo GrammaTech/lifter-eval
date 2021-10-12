@@ -48,7 +48,8 @@ function smoke-test(){
 }
 
 function evaluate(){
-    smoke-test $1
+    echo "no functional tests exist for the program"
+    return 1
 }
 
 case $1 in
