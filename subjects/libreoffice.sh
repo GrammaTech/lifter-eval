@@ -10,8 +10,8 @@ Driver script supporting the following commands:
 
 compile .... build the subject
 binaries ... print the names of the subject binaries
-evaluate ... evaluate functionality exiting 0 on success
-smoke-test . run functional tests
+evaluate ... evaluate functionality (run functional tests), exiting 0 on success
+smoke-test . run smoke test (trivial)
 
 EOF
     exit 0;
