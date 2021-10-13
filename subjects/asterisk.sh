@@ -19,8 +19,9 @@ EOF
 
 this_dir=$(realpath $(dirname $0))
 subject_dir=$this_dir/asterisk
+subject_prefix=$subject_dir/inst
 binary_name=asterisk
-binary_path=$subject_dir/main/$binary_name
+binary_path=$subject_prefix/sbin/$binary_name
 
 function compile(){
     target=$1
@@ -51,10 +52,11 @@ function compile(){
     git apply $this_dir/asterisk.patch
     git clean -dfx
     CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS"\
-        ./configure NOISY_BUILD=yes
+        ./configure --prefix=$subject_prefix NOISY_BUILD=yes
     MAIN_PIE_CFLAGS=$MAIN_PIE_CFLAGS MAIN_PIE_LDFLAGS=$MAIN_PIE_LDFLAGS\
         AST_ICX_BLOCKS_LIBS=$AST_ICX_BLOCKS_LIBS\
         make
+    make install
     cd -
 
     cp $binary_path $target
@@ -66,7 +68,7 @@ function binaries(){
 
 function smoke-test(){
     target=$1
-    LD_LIBRARY_PATH=$subject_dir/main:$LD_LIBRARY_PATH $target -V | grep Asterisk
+    $target -V | grep Asterisk
 }
 
 function evaluate(){
