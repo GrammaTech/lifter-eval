@@ -134,6 +134,13 @@ results/%.errno: results/%
 	echo $$? > $@
 
 ########################################################################
+# Default rule. Without it the default will be the next one - `real-clean`.
+# You surely don't want `real-clean` your results by default.
+all:
+	@echo "Use 'make <results/subject.compiler.optimize.pie.*>' to build specific target binary"
+	@exit 1
+
+########################################################################
 # Maintenance
 real-clean:
 	rm results/*
