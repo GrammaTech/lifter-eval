@@ -19,8 +19,9 @@ EOF
 
 this_dir=$(realpath $(dirname $0))
 subject_dir=$this_dir/filezilla
+prefix=$subject_dir/inst
 binary_name=filezilla
-binary_path=$subject_dir/src/interface/.libs/$binary_name
+binary_path=$prefix/bin/$binary_name
 
 function compile(){
     target=$1
@@ -32,14 +33,17 @@ function compile(){
     save_cwd=$(pwd)
     cd $subject_dir
     git clean -dfx
+    
     cd libfilezilla
     CXX=${cpp_compiler[$CC]} CXXFLAGS=$CFLAGS \
-        ./configure
+        ./configure --prefix=$prefix
     make install
     cd ..
+    
+    PKG_CONFIG_PATH=$prefix/lib/pkgconfig \
     CXX=${cpp_compiler[$CC]} CXXFLAGS=$CFLAGS\
-        ./configure --with-pugixml=builtin
-    make
+        ./configure --prefix=$prefix --with-pugixml=builtin
+    make install
     cd $save_cwd
 
     cp $binary_path $target
@@ -51,8 +55,7 @@ function binaries(){
 
 function smoke-test(){
     target=$1
-    LD_LIBRARY_PATH=$subject_dir/src/commonui/.libs:$subject_dir/src/engine/.libs:$subject_dir/libfilezilla/lib/.libs:$LD_LIBRARY_PATH \
-        xvfb-run $target -v | grep -q FileZilla
+    xvfb-run $target -v | grep -q FileZilla
 }
 
 function evaluate(){
