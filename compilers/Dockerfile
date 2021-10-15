@@ -197,7 +197,8 @@ RUN apt-get update -y && apt-get -y install \
         gperf default-jdk doxygen libxslt1-dev xsltproc libxml2-utils \
         libxrandr-dev bison flex libgtk-3-dev \
         libgstreamer-plugins-base1.0-dev libgstreamer1.0-dev \
-        ant ant-optional
+        ant ant-optional \
+        patchelf
 
 # Make possible to evaluate already built gcc/clang binaries using existing build directories produced for icx compiler.
 # These build directories might have additional dynamic libraries with dependencies on intel linraries.
