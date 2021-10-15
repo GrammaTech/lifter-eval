@@ -50,6 +50,10 @@ function compile(){
     cd -
 
     cp $binary_path $target
+
+    # Replace $ORIGIN in RUNPATH with actual program path.
+    # This helps to find dependencies (with ldd) during rewriting.
+    patchelf --set-rpath $program_dir $target
 }
 
 function binaries(){
