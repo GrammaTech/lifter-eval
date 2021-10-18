@@ -7,7 +7,7 @@ import os
 import shlex
 import subprocess
 import sys
-from typing import List, Sequence, Tuple
+from typing import List, Sequence, Tuple, Union
 
 class Pie(Enum):
     pie = "pie"
@@ -26,6 +26,11 @@ class Optimization(Enum):
     s = "Os"
     fast = "Ofast"
 
+class LLVMObfuscation(Enum):
+    fla = "fla"
+    sub = "sub"
+    bcf = "bcf"
+
 class Strip(Enum):
     strip = "strip"
     nostrip = "nostrip"
@@ -35,7 +40,7 @@ class Target:
     subject: str
     compiler: Compiler
     pie: Pie
-    optimize: Optimization
+    flags: Union[Optimization, LLVMObfuscation]
 
 class UseVolume(Enum):
     root = "root"
@@ -48,8 +53,10 @@ def main():
                         help=_enum_help(Compiler), type=Compiler)
     parser.add_argument("--pie", nargs="+",
                         help=_enum_help(Pie), type=Pie)
-    parser.add_argument("--optimize", nargs="+",
+    parser.add_argument("--optimize", nargs="+", default=[],
                         help=_enum_help(Optimization), type=Optimization)
+    parser.add_argument("--obfuscate", nargs="+", default=[],
+                        help=_enum_help(LLVMObfuscation), type=LLVMObfuscation)
     parser.add_argument("--use-volume", help=_enum_help(UseVolume),
                         type=UseVolume)
     parser.add_argument("--results-volume",
@@ -65,7 +72,8 @@ def main():
 
     targets, skipped = collect_targets(
         options.ubuntu16,
-        options.subject, options.compiler, options.pie, options.optimize)
+        options.subject, options.compiler, options.pie,
+        options.obfuscate + options.optimize)
     ok, failed = make_targets(
         targets, 
         options.use_volume,
@@ -87,7 +95,7 @@ def all_subjects():
 
 def collect_targets(
         ubuntu16,
-        subjects=None, compilers=None, pie_options=None, optimizations=None
+        subjects=None, compilers=None, pie_options=None, flags=None
         ) -> Tuple[List[Target], List[Target]]:
     targets = []
     skipped = []
@@ -95,9 +103,10 @@ def collect_targets(
             subjects or all_subjects(),
             compilers or Compiler,
             pie_options or Pie,
-            optimizations or Optimization):
+            flags or itertools.chain(Optimization, LLVMObfuscation)):
         t = Target(*args) 
-        (skipped if should_be_skipped(t, ubuntu16) else targets).append(t)
+        if t.flags not in LLVMObfuscation or t.compiler == Compiler.clang:
+            (skipped if should_be_skipped(t, ubuntu16) else targets).append(t)
     
     return targets, skipped
 
@@ -114,8 +123,7 @@ def make_targets(targets: Sequence[Target],
     ok = []
     failed = []
     for t in targets:
-        env = SubjectEnv(t.subject, t.compiler, volume, results_volume, ubuntu16,
-                         dry_run)
+        env = TargetEnv(t, volume, results_volume, ubuntu16, dry_run)
         try:
             make_subject(t, env)
             ok.append(t)
@@ -140,25 +148,26 @@ def dump_stat(ok, skipped, failed):
         print("All subjects are OK!")
 
 def binary_name(t: Target, s: Strip=None):
-    result = f"{t.subject}.{t.compiler.value}.{t.optimize.value}.{t.pie.value}"
+    compiler = "ollvm" if t.flags in LLVMObfuscation else t.compiler.value
+    result = f"{t.subject}.{compiler}.{t.flags.value}.{t.pie.value}"
     if s:
         result += f".{s.value}"
     result += ".elf"
     return result
 
-class SubjectEnv:
+class TargetEnv:
     root_dir = "/lifter-eval"
     results_subdir = "results"
 
     def __init__(
-            self, subject, compiler, volume: UseVolume, results_volume,
+            self, target: Target, volume: UseVolume, results_volume,
             ubuntu16, dry_run=False):
         root_volume = "lifter-eval" if volume == UseVolume.root else os.getcwd()
         results_dir = f"{self.root_dir}/{self.results_subdir}"
-        subject_dir = f"{self.root_dir}/subjects/{subject}"
+        subject_dir = f"{self.root_dir}/subjects/{target.subject}"
         volumes = {root_volume: self.root_dir}
         if volume == UseVolume.subject_only:
-            volumes[subject] = subject_dir
+            volumes[target.subject] = subject_dir
         if results_volume:
             volumes[results_volume] = results_dir
         elif ubuntu16 and volume != UseVolume.root:
@@ -167,7 +176,7 @@ class SubjectEnv:
         self.dry_run = dry_run
         self.__subject_dir = subject_dir
         self.__volumes = volumes
-        self.__image = _image(compiler, ubuntu16)
+        self.__image = _image(target, ubuntu16)
 
     def run_cmd(self, cmd, cwd=None, capture_stdout=False):
         docker_run = ["docker", "run", "--rm", "-w", cwd or self.root_dir]
@@ -205,7 +214,7 @@ def should_be_skipped(t: Target, ubuntu16):
             if t.subject in ["mysql"]:
                 # compilation error
                 return True
-            if t.subject == "monero" and t.optimize != Optimization._0:
+            if t.subject == "monero" and t.flags != Optimization._0:
                 # linking error
                 return True
 
@@ -223,13 +232,13 @@ def should_be_skipped(t: Target, ubuntu16):
             return True
 
     if t.compiler == Compiler.gcc:
-        if t.optimize == Optimization._1 and t.subject == "libreoffice":
+        if t.flags == Optimization._1 and t.subject == "libreoffice":
             # linking error
             return True
-        if t.optimize == Optimization._2 and t.subject == "hello":
+        if t.flags == Optimization._2 and t.subject == "hello":
             # the same as O3
             return True
-        if t.optimize == Optimization.fast and t.subject == "qmail":
+        if t.flags == Optimization.fast and t.subject == "qmail":
             # the same as O3
             return True
 
@@ -239,13 +248,16 @@ def should_be_skipped(t: Target, ubuntu16):
                         ]:
             return True
         if t.subject == "hello":
-            if ( t.optimize in [Optimization._1, Optimization._2]
-                or (t.optimize == Optimization.s
+            if ( t.flags in [Optimization._1, Optimization._2]
+                or (t.flags == Optimization.s
                     and t.pie == Pie.pie
                     and ubuntu16)):
                 # the same as O3
                 return True
-        if t.optimize == Optimization.fast and t.subject == "qmail":
+            if t.flags == LLVMObfuscation.sub:
+                # the same as LLVMObfuscation.fla
+                return True
+        if t.flags == Optimization.fast and t.subject == "qmail":
             # the same as O3
             return True
 
@@ -258,22 +270,22 @@ def should_be_skipped(t: Target, ubuntu16):
             return True
 
         if t.subject == "hello"\
-                and t.optimize in [Optimization._1, Optimization._2]:
+                and t.flags in [Optimization._1, Optimization._2]:
             # the same as O3
             return True
 
-        if t.optimize not in [Optimization._0, Optimization._1]:
+        if t.flags not in [Optimization._0, Optimization._1]:
             if t.subject in ["bitcoin"]:
                 # link errors
                 return True
 
-        if t.optimize == Optimization.fast\
+        if t.flags == Optimization.fast\
                 and t.subject in ["dnsmasq", "nginx", "qmail", "openssh", "pks",
                                   "sendmail", "zip"]:
             # the same as O3
             return True
 
-    if t.optimize == Optimization.fast\
+    if t.flags == Optimization.fast\
             and t.subject in ["gnome-calculator", # not supported
                               "mysql" # extra/duktape/duktape-2.6.0/src/duk_config.h:2893:2: error: #error __FAST_MATH__ defined, refusing to compile
                              ]:
@@ -281,11 +293,11 @@ def should_be_skipped(t: Target, ubuntu16):
 
     return False
 
-def make_subject(target: Target, env: SubjectEnv):
+def make_subject(target: Target, env: TargetEnv):
     result_bin = f"{env.results_subdir}/" + binary_name(target)
 
     make_cmd = ["make"] + [f"{env.results_subdir}/{binary_name(target)}.{ext}" 
-                           for ext in ["func", "errno"]]
+                           for ext in ["errno"]]
     if target.compiler == Compiler.icx:
         make_cmd = as_bash_args([". /opt/intel/oneapi/setvars.sh",
                                  " ".join(map(shlex.quote, make_cmd))])
@@ -298,15 +310,17 @@ def make_subject(target: Target, env: SubjectEnv):
     if pie_result != target.pie:
         raise Exception(f"unexpected pie: {pie_result.value}")
 
-def _image(compiler=None, ubuntu16=False):
+def _image(target: Target, ubuntu16=False):
     result = "registry.gitlab.com/metis/lifter-eval"
-    if compiler == Compiler.icx:
+    if target.compiler == Compiler.icx:
         result += "/icx"
+    elif target.flags in LLVMObfuscation:
+        result += "/ollvm"
     if ubuntu16:
         result += ":16"
     return result
 
-def _check_pie(env: SubjectEnv, result_bin):
+def _check_pie(env: TargetEnv, result_bin):
     output = env.run_cmd(["file", result_bin], capture_stdout=True)
     map = {Pie.nopie: "executable", Pie.pie: "shared object"}
     for k, v in map.items():
