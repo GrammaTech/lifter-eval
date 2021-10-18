@@ -163,7 +163,7 @@ RUN apt install -y libblocksruntime-dev libedit-dev
 RUN apt install -y libprotobuf-dev protobuf-compiler
 
 #Packages for "filezilla"
-RUN apt -y update && apt install -y libwxgtk3.0-gtk3-dev xdg-utils xvfb
+RUN apt -y update && apt install -y libwxgtk3.0-gtk3-dev xdg-utils xvfb wget
 RUN wget -O - https://www.gnupg.org/ftp/gcrypt/gnutls/v3.6/gnutls-3.6.16.tar.xz | tar -xJ
 RUN cd gnutls-3.6.16 && ./configure --with-included-unistring && make && make install && cd .. && rm -r gnutls-3.6.16
 
