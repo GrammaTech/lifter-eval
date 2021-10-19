@@ -258,8 +258,18 @@ def should_be_skipped(t: Target, ubuntu16):
             if t.flags == LLVMObfuscation.sub:
                 # the same as LLVMObfuscation.fla
                 return True
-        if t.flags == Optimization.fast and t.subject == "qmail":
+        if t.subject == "qmail" and t.flags == Optimization.fast:
             # the same as O3
+            return True
+
+        if t.flags == LLVMObfuscation.bcf and t.subject in [
+            "libzmq",# hangs on compiling "src/address.cpp"
+            "mosh",  # "configure" hangs on "checking whether std::shared_ptr is available..."
+            "mysql", # "configure" hangs on "Performing Test protobuf_HAVE_BUILTIN_ATOMICS"
+            "sipwitch", # hangs on compiling "service.cpp"
+            "snort3",# hangs on compiling "fst/daq_fst.cc"
+            "squid", # "configure" hangs on "checking whether linking without -latomic works..."
+            ]:
             return True
 
     if t.compiler == Compiler.icx:
