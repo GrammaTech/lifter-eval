@@ -49,6 +49,8 @@ class UseVolume(Enum):
 def main():
     parser = argparse.ArgumentParser(description="Run make")
     parser.add_argument("subject", nargs="*")
+    parser.add_argument("--target-ext", nargs="+", default=[".elf.errno"],
+                        help="target extension to build, default: %(default)s")
     parser.add_argument("--compiler", nargs="+",
                         help=enum_help(Compiler), type=Compiler)
     parser.add_argument("--pie", nargs="+",
@@ -76,6 +78,7 @@ def main():
         options.obfuscate + options.optimize)
     ok, failed = make_targets(
         targets, 
+        options.target_ext,
         options.use_volume,
         options.results_volume,
         options.ubuntu16,
@@ -115,6 +118,7 @@ def enum_help(e: Enum):
     return "{%s}" % ",".join(v.value for v in e)
 
 def make_targets(targets: Sequence[Target],
+                 target_ext: List[str],
                  volume=None,
                  results_volume=None,
                  ubuntu16=False,
@@ -126,7 +130,7 @@ def make_targets(targets: Sequence[Target],
     for t in targets:
         env = TargetEnv(t, volume, results_volume, ubuntu16, dry_run)
         try:
-            make_subject(t, env)
+            make_subject(t, env, target_ext)
             ok.append(t)
             print("OK!")
         except Exception as x:
@@ -148,13 +152,15 @@ def dump_stat(ok, skipped, failed):
     else:
         print("All subjects are OK!")
 
-def binary_name(t: Target, s: Strip=None):
+def binary_base(t: Target, s: Strip=None):
     compiler = "ollvm" if t.flags in LLVMObfuscation else t.compiler.value
     result = f"{t.subject}.{compiler}.{t.flags.value}.{t.pie.value}"
     if s:
         result += f".{s.value}"
-    result += ".elf"
     return result
+
+def binary_name(t: Target, s: Strip=None):
+    return binary_base(t, s) + ".elf"
 
 class TargetEnv:
     root_dir = "/lifter-eval"
@@ -305,11 +311,11 @@ def should_be_skipped(t: Target, ubuntu16):
 
     return False
 
-def make_subject(target: Target, env: TargetEnv):
+def make_subject(target: Target, env: TargetEnv, target_ext: List[str]):
     result_bin = f"{env.results_subdir}/" + binary_name(target)
 
-    make_cmd = ["make"] + [f"{env.results_subdir}/{binary_name(target)}.{ext}" 
-                           for ext in ["errno"]]
+    make_cmd = ["make"] + [f"{env.results_subdir}/{binary_base(target)}{ext}" 
+                           for ext in target_ext]
     if target.compiler == Compiler.icx:
         make_cmd = as_bash_args([". /opt/intel/oneapi/setvars.sh",
                                  " ".join(map(shlex.quote, make_cmd))])
