@@ -46,9 +46,42 @@ Partially built:
 
 In some cases different optimization flags produce the same binary (e.g. `-O3` and `-Ofast` for Intel compiler). Such duplicates were not included for: "dnsmasq", "hello", "nginx", "qmail", "openssh", "pks", "sendmail", "zip".
 
+# "ollvm" binaries
+
+Obfuscator-LLVM binaries are a reduced set of Ubuntu 20.04 and clang binaries.
+
+Binaries not built due to building problems:
+- "asterisk"
+- "bitcoin"
+- "filezilla"
+- "libreoffice"
+- "memcached"
+- "monero"
+- "poppler"
+- "snort3"
+
+For some binaries `-mllvm -bcf -mllvm -bcf_prob=100` option hangs the compiler:
+- "anope"
+- "libzmq"
+- "mosh"
+- "mysql"
+- "sipwitch"
+- "snort3"
+- "squid"
+
 ## Building binaries
 
-3 docker images are used for building different sets of binaries: [Ubuntu 20](compilers/Dockerfile), [Ubuntu 16](compilers/Dockerfile-16) and [Intel compiler](compilers/icx/Dockerfile). There are also pre-generated lists of all make targets to build each set: [Ubuntu 20](compilers/list-targets.txt), [Ubuntu 16](compilers/list-targets-16.txt), [Intel compiler](compilers/list-targets-icx.txt).
+Different docker images are used for building different sets of binaries:
+- [Ubuntu 20](compilers/Dockerfile)
+- [Obfuscator-LLVM](compilers/obfuscator-llvm/Dockerfile)
+- [Ubuntu 16](compilers/Dockerfile-16)
+- [Intel compiler](compilers/icx/Dockerfile)
+
+There are also pre-generated lists of all make targets to build each set:
+- [Ubuntu 20](compilers/list-targets.txt)
+- [Obfuscator-LLVM](compilers/list-targets-ollvm.txt)
+- [Ubuntu 16](compilers/list-targets-16.txt)
+- [Intel compiler](compilers/list-targets-icx.txt)
 
 ```shell
 make $(sed 's|^|results/|' compilers/list-targets.txt)
