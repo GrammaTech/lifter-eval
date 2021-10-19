@@ -263,6 +263,7 @@ def should_be_skipped(t: Target, ubuntu16):
             return True
 
         if t.flags == LLVMObfuscation.bcf and t.subject in [
+            "anope", # hangs on compiling "anope/include/version.cpp"
             "libzmq",# hangs on compiling "src/address.cpp"
             "mosh",  # "configure" hangs on "checking whether std::shared_ptr is available..."
             "mysql", # "configure" hangs on "Performing Test protobuf_HAVE_BUILTIN_ATOMICS"
