@@ -1,9 +1,7 @@
 anope.ollvm.fla.pie.elf
 anope.ollvm.sub.pie.elf
-anope.ollvm.bcf.pie.elf
 anope.ollvm.fla.nopie.elf
 anope.ollvm.sub.nopie.elf
-anope.ollvm.bcf.nopie.elf
 asterisk.ollvm.fla.pie.elf
 asterisk.ollvm.sub.pie.elf
 asterisk.ollvm.bcf.pie.elf

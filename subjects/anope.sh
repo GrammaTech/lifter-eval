@@ -31,6 +31,8 @@ function compile(){
     
     save_cwd=$(pwd)
     cd $subject_dir
+    git checkout -- .
+    git apply $this_dir/anope.patch
     git clean -dfx
 
     echo -e '\n\n\n\n\n\n\n\n-DCMAKE_BUILD_TYPE:STRING=None -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON'\

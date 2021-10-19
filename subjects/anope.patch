@@ -1,0 +1,13 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 518c19898..ec2776736 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -269,7 +269,7 @@ else(MSVC)
+   set(CXXFLAGS "${CXXFLAGS} -Wall -Wshadow")
+   # If on a *nix system, also set the compile flags to remove GNU extensions (favor ISO C++) as well as reject non-ISO C++ code, also remove all leading underscores in exported symbols (only on GNU compiler)
+   if(UNIX)
+-    set(CXXFLAGS "${CXXFLAGS} -ansi -pedantic ${CMAKE_CXX_FLAGS}")
++    set(CXXFLAGS "${CXXFLAGS} -ansi -pedantic")
+     if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+       set(CXXFLAGS "${CXXFLAGS} -Wno-long-long -fno-leading-underscore")
+     endif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
