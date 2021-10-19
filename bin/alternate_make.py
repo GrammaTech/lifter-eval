@@ -268,16 +268,33 @@ def should_be_skipped(t: Target, ubuntu16):
             # the same as O3
             return True
 
-        if t.flags == LLVMObfuscation.bcf and t.subject in [
-            "anope", # hangs on compiling "anope/include/version.cpp"
-            "libzmq",# hangs on compiling "src/address.cpp"
-            "mosh",  # "configure" hangs on "checking whether std::shared_ptr is available..."
-            "mysql", # "configure" hangs on "Performing Test protobuf_HAVE_BUILTIN_ATOMICS"
-            "sipwitch", # hangs on compiling "service.cpp"
-            "snort3",# hangs on compiling "fst/daq_fst.cc"
-            "squid", # "configure" hangs on "checking whether linking without -latomic works..."
-            ]:
-            return True
+        if t.flags in LLVMObfuscation:
+            if t.subject in [
+                "asterisk", # "configure" error in "third-party/pjproject/source"
+                "bitcoin",  # requires C++17 support
+                "filezilla",# requires C++17 support
+                "libreoffice",# must be at least Clang 5.0.2
+                "memcached",# "libclang_rt.profile-x86_64.a" missed + "-Wno-unused-command-line-argument" needed
+                "monero",   # the -fla option: may only occur zero or one times
+                "poppler",  # clang compile errors
+                "snort3",   # "cannot find libdnet.so.1"
+                ]:            
+                return True
+
+            if t.subject == "samba" and t.pie == Pie.nopie:
+                # unknown argument: '-no-pie'
+                return True
+            
+            if t.flags == LLVMObfuscation.bcf and t.subject in [
+                "anope", # hangs on compiling "anope/include/version.cpp"
+                "libzmq",# hangs on compiling "src/address.cpp"
+                "mosh",  # "configure" hangs on "checking whether std::shared_ptr is available..."
+                "mysql", # "configure" hangs on "Performing Test protobuf_HAVE_BUILTIN_ATOMICS"
+                "sipwitch", # hangs on compiling "service.cpp"
+                "snort3",# hangs on compiling "fst/daq_fst.cc"
+                "squid", # "configure" hangs on "checking whether linking without -latomic works..."
+                ]:
+                return True
 
     if t.compiler == Compiler.icx:
         if t.subject in [

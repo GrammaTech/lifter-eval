@@ -34,12 +34,6 @@ RUN mkdir /build \
 # Packages for lighttpd
 RUN apt-get -y install autoconf automake libtool m4 libpcre3-dev pkg-config
 
-# Packages for bitcoin
-RUN apt-get -y install \
-        libboost-system-dev libboost-filesystem-dev libboost-chrono-dev \
-        libboost-program-options-dev libboost-test-dev libboost-thread-dev \
-        libboost-iostreams-dev libevent-dev
-
 # Packages for vim
 RUN apt-get -y install autoconf automake libtool libtool-bin
 
@@ -54,11 +48,6 @@ RUN cp /etc/apt/sources.list /etc/apt/sources.list~
 RUN sed -Ei 's/^# deb-src /deb-src /' /etc/apt/sources.list
 RUN apt-get update
 RUN apt-get -y build-dep postfix
-
-#Packages for "poppler"
-RUN apt update -y\
-    && DEBIAN_FRONTEND=noninteractive\
-        apt install -y build-essential cmake git libboost-dev libcairo-dev liblcms2-dev libjpeg-dev libfontconfig-dev libfreetype6-dev libgtk-3-dev libopenjp2-7-dev libtiff-dev qt5-default
 
 #Packages for "samba"
 RUN apt update -y\
@@ -118,17 +107,8 @@ RUN apt update -y\
 #Packages for pidgin
 RUN apt install -y intltool libgtk2.0-dev libsasl2-dev
 
-#Packages for "asterisk"
-RUN apt install -y libblocksruntime-dev libedit-dev
-
 #Packages for "mosh"
 RUN apt install -y libprotobuf-dev protobuf-compiler
-
-#Packages for "filezilla"
-RUN apt -y update && DEBIAN_FRONTEND=noninteractive\
-    apt install -y libwxgtk3.0-gtk3-dev xdg-utils xvfb
-RUN wget -O - https://www.gnupg.org/ftp/gcrypt/gnutls/v3.6/gnutls-3.6.16.tar.xz | tar -xJ
-RUN cd gnutls-3.6.16 && ./configure --with-included-unistring && make && make install && cd .. && rm -r gnutls-3.6.16
 
 #Packages for "sipwitch"
 RUN apt -y update && apt install -y libucommon-dev wget
@@ -142,26 +122,8 @@ RUN cd libeXosip2-4.1.0 && ./autogen.sh && ./configure --enable-openssl=no && ma
 #Packages for "openvpn"
 RUN apt -y update && apt install -y liblz4-dev liblzo2-dev
 
-#Packages for "monero"
-RUN apt -y update && apt install -y libboost-locale-dev libunbound-dev libzmq3-dev
-
-#Packages for "snort"
-RUN apt -y update && apt install -y libhwloc-dev libluajit-5.1-dev
-
 #Packages for "sqlite"
 RUN apt -y update && apt install -y tclsh
 
 #Packages for "unrealirc"
 RUN apt -y update && apt install -y libargon2-dev
-
-#Packages for "LibreOffice"
-RUN apt-get update -y && apt-get -y install \ 
-        git zip ccache junit4 libkrb5-dev nasm \
-        graphviz qtbase5-dev libkf5coreaddons-dev \
-        libkf5i18n-dev libkf5config-dev libkf5windowsystem-dev \
-        libkf5kio-dev autoconf libcups2-dev libfontconfig1-dev \
-        gperf default-jdk doxygen libxslt1-dev xsltproc libxml2-utils \
-        libxrandr-dev bison flex libgtk-3-dev \
-        libgstreamer-plugins-base1.0-dev libgstreamer1.0-dev \
-        ant ant-optional \
-        patchelf
