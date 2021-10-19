@@ -50,14 +50,14 @@ def main():
     parser = argparse.ArgumentParser(description="Run make")
     parser.add_argument("subject", nargs="*")
     parser.add_argument("--compiler", nargs="+",
-                        help=_enum_help(Compiler), type=Compiler)
+                        help=enum_help(Compiler), type=Compiler)
     parser.add_argument("--pie", nargs="+",
-                        help=_enum_help(Pie), type=Pie)
+                        help=enum_help(Pie), type=Pie)
     parser.add_argument("--optimize", nargs="+", default=[],
-                        help=_enum_help(Optimization), type=Optimization)
+                        help=enum_help(Optimization), type=Optimization)
     parser.add_argument("--obfuscate", nargs="+", default=[],
-                        help=_enum_help(LLVMObfuscation), type=LLVMObfuscation)
-    parser.add_argument("--use-volume", help=_enum_help(UseVolume),
+                        help=enum_help(LLVMObfuscation), type=LLVMObfuscation)
+    parser.add_argument("--use-volume", help=enum_help(UseVolume),
                         type=UseVolume)
     parser.add_argument("--results-volume",
                         help="use a separate docker volume for the results")
@@ -91,6 +91,7 @@ def all_subjects():
         name, ext = os.path.splitext(f)
         if ext == ".sh":
             result.append(name)
+    result.sort()
     return result
 
 def collect_targets(
@@ -110,7 +111,7 @@ def collect_targets(
     
     return targets, skipped
 
-def _enum_help(e: Enum):
+def enum_help(e: Enum):
     return "{%s}" % ",".join(v.value for v in e)
 
 def make_targets(targets: Sequence[Target],
