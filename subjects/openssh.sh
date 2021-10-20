@@ -29,7 +29,7 @@ function compile(){
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
     cd $subject_dir
-    make clean
+    git clean -dfx
     autoreconf
     ./configure
     # make uses $CC and $CFLAGS to select compiler and set flag when building the programs
