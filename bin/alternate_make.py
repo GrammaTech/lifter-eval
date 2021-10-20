@@ -200,6 +200,12 @@ class TargetEnv:
     def cleanup(self):
         self.run_cmd(["git", "clean", "-dfx"], cwd=self.__subject_dir)
 
+so_subjects = [
+    "libreoffice",
+    "libzmq",
+    "poppler",
+]
+
 def should_be_skipped(t: Target, ubuntu16):
     if ubuntu16:
         if t.subject in [
@@ -227,14 +233,11 @@ def should_be_skipped(t: Target, ubuntu16):
                 return True
 
     if t.pie != Pie.pie:
-        if t.subject in [
+        if t.subject in so_subjects + [
             "gnome-calculator",
-            "libreoffice", # .so
-            "libzmq",
             "lighttpd",
             "memcached",
             "openssh",
-            "poppler", # .so
             "redis"
             ]:
             return True
