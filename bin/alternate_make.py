@@ -109,7 +109,8 @@ def collect_targets(
             pie_options or Pie,
             flags or itertools.chain(Optimization, LLVMObfuscation)):
         t = Target(*args) 
-        if t.flags not in LLVMObfuscation or t.compiler == Compiler.clang:
+        if t.flags not in LLVMObfuscation\
+                or (t.compiler == Compiler.clang and not ubuntu16):
             (skipped if should_be_skipped(t, ubuntu16) else targets).append(t)
     
     return targets, skipped
