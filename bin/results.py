@@ -7,15 +7,25 @@ from alternate_make import (
     all_subjects, binary_base, collect_targets, enum_help,
     LLVMObfuscation, Pie, Strip, Target)
 
+class Colors:
+    RED = '\033[31m'
+    GREEN = '\033[32m'
+    ENDC = '\033[m'
+    
 def stat(target_ext, opts):
     sum_ok, sum_fail = 0, 0
     for s in all_subjects():
         ok, fail = subject_stat(s, target_ext, opts)
-        print(f"{s:<{17}}{len(ok):<{2}}/{len(fail):>{2}} [{agg(ok)}/{agg(fail)}]")
+        print(s)
+        if ok:
+            print(f"{Colors.GREEN}OK:  {len(ok):<{2}} {agg(ok)}{Colors.ENDC}")
+        if fail:
+            print(f"{Colors.RED}ERR: {len(fail):<{2}} {agg(fail)}{Colors.ENDC}")
         sum_ok += len(ok)
         sum_fail += len(fail)
+        print()
 
-    print(f"summary: {sum_ok}/{sum_fail}")
+    print(f"summary OK/ERR: {Colors.GREEN}{sum_ok}/{Colors.RED}{sum_fail}{Colors.ENDC}")
 
 def subject_stat(subject, target_ext, opts):
     ok, fail = [], []
@@ -47,7 +57,8 @@ def agg(targets: List[Tuple[Target, Strip]]):
         result.sort()
         return result
 
-    return ".".join(["|".join(sort(x)) for x in [compiler, flags, pie, strip]])
+    return ".".join(["{" + ",".join(sort(x)) + "}" 
+                     for x in [compiler, flags, pie, strip]])
 
 def parse_cmd_line():
     parser = argparse.ArgumentParser(description="Collect results")
