@@ -55,7 +55,8 @@ PRECIOUS_ELF += $(foreach obf_flag,$(OBF_FLAGS), \
 ########################################################################
 # Lift IR
 results/%.ddisasm.S: results/%.elf
-	[ -f $< ] && /usr/bin/time -v -o $@.time -- ddisasm -j 16 --asm $@ $<
+	@[ ! -f $@.failed ] || (echo "skipping previously failed target because '$@.failed' is present" && false)
+	[ -f $< ] && [ ! -f $@.failed ] && (/usr/bin/time -v -o $@.time -- ddisasm -j 16 --asm $@ $< || (rm -f $@ && touch $@.failed && false))
 
 results/%.retrowrite.S: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LD_LIBRARY_PATH=/usr/local/lib /retrowrite/retrowrite $< $@
