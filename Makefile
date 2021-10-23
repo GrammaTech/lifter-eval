@@ -52,14 +52,17 @@ PRECIOUS_ELF += $(foreach obf_flag,$(OBF_FLAGS), \
 %.strip.elf: %.elf
 	strip -s $< -o $@
 
+check_failed_cache = ([ ! -f $(1).failed ] || (echo "skipping previously failed target because '$(1).failed' is present" && false))
+update_failed_cache = (rm -f $(1) && touch $(1).failed && false)
 ########################################################################
 # Lift IR
 results/%.ddisasm.S: results/%.elf
-	@[ ! -f $@.failed ] || (echo "skipping previously failed target because '$@.failed' is present" && false)
-	[ -f $< ] && [ ! -f $@.failed ] && (/usr/bin/time -v -o $@.time -- ddisasm -j 16 --asm $@ $< || (rm -f $@ && touch $@.failed && false))
+	@$(call check_failed_cache,$@)
+	[ -f $< ] && (/usr/bin/time -v -o $@.time -- ddisasm -j 16 --asm $@ $< || $(call update_failed_cache,$@))
 
 results/%.retrowrite.S: results/%.elf
-	[ -f $< ] && /usr/bin/time -v -o $@.time -- env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LD_LIBRARY_PATH=/usr/local/lib /retrowrite/retrowrite $< $@
+	@$(call check_failed_cache,$@)
+	[ -f $< ] && (/usr/bin/time -v -o $@.time -- env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LD_LIBRARY_PATH=/usr/local/lib /retrowrite/retrowrite $< $@ || $(call update_failed_cache,$@))
 
 results/%.uroboros.S: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- uroboros $< $@
@@ -74,7 +77,8 @@ results/%.mcsema.bc: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- mcsema-lift $< $@
 
 results/%.zipr.rewritten: results/%.elf
-	[ -f $< ] && /usr/bin/time -v -o $@.time -- /opt/ps_zipr/tools/pszr $< $@
+	@$(call check_failed_cache,$@)
+	[ -f $< ] && (/usr/bin/time -v -o $@.time -- /opt/ps_zipr/tools/pszr $< $@ || $(call update_failed_cache,$@))
 
 results/%.egalito.rewritten: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- /egalito/app/etelf -m $< $@
