@@ -136,7 +136,7 @@ results/%.func: results/%
 	echo $$? > $@
 
 results/%.errno: results/%
-	./subjects/$(call subject_name,$<).sh smoke-test $<
+	timeout 1m ./subjects/$(call subject_name,$<).sh smoke-test $<
 	echo $$? > $@
 
 ########################################################################
