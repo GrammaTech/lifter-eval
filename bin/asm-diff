@@ -117,6 +117,7 @@ clean(){
         SED_CMD+='s/# [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]/# ADDR/g;'
         SED_CMD+='s/# [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]/# ADDR/g;'
         SED_CMD+='s/# [0-9a-f][0-9a-f][0-9a-f][0-9a-f]/# ADDR/g;'
+        SED_CMD+='s/\$0x[0-9a-f]\+,/$0xADDR,/;'
         SED_CMD+='s/0x[0-9a-f]\+(%rip)/0xADDR(%rip)/;'
         SED_CMD+='s/-0x[0-9a-f]\+(%rip)/-0xADDR(%rip)/;'
         SED_CMD+='s/_disambig_[0-9]\+//;'
