@@ -25,7 +25,9 @@ def stat(target_ext, opts):
         sum_fail += len(fail)
         print()
 
-    print(f"summary OK/ERR: {Colors.GREEN}{sum_ok}/{Colors.RED}{sum_fail}{Colors.ENDC}")
+    rate = float(sum_ok) / (sum_ok + sum_fail) * 100
+    print(f"success rate: {rate:.2f}%")
+    print(f"OK/ERR: {Colors.GREEN}{sum_ok}/{Colors.RED}{sum_fail}{Colors.ENDC}")
 
 def subject_stat(subject, target_ext, opts):
     ok, fail = [], []
