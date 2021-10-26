@@ -1,0 +1,13 @@
+diff --git a/src/Makefile b/src/Makefile
+index 6fa9d25c6..7d6c5ce5a 100644
+--- a/src/Makefile
++++ b/src/Makefile
+@@ -1172,7 +1172,7 @@ INSTALL_DATA_R	= cp -r
+ 
+ ### Program to run on installed binary.  Use the second one to disable strip.
+ #STRIP = strip
+-#STRIP = /bin/true
++STRIP = /bin/true
+ 
+ ### Permissions for binaries  {{{1
+ BINMOD = 755

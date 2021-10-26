@@ -19,8 +19,9 @@ EOF
 
 this_dir=$(realpath $(dirname $0))
 subject_dir=$this_dir/pidgin
+subject_prefix=$subject_dir/inst
 binary_name=pidgin
-binary_path=$subject_dir/pidgin/.libs/$binary_name
+binary_path=$subject_prefix/bin/$binary_name
 
 function compile(){
     local target=$1
@@ -31,8 +32,13 @@ function compile(){
     cd $subject_dir 
     git clean -dfx
     autoreconf -fi
-    ./configure --disable-gstreamer --disable-screensaver --disable-gtkspell --disable-gevolution --disable-vv --disable-idn --disable-meanwhile --disable-avahi --disable-dbus --disable-perl --disable-tcl --disable-nss --disable-gnutls
+    ./configure --prefix=$subject_prefix \
+        --disable-gstreamer --disable-screensaver --disable-gtkspell \
+        --disable-gevolution --disable-vv --disable-idn --disable-meanwhile \
+        --disable-avahi --disable-dbus --disable-perl --disable-tcl \
+        --disable-nss --disable-gnutls
     make AM_DEFAULT_VERBOSITY=1
+    make install
     cd -
     cp $binary_path $target
 }
@@ -43,8 +49,7 @@ function binaries(){
 
 function smoke-test(){
     local target=$1
-    LD_LIBRARY_PATH=$subject_dir/libpurple/.libs:$LD_LIBRARY_PATH \
-        $target --version | grep Pidgin
+    $target --version | grep Pidgin
 }
 
 function evaluate(){
