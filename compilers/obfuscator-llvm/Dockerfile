@@ -105,7 +105,7 @@ RUN apt update -y\
             xsltproc
 
 #Packages for pidgin
-RUN apt install -y intltool libgtk2.0-dev libsasl2-dev
+RUN apt install -y intltool libgtk2.0-dev libsasl2-dev libxml2-dev
 
 #Packages for "mosh"
 RUN apt install -y libprotobuf-dev protobuf-compiler

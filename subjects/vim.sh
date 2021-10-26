@@ -19,8 +19,9 @@ EOF
 
 this_dir=$(realpath $(dirname $0))
 subject_dir=$this_dir/vim
+subject_prefix=$subject_dir/inst
 binary_name=vim
-binary_path=$subject_dir/src/$binary_name
+binary_path=$subject_prefix/bin/$binary_name
 
 function compile(){
     local target=$1
@@ -29,16 +30,20 @@ function compile(){
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
     cd $subject_dir
-    make distclean
-    ./configure --disable-gui
+    git clean -dfx
+    git checkout -- .
+    git apply $this_dir/vim.patch
+
+    ./configure --disable-gui --prefix=$subject_prefix
     # make uses $CC and $CFLAGS to select compiler and set flag when building the vim
     make
+    make install
     cd -
     cp $binary_path $target
 }
 
 function binaries(){
-    echo src/vim
+    echo $binary_path
 }
 
 function smoke-test(){
