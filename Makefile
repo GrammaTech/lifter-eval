@@ -88,7 +88,7 @@ libs = $(shell ldd $(1) \
 	|grep -v "\(libc\.\|ld-linux\|linux-vdso\.\)" \
 	|sed 's/^\slib.*=>\s//;s/(0x[a-f0-9]*)$$//' \
 	|tr '\n' ' ' \
-    && readelf -d $(1) | grep RUNPATH | sed 's/^.*\[/-Wl,-rpath=/;s/\]$$//')
+    && readelf -d $(1) | grep -E "RUNPATH|RPATH" | sed 's/^.*\[/-Wl,-rpath=/;s/\]$$//')
 
 base = $(basename $(basename $(1))).elf
 pie = $(shell file $(1)|grep -q "LSB executable" && echo -no-pie)
