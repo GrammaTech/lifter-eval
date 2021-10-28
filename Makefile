@@ -65,7 +65,8 @@ results/%.retrowrite.S: results/%.elf
 	[ -f $< ] && (/usr/bin/time -v -o $@.time -- env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LD_LIBRARY_PATH=/usr/local/lib /retrowrite/retrowrite $< $@ || $(call update_failed_cache,$@))
 
 results/%.uroboros.S: results/%.elf
-	[ -f $< ] && /usr/bin/time -v -o $@.time -- uroboros $< $@
+	@$(call check_failed_cache,$@)
+	[ -f $< ] && (/usr/bin/time -v -o $@.time -- uroboros $< $@ || $(call update_failed_cache,$@))
 
 results/%.multiverse.S: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- python2 /multiverse/multiverse.py --execonly --arch x86-64 $<; mv $<-r $@
@@ -81,7 +82,8 @@ results/%.zipr.rewritten: results/%.elf
 	[ -f $< ] && (/usr/bin/time -v -o $@.time -- /opt/ps_zipr/tools/pszr $< $@ || $(call update_failed_cache,$@))
 
 results/%.egalito.rewritten: results/%.elf
-	[ -f $< ] && /usr/bin/time -v -o $@.time -- /egalito/app/etelf -m $< $@
+	@$(call check_failed_cache,$@)
+	[ -f $< ] && (/usr/bin/time -v -o $@.time -- /egalito/app/etelf -m $< $@ || $(call update_failed_cache,$@))
 
 # Extract dependency libs and RUNPATH
 libs = $(shell ldd $(1) \
