@@ -34,7 +34,8 @@ function compile(){
     git checkout -- .
     git apply $this_dir/vim.patch
 
-    ./configure --disable-gui --prefix=$subject_prefix
+    # does not build on Ubuntu 16 with installed (older?) `libsodium`
+    ./configure --disable-gui --disable-libsodium --prefix=$subject_prefix
     # make uses $CC and $CFLAGS to select compiler and set flag when building the vim
     make
     make install
