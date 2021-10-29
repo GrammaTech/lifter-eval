@@ -33,3 +33,19 @@ Produce `*.ddisasm.rewritten`:
 ```shell
 make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.ddisasm.rewritten.errno\nresults/\1.nostrip.ddisasm.rewritten.errno|')
 ```
+
+# Results
+
+Ubuntu 20 binaries
+| transform         | rate   | failures | 
+| ---               | ---    | ---      |
+| .S                | 95.63% | 101      |
+| .rewritten        | 72.60% | 633      |
+| .rewritten.errno  | 70.04% | 692      |
+
+Ubuntu 16 binaries
+| transform         | rate   | failures | 
+| ---               | ---    | ---      |
+| .S                | 98.16% | 19       |
+| .rewritten        | 80.75% | 199      |
+| .rewritten.errno  | 72.82% | 281      |
