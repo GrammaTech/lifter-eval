@@ -69,7 +69,9 @@ results/%.uroboros.S: results/%.elf
 	[ -f $< ] && (/usr/bin/time -v -o $@.time -- uroboros $< $@ || $(call update_failed_cache,$@))
 
 results/%.multiverse.S: results/%.elf
-	[ -f $< ] && /usr/bin/time -v -o $@.time -- python2 /multiverse/multiverse.py --execonly --arch x86-64 $<; mv $<-r $@
+	@$(call check_failed_cache,$@)
+	[ -f $< ] && (cp $< /multiverse/target.elf && /usr/bin/time -v -o $@.time -- bash -c "cd /multiverse && python2 multiverse.py --execonly --arch x86-64 target.elf" || $(call update_failed_cache,$@))
+	mv -f /multiverse/target.elf-r $@
 
 results/%.mctoll.ll: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- /llvm-project/build/bin/llvm-mctoll -d --include-files="/usr/include/stdio.h" -o $@ $<
