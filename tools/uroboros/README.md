@@ -1,0 +1,64 @@
+# Limitations
+
+- `non-pie` binaries only ("Uroboros doesn't support shared library")
+
+# Ubuntu 20 binaries
+
+Run docker:
+```shell
+docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/metis/lifter-eval/uroboros bash
+```
+
+Produce `*.uroboros.S`:
+```shell
+make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.S\nresults/\1.nostrip.uroboros.S|')
+```
+
+Exit docker container and run "Ubuntu 20" image ("registry.gitlab.com/metis/lifter-eval"):
+```shell
+docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/metis/lifter-eval bash
+```
+
+Rewrite the binaries and run the smoke tests:
+```shell
+make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.rewritten.errno\nresults/\1.nostrip.uroboros.rewritten.errno|')
+```
+
+# Ubuntu 16 binaries
+
+Run docker with host's "results-16" mapped to container's "results".
+```shell
+docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-eval/results registry.gitlab.com/metis/lifter-eval/uroboros bash
+```
+
+Produce `*.uroboros.S`:
+```shell
+make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.S\nresults/\1.nostrip.uroboros.S|')
+```
+
+Exit docker container and run "Ubuntu 16" image ("registry.gitlab.com/metis/lifter-eval:16"):
+
+```shell
+docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-eval/results registry.gitlab.com/metis/lifter-eval:16 bash
+```
+
+Rewrite the binaries and run the smoke tests:
+```
+make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.rewritten.errno\nresults/\1.nostrip.uroboros.rewritten.errno|')
+```
+
+# Results
+
+Ubuntu 20 binaries
+| transform         | rate   | failures | 
+| ---               | ---    | ---      |
+| .S                | 18.27% | 832      |
+| .rewritten        | 9.04%  | 926      |
+| .rewritten.errno  | 4.91%  | 968      |
+
+Ubuntu 16 binaries
+| transform         | rate   | failures | 
+| ---               | ---    | ---      |
+| .S                | 38.86% | 280      |
+| .rewritten        | 27.07% | 334      |
+| .rewritten.errno  | 10.04% | 442      |
