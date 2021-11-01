@@ -2,7 +2,7 @@ import argparse
 import json
 import os
 import sys
-
+from Ghidra.ghidraExtraction import truncate, dumpCodeDataResult
 
 DATA_INSTRUCTIONS = {".byte", ".string", "BYTE"}
 
@@ -36,34 +36,6 @@ def retroWrite(stream, Data, Code):
             break
 
 # General Functions
-def truncate(og_data):
-    if(len(og_data) <= 1):
-        return og_data
-    data = sorted(og_data)
-    start = data[0]
-    next_address = start+1
-    tmp = []
-    for i in range(1,len(data)):
-        if(data[i] != next_address):
-            if(start != data[i-1]):
-                tmp.append(hex(start) + "-" + hex(data[i-1]))
-            else:
-                tmp.append(hex(data[i-1]))
-            start = data[i]
-        next_address = data[i]+1
-    if(start != data[-1]):
-        tmp.append(hex(start) + "-" + hex(data[-1]))
-    else:
-        tmp.append(hex(data[-1]))
-    return tmp
-    
-def dumpResult(Data, Code, file = sys.stdout):
-    storage = {
-        "Data_Addresses" : truncate(Data),
-        "Code_Addresses": truncate(Code)
-    }
-    file.write(json.dumps(storage))
-
 def line2parse(address, instr, Data, Code):
     try:
         address = int(address,16)
@@ -112,9 +84,9 @@ def main():
         
     if(args.txt_file_name):
         with open(args.txt_file_name, "w") as file:
-            dumpResult(Data, Code, file);
+            dumpCodeDataResult(Data, Code, file);
     else:
-        dumpResult(Data, Code, sys.stdout);
+        dumpCodeDataResult(Data, Code, sys.stdout);
                    
 if __name__ == '__main__':
     main()

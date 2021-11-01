@@ -4,6 +4,7 @@ from asmToCodeData import ddisasm, retroWrite, truncate
 def test_truncate():
     tmp = [1,2,3,4,5,6,7,8,9,10]
     assert truncate(tmp) == ['0x1-0xa']
+    print("Here")
     tmp = [1,2,3,4,5,6,7,8,9,10,12,13,14]
     assert truncate(tmp) == ['0x1-0xa', '0xc-0xe']
     tmp = [1,2,3,4,5,6,7,8,9,10,12,29]
