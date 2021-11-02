@@ -208,6 +208,10 @@ RUN    echo "/opt/intel/oneapi/compiler/latest/linux/compiler/lib/intel64_lin" >
     && echo "/opt/intel/oneapi/intelpython/latest/lib"                         >> /etc/ld.so.conf.d/zzz_lifter_eval_intel.conf \
     && rm /etc/ld.so.cache && ldconfig
 
+#  Make possible to evaluate AFL instrumentation in Zipr
+RUN wget http://opensrc.pages.zephyr-software.com/libzafl/libzafl_latest_amd64.deb
+RUN dpkg -i libzafl_latest_amd64.deb
+
 # docker client
 # COPY --from=docker:dind /usr/local/bin/docker /usr/local/bin/
 

@@ -136,6 +136,10 @@ RUN apt -y update && apt install -y flex libhwloc-dev libluajit-5.1-dev libpcap-
 #Packages for "mysql"
 RUN apt -y update && apt install -y bison
 
+#  Make possible to evaluate AFL instrumentation in Zipr
+RUN wget http://opensrc.pages.zephyr-software.com/libzafl/libzafl_latest_amd64.deb
+RUN dpkg -i libzafl_latest_amd64.deb
+
 # docker client
 # COPY --from=docker:dind /usr/local/bin/docker /usr/local/bin/
 
