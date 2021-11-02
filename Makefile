@@ -83,6 +83,10 @@ results/%.zipr.rewritten: results/%.elf
 	@$(call check_failed_cache,$@)
 	[ -f $< ] && (/usr/bin/time -v -o $@.time -- /opt/ps_zipr/tools/pszr $< $@ || $(call update_failed_cache,$@))
 
+results/%.zafl: results/%.elf
+	@$(call check_failed_cache,$@)
+	[ -f $< ] && (/usr/bin/time -v -o $@.time -- bash /run_zafl.sh $(shell pwd)/$< $(shell pwd)/$@ || $(call update_failed_cache,$@))
+
 results/%.egalito.rewritten: results/%.elf
 	@$(call check_failed_cache,$@)
 	[ -f $< ] && (/usr/bin/time -v -o $@.time -- /egalito/app/etelf -m $< $@ || $(call update_failed_cache,$@))
