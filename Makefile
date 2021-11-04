@@ -91,6 +91,15 @@ results/%.egalito.rewritten: results/%.elf
 	@$(call check_failed_cache,$@)
 	[ -f $< ] && (/usr/bin/time -v -o $@.time -- /egalito/app/etelf -m $< $@ || $(call update_failed_cache,$@))
 
+results/%.egalito.afl: results/%.elf
+	@$(call check_failed_cache,$@)
+	[ -f $< ] && (/usr/bin/time -v -o $@.time -- bash -c "cd /egalito/app && ./etcoverage $(shell pwd)/$< $(shell pwd)/$@" || $(call update_failed_cache,$@))
+
+# Egalito/AFL binary intended to be run with AFL and cannot be evaluated in a usual way
+results/%.egalito.afl.errno: results/%.egalito.afl
+	$< | grep "Usage: set __AFL_SHM_ID to existing shmem id"
+	echo $$? > $@
+
 # Extract dependency libs and RUNPATH
 libs = $(shell ldd $(1) \
 	|grep -v "\(libc\.\|ld-linux\|linux-vdso\.\)" \
@@ -159,4 +168,4 @@ all:
 real-clean:
 	rm results/*
 
-.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.ddisasm.S results/%.retrowrite.S results/%.uroboros.S results/%.multiverse.S results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten
+.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.ddisasm.S results/%.egalito.afl results/%.retrowrite.S results/%.uroboros.S results/%.multiverse.S results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten
