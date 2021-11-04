@@ -52,13 +52,13 @@ make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf
 Ubuntu 20 binaries
 | transform         | rate   | failures | 
 | ---               | ---    | ---      |
-| .S                | 18.27% | 832      |
-| .rewritten        | 9.04%  | 926      |
-| .rewritten.errno  | 4.91%  | 968      |
+| .S                | 8.05%  | 2124     |
+| .rewritten        | 3.98%  | 2218     |
+| .rewritten.errno  | 2.16%  | 2260     |
 
 Ubuntu 16 binaries
 | transform         | rate   | failures | 
 | ---               | ---    | ---      |
-| .S                | 38.86% | 280      |
-| .rewritten        | 27.07% | 334      |
-| .rewritten.errno  | 10.04% | 442      |
+| .S                | 17.21% | 856      |
+| .rewritten        | 11.99% | 910      |
+| .rewritten.errno  | 4.45%  | 988      |
