@@ -46,18 +46,16 @@ make -k $(grep \\.pie compilers/list-targets-16.txt | sed -E 's|(.+).elf|results
 
 # Results
 
-Only `pie` and non-stripped binaries were included.
-
 Ubuntu 20 binaries
 | transform         | rate   | failures | 
 | ---               | ---    | ---      |
-| .S                | 86.53% | 87       |
-| .rewritten        | 31.73% | 441      |
-| .rewritten.errno  | 23.84% | 492      |
+| .S                | 24.20% | 1751     |
+| .rewritten        | 8.87%  | 2105     |
+| .rewritten.errno  | 6.67%  | 2156     |
 
 Ubuntu 16 binaries
 | transform         | rate   | failures | 
 | ---               | ---    | ---      |
-| .S                | 89.24% | 31       |
-| .rewritten        | 44.79% | 159      |
-| .rewritten.errno  | 40.28% | 172      |
+| .S                | 24.85% | 777      |
+| .rewritten        | 12.48% | 905      |
+| .rewritten.errno  | 11.22% | 918      |
