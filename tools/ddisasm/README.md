@@ -39,9 +39,9 @@ make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.stri
 Ubuntu 20 binaries
 | transform         | rate   | failures | 
 | ---               | ---    | ---      |
-| .S                | 95.63% | 101      |
-| .rewritten        | 72.60% | 633      |
-| .rewritten.errno  | 70.04% | 692      |
+| .S                | 96.67% | 77       |
+| .rewritten        | 72.94% | 625      |
+| .rewritten.errno  | 70.39% | 684      |
 
 Ubuntu 16 binaries
 | transform         | rate   | failures | 
