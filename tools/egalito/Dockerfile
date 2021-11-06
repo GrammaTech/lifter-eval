@@ -21,3 +21,18 @@ RUN git submodule update --init --recursive
 # Force the path to the debug libC which lives in a separate location on Ubuntu 20.04.
 RUN sed -i 's|^LIBC = .*$|LIBC = /usr/lib/debug/lib/x86_64-linux-gnu/libc-2.31.so|' dep/rtld/Makefile
 RUN make
+
+# AFL instrumentation requires all the shared library dependencies to be available
+COPY --from=registry.gitlab.com/metis/lifter-eval /lib/x86_64-linux-gnu /lib/x86_64-linux-gnu.lifter_eval
+COPY --from=registry.gitlab.com/metis/lifter-eval /usr/lib/x86_64-linux-gnu /usr/lib/x86_64-linux-gnu.lifter_eval
+COPY --from=registry.gitlab.com/metis/lifter-eval:16 /lib/x86_64-linux-gnu /lib/x86_64-linux-gnu.lifter_eval-16
+COPY --from=registry.gitlab.com/metis/lifter-eval:16 /usr/lib/x86_64-linux-gnu /usr/lib/x86_64-linux-gnu.lifter_eval-16
+COPY --from=registry.gitlab.com/metis/lifter-eval/icx /opt/intel/oneapi/compiler/latest/linux/compiler/lib/intel64_lin /opt/intel/oneapi/compiler/latest/linux/compiler/lib/intel64_lin
+COPY --from=registry.gitlab.com/metis/lifter-eval/icx /opt/intel/oneapi/intelpython/latest/lib /opt/intel/oneapi/intelpython/latest/lib
+RUN    echo "/lib/x86_64-linux-gnu.lifter_eval"                                >  /etc/ld.so.conf.d/zzz_lifter_eval.conf \
+    && echo "/usr/lib/x86_64-linux-gnu.lifter_eval"                            >> /etc/ld.so.conf.d/zzz_lifter_eval.conf \
+    && echo "/lib/x86_64-linux-gnu.lifter_eval-16"                             >> /etc/ld.so.conf.d/zzz_lifter_eval.conf \
+    && echo "/usr/lib/x86_64-linux-gnu.lifter_eval-16"                         >> /etc/ld.so.conf.d/zzz_lifter_eval.conf \
+    && echo "/opt/intel/oneapi/compiler/latest/linux/compiler/lib/intel64_lin" >> /etc/ld.so.conf.d/zzz_lifter_eval.conf \
+    && echo "/opt/intel/oneapi/intelpython/latest/lib"                         >> /etc/ld.so.conf.d/zzz_lifter_eval.conf \
+    && rm /etc/ld.so.cache && ldconfig
