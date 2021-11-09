@@ -123,18 +123,21 @@ results/%.rewritten: results/%.bc
 	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
 
 results/%.ddisasm.att.S: results/%.elf
-	[ -f $< ] && /usr/bin/time -v -o $@.time -- ddisasm --ir results/$*.ddisasm.gtirb $<
-	gtirb-pprinter results/$*.ddisasm.gtirb --syntax att --asm results/$*.ddisasm.att.S
+	@$(call check_failed_cache,$@)
+	[ -f $< ] && (/usr/bin/time -v -o $@.time -- ddisasm --ir results/$*.ddisasm.gtirb $< || $(call update_failed_cache,$@))
+	gtirb-pprinter results/$*.ddisasm.gtirb --syntax att --asm results/$*.ddisasm.att.S || $(call update_failed_cache,$@)
 
 results/%.ddisasm.afl: results/%.ddisasm.att.S
-	/usr/bin/time -v -o $@.time -- afl-ins-as $< $@ $(call libs,$(call base,$@)) $(call pie,$(call base,$@))
+	@$(call check_failed_cache,$@)
+	/usr/bin/time -v -o $@.time -- afl-ins-as $< $@ $(call libs,$(call base,$@)) $(call pie,$(call base,$@)) || $(call update_failed_cache,$@)
 
 results/%.ddisasm.afl: results/%.ddisasm.S
 	@echo "results/$*.ddisasm.att.S is not present, cannot produce $@"
 	exit 1
 
 results/%.afl: results/%.S
-	[ -f $< ] && afl-ins-as $< $@ $(call libs,$(call base,$<)) $(call pie,$(call base,$<))
+	@$(call check_failed_cache,$@)
+	[ -f $< ] && (afl-ins-as $< $@ $(call libs,$(call base,$<)) $(call pie,$(call base,$<)) || $(call update_failed_cache,$@))
 	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
 
 results/hello%.map: results/hello%.afl
