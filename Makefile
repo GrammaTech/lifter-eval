@@ -134,7 +134,7 @@ results/%.ddisasm.afl: results/%.ddisasm.S
 	exit 1
 
 results/%.afl: results/%.S
-	[ -f $< ] && afl-ins-as $< $@ -- $(call libs,$(call base,$<)) $(call pie,$(call base,$<))
+	[ -f $< ] && afl-ins-as $< $@ $(call libs,$(call base,$<)) $(call pie,$(call base,$<))
 	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
 
 results/hello%.map: results/hello%.afl
