@@ -127,22 +127,16 @@ Focus on real world programs.  Corpus selected by two different DoD PMs.
 
 | Tool       | x86-64 Linux/ELF | x86-32 Linux/ELF | x86-64 Windows/PE | ARM64 Linux/Elf | ARM32 Linux/ELF | Mips64 Linux/Elf | Mips32 Linux/Elf | PPC64 Linux/Elf | PPC32 Linux/Elf |
 |------------|------------------|------------------|-------------------|-----------------|-----------------|------------------|------------------|-----------------|-----------------|
+| Angr       | ✓                | ✓                | ✓                 | ✘               | ✓               | ✓                | ✓                | ✓               | ✓               |
+| Ghidra     | ✓                |                  |                   |                 |                 |                  |                  |                 |                 |
 | DDisasm    | ✓                | ✓                | ✓                 | ✓               | ✓               | ✘                | ✓                | ✘               | ✘               |
-| Zipr       | ✓                | ✓                | ✓                 | ✓               | ✓               | ✓                | ✓                | ✓               | ✓               |
 | Uroboros   | ✓                | ✓                | ✘                 | ✘               | ✘               | ✘                | ✘                | ✘               | ✘               |
-| Egalito    | ✓                | ✘                | ✘                 | ✓               | ✘               | ✘                | ✘                | ✘               | ✘               |
 | Retrowrite | ✓                | ✘                | ✘                 | ✘               | ✘               | ✘                | ✘                | ✘               | ✘               |
 | multiverse | ✓                | ✓                | ✘                 | ✘               | ✘               | ✘                | ✘                | ✘               | ✘               |
-| BinRec     |                  | ✓                |                   |                 |                 |                  |                  |                 |                 |
-| Macaw      | ✓                |                  |                   |                 |                 |                  |                  |                 |                 |
 | McSema     | ✓                |                  |                   |                 |                 |                  |                  |                 |                 |
 | McToll     | ✓                |                  |                   |                 |                 |                  |                  |                 |                 |
-| RetDec     | ✓                | ✓                | ✓                 | ✘               | ✓               | ✘                | ✓                | ✘               | ✓               |
-| Angr       | ✓                | ✓                | ✓                 | ✘               | ✓               | ✓                | ✓                | ✓               | ✓               |
-| BAP        | ✓                |                  |                   |                 |                 |                  |                  |                 |                 |
-| Ghidra     | ✓                |                  |                   |                 |                 |                  |                  |                 |                 |
-| Radare2    | ✓                |                  |                   |                 |                 |                  |                  |                 |                 |
-| Pharos     | ✓                |                  |                   |                 |                 |                  |                  |                 |                 |
+| Zipr       | ✓                | ✓                | ✓                 | ✓               | ✓               | ✓                | ✓                | ✓               | ✓               |
+| Egalito    | ✓                | ✘                | ✘                 | ✓               | ✘               | ✘                | ✘                | ✘               | ✘               |
 
 [RetDec]: https://retdec.com
 [mctoll]: https://github.com/microsoft/llvm-mctoll
