@@ -1,0 +1,188 @@
+---
+title: Binary Lifter Evaluation
+author: METIS Evaluation Team
+date: 2022-01-01
+---
+<!-- pandoc -s lifter-eval.md --defaults defaults.yaml -o lifter-eval.html;open lifter-eval.html -->
+
+<!-- Abstract -->
+
+# Introduction
+
+# Methodology
+
+1. For every member of the [Subjects](#subjects) corpus:
+
+2. Compile on an x64 Linux machine with each of the following
+   compilers using each of the following flags.  All programs compiled
+   as both position independent and position dependent code.
+
+    - **compilers**: clang, gcc, icx, [OLLVM][] (lifter-eval#21)
+    - **optimization flags**: O0, O1, O2, O3, Os, Ofast
+    - **obfuscator-llvm (OLLVM) flags**:
+       - `clang -mllvm -fla` (control-flow flattening)
+       - `clang -mllvm -sub` (instruction substitution)
+       - `clang -mllvm -bcf -mllvm [-bcf_prob=100]`
+         (bogus control flow; probability=100% means insert always, default 30%)
+
+[OLLVM]: https://github.com/obfuscator-llvm/obfuscator/wiki
+
+3. Lift each binary to LLVM/ASM/IR with every member of the
+   [Tools](lifters/tools) corpus.  This will result in an LLVM/ASM/IR corpus.
+
+4. For every tool we will compare the following to a [ground truth](#ground-truth):
+   - Symbolization (lifter-eval#22)
+   - Code vs. Data (lifter-eval#23)
+   - Function Boundary (lifter-eval#24)
+   - Control Flow Graph similarity (see [River Loop Security](https://www.riverloopsecurity.com) CFG similarity) (lifter-eval#25)
+   - Data Dependence Graph similarity (i.e., "cross references") (lifter-eval#26)
+
+5. For those tools which support them we can modify the lifted IR with
+   the following transformation passes:
+   - ?**NOP**?: maybe by sprinkling in NOPs we disrupt relative offsets to test symbolization quality.
+   - **AFL**: most tools support transformation to add AFL instrumentation (`afl-gcc`)
+   - **ASan**: many tools support transformation with Address Sanitizer
+   - ?**AFL+ASan**?: maybe include these together as well?
+
+6. Re-assemble and link every IR (raw and transformed) in the corpus to a new binary.
+
+    1. Reassemble and re-link the IR to a new binary.
+
+    3. Evaluate the following properties of the new binary as compared to the original.
+
+        - **filesize** as measured using [Bloaty][].
+        - **runtime** as measured running over the binary's test suite
+          using the `/usr/bin/time` command on a quiescent system.
+        - **memory highwater mark** as measured running over the
+          binary's test suite using the `/usr/bin/time` command on a
+          quiescent system.
+        - **functionality** measured as functional equivalence
+          (identical passes and failures) against the binary's test
+          suite.
+
+[Bloaty]: https://github.com/google/bloaty
+
+## Subject Programs
+
+Focus on real world programs.  Corpus selected by two different DoD PMs.
+
+### ONR
+- [ ] VLC media player -- https://github.com/videolan/vlc
+- [ ] Libreoffice -- https://github.com/LibreOffice/core
+- [ ] ssh -- https://github.com/openssh/openssh-portable
+- [ ] calculator -- https://github.com/microsoft/calculator
+- [ ] postfix -- http://mirror.jaleco.com/postfix-release/
+- [ ] zip -- http://infozip.sourceforge.net/Zip.html#Sources
+- [ ] PDF (Evince) -- https://gitlab.gnome.org/GNOME/evince
+- [ ] Pidgin -- https://developer.pidgin.im/wiki/UsingPidginMercurial
+- [ ] vi/vim -- https://github.com/vim/vim
+- [ ] mysql -- https://github.com/mysql/mysql-server
+- [ ] Chromium -- https://chromium.googlesource.com/chromium/src/
+- [ ] Firefox -- https://firefox-source-docs.mozilla.org/contributing/contribution_quickref.html
+- [ ] Notepad++ -- https://github.com/notepad-plus-plus/notepad-plus-plus
+
+### DARPA
+- https://nginx.org/en/
+- https://www.lighttpd.net/
+- https://www.unrealircd.org/
+- https://github.com/anope/anope
+- https://www.samba.org/ (Samba daemon)
+- https://www.openssh.com/ (sshd)
+- https://github.com/memcached/memcached
+- https://redis.io/
+- http://www.squid-cache.org/
+- http://www.thekelleys.org.uk/dnsmasq/doc.html
+- https://www.isc.org/downloads/bind/
+- http://cr.yp.to/qmail.html
+- https://www.proofpoint.com/us/open-source-email-solution (sendmail)
+- http://pks.sourceforge.net/
+- http://zeromq.org/
+- https://www.asterisk.org/
+- https://mosh.org/
+- https://filezilla-project.org/ (FTP server)
+- http://www.proftpd.org/
+- http://www.gnu.org/software/sipwitch/
+- https://openvpn.net/
+- http://leafnode.sourceforge.net/download.shtml
+- https://getmonero.org/resources/user-guides/vps_run_node.html (monerod)
+- https://en.bitcoin.it/wiki/Bitcoind
+- https://www.snort.org/
+
+## Tools
+
+| Tool           | Category                 |
+|----------------|--------------------------|
+| [Angr][]       | Analysis                 |
+| [Ghidra][]     | Analysis                 |
+| [ddisasm][]    | Rewrite through assembly |
+| [Uroboros][]   | Rewrite through assembly |
+| [Retrowrite][] | Rewrite through assembly |
+| [multiverse][] | Rewrite through assembly |
+| [McSema][]     | Rewrite through LLVM     |
+| [mctoll][]     | Rewrite through LLVM     |
+| [Zipr][]       | Rewrite direct to binary |
+| [Egalito][]    | Rewrite direct to binary |
+
+### Tool ISA/OS coverage
+
+| Tool       | x86-64 Linux/ELF | x86-32 Linux/ELF | x86-64 Windows/PE | ARM64 Linux/Elf | ARM32 Linux/ELF | Mips64 Linux/Elf | Mips32 Linux/Elf | PPC64 Linux/Elf | PPC32 Linux/Elf |
+|------------|------------------|------------------|-------------------|-----------------|-----------------|------------------|------------------|-----------------|-----------------|
+| DDisasm    | ✓                | ✓                | ✓                 | ✓               | ✓               | ✘                | ✓                | ✘               | ✘               |
+| Zipr       | ✓                | ✓                | ✓                 | ✓               | ✓               | ✓                | ✓                | ✓               | ✓               |
+| Uroboros   | ✓                | ✓                | ✘                 | ✘               | ✘               | ✘                | ✘                | ✘               | ✘               |
+| Egalito    | ✓                | ✘                | ✘                 | ✓               | ✘               | ✘                | ✘                | ✘               | ✘               |
+| Retrowrite | ✓                | ✘                | ✘                 | ✘               | ✘               | ✘                | ✘                | ✘               | ✘               |
+| multiverse | ✓                | ✓                | ✘                 | ✘               | ✘               | ✘                | ✘                | ✘               | ✘               |
+| BinRec     |                  | ✓                |                   |                 |                 |                  |                  |                 |                 |
+| Macaw      | ✓                |                  |                   |                 |                 |                  |                  |                 |                 |
+| McSema     | ✓                |                  |                   |                 |                 |                  |                  |                 |                 |
+| McToll     | ✓                |                  |                   |                 |                 |                  |                  |                 |                 |
+| RetDec     | ✓                | ✓                | ✓                 | ✘               | ✓               | ✘                | ✓                | ✘               | ✓               |
+| Angr       | ✓                | ✓                | ✓                 | ✘               | ✓               | ✓                | ✓                | ✓               | ✓               |
+| BAP        | ✓                |                  |                   |                 |                 |                  |                  |                 |                 |
+| Ghidra     | ✓                |                  |                   |                 |                 |                  |                  |                 |                 |
+| Radare2    | ✓                |                  |                   |                 |                 |                  |                  |                 |                 |
+| Pharos     | ✓                |                  |                   |                 |                 |                  |                  |                 |                 |
+
+[RetDec]: https://retdec.com
+[mctoll]: https://github.com/microsoft/llvm-mctoll
+[Radare2]: https://en.wikipedia.org/wiki/Radare2
+[ddisasm]: https://github.com/grammatech/ddisasm
+[Egalito]: https://egalito.org
+[Retrowrite]: https://github.com/HexHive/retrowrite
+[Ghidra]: https://ghidra.re
+[Angr]: http://angr.io/
+[Anvill]: https://github.com/lifting-bits/anvill
+[BAP]: https://github.com/BinaryAnalysisPlatform/bap
+[BinRec]: lifters/BinRec
+[Binary Ninja]: https://binary.ninja/
+[Bistro]: http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.309.105&rep=rep1&type=pdf
+[Diablo]: http://diablo.elis.ugent.be/
+[EEL]: http://pages.cs.wisc.edu/~larus/eel.html
+[Zipr]: https://git.zephyr-software.com/opensrc
+[IRDB-examples]: https://git.zephyr-software.com/opensrc/irdb-cookbook-examples
+[Macaw]: https://github.com/GaloisInc/macaw
+[McSema]: https://github.com/trailofbits/mcsema
+[mctoll]: https://github.com/microsoft/llvm-mctoll
+[psi]: http://seclab.cs.stonybrook.edu/seclab/pubs/vee14.pdf
+[Pharos]: https://github.com/cmu-sei/pharos
+[Reins]: https://www.utdallas.edu/~zhiqiang.lin/file/ACSAC12.pdf
+[Remill]: https://github.com/lifting-bits/remill
+[RetDec]: https://retdec.com/
+[SecondWrite]: https://www.researchgate.net/profile/Matthew_Smithson/publication/257028163_Static_Binary_Rewriting_without_Supplemental_Information_Overcoming_the_Tradeoff_between_Coverage_and_Correctness/links/00b4952439bc3c2d75000000.pdf
+[Shuffler]: https://www.usenix.org/system/files/conference/osdi16/osdi16-williams-king.pdf
+[Uroboros]: https://github.com/s3team/uroboros
+[multiverse]: https://github.com/utds3lab/multiverse
+
+
+# Experimental Results
+
+# Related Work
+- [Mcsema: comparison with other machine code to llvm bitcode lifters](https://github.com/lifting-bits/mcsema#comparison-with-other-machine-code-to-llvm-bitcode-lifters)
+- [SoK: All You Ever Wanted to Know About x86/x64 Binary Disassembly But Were Afraid to Ask](https://arxiv.org/abs/2007.14266)
+- [On the Generation of Disassembly Ground Truth and the Evaluation of Disassemblers](https://dl.acm.org/doi/10.1145/3411502.3418429)
+  - [https://github.com/pangine](https://github.com/pangine)
+  - [https://github.com/pangine/disasm-benchmark](https://github.com/pangine/disasm-benchmark)
+- Scalable Validation of Binary Lifters
+
+# Conclusion
