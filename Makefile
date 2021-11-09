@@ -122,10 +122,16 @@ results/%.rewritten: results/%.bc
 	[ -f $< ] && mcsema-reassemble $< $@
 	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
 
-results/%.ddisasm.afl: results/%.elf
-	[ -f $< ] && /usr/bin/time -v -o $@.time -- ddisasm --ir results/$*.gtirb $<
-	gtirb-pprinter results/$*.gtirb --syntax att --asm results/$*.afl.S
-	afl-ins-as results/$*.afl.S $@ $(call libs,$<) $(call pie,$<)
+results/%.ddisasm.att.S: results/%.elf
+	[ -f $< ] && /usr/bin/time -v -o $@.time -- ddisasm --ir results/$*.ddisasm.gtirb $<
+	gtirb-pprinter results/$*.ddisasm.gtirb --syntax att --asm results/$*.ddisasm.att.S
+
+results/%.ddisasm.afl: results/%.ddisasm.att.S
+	/usr/bin/time -v -o $@.time -- afl-ins-as $< $@ $(call libs,$(call base,$@)) $(call pie,$(call base,$@))
+
+results/%.ddisasm.afl: results/%.ddisasm.S
+	@echo "results/$*.ddisasm.att.S is not present, cannot produce $@"
+	exit 1
 
 results/%.afl: results/%.S
 	[ -f $< ] && afl-ins-as $< $@ -- $(call libs,$(call base,$<)) $(call pie,$(call base,$<))
@@ -168,4 +174,4 @@ all:
 real-clean:
 	rm results/*
 
-.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.ddisasm.S results/%.egalito.afl results/%.retrowrite.S results/%.uroboros.S results/%.multiverse.S results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten
+.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.ddisasm.S results/%.ddisasm.att.S results/%.egalito.afl results/%.retrowrite.S results/%.uroboros.S results/%.multiverse.S results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten
