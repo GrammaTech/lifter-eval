@@ -200,12 +200,17 @@ RUN apt-get update -y && apt-get -y install \
         ant ant-optional \
         patchelf
 
-# Make possible to evaluate already built gcc/clang binaries using existing build directories produced for icx compiler.
+# Make possible to evaluate already built gcc/clang binaries using existing build directories produced for icx compiler or for Ubuntu 16 binaries.
 # These build directories might have additional dynamic libraries with dependencies on intel linraries.
+# Also, make possible to find all the dependency libraries (see `libs` function in "Makefile").
 COPY --from=registry.gitlab.com/metis/lifter-eval/icx /opt/intel/oneapi/compiler/latest/linux/compiler/lib/intel64_lin /opt/intel/oneapi/compiler/latest/linux/compiler/lib/intel64_lin
 COPY --from=registry.gitlab.com/metis/lifter-eval/icx /opt/intel/oneapi/intelpython/latest/lib /opt/intel/oneapi/intelpython/latest/lib
-RUN    echo "/opt/intel/oneapi/compiler/latest/linux/compiler/lib/intel64_lin" >  /etc/ld.so.conf.d/zzz_lifter_eval_intel.conf \
-    && echo "/opt/intel/oneapi/intelpython/latest/lib"                         >> /etc/ld.so.conf.d/zzz_lifter_eval_intel.conf \
+COPY --from=registry.gitlab.com/metis/lifter-eval:16 /lib/x86_64-linux-gnu /lib/x86_64-linux-gnu.lifter_eval-16
+COPY --from=registry.gitlab.com/metis/lifter-eval:16 /usr/lib/x86_64-linux-gnu /usr/lib/x86_64-linux-gnu.lifter_eval-16
+RUN    echo "/opt/intel/oneapi/compiler/latest/linux/compiler/lib/intel64_lin" >  /etc/ld.so.conf.d/zzz_lifter_eval.conf \
+    && echo "/opt/intel/oneapi/intelpython/latest/lib"                         >> /etc/ld.so.conf.d/zzz_lifter_eval.conf \
+    && echo "/lib/x86_64-linux-gnu.lifter_eval-16"                             >> /etc/ld.so.conf.d/zzz_lifter_eval.conf \
+    && echo "/usr/lib/x86_64-linux-gnu.lifter_eval-16"                         >> /etc/ld.so.conf.d/zzz_lifter_eval.conf \
     && rm /etc/ld.so.cache && ldconfig
 
 #  Make possible to evaluate AFL instrumentation in Zipr
