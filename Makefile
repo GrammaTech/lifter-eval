@@ -115,7 +115,8 @@ base = $(basename $(basename $(1))).elf
 pie = $(shell file $(1)|grep -q "LSB executable" && echo -no-pie)
 
 results/%.rewritten: results/%.S
-	[ -f $< ] && gcc $< $(call libs,$(call base,$<)) $(call pie,$(call base,$<)) -o $@
+	@$(call check_failed_cache,$@)
+	[ -f $< ] && (gcc $< $(call libs,$(call base,$<)) $(call pie,$(call base,$<)) -o $@ || $(call update_failed_cache,$@))
 	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
 
 results/%.rewritten: results/%.ll
