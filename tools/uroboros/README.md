@@ -1,6 +1,7 @@
 # Limitations
 
 - `non-pie` binaries only ("Uroboros doesn't support shared library")
+- AFL binaries can be produced but seem non-working ("No instrumentation detected")
 
 # Ubuntu 20 binaries
 
@@ -24,6 +25,11 @@ Rewrite the binaries and run the smoke tests:
 make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.rewritten.errno\nresults/\1.nostrip.uroboros.rewritten.errno|')
 ```
 
+Produce binaries with AFL instrumentation and smoke-test them:
+```shell
+make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.afl.errno\nresults/\1.nostrip.uroboros.afl.errno|')
+```
+
 # Ubuntu 16 binaries
 
 Run docker with host's "results-16" mapped to container's "results".
@@ -36,15 +42,36 @@ Produce `*.uroboros.S`:
 make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.S\nresults/\1.nostrip.uroboros.S|')
 ```
 
+Exit docker container and run "Ubuntu 20" image ("registry.gitlab.com/metis/lifter-eval:16"):
+
+```shell
+docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-eval/results registry.gitlab.com/metis/lifter-eval bash
+```
+
+Rewrite the binaries:
+```
+make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.rewritten\nresults/\1.nostrip.uroboros.rewritten|')
+```
+
+Produce binaries with AFL instrumentation (`*.uroboros.afl`):
+```
+make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.afl\nresults/\1.nostrip.uroboros.afl|')
+
+
 Exit docker container and run "Ubuntu 16" image ("registry.gitlab.com/metis/lifter-eval:16"):
 
 ```shell
 docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-eval/results registry.gitlab.com/metis/lifter-eval:16 bash
 ```
 
-Rewrite the binaries and run the smoke tests:
+Run the smoke tests for rewritten binaries:
 ```
 make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.rewritten.errno\nresults/\1.nostrip.uroboros.rewritten.errno|')
+```
+
+Smoke-test AFL binaries:
+```
+make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.afl.errno\nresults/\1.nostrip.uroboros.afl.errno|')
 ```
 
 # Results
