@@ -100,6 +100,10 @@ results/%.egalito.afl.errno: results/%.egalito.afl
 	$< | grep "Usage: set __AFL_SHM_ID to existing shmem id"
 	echo $$? > $@
 
+results/%.afl.errno: results/%.afl
+	timeout 1m tools/afl-fuzz-smoke.sh $<
+	echo $$? > $@
+
 # Extract dependency libs and RUNPATH
 libs = $(shell ldd $(1) \
 	|grep -v "\(libc\.\|ld-linux\|linux-vdso\.\)" \
