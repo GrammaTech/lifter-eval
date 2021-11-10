@@ -7,7 +7,69 @@ date: 2022-01-01
 
 <!-- Abstract -->
 
+Binary rewriting gives software developers and consumers the ability
+to modify both their own and third-party software for configuration,
+customization, optimization, and security.  The practical limitations
+of tools that support the modification of binary executables have
+prohibited widespread adoption of workflows enabled by binary
+rewriting.  These limitations are often glossed over in academic
+publications of these tools and techniques.  We collect 10 popular
+platforms for binary rewriting and analysis and assess their
+*generality* across a broad range of classes of binaries and their
+*reliability* rewriting a very large corpus of real-world binaries.
+
+The goal of this broad evaluation is to provide a state of the
+practice for binary rewriting which we hope will inform potential
+users of binary rewriting workflows in the real world and also set
+standards of comparison for future academic publications on binary
+rewriting tools and techniques.
+
 # Introduction
+
+# Background
+
+## Workflows and Limitations
+
+Collect the types of workflows that are enabled by binary rewriting.
+For each one mention the limitations that do and don't apply.  E.g.,
+anything that requires a custom compiler or compiler flags or symbols
+isn't compatible with end-user workflows.
+
+Fuzz Testing
+:   Static instrumentation provides for more performant fuzz testing
+    than alternatives.  The AFL++ page on "Fuzzing binary-only
+    programs"[^afl-plus-plus-binary-only] provides clear-eyed
+    assessments of many of the available options.
+
+Hardening
+:   Apply static safety measures such as control flow integrity (CFI).
+
+Debloating
+:   Cite the many papers on debloating for security.
+
+Configuration and Customization
+:   Hard-code critical configurations.  Remove unwanted functionality.
+
+Optimization
+:   Maybe cite Diablo which implements binary rewriting for link time
+    optimization (LTO).
+
+[^afl-plus-plus-binary-only]: https://aflplus.plus/docs/binaryonly_fuzzing/#mcsema
+
+## Binary Rewriters
+
+Uroboros [@uroboros] was the first reassemblable disassembler.
+
+Include at least the systems we are evaluating and any others with
+particular historical importance or influence.
+
+## Previous Binary Rewriter Comparisons
+- [Mcsema: comparison with other machine code to llvm bitcode lifters](https://github.com/lifting-bits/mcsema#comparison-with-other-machine-code-to-llvm-bitcode-lifters)
+- [SoK: All You Ever Wanted to Know About x86/x64 Binary Disassembly But Were Afraid to Ask](https://arxiv.org/abs/2007.14266)
+- [On the Generation of Disassembly Ground Truth and the Evaluation of Disassemblers](https://dl.acm.org/doi/10.1145/3411502.3418429)
+  - [https://github.com/pangine](https://github.com/pangine)
+  - [https://github.com/pangine/disasm-benchmark](https://github.com/pangine/disasm-benchmark)
+- Scalable Validation of Binary Lifters
 
 # Methodology
 
@@ -162,7 +224,6 @@ Focus on real world programs.  Corpus selected by two different DoD PMs.
 [Pharos]: https://github.com/cmu-sei/pharos
 [Reins]: https://www.utdallas.edu/~zhiqiang.lin/file/ACSAC12.pdf
 [Remill]: https://github.com/lifting-bits/remill
-[RetDec]: https://retdec.com/
 [SecondWrite]: https://www.researchgate.net/profile/Matthew_Smithson/publication/257028163_Static_Binary_Rewriting_without_Supplemental_Information_Overcoming_the_Tradeoff_between_Coverage_and_Correctness/links/00b4952439bc3c2d75000000.pdf
 [Shuffler]: https://www.usenix.org/system/files/conference/osdi16/osdi16-williams-king.pdf
 [Uroboros]: https://github.com/s3team/uroboros
@@ -170,13 +231,5 @@ Focus on real world programs.  Corpus selected by two different DoD PMs.
 
 
 # Experimental Results
-
-# Related Work
-- [Mcsema: comparison with other machine code to llvm bitcode lifters](https://github.com/lifting-bits/mcsema#comparison-with-other-machine-code-to-llvm-bitcode-lifters)
-- [SoK: All You Ever Wanted to Know About x86/x64 Binary Disassembly But Were Afraid to Ask](https://arxiv.org/abs/2007.14266)
-- [On the Generation of Disassembly Ground Truth and the Evaluation of Disassemblers](https://dl.acm.org/doi/10.1145/3411502.3418429)
-  - [https://github.com/pangine](https://github.com/pangine)
-  - [https://github.com/pangine/disasm-benchmark](https://github.com/pangine/disasm-benchmark)
-- Scalable Validation of Binary Lifters
 
 # Conclusion
