@@ -129,7 +129,7 @@ results/%.ddisasm.att.S: results/%.elf
 
 results/%.ddisasm.afl: results/%.ddisasm.att.S
 	@$(call check_failed_cache,$@)
-	/usr/bin/time -v -o $@.time -- afl-ins-as $< $@ $(call libs,$(call base,$@)) $(call pie,$(call base,$@)) || $(call update_failed_cache,$@)
+	/usr/bin/time -v -o $@.time -- compilers/afl-as/afl-ins-as.sh $< $@ $(call libs,$(call base,$@)) $(call pie,$(call base,$@)) || $(call update_failed_cache,$@)
 
 results/%.ddisasm.afl: results/%.ddisasm.S
 	@echo "results/$*.ddisasm.att.S is not present, cannot produce $@"
@@ -137,7 +137,7 @@ results/%.ddisasm.afl: results/%.ddisasm.S
 
 results/%.afl: results/%.S
 	@$(call check_failed_cache,$@)
-	[ -f $< ] && (afl-ins-as $< $@ $(call libs,$(call base,$<)) $(call pie,$(call base,$<)) || $(call update_failed_cache,$@))
+	[ -f $< ] && (compilers/afl-as/afl-ins-as.sh $< $@ $(call libs,$(call base,$<)) $(call pie,$(call base,$<)) || $(call update_failed_cache,$@))
 	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
 
 results/hello%.map: results/hello%.afl
