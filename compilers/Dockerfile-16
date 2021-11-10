@@ -42,8 +42,6 @@ RUN apt install -y git-lfs
 # Bring in bloaty
 COPY --from=bloaty /usr/local/bin/bloaty /usr/local/bin/bloaty
 
-COPY afl-as/afl-ins-as.sh /usr/bin/afl-ins-as
-
 ########################################################################
 ## Tools
 

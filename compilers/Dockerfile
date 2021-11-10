@@ -32,8 +32,6 @@ RUN update-alternatives --install /usr/bin/clang   clang   /usr/bin/clang-12 100
 # Bring in bloaty
 COPY --from=bloaty /usr/local/bin/bloaty /usr/local/bin/bloaty
 
-COPY afl-as/afl-ins-as.sh /usr/bin/afl-ins-as
-
 ########################################################################
 ## Tools
 
@@ -52,7 +50,7 @@ COPY --from=grammatech/ddisasm /usr/local/bin/gtirb* /usr/local/bin/
 ENV LD_LIBRARY_PATH=/usr/local/lib
 
 # Bring in retrowrite
-RUN apt-get -y install python-is-python3 python3-pip python3-venv
+RUN apt-get -y update && apt-get -y install python-is-python3 python3-pip python3-venv
 COPY --from=registry.gitlab.com/metis/lifter-eval/retrowrite /retrowrite /retrowrite
 COPY --from=registry.gitlab.com/metis/lifter-eval/retrowrite /usr/local/lib/python3.8/dist-packages /usr/local/lib/python3.8/dist-packages
 
