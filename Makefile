@@ -68,7 +68,7 @@ results/%.uroboros.S: results/%.elf
 	@$(call check_failed_cache,$@)
 	[ -f $< ] && (/usr/bin/time -v -o $@.time -- uroboros $< $@ || $(call update_failed_cache,$@))
 
-results/%.multiverse.S: results/%.elf
+results/%.multiverse.rewritten: results/%.elf
 	@$(call check_failed_cache,$@)
 	[ -f $< ] && (cp $< /multiverse/target.elf && /usr/bin/time -v -o $@.time -- bash -c "cd /multiverse && python2 multiverse.py --execonly --arch x86-64 target.elf" || $(call update_failed_cache,$@))
 	mv -f /multiverse/target.elf-r $@
