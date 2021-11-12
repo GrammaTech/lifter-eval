@@ -18,7 +18,7 @@ EOF
 }
 
 this_dir=$(realpath $(dirname $0))
-subject_dir=$this_dir/mysql-server
+subject_dir=$this_dir/mysql
 build_dir=$subject_dir/build
 binary_name=mysqld
 binary_path=$build_dir/bin/$binary_name
