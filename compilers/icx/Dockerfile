@@ -20,7 +20,8 @@ RUN apt-get -y update && \
     apt-get -y install autoconf build-essential clang cmake curl wget \
         git git-lfs libtool libboost-dev software-properties-common \
         tclsh time libpcre++-dev libz-dev libfcgi-dev libssl-dev \
-        bsdmainutils bc colordiff afl++
+        bsdmainutils bc colordiff afl++ \
+        patchelf
 
 # Bring in icx
 COPY --from=icx /opt/intel/ /opt/intel/
