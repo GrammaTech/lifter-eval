@@ -71,7 +71,7 @@
 	url = https://gitlab.isc.org/isc-projects/bind9.git
 	ignore = dirty
 [submodule "subjects/mysql-server"]
-	path = subjects/mysql-server
+	path = subjects/mysql
 	url = https://github.com/mysql/mysql-server.git
 	ignore = dirty
 [submodule "subjects/libreoffice"]
