@@ -18,10 +18,20 @@ pie_ld_flags = $(shell (echo $(2) | grep -q nopie && ((echo $(1) | grep -q clang
                                                                                  || echo 'LDFLAGS="-no-pie"') \
                                                   || echo 'LDFLAGS="-pie"'))
 
+subject_deps_dir = $(shell echo $(1) | sed -E 's/.gcc.*.elf/.gcc-clang.deps/;s/.clang.*.elf/.gcc-clang.deps/;s/.icx.*.elf/.icx.deps/')
+
 define make-binary-target
 results/%.$1.$2.$3.elf: subjects/%.sh
 	env CC=$1 CFLAGS="$(addprefix -,$2) $(call pie_flags,$3)" $(call pie_ld_flags,$1,$3) ./$$< compile $$@
+	set -e; so_deps=$$$$(ldd $$@ | grep subjects/$$*/ | sed -E 's|.*(subjects/$$*/.*\.so).*|\1|') ; \
+	if test ! -z "$$$$so_deps"; then \
+		so_deps_dir=$$$$(readlink -f $$(call subject_deps_dir,$$@)); \
+		mkdir -p $$$$so_deps_dir; \
+		cp $$$$so_deps $$$$so_deps_dir; \
+		patchelf --set-rpath $$$$so_deps_dir $$@; \
+	fi
 endef
+
 $(foreach compiler,$(COMPILERS), \
 	$(foreach opt_flag,$(OPT_FLAGS), \
 		$(foreach exe_flag,$(EXE_FLAGS), \
@@ -106,8 +116,7 @@ results/%.afl.errno: results/%.afl
 
 # Extract dependency libs and RUNPATH
 libs = $(shell ldd $(1) \
-	|grep -v "\(libc\.\|ld-linux\|linux-vdso\.\)" \
-	|sed 's/^\slib.*=>\s//;s/(0x[a-f0-9]*)$$//' \
+	|sed 's/^\s.*=>\s//;s/(0x[a-f0-9]*)$$//' \
 	|tr '\n' ' ' \
     && readelf -d $(1) | grep -E "RUNPATH|RPATH" | sed 's/^.*\[/-Wl,-rpath=/;s/\]$$//')
 
