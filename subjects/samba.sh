@@ -63,8 +63,7 @@ function binaries(){
 
 function smoke-test(){
     target=$1
-    LD_LIBRARY_PATH=$prefix/lib/private:$prefix/lib:$LD_LIBRARY_PATH\
-        $target --help | grep smb.conf
+    $target --help | grep smb.conf
 }
 
 function evaluate(){
