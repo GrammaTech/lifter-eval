@@ -198,18 +198,12 @@ RUN apt-get update -y && apt-get -y install \
         libgstreamer-plugins-base1.0-dev libgstreamer1.0-dev \
         ant ant-optional
 
-# Make possible to evaluate already built gcc/clang binaries using existing build directories produced for icx compiler or for Ubuntu 16 binaries.
-# These build directories might have additional dynamic libraries with dependencies on intel linraries.
-# Also, make possible to find all the dependency libraries (see `libs` function in "Makefile").
+# Make possible to evaluate already built gcc/clang binaries with collected .so dependencies produced for icx compiler or for Ubuntu 16 binaries.
+# These binaries might depend on intel or Ubuntu 16 system libraries.
 COPY --from=registry.gitlab.com/metis/lifter-eval/icx /opt/intel/oneapi/compiler/latest/linux/compiler/lib/intel64_lin /opt/intel/oneapi/compiler/latest/linux/compiler/lib/intel64_lin
 COPY --from=registry.gitlab.com/metis/lifter-eval/icx /opt/intel/oneapi/intelpython/latest/lib /opt/intel/oneapi/intelpython/latest/lib
 COPY --from=registry.gitlab.com/metis/lifter-eval:16 /lib/x86_64-linux-gnu /lib/x86_64-linux-gnu.lifter_eval-16
 COPY --from=registry.gitlab.com/metis/lifter-eval:16 /usr/lib/x86_64-linux-gnu /usr/lib/x86_64-linux-gnu.lifter_eval-16
-RUN    echo "/opt/intel/oneapi/compiler/latest/linux/compiler/lib/intel64_lin" >  /etc/ld.so.conf.d/zzz_lifter_eval.conf \
-    && echo "/opt/intel/oneapi/intelpython/latest/lib"                         >> /etc/ld.so.conf.d/zzz_lifter_eval.conf \
-    && echo "/lib/x86_64-linux-gnu.lifter_eval-16"                             >> /etc/ld.so.conf.d/zzz_lifter_eval.conf \
-    && echo "/usr/lib/x86_64-linux-gnu.lifter_eval-16"                         >> /etc/ld.so.conf.d/zzz_lifter_eval.conf \
-    && rm /etc/ld.so.cache && ldconfig
 
 #  Make possible to evaluate AFL instrumentation in Zipr
 RUN wget http://opensrc.pages.zephyr-software.com/libzafl/libzafl_latest_amd64.deb
