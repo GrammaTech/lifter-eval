@@ -23,12 +23,16 @@ subject_deps_dir = $(shell echo $(1) | sed -E 's/.gcc.*.elf/.gcc-clang.deps/;s/.
 define make-binary-target
 results/%.$1.$2.$3.elf: subjects/%.sh
 	env CC=$1 CFLAGS="$(addprefix -,$2) $(call pie_flags,$3)" $(call pie_ld_flags,$1,$3) ./$$< compile $$@
-	set -e; so_deps=$$$$(ldd $$@ | grep subjects/$$*/ | sed -E 's|.*(subjects/$$*/.*\.so).*|\1|') ; \
+	# collect and update dependency .so so they would not point to the build director
+	set -e; so_deps=$$$$(ldd $$@ | grep subjects/$$*/ | sed -E 's|.*(subjects/$$*/.*\.so.*)\s+.+|\1|') ; \
 	if test ! -z "$$$$so_deps"; then \
 		so_deps_dir=$$$$(readlink -f $$(call subject_deps_dir,$$@)); \
 		mkdir -p $$$$so_deps_dir; \
 		cp $$$$so_deps $$$$so_deps_dir; \
 		patchelf --set-rpath $$$$so_deps_dir $$@; \
+		for x in $$$$so_deps; \
+			do patchelf --set-rpath $$$$so_deps_dir $$$$so_deps_dir/$$$$(basename $$$$x); \
+		done; \
 	fi
 endef
 
