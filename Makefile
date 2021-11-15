@@ -18,7 +18,7 @@ pie_ld_flags = $(shell (echo $(2) | grep -q nopie && ((echo $(1) | grep -q clang
                                                                                  || echo 'LDFLAGS="-no-pie"') \
                                                   || echo 'LDFLAGS="-pie"'))
 
-subject_deps_dir = $(shell echo $(1) | sed -E 's/.gcc.*.elf/.gcc-clang.deps/;s/.clang.*.elf/.gcc-clang.deps/;s/.icx.*.elf/.icx.deps/')
+subject_deps_dir = $(shell echo $(1) | sed -E 's/.(gcc|clang|ollvm).*.elf/.gcc-clang.deps/;s/.icx.*.elf/.icx.deps/')
 
 define make-binary-target
 results/%.$1.$2.$3.elf: subjects/%.sh
