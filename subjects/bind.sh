@@ -19,7 +19,7 @@ EOF
 
 this_dir=$(realpath $(dirname $0))
 subject_dir=$this_dir/bind
-prefix=$subject_dir/inst
+prefix=$subject_dir/inst-path-long-enough-for-patchelf
 binary_name=named
 binary_path=$prefix/sbin/$binary_name
 

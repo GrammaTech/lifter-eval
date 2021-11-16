@@ -19,7 +19,7 @@ EOF
 
 this_dir=$(realpath $(dirname $0))
 subject_dir=$this_dir/filezilla
-prefix=$subject_dir/inst
+prefix=$subject_dir/inst-path-long-enough-for-patchelf
 binary_name=filezilla
 binary_path=$prefix/bin/$binary_name
 

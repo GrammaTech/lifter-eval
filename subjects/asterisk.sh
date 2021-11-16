@@ -19,7 +19,7 @@ EOF
 
 this_dir=$(realpath $(dirname $0))
 subject_dir=$this_dir/asterisk
-subject_prefix=$subject_dir/inst
+subject_prefix=$subject_dir/inst-path-long-enough-for-patchelf
 binary_name=asterisk
 binary_path=$subject_prefix/sbin/$binary_name
 

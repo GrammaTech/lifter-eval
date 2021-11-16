@@ -19,7 +19,7 @@ EOF
 
 this_dir=$(realpath $(dirname $0))
 subject_dir=$this_dir/samba
-prefix=$subject_dir/inst
+prefix=$subject_dir/inst-path-long-enough-for-patchelf
 binary_path=$prefix/sbin/samba
 
 function compile(){
