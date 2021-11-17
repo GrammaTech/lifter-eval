@@ -65,9 +65,6 @@ COPY --from=grammatech/ddisasm /usr/local/bin/gtirb* /usr/local/bin/
 
 ENV LD_LIBRARY_PATH=/usr/local/lib
 
-# Bring in retrowrite
-RUN apt-get -y install python3-pip python3-venv
-
 # python-is-python3
 RUN update-alternatives --install /usr/bin/python python /usr/bin/python3 10
 
