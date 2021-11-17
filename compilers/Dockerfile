@@ -23,12 +23,17 @@ RUN apt-get -y update && \
     apt-get -y install autoconf build-essential clang-12 cmake curl wget \
         git git-lfs libtool libboost-dev software-properties-common \
         tclsh time libpcre++-dev libz-dev libfcgi-dev libssl-dev \
-        bsdmainutils bc colordiff afl++ \
+        bsdmainutils bc colordiff \
         patchelf
 
 # clang-12 -> clang
 RUN update-alternatives --install /usr/bin/clang   clang   /usr/bin/clang-12 100 && \
     update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-12 100
+
+# Install latest AFL
+RUN apt update -y && apt install -y gcc-9-plugin-dev
+RUN git clone https://github.com/AFLplusplus/AFLplusplus.git
+RUN cd AFLplusplus && make && make install
 
 # Bring in bloaty
 COPY --from=bloaty /usr/local/bin/bloaty /usr/local/bin/bloaty

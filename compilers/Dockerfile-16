@@ -33,12 +33,17 @@ RUN apt-get -y update && \
     apt-get -y install autoconf build-essential clang cmake curl wget \
         git libtool libboost-dev software-properties-common \
         tclsh time libpcre++-dev libz-dev libfcgi-dev libssl-dev \
-        bsdmainutils bc colordiff afl++ \
+        bsdmainutils bc colordiff \
         patchelf
 
 # Install git-lfs
 RUN curl -s https://packagecloud.io/install/repositories/github/git-lfs/script.deb.sh | bash
 RUN apt install -y git-lfs
+
+# Install latest AFL
+RUN apt update -y && apt install -y gcc-5-plugin-dev
+RUN git clone https://github.com/AFLplusplus/AFLplusplus.git
+RUN cd AFLplusplus && make && make install
 
 # Bring in bloaty
 COPY --from=bloaty /usr/local/bin/bloaty /usr/local/bin/bloaty
