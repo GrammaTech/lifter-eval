@@ -121,6 +121,7 @@ results/%.afl.errno: results/%.afl
 # Extract dependency libs and RUNPATH
 libs = $(shell ldd $(1) \
 	|sed 's/^\s.*=>\s//;s/(0x[a-f0-9]*)$$//' \
+	|grep "^\s*/" \
 	|tr '\n' ' ' \
     && readelf -d $(1) | grep -E "RUNPATH|RPATH" | sed 's/^.*\[/-Wl,-rpath=/;s/\]$$//')
 
