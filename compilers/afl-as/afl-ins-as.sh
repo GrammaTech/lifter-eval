@@ -12,7 +12,7 @@ sed 's/^\s\{1,\}/\t/' -i $SOURCE
 
 temp_dir=$(mktemp -d)
 pushd $temp_dir
-AFL_AS_FORCE_INSTRUMENT=1 AFL_KEEP_ASSEMBLY=1 /usr/lib/afl/as $SOURCE
+AFL_AS_FORCE_INSTRUMENT=1 AFL_KEEP_ASSEMBLY=1 /usr/local/lib/afl/afl-as $SOURCE
 gcc a.out $@ -o $TARGET
 popd
 rm -r $temp_dir
