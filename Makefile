@@ -159,6 +159,10 @@ results/%.afl: results/%.S
 	[ -f $< ] && (compilers/afl-as/afl-ins-as.sh $< $@ $(call libs,$(call base,$<)) $(call pie,$(call base,$<)) || $(call update_failed_cache,$@))
 	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
 
+results/%.afl: results/%.ll
+	@$(call check_failed_cache,$@)
+	afl-clang -o $@ $< || $(call update_failed_cache,$@)
+
 results/hello%.map: results/hello%.afl
 	afl-showmap -o $@ -- $<
 
