@@ -109,11 +109,6 @@ results/%.egalito.afl: results/%.elf
 	@$(call check_failed_cache,$@)
 	[ -f $< ] && (/usr/bin/time -v -o $@.time -- bash -c "cd /egalito/app && ./etcoverage $(shell pwd)/$< $(shell pwd)/$@" || $(call update_failed_cache,$@))
 
-# Egalito/AFL binary intended to be run with AFL and cannot be evaluated in a usual way
-results/%.egalito.afl.errno: results/%.egalito.afl
-	$< | grep "Usage: set __AFL_SHM_ID to existing shmem id"
-	echo $$? > $@
-
 results/%.afl.errno: results/%.afl
 	timeout 1m tools/afl-fuzz-smoke.sh $<
 	echo $$? > $@
@@ -200,4 +195,4 @@ all:
 real-clean:
 	rm results/*
 
-.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.ddisasm.S results/%.ddisasm.att.S results/%.ddisasm.afl results/%.egalito.afl results/%.retrowrite.S results/%.afl results/%.uroboros.S results/%.uroboros.afl results/%.multiverse.S results/%.multiverse.afl results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten
+.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.ddisasm.S results/%.ddisasm.att.S results/%.ddisasm.afl results/%.retrowrite.S results/%.afl results/%.uroboros.S results/%.uroboros.afl results/%.multiverse.S results/%.multiverse.afl results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten
