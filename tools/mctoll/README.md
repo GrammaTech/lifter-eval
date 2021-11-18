@@ -41,6 +41,11 @@ Rewrite the binaries and run the smoke tests:
 make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.mctoll.rewritten.errno\nresults/\1.nostrip.mctoll.rewritten.errno|')
 ```
 
+Produce binaries with AFL instrumentation and smoke-test them:
+```shell
+make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.mctoll.afl.errno\nresults/\1.nostrip.mctoll.afl.errno|')
+```
+
 # Ubuntu 16 binaries
 
 Run docker with host's "results-16" mapped to container's "results".
@@ -53,7 +58,7 @@ Produce `*.mctoll.ll`:
 make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.mctoll.ll\nresults/\1.nostrip.mctoll.ll|')
 ```
 
-Exit docker container and run "Ubuntu 16" image ("registry.gitlab.com/metis/lifter-eval:16"):
+Exit docker container and run "Ubuntu 20" image ("registry.gitlab.com/metis/lifter-eval"):
 
 ```shell
 docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-eval/results registry.gitlab.com/metis/lifter-eval:16 bash
@@ -61,7 +66,12 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-ev
 
 Rewrite the binaries and run the smoke tests:
 ```
-make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.mctoll.rewritten.errno\nresults/\1.nostrip.mctoll.rewritten.errno|')
+make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.mctoll.rewritten.errno\nresults/\1.nostrip.mctoll.rewritten.errno|')
+```
+
+Produce binaries with AFL instrumentation and smoke-test them:
+```
+make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.mctoll.afl.errno\nresults/\1.nostrip.mctoll.afl.errno|')
 ```
 
 # Results
@@ -72,6 +82,8 @@ Ubuntu 20 binaries
 | .ll               | 0.74%  | 2293     |
 | .rewritten        | 0.74%  | 2293     |
 | .rewritten.errno  | 0.74%  | 2293     |
+| .afl              | 0.74%  | 2293     |
+| .afl.errno        | 0.74%  | 2293     |
 
 Ubuntu 16 binaries
 | transform         | rate   | failures | 
@@ -79,3 +91,5 @@ Ubuntu 16 binaries
 | .ll               | 1.26%  | 1021     |
 | .rewritten        | 1.26%  | 1021     |
 | .rewritten.errno  | 1.26%  | 1021     |
+| .afl              | 1.26%  | 1021     |
+| .afl.errno        | 1.26%  | 1021     |
