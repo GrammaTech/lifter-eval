@@ -173,12 +173,6 @@ RUN cd gnutls-3.6.16 && ./configure --with-included-unistring && make && make in
 
 #Packages for "sipwitch"
 RUN apt -y update && apt install -y libucommon-dev
-# "libosip2" and "libeXosip2" are also required: use older version 4.1 since the current 5.2 is incompatible with current "sipwitch"
-# also disable "openssl" for "libeXosip2" since its newer system's version is incompatible with older "libeXosip2"
-RUN wget -O - http://ftp.gnu.org/gnu/osip/libosip2-4.1.0.tar.gz | tar -xz
-RUN cd libosip2-4.1.0 && ./autogen.sh && ./configure && make && make install && cd .. && rm -r libosip2-4.1.0
-RUN wget -O - http://download.savannah.nongnu.org/releases/exosip/libeXosip2-4.1.0.tar.gz | tar -xz
-RUN cd libeXosip2-4.1.0 && ./autogen.sh && ./configure --enable-openssl=no && make && make install && cd .. && rm -r libeXosip2-4.1.0
 
 #Packages for "openvpn"
 RUN apt -y update && apt install -y liblz4-dev liblzo2-dev
