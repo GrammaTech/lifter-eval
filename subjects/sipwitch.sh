@@ -19,8 +19,9 @@ EOF
 
 this_dir=$(realpath $(dirname $0))
 subject_dir=$this_dir/sipwitch
+prefix=$subject_dir/inst-path-long-enough-for-patchelf
 binary_name=sipw
-binary_path=$subject_dir/server/.libs/$binary_name
+binary_path=$prefix/sbin/$binary_name
 
 function compile(){
     target=$1
@@ -29,14 +30,45 @@ function compile(){
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
+    # workaround "-fla/-sub option: may only occur zero or one times!"
+    DEP_CFLAGS=${CFLAGS//"-mllvm -fla"}
+    DEP_CFLAGS=${DEP_CFLAGS//"-mllvm -sub"}
+
+    save_cwd=$(pwd)
     cd $subject_dir
     git clean -dfx
-    ./autogen.sh
-    CXX=${cpp_compiler[$CC]} CXXFLAGS=$CFLAGS \
-        ./configure
-    make
-    cd -
 
+    wget -O - http://ftp.gnu.org/gnu/osip/libosip2-4.1.0.tar.gz | tar -xz
+    cd libosip2-4.1.0
+    ./autogen.sh
+    CFLAGS=$DEP_CFLAGS \
+        ./configure --prefix=$prefix \
+                    --disable-debug # workaround compilation failure with "-Ofast"
+    make
+    make install
+    cd $subject_dir
+
+    wget -O - http://download.savannah.nongnu.org/releases/exosip/libeXosip2-4.1.0.tar.gz | tar -xz
+    cd libeXosip2-4.1.0
+    ./autogen.sh
+    CFLAGS=$DEP_CFLAGS \
+        ./configure --prefix=$prefix --enable-openssl=no \
+                    --disable-debug # workaround compilation failure with "-Ofast"
+    make
+    make install
+    cd $subject_dir
+
+    # libeXosip2 does not have PKG_CONFIG
+    CFLAGS="$CFLAGS -I$(pwd)/inst-path-long-enough-for-patchelf/include"
+
+    ./autogen.sh
+    PKG_CONFIG_PATH=$prefix/lib/pkgconfig \
+    CXX=${cpp_compiler[$CC]} CXXFLAGS=$CFLAGS \
+        ./configure --prefix=$prefix
+    make
+    make install
+    
+    cd $save_cwd
     cp $binary_path $target
 }
 
@@ -46,8 +78,7 @@ function binaries(){
 
 function smoke-test(){
     target=$1
-    LD_LIBRARY_PATH=$subject_dir/common/.libs:$LD_LIBRARY_PATH:/usr/local/lib \
-        $target --version | grep "SIP Witch"
+    $target --version | grep "SIP Witch"
 }
 
 function evaluate(){
