@@ -9,6 +9,13 @@ STRIPPED := nostrip strip
 OBF_FLAGS := fla sub bcf
 
 ########################################################################
+# Timeouts
+ZIPR_TIMEOUT ?= 4h
+EGALITO_TIMEOUT ?= 4h
+
+with_timeout = rm -f $(1).timeout; /usr/bin/time -v -o $(1).time -- timeout $(3) $(2) || (/usr/bin/test $$? == 124 && echo $(3) > $(1).timeout && exit 124)
+
+########################################################################
 # Build binaries
 pie_flags = $(shell echo $(1)|grep -q nopie && echo "-fno-pie" ||echo -fpie)
 
@@ -93,19 +100,19 @@ results/%.mcsema.bc: results/%.elf
 
 results/%.zipr.rewritten: results/%.elf
 	@$(call check_failed_cache,$@)
-	[ -f $< ] && (/usr/bin/time -v -o $@.time -- /opt/ps_zipr/tools/pszr $< $@ || $(call update_failed_cache,$@))
+	$(call with_timeout,$@,/opt/ps_zipr/tools/pszr $< $@,$(ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
 
 results/%.zafl: results/%.elf
 	@$(call check_failed_cache,$@)
-	[ -f $< ] && (/usr/bin/time -v -o $@.time -- bash /run_zafl.sh $(shell pwd)/$< $(shell pwd)/$@ || $(call update_failed_cache,$@))
+	$(call with_timeout,$@,bash /run_zafl.sh $(shell pwd)/$< $(shell pwd)/$@,$(ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
 
 results/%.egalito.rewritten: results/%.elf
 	@$(call check_failed_cache,$@)
-	[ -f $< ] && (/usr/bin/time -v -o $@.time -- /egalito/app/etelf -m $< $@ || $(call update_failed_cache,$@))
+	$(call with_timeout,$@,/egalito/app/etelf -m $< $@,$(EGALITO_TIMEOUT)) || $(call update_failed_cache,$@)
 
 results/%.egalito.afl: results/%.elf
 	@$(call check_failed_cache,$@)
-	[ -f $< ] && (/usr/bin/time -v -o $@.time -- bash -c "cd /egalito/app && ./etcoverage $(shell pwd)/$< $(shell pwd)/$@" || $(call update_failed_cache,$@))
+	$(call with_timeout,$@,bash -c "cd /egalito/app && ./etcoverage $(shell pwd)/$< $(shell pwd)/$@",$(EGALITO_TIMEOUT)) || $(call update_failed_cache,$@)
 
 results/%.afl.errno: results/%.afl
 	timeout 1m tools/afl-fuzz-smoke.sh $<
