@@ -4,7 +4,8 @@ FROM ubuntu:20.04
 
 RUN apt update -y \
  && DEBIAN_FRONTEND=noninteractive \
-    apt install -y build-essential cmake git git-lfs python3
+    apt install -y build-essential cmake git git-lfs python3 \
+        patchelf
 
 RUN cd / \
  && git clone -b llvm-4.0 https://github.com/obfuscator-llvm/obfuscator.git \

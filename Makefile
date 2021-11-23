@@ -12,17 +12,21 @@ OBF_FLAGS := fla sub bcf
 # Build binaries
 pie_flags = $(shell echo $(1)|grep -q nopie && echo "-fno-pie" ||echo -fpie)
 
-# clang ->  "-nopie"
+# clang/ollvm ->  "-nopie"
 # others -> "-no-pie"
-pie_ld_flags = $(shell (echo $(2) | grep -q nopie && ((echo $(1) | grep -q clang && echo 'LDFLAGS="-nopie"') \
-                                                                                 || echo 'LDFLAGS="-no-pie"') \
+pie_ld_flags = $(shell (echo $(2) | grep -q nopie && ((echo $(1) | grep -q "clang\|ollvm" && echo 'LDFLAGS="-nopie"') \
+                                                                                          || echo 'LDFLAGS="-no-pie"') \
                                                   || echo 'LDFLAGS="-pie"'))
+
+opt_or_ollvm_flags = $(shell echo $(1)|sed 's/fla/-mllvm -fla/;s/sub/-mllvm -sub/;s/bcf/-mllvm -bcf -mllvm -bcf_prob=100/;s/O/-O/')
+
+clang_if_ollvm = $(shell echo $(1)|sed 's/ollvm/clang/')
 
 subject_deps_dir = $(shell echo $(1) | sed -E 's/.(gcc|clang|ollvm).*.elf/.gcc-clang.deps/;s/.icx.*.elf/.icx.deps/')
 
 define make-binary-target
 results/%.$1.$2.$3.elf: subjects/%.sh
-	env CC=$1 CFLAGS="$(addprefix -,$2) $(call pie_flags,$3)" $(call pie_ld_flags,$1,$3) ./$$< compile $$@
+	env CC=$(call clang_if_ollvm,$1) CFLAGS="$(call opt_or_ollvm_flags,$2) $(call pie_flags,$3)" $(call pie_ld_flags,$1,$3) ./$$< compile $$@
 	# collect and update dependency .so so they would not point to the build director
 	set -e; so_deps=$$$$(ldd $$@ | grep subjects/$$*/ | sed -E 's|.*(subjects/$$*/.*\.so.*)\s+.+|\1|') ; \
 	if test ! -z "$$$$so_deps"; then \
@@ -41,20 +45,14 @@ $(foreach compiler,$(COMPILERS), \
 		$(foreach exe_flag,$(EXE_FLAGS), \
 			$(eval $(call make-binary-target,$(compiler),$(opt_flag),$(exe_flag))))))
 
+$(foreach obf_flag,$(OBF_FLAGS), \
+	$(foreach exe_flag,$(EXE_FLAGS), \
+		$(eval $(call make-binary-target,ollvm,$(obf_flag),$(exe_flag)))))
+
 PRECIOUS_ELF = $(foreach compiler,$(COMPILERS), \
 	$(foreach opt_flag,$(OPT_FLAGS), \
 	$(foreach exe_flag,$(EXE_FLAGS), \
 		results/%.$(compiler).$(opt_flag).$(exe_flag).elf)))
-
-ollvm_flags = $(shell echo $(1)|sed 's/fla/-mllvm -fla/;s/sub/-mllvm -sub/;s/bcf/-mllvm -bcf -mllvm -bcf_prob=100/')
-
-define make-ollvm-target
-results/%.ollvm.$1.$2.elf: subjects/%.sh
-	env CC=clang CFLAGS="$(call ollvm_flags,$1) $(call pie_flags,$2)" $(call pie_ld_flags,"clang",$2) ./$$< compile $$@
-endef
-$(foreach obf_flag,$(OBF_FLAGS), \
-	$(foreach exe_flag,$(EXE_FLAGS), \
-		$(eval $(call make-ollvm-target,$(obf_flag),$(exe_flag)))))
 
 PRECIOUS_ELF += $(foreach obf_flag,$(OBF_FLAGS), \
 	$(foreach exe_flag,$(EXE_FLAGS), \
