@@ -19,8 +19,9 @@ EOF
 
 this_dir=$(realpath $(dirname $0))
 subject_dir=$this_dir/snort3
+prefix=$subject_dir/inst-path-long-enough-for-patchelf
 binary_name=snort
-binary_path=$subject_dir/snort3/build/src/$binary_name
+binary_path=$prefix/bin/$binary_name
 
 function compile(){
     target=$1
@@ -34,14 +35,14 @@ function compile(){
     git clean -dfx
     autoreconf -f -i
     CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
-        ./configure
+        ./configure --prefix=$prefix
     make
     make install
 
     cd $subject_dir/libdnet
     git clean -dfx
     CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
-        ./configure
+        ./configure --prefix=$prefix
     make
     make install
 
@@ -50,9 +51,11 @@ function compile(){
     git apply $this_dir/snort3.patch
     git clean -dfx
     CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
-        ./configure_cmake.sh
+        ./configure_cmake.sh --prefix=$prefix
     cd build
     make
+    make install
+    patchelf --set-rpath $prefix/lib $binary_path
     cd $save_dir
 
     cp $binary_path $target
@@ -64,8 +67,7 @@ function binaries(){
 
 function smoke-test(){
     target=$1
-    LD_LIBRARY_PATH=$subject_dir/libdaq/api/.libs:$subject_dir/libdnet/src/.libs:$LD_LIBRARY_PATH \
-        $target -V | grep Snort
+    $target -V | grep Snort
 }
 
 function evaluate(){
