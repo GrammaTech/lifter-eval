@@ -73,11 +73,20 @@ PRECIOUS_ELF += $(foreach obf_flag,$(OBF_FLAGS), \
 
 check_failed_cache = ([ ! -f $(1).failed ] || (echo "skipping previously failed target because '$(1).failed' is present" && false))
 update_failed_cache = (rm -f $(1) && touch $(1).failed && false)
+
+ddisasm_with_syntax = ddisasm --ir results/$(3).ddisasm.gtirb $(1) \
+				   && gtirb-pprinter results/$(3).ddisasm.gtirb --syntax $(4) --asm $(2)
 ########################################################################
 # Lift IR
 results/%.ddisasm.S: results/%.elf
 	@$(call check_failed_cache,$@)
-	[ -f $< ] && (/usr/bin/time -v -o $@.time -- ddisasm -j 16 --asm $@ $< || $(call update_failed_cache,$@))
+	/usr/bin/time -v -o $@.time -- bash -c "\
+	set -ex; \
+	if echo $* | grep -q icx ; then \
+		$(call ddisasm_with_syntax,$<,$@,$*,intel) ; \
+	else \
+		ddisasm -j 16 --asm $@ $< ; \
+	fi" || $(call update_failed_cache,$@);
 
 results/%.retrowrite.S: results/%.elf
 	@$(call check_failed_cache,$@)
@@ -143,8 +152,7 @@ results/%.rewritten: results/%.bc
 
 results/%.ddisasm.att.S: results/%.elf
 	@$(call check_failed_cache,$@)
-	[ -f $< ] && (/usr/bin/time -v -o $@.time -- ddisasm --ir results/$*.ddisasm.gtirb $< || $(call update_failed_cache,$@))
-	gtirb-pprinter results/$*.ddisasm.gtirb --syntax att --asm results/$*.ddisasm.att.S || $(call update_failed_cache,$@)
+	/usr/bin/time -v -o $@.time -- bash -c "$(call ddisasm_with_syntax,$<,$@,$*,att)" || $(call update_failed_cache,$@)
 
 results/%.ddisasm.afl: results/%.ddisasm.att.S
 	@$(call check_failed_cache,$@)
