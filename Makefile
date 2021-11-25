@@ -127,6 +127,10 @@ results/%.afl.errno: results/%.afl
 	timeout 1m tools/afl-fuzz-smoke.sh $<
 	echo $$? > $@
 
+results/%.zafl.errno: results/%.zafl
+	timeout 1m tools/afl-fuzz-smoke.sh $<
+	echo $$? > $@
+
 # Extract dependency libs and RUNPATH
 libs = $(shell ldd $(1) \
 	|sed 's/^\s.*=>\s//;s/(0x[a-f0-9]*)$$//' \
@@ -208,4 +212,4 @@ all:
 real-clean:
 	rm results/*
 
-.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.ddisasm.S results/%.ddisasm.att.S results/%.ddisasm.afl results/%.retrowrite.S results/%.afl results/%.uroboros.S results/%.uroboros.afl results/%.multiverse.S results/%.multiverse.afl results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten
+.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.ddisasm.S results/%.ddisasm.att.S results/%.ddisasm.afl results/%.retrowrite.S results/%.afl results/%.zafl results/%.uroboros.S results/%.uroboros.afl results/%.multiverse.S results/%.multiverse.afl results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten
