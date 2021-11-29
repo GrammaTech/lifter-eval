@@ -4,12 +4,12 @@
 #  List the results of TOOLs against lifted binaries
 #
 # OPTIONS:
-#   -i,--ir ------------ count successful lifts to IR
-#   -e,--exe ----------- count successful new executables
-#   -s,--file-size ----- change in file size
-#   -a,--asm-diff ------ count of different instructions
-#   -p,--perf ---------- tool runtime and max memory
-#   -f,--functional ---- count fully functional binaries
+#   -a ----------------- count successful lifts to asm
+#   -e ----------------- count successful new executables
+#   -s ----------------- change in file size
+#   -d ----------------- count of different instructions
+#   -p ----------------- tool runtime and max memory
+#   -f ----------------- count fully functional binaries
 #   -d NAME ------------ directory name
 #                        (default: results)
 #
@@ -28,15 +28,17 @@ help(){
 declare -a TYPE
 DIRECTORY=results
 
+eval set -- $(getopt -o hiesapfd: -- "$@") || help
+
 while [ $# -gt 0 ];do
     case $1 in
-        -h|--help) help;;
-        -i|--ir) TYPE+=( ir );;
-        -e|--exe) TYPE+=( exe );;
-        -s|--file-size) TYPE+=( size );;
-        -a|--asm-diff) TYPE+=( asm );;
-        -p|--perf) TYPE+=( perf );;
-        -f|--functional) TYPE+=( functional );;
+        -h) help;;
+        -a) TYPE+=( asm );;
+        -e) TYPE+=( exe );;
+        -s) TYPE+=( size );;
+        -d) TYPE+=( diff );;
+        -p) TYPE+=( perf );;
+        -f) TYPE+=( functional );;
         -d) shift; DIRECTORY=$1;;
         (--) shift; break;;
         (-*) error "unrecognized option $1";;
@@ -49,7 +51,7 @@ if [ -z $1 ];then
 fi
 
 if [ -z $TYPE ];then
-    TYPE+=ir
+    TYPE+=asm
 fi
 
 declare -a TOOLS
@@ -67,7 +69,7 @@ function size(){
     echo "($rewritten_size / $original_size)*100"|bc -l|cut -c-8
 }
 
-function asm(){
+function diff(){
     [ -f $1 ] || return 1
     [ -f $2 ] || return 1
     # Get difference, remove colors, only diff lines, remove nops, count
@@ -99,10 +101,10 @@ for original in ${DIRECTORY}/*.{nostrip,strip}.elf;do
         LINE=
         for TEST in ${TYPE[@]};do
             case $TEST in
-                ir) VALUE=$(exists ${DIRECTORY}/$base.$tool.S || echo "∅");;
+                asm) VALUE=$(exists ${DIRECTORY}/$base.$tool.S || echo "∅");;
                 exe) VALUE=$(exists $rewritten || echo "∅");;
                 size) VALUE=$(size $original $rewritten || echo "∅");;
-                asm) VALUE=$(asm $original $rewritten || echo "∅");;
+                diff) VALUE=$(diff $original $rewritten || echo "∅");;
                 perf) VALUE=$(perf ${DIRECTORY}/$base.$tool.*.time || echo "∅");;
                 functional) VALUE=$(functional ${DIRECTORY}/$base.$tool.rewritten.errno || echo "∅");;
                 *) echo "BAD VALUE: $TEST" >&2
