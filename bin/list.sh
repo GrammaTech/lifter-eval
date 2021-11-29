@@ -4,10 +4,12 @@
 #  List the results of TOOLs against lifted binaries
 #
 # OPTIONS:
+#   -i,--ir ------------ count successful lifts to IR
+#   -e,--exe ----------- count successful new executables
 #   -s,--file-size ----- change in file size
 #   -a,--asm-diff ------ count of different instructions
 #   -p,--perf ---------- tool runtime and max memory
-#   -f,--functional ---- functionality of binaries
+#   -f,--functional ---- count fully functional binaries
 #   -d NAME ------------ directory name
 #                        (default: results)
 #
@@ -23,16 +25,18 @@ help(){
     exit 1
 }
 
-TYPE=reassemble
+declare -a TYPE
 DIRECTORY=results
 
 while [ $# -gt 0 ];do
     case $1 in
         -h|--help) help;;
-        -s|--file-size) TYPE=size;;
-        -a|--asm-diff) TYPE=asm;;
-        -p|--perf) TYPE=perf;;
-        -f|--functional) TYPE=functional;;
+        -i|--ir) TYPE+=( ir );;
+        -e|--exe) TYPE+=( exe );;
+        -s|--file-size) TYPE+=( size );;
+        -a|--asm-diff) TYPE+=( asm );;
+        -p|--perf) TYPE+=( perf );;
+        -f|--functional) TYPE+=( functional );;
         -d) shift; DIRECTORY=$1;;
         (--) shift; break;;
         (-*) error "unrecognized option $1";;
@@ -44,11 +48,15 @@ if [ -z $1 ];then
     help
 fi
 
+if [ -z $TYPE ];then
+    TYPE+=ir
+fi
+
 declare -a TOOLS
 TOOLS=$@
 
-function reassemble(){
-    [ -f $rewritten ] && echo "✓"
+function exists(){
+    [ -f $1 ] && echo "✓"
 }
 
 function size(){
@@ -88,14 +96,24 @@ for original in ${DIRECTORY}/*.{nostrip,strip}.elf;do
     echo -ne "$base\t"
     for tool in $TOOLS;do
         rewritten=${DIRECTORY}/$base.$tool.rewritten
-        case $TYPE in
-            reassemble) VALUE=$(reassemble $rewritten || echo "∅");;
-            size) VALUE=$(size $original $rewritten || echo "∅");;
-            asm) VALUE=$(asm $original $rewritten || echo "∅");;
-            perf) VALUE=$(perf ${DIRECTORY}/$base.$tool.*.time || echo "∅");;
-            functional) VALUE=$(functional ${DIRECTORY}/$base.$tool.errno || echo "∅");;
-        esac
-        echo -ne "$VALUE\t"
+        LINE=
+        for TEST in ${TYPE[@]};do
+            case $TEST in
+                ir) VALUE=$(exists ${DIRECTORY}/$base.$tool.S || echo "∅");;
+                exe) VALUE=$(exists $rewritten || echo "∅");;
+                size) VALUE=$(size $original $rewritten || echo "∅");;
+                asm) VALUE=$(asm $original $rewritten || echo "∅");;
+                perf) VALUE=$(perf ${DIRECTORY}/$base.$tool.*.time || echo "∅");;
+                functional) VALUE=$(functional ${DIRECTORY}/$base.$tool.rewritten.errno || echo "∅");;
+                *) echo "BAD VALUE: $TEST" >&2
+            esac
+            if [ -z $LINE ];then
+                LINE=$VALUE
+            else
+                LINE="$LINE,$VALUE"
+            fi
+        done
+        echo -ne "$LINE\t"
     done
     echo ""
 done
