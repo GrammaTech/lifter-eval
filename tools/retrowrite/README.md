@@ -11,19 +11,39 @@ The current results are for "retrowrite" repo at 48994904c098a047665a160b9b17656
 
 ## Ubuntu 20:
 
-Run docker:
+Run docker with "registry.gitlab.com/metis/lifter-eval" image:
 ```shell
 docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/metis/lifter-eval bash
 ```
 
-Rewrite the binaries and run the smoke tests:
+Disassemble the binaries (produce "*.retrowrite.S"):
 ```shell: 
-make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | grep \\.pie | sed -E 's|(.+).elf|results/\1.nostrip.retrowrite.rewritten.errno|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt compilers/list-targets-icx.txt | grep \\.pie | sed -E 's|(.+).elf|results/\1.nostrip.retrowrite.S|')
 ```
 
-Produce binaries with AFL instrumentation and smoke-test them:
+Rewrite gcc/clang binaries and run the smoke tests:
+```shell: 
+make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt | grep \\.pie | sed -E 's|(.+).elf|results/\1.nostrip.retrowrite.rewritten.errno|')
+```
+
+Produce gcc/clang binaries with AFL instrumentation and smoke-test them:
 ```shell
-make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | grep \\.pie | sed -E 's|(.+).elf|results/\1.nostrip.retrowrite.afl.errno|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt | grep \\.pie | sed -E 's|(.+).elf|results/\1.nostrip.retrowrite.afl.errno|')
+```
+
+Run docker with icx image ("registry.gitlab.com/metis/lifter-eval/retrowrite"):
+```shell
+docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/metis/lifter-eval/icx bash
+```
+
+Rewrite icx binaries and run the smoke tests:
+```shell: 
+make -k $(cat compilers/list-targets-icx.txt | grep \\.pie | sed -E 's|(.+).elf|results/\1.nostrip.retrowrite.rewritten.errno|')
+```
+
+Produce icx binaries with AFL instrumentation and smoke-test them:
+```shell
+make -k $(cat compilers/list-targets-icx.txt | grep \\.pie | sed -E 's|(.+).elf|results/\1.nostrip.retrowrite.afl.errno|')
 ```
 
 ## Ubuntu 16:
