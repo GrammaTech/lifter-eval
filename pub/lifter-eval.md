@@ -95,48 +95,87 @@ or deployment scenarios in §@sec:conclusion.
 
 # Background
 
-## Workflows and Limitations
-
-Collect the types of workflows that are enabled by binary rewriting.
-For each one mention the limitations that do and don't apply.  E.g.,
-anything that requires a custom compiler or compiler flags or symbols
-isn't compatible with end-user workflows.
-
-Fuzz Testing
-:   Static instrumentation provides for more performant fuzz testing
-    than alternatives.  The AFL++ page on "Fuzzing binary-only
-    programs"[^afl-plus-plus-binary-only] provides clear-eyed
-    assessments of many of the available options.
-
-Hardening
-:   Apply static safety measures such as control flow integrity (CFI).
-
-Debloating
-:   Cite the many papers on debloating for security.
-
-Configuration and Customization
-:   Hard-code critical configurations.  Remove unwanted functionality.
-
-Optimization
-:   Maybe cite Diablo which implements binary rewriting for link time
-    optimization (LTO).
-
-[^afl-plus-plus-binary-only]: https://aflplus.plus/docs/binaryonly_fuzzing/#mcsema
-
 ## Binary Rewriters
 
-Uroboros [@uroboros] was the first reassemblable disassembler.
+**Direct rewriting**.  Zipr [@hiser2014framework] lifts a binary into
+a intermediate representation data base (IRDB) [@irdb].
+Transformations may then be applied to the IR in this form.  The IRDB
+may be directly written to a binary executable on disk.  Similarly
+Egalito [@williams2020egalito] lifts a binary into an intermediate
+representation (IR), provides an API for transforming this IR, and
+provides support for writing this IR back to disk.  Egalito side-steps
+many difficult binary analysis tasks by requiring full relocation and
+symbol information be present in the original binary.
 
-Include at least the systems we are evaluating and any others with
-particular historical importance or influence.
+**Reassemblable disassemblers**. Uroboros [@uroboros] was the first
+reassemblable disassembler to emit assembly code that could be
+reassembled.  Retrowrite [@dinesh2019retrowrite] also emits assembly
+code that can be reassembled.  Retrowrite side-steps many difficult
+binary analysis tasks by requiring full relocation and symbol
+information be present in the original binary.  DDisasm [@ddisasm] can
+also emit assembly code that can be reassembled.
 
-## Previous Binary Rewriter Comparisons
+**LLVM rewriting**.  SecondWrite [@secondwrite] was the first tool to
+lift binary executables to LLVM.  More recently Mcsema [@mcsema] has
+become the predominant binary rewriting tool to use LLVM as an
+intermediate representation.  Although LLVM provides a large user
+community, many optimization passes, many hardening passes, and many
+analysis passes there are two properties of LLVM that make it a
+difficult language for lifters to target.  First, represents data as
+*typed* data makes a difficult binary analysis (type analysis)
+required leaving many tools to *emulate* memory with a large array of
+bytes and similarly emulate the stack and stack maintenance around
+function calls.  This leads to baroque and inefficient rewritten
+binaries and to structures that limit the utility of many existing
+LLVM passes.  Second, LLVM represents code in static single assignment
+(SSA) form.  This leads to a loss of specificity as to the concrete
+machine code instructions used in an original binary.
+
+## Binary Rewriter Evaluations
 - [Mcsema: comparison with other machine code to llvm bitcode lifters](https://github.com/lifting-bits/mcsema#comparison-with-other-machine-code-to-llvm-bitcode-lifters)
 - [SoK: All You Ever Wanted to Know About x86/x64 Binary Disassembly But Were Afraid to Ask](https://arxiv.org/abs/2007.14266)
 - [On the Generation of Disassembly Ground Truth and the Evaluation of Disassemblers](https://dl.acm.org/doi/10.1145/3411502.3418429)
   - [https://github.com/pangine](https://github.com/pangine)
   - [https://github.com/pangine/disasm-benchmark](https://github.com/pangine/disasm-benchmark)
 - Scalable Validation of Binary Lifters
+
+## Binary Rewriting Workflows
+
+The following workflows are examples of the applications of binary
+rewriting in a secure software development (DevSecOps) environment or
+in end user software deployment.
+
+Fuzz Testing
+:   Static instrumentation provides for more performant fuzz testing
+    than alternatives.  Many binary rewriting tools have used AFL++ as
+    a motivating use case.  The AFL++ page on "Fuzzing binary-only
+    programs"[^afl-plus-plus-binary-only] provides clear-eyed
+    assessments of practical utility of many of the available static
+    binary rewriting options.
+
+Hardening
+:   Binary rewriting may be used to add control flow protections such
+    as CFI around indirect control flow in binaries and to add memory
+    protections around indirect memory access in binaries.
+
+Debloating
+:   Debloating a binary is the process of removing unused code and
+    data.  Reducing a binary reduces the attack surface effectively
+    securing the binary.  There can also be performance benefits from
+    binary reduction.
+
+Configuration and Customization
+:   In addition to removing unwanted functionality in some environment
+    it may be useful to "hard code" critical configurations as part of
+    the software deployment process.
+
+Optimization
+:   Optimization of binaries through binary rewriting is popular with
+    approaches ranging from link time optimization (LTO) to end-user
+    work load specific profile guided optimization (PGO) to larger
+    scale program refactorings.
+
+[^afl-plus-plus-binary-only]: https://aflplus.plus/docs/binaryonly_fuzzing/#mcsema
 
 # Methodology
 
