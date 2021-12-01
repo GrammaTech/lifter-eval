@@ -10,21 +10,66 @@ date: 2022-01-01
 Binary rewriting gives software developers and consumers the ability
 to modify both their own and third-party software for configuration,
 customization, optimization, and security.  The practical limitations
-of tools that support the modification of binary executables have
-prohibited widespread adoption of workflows enabled by binary
-rewriting.  These limitations are often glossed over in academic
-publications of these tools and techniques.  We collect 10 popular
-platforms for binary rewriting and analysis and assess their
-*generality* across a broad range of classes of binaries and their
-*reliability* rewriting a very large corpus of real-world binaries.
+of tools that support binary rewriting have prohibited widespread
+adoption of these workflows.  Despite their controlling importance in
+the adoption of binary rewriting these practical limitations are often
+glossed over in academic publications in this field.  To address this
+oversight we collect 10 popular binary rewriting tools and assess
+their *generality* across a broad range of classes of original
+binaries and the *reliability* of the functionality of the resulting
+rewritten binaries.
 
-The goal of this broad evaluation is to provide a state of the
-practice for binary rewriting which we hope will inform potential
-users of binary rewriting workflows in the real world and also set
-standards of comparison for future academic publications on binary
-rewriting tools and techniques.
+The goal of this broad evaluation is to provide a *state of the
+practice* for binary rewriting which we hope will both inform
+potential real world application of binary rewriting and set a shared
+context for future research in this area.
 
 # Introduction
+
+With President Binden's 2021 executive order on cyber security
+[@eo20210512] there is an increased demand for secure software
+development (DevSecOps) and deployment.  In both cases the software
+supply chain often includes binary-only libraries and executables.
+Applying security controls to these binaries -- e.g. instrumentation
+to enable gray-box dynamic software testing, optimization to meet size
+weight and power (SWAP) constraints, configuration, or cyber hardening
+-- requires binary rewriting.  In order for binary rewriting to be
+viable solution in these cases the underlying tools must be *general*
+able to be applied and *reliable* producing functional rewritten
+binaries.
+
+<!-- Figure on software supply chain showing binary libraries and executables and potential binary rewriting cut-points. -->
+
+A surfeit of recent research into the application of binary rewriting
+to these varied use cases including instrumentation [@todo],
+optimization [@todo], configuration [@todo], and cyber hardening
+[@todo]; demonstrates a wide and largely under-emphasized variance in
+the *generality* and *reliability* of the underlying tools and
+techniques.  Many tools quickly mention large gaps in generality in a
+single sentence including applicability only to binaries in specific
+file formats [@todo], with relocation information [@todo], or with
+symbols [@todo] -- none of which are the norm for delivery of
+commercial off the shelf (COTS) software.
+
+There has been significant research seeking to evaluate the quality of
+binary lifters and disassemblers [@todo].  However, this work
+typically focuses on *depth* achieving near complete thorough
+measurement of binary analysis accuracy in a small pool of binaries.
+The difficulties implicit in a truly thorough analysis limits the
+breadth of this prior work to small numbers of binaries or to specific
+classes of binaries.  By contrast, this evaluation focuses on
+*breadth* of inputs to directly address *generality* and explicitly
+measures the functionality of rewritten results to directly address
+*reliability*.
+
+In this report we review related work evaluating binary analysis and
+transformation tools §@sec:background.  We then describe our the
+experimental methodology used in our review to access the generality
+and reliability of existing tools §@sec:methodology.  We present our
+experimental results §@sec:experimental-results.  Finally we conclude
+with a summary of the state of the art in binary rewriting and of the
+options for potential consumers of these tools in software development
+or deployment scenarios in §@sec:conclusion.
 
 # Background
 
@@ -232,4 +277,10 @@ Focus on real world programs.  Corpus selected by two different DoD PMs.
 
 # Experimental Results
 
+<!-- Ideall we fill this in with a script enabling easy re-runs. -->
+
 # Conclusion
+
+Scenarios in which different tools are appropriate.
+
+Suggestions for areas of future research.
