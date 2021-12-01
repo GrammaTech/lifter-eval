@@ -212,4 +212,4 @@ all:
 real-clean:
 	rm results/*
 
-.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.ddisasm.S results/%.ddisasm.att.S results/%.ddisasm.afl results/%.retrowrite.S results/%.afl results/%.zafl results/%.uroboros.S results/%.uroboros.afl results/%.multiverse.S results/%.multiverse.afl results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten
+.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.ddisasm.S results/%.ddisasm.att.S results/%.ddisasm.afl results/%.egalito.afl results/%.retrowrite.S results/%.afl results/%.zafl results/%.uroboros.S results/%.uroboros.afl results/%.multiverse.S results/%.multiverse.afl results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten
