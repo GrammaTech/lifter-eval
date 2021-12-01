@@ -32,35 +32,57 @@ development (DevSecOps) and deployment.  In both cases the software
 supply chain often includes binary-only libraries and executables.
 Applying security controls to these binaries -- e.g. instrumentation
 to enable gray-box dynamic software testing, optimization to meet size
-weight and power (SWAP) constraints, configuration, or cyber hardening
--- requires binary rewriting.  In order for binary rewriting to be
-viable solution in these cases the underlying tools must be *general*
-able to be applied and *reliable* producing functional rewritten
-binaries.
+weight and power (SWAP) constraints, configuration and reduction, or
+cyber hardening -- requires binary rewriting.  In order for binary
+rewriting to be viable solution in these cases the underlying tools
+must be *general* able to be applied and *reliable* producing
+functional rewritten binaries.  In this work we only review *static*
+binary rewriting tools ignoring dynamic binary instrumentation and
+rewriting tools [@luk2005pin;@Dyninst] which have achieved more
+widespread use but whose runtime harnesses and overhead often make
+them impractical for the development and deployment scenarios
+considered by this work.
 
 <!-- Figure on software supply chain showing binary libraries and executables and potential binary rewriting cut-points. -->
 
 A surfeit of recent research into the application of binary rewriting
-to these varied use cases including instrumentation [@todo],
-optimization [@todo], configuration [@todo], and cyber hardening
-[@todo]; demonstrates a wide and largely under-emphasized variance in
-the *generality* and *reliability* of the underlying tools and
-techniques.  Many tools quickly mention large gaps in generality in a
-single sentence including applicability only to binaries in specific
-file formats [@todo], with relocation information [@todo], or with
-symbols [@todo] -- none of which are the norm for delivery of
-commercial off the shelf (COTS) software.
+to these varied use cases including instrumentation
+[@romer1997instrumentation;@PSI;@pebil;@williams2020egalito;@dinesh2019retrowrite],
+optimization
+[@romer1997instrumentation;@schwarz2001plto;@diablo;@tilevich2005binary;@williams2020egalito],
+configuration and reduction [@qian2019razor], and cyber hardening
+[@bincfi;@secondwrite;@reins]; demonstrates a wide and largely
+under-emphasized variance in the *generality* and *reliability* of the
+underlying tools and techniques.  Many publications very briefly
+mention large gaps in generality such as applicability only to
+binaries with relocation information
+[@williams2020egalito;@dinesh2019retrowrite], or with symbols
+[@williams2020egalito;@dinesh2019retrowrite] -- none of which are the
+norm for commercial off the shelf (COTS) software.  Similarly, most
+tools support only a single file format or instruction set
+architecture (ISA).
+
+<!--
+
+Many research efforts explicitly address the disambiguation of code
+and data
+[@secondwrite;@wartell2014shingled;@uroboros;@speculative2016;@superset;@ramblr;@probabilistic;@ddisasm].
+However, this problem is largely non-existent in Linux binaries and
+even when done correctly this single analysis is only one of many
+required analysis for reliable binary rewriting.
+
+-->
 
 There has been significant research seeking to evaluate the quality of
-binary lifters and disassemblers [@todo].  However, this work
-typically focuses on *depth* achieving near complete thorough
-measurement of binary analysis accuracy in a small pool of binaries.
-The difficulties implicit in a truly thorough analysis limits the
-breadth of this prior work to small numbers of binaries or to specific
-classes of binaries.  By contrast, this evaluation focuses on
-*breadth* of inputs to directly address *generality* and explicitly
-measures the functionality of rewritten results to directly address
-*reliability*.
+binary lifters and disassemblers [@meng2016binary;@andriesse2016].
+However, this work typically focuses on *depth* achieving near
+complete thorough measurement of binary analysis accuracy in a small
+pool of binaries.  The difficulties implicit in a truly thorough
+analysis limits the breadth of this prior work to small numbers of
+binaries or to specific classes of binaries.  By contrast, this
+evaluation focuses on *breadth* of inputs to directly address
+*generality* and explicitly measures the functionality of rewritten
+results to directly address *reliability*.
 
 In this report we review related work evaluating binary analysis and
 transformation tools §@sec:background.  We then describe our the
