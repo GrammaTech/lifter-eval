@@ -1,3 +1,7 @@
+# Limitations
+
+- Windows binaries (x64) are not supported.
+
 # Ubuntu 20 binaries
 
 Run docker:

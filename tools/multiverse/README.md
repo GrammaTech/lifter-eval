@@ -2,6 +2,7 @@
 
 - Ubuntu 20 binaries are not supported yet (https://github.com/utds3lab/multiverse/issues/10)
 - All "nopie" binaries failed the smoke tests (crashed)
+- Windows binaries are not supported.
 
 # Ubuntu 16 binaries
 

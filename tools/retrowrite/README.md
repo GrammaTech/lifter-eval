@@ -3,6 +3,7 @@
 - `pie` binaries only
 - non-stripped binaries only
 - `.so` are not supported (fails with no "main" symbol found)
+- Windows binaries are not supported.
 
 # Building
 

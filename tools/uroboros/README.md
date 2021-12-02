@@ -2,6 +2,7 @@
 
 - `non-pie` binaries only ("Uroboros doesn't support shared library")
 - AFL binaries can be produced but seem non-working ("No instrumentation detected")
+- Windows binaries are not supported.
 
 # Ubuntu 20 binaries
 

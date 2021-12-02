@@ -88,3 +88,15 @@ make $(sed 's|^|results/|' compilers/list-targets.txt)
 ```
 
 On adding a new subject binary you can update these target lists using [gen-list-targets.py](bin/gen-list-targets.py).
+
+## Windows binaries
+
+- "npp": Notepad++ -- https://github.com/notepad-plus-plus/notepad-plus-plus
+- "vlc": VLC media player -- https://github.com/videolan/vlc
+- "libreoffice": Libreoffice (soffice.exe) -- https://github.com/LibreOffice/core
+- "openssh": https://github.com/openssh/openssh-portable
+
+ONR programs that were not included:
+- Calculator -- https://github.com/microsoft/calculator: C#
+- "postfix", "zip", "vim": have no sources for Windows (at the provided links)
+- "poppler": is a library used in "evince", cannot be build for windows with Visual Studio

@@ -1,6 +1,7 @@
 # Limitations
 
-Requires external function prototypes to be known. That means it will work for "Hello World" with `--include-files="/usr/include/stdio.h"` option but other binaries will require specific headers.
+- Requires external function prototypes to be known. That means it will work for "Hello World" with `--include-files="/usr/include/stdio.h"` option but other binaries will require specific headers.
+- Windows binaries are not supported.
 
 # Bootstrap
 

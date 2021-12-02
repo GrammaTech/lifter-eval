@@ -1,6 +1,7 @@
 # Limitations
 
 - Seems like AFL binaries require patched `afl-fuzz` version: https://github.com/columbia/egalito-artefact/blob/master/README-afl.txt
+- Windows binaries are not supported.
 
 ## Ubuntu 20 binaries
 
