@@ -88,6 +88,10 @@ results/%.ddisasm.S: results/%.elf
 		ddisasm -j 16 --asm $@ $< ; \
 	fi" || $(call update_failed_cache,$@);
 
+results/%.ddisasm.asm: results/%.exe
+	@$(call check_failed_cache,$@)
+	/usr/bin/time -v -o $@.time -- ddisasm -j 16 --asm $@ $< || $(call update_failed_cache,$@)
+
 results/%.retrowrite.S: results/%.elf
 	@$(call check_failed_cache,$@)
 	[ -f $< ] && (/usr/bin/time -v -o $@.time -- env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LD_LIBRARY_PATH=/usr/local/lib /retrowrite/retrowrite $< $@ || $(call update_failed_cache,$@))
