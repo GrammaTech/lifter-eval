@@ -66,6 +66,7 @@ Ubuntu 20 binaries
 | .rewritten        | 98.27% | 40       |
 | .rewritten.errno  | 22.68% | 1786     |
 | .afl              | 66.02% | 785      |
+| .afl.errno        | 0%     | 2310     |
 
 Ubuntu 16 binaries
 | transform         | rate   | failures | 
@@ -73,3 +74,4 @@ Ubuntu 16 binaries
 | .rewritten        | 99.03% | 10       |
 | .rewritten.errno  | 44.39% | 575      |
 | .afl              | 93.62% | 66       |
+| .afl.errno        | 0%     | 1034     |

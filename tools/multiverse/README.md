@@ -28,10 +28,15 @@ LD_BIND_NOW=1 make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|r
 
 # Results
 
+Ubuntu 20 binaries
+| transform          | rate   | failures | 
+| ---                | ---    | ---      |
+| .rewritten         | 0%     | 2310     |
+| .rewritten.errno   | 0%     | 2310     |
+
+
 Ubuntu 16 binaries
 | transform          | rate   | failures | 
 | ---                | ---    | ---      |
 | .rewritten         | 85.11% | 154      |
 | .rewritten.errno   | 35.01% | 672      |
-
-

@@ -144,8 +144,12 @@ def default_transforms(ubuntu16):
                 ["afl", "afl.errno"]],
         Transform("mctoll.ll"))
 
+    def multiverse_can_run(t: Target, s: Strip):
+        return ubuntu16
+
     multiverse_transforms = transform_chains(
-        "multiverse", [["rewritten", "rewritten.errno"]])
+        "multiverse", [["rewritten.errno"]],
+        Transform("multiverse.rewritten", can_run=multiverse_can_run))
 
     def retrowrite_can_run(t: Target, s: Strip):
         return t.pie != Pie.nopie and s != Strip.strip
@@ -167,9 +171,8 @@ def default_transforms(ubuntu16):
                     + transform_chains("", [["zafl", "zafl.errno"]])
 
     result = ddisasm_transforms + egalito_transforms + mctoll_transforms\
-         + retrowrite_transforms + uroboros_transforms + zipr_transforms
-    if ubuntu16:
-        result.extend(multiverse_transforms)
+           + multiverse_transforms + retrowrite_transforms\
+           + uroboros_transforms + zipr_transforms
     return result
 
 if __name__ == "__main__":
