@@ -128,11 +128,11 @@ results/%.egalito.afl: results/%.elf
 	$(call with_timeout,$@,bash -c "cd /egalito/app && ./etcoverage $(shell pwd)/$< $(shell pwd)/$@",$(EGALITO_TIMEOUT)) || $(call update_failed_cache,$@)
 
 results/%.afl.errno: results/%.afl
-	timeout 1m tools/afl-fuzz-smoke.sh $<
+	timeout 1m tools/afl-fuzz-smoke.sh $< || rm -f $@
 	echo $$? > $@
 
 results/%.zafl.errno: results/%.zafl
-	timeout 1m tools/afl-fuzz-smoke.sh $<
+	timeout 1m tools/afl-fuzz-smoke.sh $< || rm -f $@
 	echo $$? > $@
 
 # Extract dependency libs and RUNPATH
@@ -201,7 +201,7 @@ results/%.func: results/%
 	echo $$? > $@
 
 results/%.errno: results/%
-	timeout 1m ./subjects/$(call subject_name,$<).sh smoke-test $<
+	timeout 1m ./subjects/$(call subject_name,$<).sh smoke-test $< || rm -f $@
 	echo $$? > $@
 
 ########################################################################
