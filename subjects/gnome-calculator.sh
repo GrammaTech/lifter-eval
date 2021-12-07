@@ -12,9 +12,10 @@ compile .... build the subject
 binaries ... print the names of the subject binaries
 evaluate ... evaluate functionality (run functional tests), exiting 0 on success
 smoke-test . run smoke test (trivial)
+afl-args ... print arguments to use with afl-fuzz
 
 EOF
-    exit 0;
+    exit 1;
 }
 
 this_dir=$(realpath $(dirname $0))
@@ -90,16 +91,19 @@ function binaries(){
 }
 
 function smoke-test(){
-    target=$1
+    $(smoke-args $1) 2>&1 | grep $(basename $binary_path)
+}
+
+function evaluate(){
+    local target=$1
     cp -a $target $binary_path
-    $binary_path --version
     cd $subject_dir/build
     ninja test
 }
 
-function evaluate(){
-    echo "no functional tests exist for the program"
-    return 1
+function smoke-args(){
+    local target=$1
+    echo "$target --version"
 }
 
 case $1 in
@@ -107,5 +111,6 @@ case $1 in
     binaries) binaries;;
     evaluate) evaluate $2;;
     smoke-test) smoke-test $2;;
+    afl-args) smoke-args $2;;
     *) help;;
 esac

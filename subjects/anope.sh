@@ -12,9 +12,10 @@ compile .... build the subject
 binaries ... print the names of the subject binaries
 evaluate ... evaluate functionality (run functional tests), exiting 0 on success
 smoke-test . run smoke test (trivial)
+afl-args ... print arguments to use with afl-fuzz
 
 EOF
-    exit 0;
+    exit 1;
 }
 
 this_dir=$(realpath $(dirname $0))
@@ -50,8 +51,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    target=$1
-    $target 127.0.0.1 << EOF
+    $(smoke-args $1) << EOF
 From: from@anope_test
 To: to@anope_test
 
@@ -64,10 +64,16 @@ function evaluate(){
     return 1
 }
 
+function smoke-args(){
+    local target=$1
+    echo "$target 127.0.0.1"
+}
+
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
     evaluate) evaluate $2;;
     smoke-test) smoke-test $2;;
+    afl-args) smoke-args $2;;
     *) help;;
 esac

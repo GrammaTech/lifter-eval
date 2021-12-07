@@ -12,9 +12,10 @@ compile .... build the subject
 binaries ... print the names of the subject binaries
 evaluate ... evaluate functionality (run functional tests), exiting 0 on success
 smoke-test . run smoke test (trivial)
+afl-args ... print arguments to use with afl-fuzz
 
 EOF
-    exit 0;
+    exit 1;
 }
 
 function compile(){
@@ -55,10 +56,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    local dirname=$(dirname $0)/postfix/
-    # We need to think how to test postfix. Calling with the `--version` option just gives the `invalid option` error. Only postconf gives reasonable output
-    target=$1
-    $target --version 2>&1 | grep postfix
+    $(smoke-args $1) 2>&1 | grep postfix
     #$dirname/bin/postalias --version
     #$dirname/bin/postcat --version
     #$dirname/bin/postconf -d
@@ -85,10 +83,17 @@ function evaluate(){
     return 1
 }
 
+function smoke-args(){
+    # We need to think how to test postfix. Calling with the `--version` option just gives the `invalid option` error. Only postconf gives reasonable output
+    local target=$1
+    echo "$target --version"
+}
+
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
     evaluate) evaluate $2;;
     smoke-test) smoke-test $2;;
+    afl-args) smoke-args $2;;
     *) help;;
 esac

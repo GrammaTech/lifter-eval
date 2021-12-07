@@ -12,9 +12,10 @@ compile .... build the subject
 binaries ... print the names of the subject binaries
 evaluate ... evaluate functionality (run functional tests), exiting 0 on success
 smoke-test . run smoke test (trivial)
+afl-args ... print arguments to use with afl-fuzz
 
 EOF
-    exit 0;
+    exit 1;
 }
 
 this_dir=$(realpath $(dirname $0))
@@ -61,9 +62,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    local target=$1
-    cp $target $binary_path
-    $program_dir/soffice.bin --version | grep LibreOffice
+    $(smoke-args $1) --version | grep LibreOffice
 }
 
 function evaluate(){
@@ -73,10 +72,17 @@ function evaluate(){
     make check
 }
 
+function smoke-args(){
+    local target=$1
+    cp $target $binary_path
+    echo "$program_dir/soffice.bin --version"
+}
+
 case $1 in
     compile) compile $2;;
     binaries) binaries;;
     evaluate) evaluate $2;;
     smoke-test) smoke-test $2;;
+    afl-args) smoke-args $2;;
     *) help;;
 esac

@@ -14,7 +14,7 @@ evaluate ... evaluate functionality (run functional tests), exiting 0 on success
 smoke-test . run smoke test (trivial)
 
 EOF
-    exit 0;
+    exit 1;
 }
 
 this_dir=$(realpath $(dirname $0))

@@ -12,9 +12,10 @@ compile .... build the subject
 binaries ... print the names of the subject binaries
 evaluate ... evaluate functionality (run functional tests), exiting 0 on success
 smoke-test . run smoke test (trivial)
+afl-args ... print arguments to use with afl-fuzz
 
 EOF
-    exit 0;
+    exit 1;
 }
 
 this_dir=$(realpath $(dirname $0))
@@ -51,5 +52,6 @@ case $1 in
     binaries) binaries;;
     evaluate) evaluate $2;;
     smoke-test) smoke-test $2;;
+    afl-args) echo $2;;
     *) help;;
 esac
