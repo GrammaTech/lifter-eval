@@ -142,14 +142,14 @@ def default_transforms(ubuntu16):
     mctoll_transforms = transform_chains(
         "mctoll", [["rewritten", "rewritten.errno"],
                 ["afl", "afl.errno"]],
-        Transform("mctoll.ll"))
+        Transform(".mctoll.ll"))
 
     def multiverse_can_run(t: Target, s: Strip):
         return ubuntu16
 
     multiverse_transforms = transform_chains(
         "multiverse", [["rewritten.errno"]],
-        Transform("multiverse.rewritten", can_run=multiverse_can_run))
+        Transform(".multiverse.rewritten", can_run=multiverse_can_run))
 
     def retrowrite_can_run(t: Target, s: Strip):
         return t.pie != Pie.nopie and s != Strip.strip
@@ -157,7 +157,7 @@ def default_transforms(ubuntu16):
     retrowrite_transforms = transform_chains(
         "retrowrite", [["rewritten", "rewritten.errno"],
                     ["afl", "afl.errno"]],
-        Transform("retrowrite.S", can_run=retrowrite_can_run))
+        Transform(".retrowrite.S", can_run=retrowrite_can_run))
 
     def uroboros_can_run(t: Target, s: Strip):
         return t.pie != Pie.pie
@@ -165,7 +165,7 @@ def default_transforms(ubuntu16):
     uroboros_transforms = transform_chains(
         "uroboros", [["rewritten", "rewritten.errno"],
                     ["afl", "afl.errno"]],
-        Transform("uroboros.S", can_run=uroboros_can_run))
+        Transform(".uroboros.S", can_run=uroboros_can_run))
 
     zipr_transforms = transform_chains("zipr", [["rewritten", "rewritten.errno"]])\
                     + transform_chains("", [["zafl", "zafl.errno"]])
