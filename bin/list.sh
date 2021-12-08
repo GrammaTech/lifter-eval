@@ -6,10 +6,12 @@
 # OPTIONS:
 #   -a ----------------- count successful lifts to asm
 #   -e ----------------- count successful new executables
+#   -E ----------------- count successful new AFL executables
 #   -s ----------------- change in file size
 #   -d ----------------- count of different instructions
 #   -p ----------------- tool runtime and max memory
 #   -f ----------------- count fully functional binaries
+#   -F ----------------- count fully functional AFL binaries
 #   -d NAME ------------ directory name
 #                        (default: results)
 #
@@ -28,17 +30,19 @@ help(){
 declare -a TYPE
 DIRECTORY=results
 
-eval set -- $(getopt -o hiesapfd: -- "$@") || help
+eval set -- $(getopt -o hieEsapfFd: -- "$@") || help
 
 while [ $# -gt 0 ];do
     case $1 in
         -h) help;;
         -a) TYPE+=( asm );;
         -e) TYPE+=( exe );;
+        -E) TYPE+=( afl_exe );;
         -s) TYPE+=( size );;
         -d) TYPE+=( diff );;
         -p) TYPE+=( perf );;
         -f) TYPE+=( functional );;
+        -F) TYPE+=( afl_functional );;
         -d) shift; DIRECTORY=$1;;
         (--) shift; break;;
         (-*) error "unrecognized option $1";;
@@ -103,10 +107,12 @@ for original in ${DIRECTORY}/*.{nostrip,strip}.elf;do
             case $TEST in
                 asm) VALUE=$(exists ${DIRECTORY}/$base.$tool.S || echo "∅");;
                 exe) VALUE=$(exists $rewritten || echo "∅");;
+                afl_exe) VALUE=$(exists ${DIRECTORY}/$base.$tool.afl || echo "∅");;
                 size) VALUE=$(size $original $rewritten || echo "∅");;
                 diff) VALUE=$(diff $original $rewritten || echo "∅");;
                 perf) VALUE=$(perf ${DIRECTORY}/$base.$tool.*.time || echo "∅");;
                 functional) VALUE=$(functional ${DIRECTORY}/$base.$tool.rewritten.errno || echo "∅");;
+                afl_functional) VALUE=$(functional ${DIRECTORY}/$base.$tool.afl.errno || echo "∅");;
                 *) echo "BAD VALUE: $TEST" >&2
             esac
             if [ -z $LINE ];then
