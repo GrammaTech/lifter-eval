@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+from enum import Enum
 import os
 import sys
 from typing import List, Tuple
@@ -7,6 +8,10 @@ from typing import List, Tuple
 from alternate_make import (
     all_subjects, binary_base, collect_targets, enum_help,
     LLVMObfuscation, Pie, Strip, Target)
+
+class OS(Enum):
+    ubuntu16 = "ubuntu16"
+    ubuntu20 = "ubuntu20"
 
 class Colors:
     RED = '\033[31m'
@@ -33,21 +38,23 @@ def stat(target_ext, opts):
     print(f"success rate: {rate:.2f}%")
     print(f"OK/ERR: {Colors.GREEN}{sum_ok}/{Colors.RED}{sum_fail}{Colors.ENDC}")
 
-def check(t: Target, s: Strip, ext):
+def check(t: Target, s: Strip, ext, os_: OS):
     fname = binary_base(t, s) + ext
-    path = os.path.join("results", fname)
+    results_dir = {OS.ubuntu16: "results-16", OS.ubuntu20: "results"}[os_]
+    path = os.path.join(results_dir, fname)
     return os.path.exists(path)
 
 def subject_stat(subject, target_ext, opts):
     ok, fail = [], []
-    targets, _ = collect_targets(opts.ubuntu16, subjects=[subject])
-    for t in filter(lambda t: t.pie != opts.ignore_pie\
-                          and t.flags not in opts.ignore_obfuscate, targets):
-        for s in filter(lambda s: s != opts.ignore_strip, Strip):
-            (ok if check(t, s, target_ext) else fail).append((t, s))
+    for os in opts.os or OS:
+        targets, _ = collect_targets(os == OS.ubuntu16, subjects=[subject])
+        for t in filter(lambda t: t.pie != opts.ignore_pie\
+                            and t.flags not in opts.ignore_obfuscate, targets):
+            for s in filter(lambda s: s != opts.ignore_strip, Strip):
+                (ok if check(t, s, target_ext, os) else fail).append((t, s, os))
     return ok, fail
 
-def agg(targets: List[Tuple[Target, Strip]]):
+def agg(targets: List[Tuple[Target, Strip, OS]]):
     if len(targets) == 0:
         return "-"
 
@@ -55,11 +62,13 @@ def agg(targets: List[Tuple[Target, Strip]]):
     flags = set()
     pie = set()
     strip = set()
-    for t, s in targets:
+    os_set = set()
+    for t, s, os in targets:
         compiler.add(t.compiler.value)
         flags.add(t.flags.value)
         pie.add(t.pie.value)
         strip.add(s.value)
+        os_set.add(os.value)
 
     def sort(s):
         result = list(s)
@@ -67,7 +76,7 @@ def agg(targets: List[Tuple[Target, Strip]]):
         return result
 
     return ".".join(["{" + ",".join(sort(x)) + "}" 
-                     for x in [compiler, flags, pie, strip]])
+                     for x in [compiler, flags, pie, strip, os_set]])
 
 class Transform:
     def __init__(self, ext, dependency: "Transform"=None, can_run=None):
@@ -75,37 +84,39 @@ class Transform:
         self.__dependency = dependency
         self.__can_run = can_run
 
-    def can_run(self, t: Target, s: Strip):
+    def can_run(self, t: Target, s: Strip, os: OS):
         dep = self.__dependency
-        return (dep is None or check(t, s, dep.ext))\
-            and (self.__can_run is None or self.__can_run(t, s))
+        return (dep is None or check(t, s, dep.ext, os))\
+            and (self.__can_run is None or self.__can_run(t, s, os))
 
-def csv(transforms: List[Transform], ubuntu16, add_record):
-    columns = ["binary", "compiler", "flags", "pie", "strip"]\
+def csv(transforms: List[Transform], os_list, add_record):
+    columns = ["binary", "compiler", "flags", "pie", "strip", "os"]\
             + [t.ext for t in transforms]
     add_record(columns)
     for s in all_subjects():
-        subject_csv(s, transforms, ubuntu16, add_record)
+        subject_csv(s, transforms, os_list, add_record)
 
-def subject_csv(subject, transforms: List[Transform], ubuntu16, add_record):
-    targets, _ = collect_targets(ubuntu16, subjects=[subject])
-    for t in targets:
-        for strip in Strip:
-            record = [t.subject, t.compiler.value, t.flags.value, t.pie.value,
-                      strip.value]
-            for trans in transforms:
-                if not trans.can_run(t, strip):
-                    status = "-"
-                else:
-                    status = "OK" if check(t, strip, trans.ext) else "ERR"
-                record.append(status)
-            add_record(record)
+def subject_csv(subject, transforms: List[Transform], os_list, add_record):
+    for os in os_list:
+        targets, _ = collect_targets(os == OS.ubuntu16, subjects=[subject])
+        for t in targets:
+            for strip in Strip:
+                record = [t.subject, t.compiler.value, t.flags.value,
+                          t.pie.value, strip.value, os.value]
+                for trans in transforms:
+                    if not trans.can_run(t, strip, os):
+                        status = "-"
+                    else:
+                        status = "OK" if check(t, strip, trans.ext, os)\
+                            else "ERR"
+                    record.append(status)
+                add_record(record)
 
 def parse_cmd_line():
     parser = argparse.ArgumentParser(description="Collect results")
     parser.add_argument("--csv", action="store_true", help="generate CSV")
-    parser.add_argument("--ubuntu16", action="store_true", default=False,
-                        help="use Ubuntu 16 targets")
+    parser.add_argument("--os", type=OS, nargs="+", default=[],
+                        help=enum_help(OS))
     parser.add_argument("--ignore-pie", help=enum_help(Pie), type=Pie)
     parser.add_argument("--ignore-strip", help=enum_help(Strip), type=Strip)
     parser.add_argument("--ignore-obfuscate", nargs="+", default=[],
@@ -130,7 +141,7 @@ def transform_chains(base, chains, common_dependency=None):
         result.extend(transform_chain(base, c, common_dependency))
     return result
 
-def default_transforms(ubuntu16):
+def default_transforms():
     ddisasm_transforms = transform_chains(
         "ddisasm", [["S", "rewritten", "rewritten.errno"],
                     ["att.S", "afl", "afl.errno"]])
@@ -144,14 +155,14 @@ def default_transforms(ubuntu16):
                 ["afl", "afl.errno"]],
         Transform(".mctoll.ll"))
 
-    def multiverse_can_run(t: Target, s: Strip):
-        return ubuntu16
+    def multiverse_can_run(t: Target, s: Strip, os: OS):
+        return os == OS.ubuntu16
 
     multiverse_transforms = transform_chains(
         "multiverse", [["rewritten.errno"]],
         Transform(".multiverse.rewritten", can_run=multiverse_can_run))
 
-    def retrowrite_can_run(t: Target, s: Strip):
+    def retrowrite_can_run(t: Target, s: Strip, os: OS):
         return t.pie != Pie.nopie and s != Strip.strip
     
     retrowrite_transforms = transform_chains(
@@ -159,7 +170,7 @@ def default_transforms(ubuntu16):
                     ["afl", "afl.errno"]],
         Transform(".retrowrite.S", can_run=retrowrite_can_run))
 
-    def uroboros_can_run(t: Target, s: Strip):
+    def uroboros_can_run(t: Target, s: Strip, os: OS):
         return t.pie != Pie.pie
     
     uroboros_transforms = transform_chains(
@@ -182,7 +193,7 @@ if __name__ == "__main__":
         if opts.target_ext:
             transforms = [Transform(t) for t in opts.target_ext]
         else:
-            transforms = default_transforms(opts.ubuntu16)
-        csv(transforms, opts.ubuntu16, add_record)
+            transforms = default_transforms()
+        csv(transforms, opts.os or OS, add_record)
     else:
         stat(opts.target_ext, opts)
