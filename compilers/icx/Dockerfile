@@ -129,3 +129,7 @@ RUN apt -y update && apt install -y libargon2-dev
 
 RUN echo "/opt/intel/oneapi/intelpython/latest/lib" >> /etc/ld.so.conf.d/zzz_lifter_eval_intel.conf \
     && rm /etc/ld.so.cache && ldconfig
+
+#  Make possible to evaluate AFL instrumentation in Zipr
+RUN wget http://opensrc.pages.zephyr-software.com/libzafl/libzafl_latest_amd64.deb
+RUN dpkg -i libzafl_latest_amd64.deb
