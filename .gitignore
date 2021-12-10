@@ -5,6 +5,8 @@
 *.pdf
 *.docx
 
+scratch/
+
 peasoup_executable_directory*
 
 subjects/zip30/flags
