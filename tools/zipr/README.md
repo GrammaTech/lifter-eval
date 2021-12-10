@@ -26,11 +26,20 @@ Exit docker container and run "Ubuntu 20" image ("registry.gitlab.com/metis/lift
 docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/metis/lifter-eval bash
 ```
 
-Run smoke tests for the rewritten binaries:
+Run smoke tests for the rewritten gcc/clang binaries:
 ```
-make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.zipr.rewritten.errno\nresults/\1.nostrip.zipr.rewritten.errno|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.zipr.rewritten.errno\nresults/\1.nostrip.zipr.rewritten.errno|')
 ```
 
+Exit docker container and run "icx" image ("registry.gitlab.com/metis/lifter-eval/icx"):
+```shell
+docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/metis/lifter-eval/icx bash
+```
+
+Run smoke tests for the rewritten icx binaries:
+```
+make -k $(cat compilers/list-targets-icx.txt | sed -E 's|(.+).elf|results/\1.strip.zipr.rewritten.errno\nresults/\1.nostrip.zipr.rewritten.errno|')
+```
 
 # Ubuntu 16 binaries
 
@@ -48,7 +57,7 @@ sudo chown zuser results
 
 Produce `*.zipr.rewritten`:
 ```
-make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.zipr.rewritten\nresults/\1.nostrip.zipr.rewritten.errno|')
+make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.zipr.rewritten\nresults/\1.nostrip.zipr.rewritten|')
 ```
 
 Exit docker container and run "Ubuntu 16" image ("registry.gitlab.com/metis/lifter-eval:16"):
@@ -88,9 +97,19 @@ Exit docker container and run "Ubuntu 20" image ("registry.gitlab.com/metis/lift
 docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/metis/lifter-eval bash
 ```
 
-Run smoke tests for the AFL instrumented binaries:
+Run smoke tests for the gcc/clang AFL instrumented binaries:
 ```
-AFL_SKIP_BIN_CHECK=1 make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.zafl.errno\nresults/\1.nostrip.zafl.errno|')
+AFL_SKIP_BIN_CHECK=1 make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.zafl.errno\nresults/\1.nostrip.zafl.errno|')
+```
+
+Exit docker container and run "icx" image ("registry.gitlab.com/metis/lifter-eval/icx"):
+```shell
+docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/metis/lifter-eval/icx bash
+```
+
+Run smoke tests for the icx AFL instrumented binaries:
+```
+AFL_SKIP_BIN_CHECK=1 make -k $(cat compilers/list-targets-icx.txt | sed -E 's|(.+).elf|results/\1.strip.zafl.errno\nresults/\1.nostrip.zafl.errno|')
 ```
 
 ## Ubuntu16
@@ -109,7 +128,7 @@ sudo chown zuser results
 
 Rewrite binaries (produce *.zafl):
 ```shell
-make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.zafl\nresults/\1.nostrip.zafl|')
+make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.zafl\nresults/\1.nostrip.zafl|')
 ```
 
 Exit docker container and run "Ubuntu 16" image ("registry.gitlab.com/metis/lifter-eval:16"):
@@ -128,15 +147,15 @@ AFL_SKIP_BIN_CHECK=1 make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+
 Ubuntu 20 binaries
 | transform             | rate   | failures | 
 | ---                   | ---    | ---      |
-| .zipr.rewritten       | 92.03% | 184      |
-| .zipr.rewritten.errno | 76.58% | 541      |
-| .zafl                 | 71.00% | 670      |
-| .zafl.errno           | 25.54% | 1720     |
+| .zipr.rewritten       | 93.72% | 145      |
+| .zipr.rewritten.errno | 79.96% | 463      |
+| .zafl                 | 73.07% | 622      |
+| .zafl.errno           | 36.54% | 1466     |
 
 Ubuntu 16 binaries
 | transform             | rate   | failures | 
 | ---                   | ---    | ---      |
-| .zipr.rewritten       | 86.46% | 178      |
-| .zipr.rewritten.errno | 73.69% | 272      |
-| .zafl                 | 98.74% | 13       |
-| .zafl.errno           | 67.02% | 341      |
+| .zipr.rewritten       | 86.46% | 140      |
+| .zipr.rewritten.errno | 84.33% | 162      |
+| .zafl                 | 98.74% | 17       |
+| .zafl.errno           | 72.34% | 286      |
