@@ -69,19 +69,19 @@ make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.stri
 Ubuntu 20 binaries
 | transform         | rate   | failures | 
 | ---               | ---    | ---      |
-| .S                | 96.67% | 77       |
-| .rewritten        | 83.42% | 383      |
-| .rewritten.errno  | 81.00% | 439      |
-| .att.S            | 93.16% | 158      |
-| .afl              | 82.42% | 406      |
-| .afl.errno        | 54.98% | 1040     |
+| .S                | 98.66% | 31       |
+| .rewritten        | 87.45% | 290      |
+| .rewritten.errno  | 83.81% | 374      |
+| .att.S            | 98.48% | 35       |
+| .afl              | 89.22% | 249      |
+| .afl.errno        | 72.47% | 636      |
 
 Ubuntu 16 binaries
 | transform         | rate   | failures | 
 | ---               | ---    | ---      |
-| .S                | 96.62% | 35       |
-| .rewritten        | 90.43% | 99       |
-| .rewritten.errno  | 89.36% | 110      |
-| .att.S            | 96.32% | 38       |
-| .afl              | 84.91% | 156      |
-| .afl.errno        | 52.80% | 488      |
+| .S                | 97.00% | 31       |
+| .rewritten        | 92.07% | 82       |
+| .rewritten.errno  | 89.46% | 109      |
+| .att.S            | 97.20% | 29       |
+| .afl              | 92.75% | 75       |
+| .afl.errno        | 64.80% | 364      |
