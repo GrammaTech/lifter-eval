@@ -1,3 +1,4 @@
+**/__pycache__/
 *.a
 *.o
 
@@ -6,6 +7,12 @@
 *.docx
 
 scratch/
+
+*.txt
+*.xlsx
+*.tar.xz
+!results.tar.xz
+!results-16.tar.xz
 
 peasoup_executable_directory*
 
@@ -71,4 +78,3 @@ subjects/postfix/src/tlsproxy/tlsproxy
 subjects/postfix/src/trivial-rewrite/trivial-rewrite
 subjects/postfix/src/verify/verify
 subjects/postfix/src/virtual/virtual
-results-20/
