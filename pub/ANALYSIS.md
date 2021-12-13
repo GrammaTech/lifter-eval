@@ -207,3 +207,19 @@ plot '/Users/eschulte/Desktop/size-by-size.data' using 3:xticlabel(1) title 'ddi
 [Shuffler]: https://www.usenix.org/system/files/conference/osdi16/osdi16-williams-king.pdf
 [Uroboros]: https://github.com/s3team/uroboros
 [multiverse]: https://github.com/utds3lab/multiverse
+# Shell Snippets
+## Rename zafl results to match the schema
+```shell
+for file in results/*zafl*;do mv $file $(echo $file|sed  's/zafl/zipr.afl/'); done
+```
+
+## Result counts by tool
+```shell
+ls results/*{rewritten,errno,failed}|cut -d. -f6|sort|uniq -c
+```
+
+## Collect all results in the main `results/` directory
+```shell
+for file in results-16/*;do ln -s ../$file results/16_$(basename $file); done
+for file in results-20/*;do ln -s ../$file results/20_$(basename $file); done
+```
