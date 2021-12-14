@@ -107,13 +107,16 @@ provides support for writing this IR back to disk.  Egalito side-steps
 many difficult binary analysis tasks by requiring full relocation and
 symbol information be present in the original binary.
 
-**Reassemblable disassemblers**. Uroboros [@uroboros] was the first
+**Reassemblable disassemblers**. Uroboros [@uroboros] (now superseded
+by the Phoenix[^phoenix] reassemblable decompiler) was the first
 reassemblable disassembler to emit assembly code that could be
 reassembled.  Retrowrite [@dinesh2019retrowrite] also emits assembly
 code that can be reassembled.  Retrowrite side-steps many difficult
 binary analysis tasks by requiring full relocation and symbol
 information be present in the original binary.  DDisasm [@ddisasm] can
 also emit assembly code that can be reassembled.
+
+[^phoenix]: https://github.com/s3team/phoenix
 
 **LLVM rewriting**.  SecondWrite [@secondwrite] was the first tool to
 lift binary executables to LLVM.  More recently Mcsema [@mcsema] has
