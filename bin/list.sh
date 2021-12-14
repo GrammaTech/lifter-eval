@@ -96,7 +96,7 @@ function functional(){
     cat $1
 }
 
-echo -e "Binary\t${TOOLS}"
+echo "Binary ${TOOLS}"|tr ' ' '\t'
 for original in ${DIRECTORY}/*.{nostrip,strip}.elf;do
     base=$(basename $original .elf)
     echo -ne "$base\t"
