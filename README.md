@@ -100,3 +100,12 @@ ONR programs that were not included:
 - Calculator -- https://github.com/microsoft/calculator: C#
 - "postfix", "zip", "vim": have no sources for Windows (at the provided links)
 - "poppler": is a library used in "evince", cannot be build for windows with Visual Studio
+
+
+# Acknowledgment
+
+This material is based upon work supported by the Office of Naval
+Research (ONR) under Contract No. N00014-21-C-1032.  Any opinions,
+findings and conclusions or recommendations expressed in this material
+are those of the author(s) and do not necessarily reflect the views of
+the ONR.
