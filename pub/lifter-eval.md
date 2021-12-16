@@ -395,6 +395,29 @@ Focus on real world programs.  Corpus selected by two different DoD PMs.
 
 <!-- Ideall we fill this in with a script enabling easy re-runs. -->
 
+```shell
+for i in $(seq 2 8);do
+    (
+        echo $(head -1 results.txt|cut -f$i)
+        echo $(cut -f$i results.txt|grep -c 0,)
+        echo $(cut -f$i results.txt|grep -c ,0)
+    )|tr '\n' ' '
+    echo
+done
+```
+
+Table: Number of x64 Linux binaries out of 3344 total that rewrite successfully with both Null and AFL transforms.  Success in this context means a rewritten binary is created and passes a very trivial smoke test.  *Note these are early partial results and have not been confirmed.*
+
+| Tool       | Null Transform | AFL Transform |
+|------------|----------------|---------------|
+| ddisasm    | 2861           | 2344          |
+| egalito    | 983            | 0             |
+| mctoll     | 30             | 0             |
+| multiverse | 362            | 0             |
+| retrowrite | 270            | 0             |
+| uroboros   | 96             | 0             |
+| zipr       | 2719           | 1592          |
+
 # Conclusion
 
 Scenarios in which different tools are appropriate.
