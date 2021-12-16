@@ -3,7 +3,7 @@ title: Binary Lifter Evaluation
 author: METIS Evaluation Team
 date: 2022-01-01
 ---
-<!-- pandoc -s lifter-eval.md --defaults defaults.yaml -o lifter-eval.html;open lifter-eval.html -->
+<!-- pandoc -s lifter-eval.md --defaults defaults.yaml --self-contained -o lifter-eval.html;open lifter-eval.html -->
 
 <!-- Abstract -->
 
