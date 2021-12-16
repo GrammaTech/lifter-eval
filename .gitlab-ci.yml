@@ -1,0 +1,14 @@
+image: pandoc/core
+
+pages:
+  script:
+    - mkdir public
+    - pandoc -s pub/lifter-eval.md
+        --defaults pub/defaults.yaml
+        --self-contained
+        -o public/lifter-eval.html
+  artifacts:
+    paths:
+      - public
+  # rules:
+  #   - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
