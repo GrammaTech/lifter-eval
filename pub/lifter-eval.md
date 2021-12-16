@@ -289,47 +289,89 @@ truth](#ground-truth):
 
 Focus on real world programs.  Corpus selected by two different DoD PMs.
 
-### ONR
-- [ ] VLC media player -- https://github.com/videolan/vlc
-- [ ] Libreoffice -- https://github.com/LibreOffice/core
-- [ ] ssh -- https://github.com/openssh/openssh-portable
-- [ ] calculator -- https://github.com/microsoft/calculator
-- [ ] postfix -- http://mirror.jaleco.com/postfix-release/
-- [ ] zip -- http://infozip.sourceforge.net/Zip.html#Sources
-- [ ] PDF (Evince) -- https://gitlab.gnome.org/GNOME/evince
-- [ ] Pidgin -- https://developer.pidgin.im/wiki/UsingPidginMercurial
-- [ ] vi/vim -- https://github.com/vim/vim
-- [ ] mysql -- https://github.com/mysql/mysql-server
-- [ ] Chromium -- https://chromium.googlesource.com/chromium/src/
-- [ ] Firefox -- https://firefox-source-docs.mozilla.org/contributing/contribution_quickref.html
-- [ ] Notepad++ -- https://github.com/notepad-plus-plus/notepad-plus-plus
+Table: Subject programs taken from lists compiled by DoD program managers.  The "source" field indicates which of the two sources initially suggested each subject program as either an ONR PM or a DARPA PM.  The `hello` program is a simple hello world program which was not recommended in any context but provides an example simplest possible program.
 
-### DARPA
-- https://nginx.org/en/
-- https://www.lighttpd.net/
-- https://www.unrealircd.org/
-- https://github.com/anope/anope
-- https://www.samba.org/ (Samba daemon)
-- https://www.openssh.com/ (sshd)
-- https://github.com/memcached/memcached
-- https://redis.io/
-- http://www.squid-cache.org/
-- http://www.thekelleys.org.uk/dnsmasq/doc.html
-- https://www.isc.org/downloads/bind/
-- http://cr.yp.to/qmail.html
-- https://www.proofpoint.com/us/open-source-email-solution (sendmail)
-- http://pks.sourceforge.net/
-- http://zeromq.org/
-- https://www.asterisk.org/
-- https://mosh.org/
-- https://filezilla-project.org/ (FTP server)
-- http://www.proftpd.org/
-- http://www.gnu.org/software/sipwitch/
-- https://openvpn.net/
-- http://leafnode.sourceforge.net/download.shtml
-- https://getmonero.org/resources/user-guides/vps_run_node.html (monerod)
-- https://en.bitcoin.it/wiki/Bitcoind
-- https://www.snort.org/
+| Source | Program                   | Status |
+|--------|---------------------------|--------|
+|        | hello                     |        |
+| ONR    | VLC media player[^VLC]    |        |
+| ONR    | Libreoffice[^Libreoffice] |        |
+| ONR    | ssh[^ssh]                 |        |
+| ONR    | calculator[^calculator]   |        |
+| ONR    | postfix[^postfix]         |        |
+| ONR    | zip[^zip]                 |        |
+| ONR    | PDF (Evince)[^PDF]        |        |
+| ONR    | Pidgin[^Pidgin]           |        |
+| ONR    | vi/vim[^vi/vim]           |        |
+| ONR    | mysql[^mysql]             |        |
+| ONR    | Chromium[^Chromium]       |        |
+| ONR    | Firefox[^Firefox]         |        |
+| ONR    | Notepad++[^Notepad++]     |        |
+| DARPA  | nginx[^nginx]             |        |
+| DARPA  | lighttpd[^lighttpd]       |        |
+| DARPA  | unrealircd[^unrealircd]   |        |
+| DARPA  | anope[^anope]             |        |
+| DARPA  | samba[^samba]             |        |
+| DARPA  | ssh[^ssh]                 |        |
+| DARPA  | memcached[^memcached]     |        |
+| DARPA  | redis[^redis]             |        |
+| DARPA  | squid[^squid]             |        |
+| DARPA  | dnsmasq[^dnsmasq]         |        |
+| DARPA  | bind[^bind]               |        |
+| DARPA  | qmail[^qmail]             |        |
+| DARPA  | sendmail[^sendmail]       |        |
+| DARPA  | pks[^pks]                 |        |
+| DARPA  | zeromq[^zeromq]           |        |
+| DARPA  | asterisk[^asterisk]       |        |
+| DARPA  | mosh[^mosh]               |        |
+| DARPA  | filezilla[^filezilla]     |        |
+| DARPA  | proftpd[^proftpd]         |        |
+| DARPA  | sipwitch[^sipwitch]       |        |
+| DARPA  | openvpn[^openvpn]         |        |
+| DARPA  | leafnode[^leafnode]       |        |
+| DARPA  | monerod[^monerod]         |        |
+| DARPA  | bitcoind[^bitcoind]       |        |
+| DARPA  | snort[^snort]             |        |
+
+[^nginx]: https://nginx.org/en/
+[^lighttpd]: https://www.lighttpd.net/
+[^unrealircd]: https://www.unrealircd.org/
+[^anope]: https://github.com/anope/anope
+[^samba]: https://www.samba.org/
+[^ssh]: https://www.openssh.com/
+[^memcached]: https://github.com/memcached/memcached
+[^redis]: https://redis.io/
+[^squid]: http://www.squid-cache.org/
+[^dnsmasq]: http://www.thekelleys.org.uk/dnsmasq/doc.html
+[^bind]: https://www.isc.org/downloads/bind/
+[^qmail]: http://cr.yp.to/qmail.html
+[^sendmail]: https://www.proofpoint.com/us/open-source-email-solution
+[^pks]: http://pks.sourceforge.net/
+[^zeromq]: http://zeromq.org/
+[^asterisk]: https://www.asterisk.org/
+[^mosh]: https://mosh.org/
+[^filezilla]: https://filezilla-project.org/ (FTP server)
+[^proftpd]: http://www.proftpd.org/
+[^sipwitch]: http://www.gnu.org/software/sipwitch/
+[^openvpn]: https://openvpn.net/
+[^leafnode]: http://leafnode.sourceforge.net/download.shtml
+[^monerod]: https://getmonero.org/resources/user-guides/vps_run_node.html (monerod)
+[^bitcoind]: https://en.bitcoin.it/wiki/Bitcoind
+[^snort]: https://www.snort.org/
+[^VLC]: https://github.com/videolan/vlc
+[^Libreoffice]: https://github.com/LibreOffice/core
+[^ssh]: https://github.com/openssh/openssh-portable
+[^calculator]: https://github.com/microsoft/calculator
+[^postfix]: http://mirror.jaleco.com/postfix-release/
+[^zip]: http://infozip.sourceforge.net/Zip.html#Sources
+[^PDF]: https://gitlab.gnome.org/GNOME/evince
+[^Pidgin]: https://developer.pidgin.im/wiki/UsingPidginMercurial
+[^vi/vim]: https://github.com/vim/vim
+[^mysql]: https://github.com/mysql/mysql-server
+[^Chromium]: https://chromium.googlesource.com/chromium/src/
+[^Firefox]: https://firefox-source-docs.mozilla.org/contributing/contribution_quickref.html
+[^Notepad++]: https://github.com/notepad-plus-plus/notepad-plus-plus
+
 
 ## Tools
 
@@ -420,8 +462,8 @@ Table: Number of x64 Linux binaries out of 3344 total that rewrite successfully 
 
 # Conclusion
 
-Scenarios in which different tools are appropriate.
+> TODO: Scenarios in which different tools are appropriate.
 
-Suggestions for areas of future research.
+> TODO: Suggestions for areas of future research.
 
 # References
