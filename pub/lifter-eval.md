@@ -135,6 +135,17 @@ LLVM passes.  Second, LLVM represents code in static single assignment
 machine code instructions used in an original binary.
 
 ## Binary Rewriter Evaluations
+
+There have been numerous previous evaluations of tools for binary
+analysis, lifting, and rewriting.  *However*, the evaluation presented
+herein is distinguished by our focus on *breadth* across many large
+real-world programs and a relatively shallow rewriting focused
+evaluation across this large breadth.  By contrast much previous work
+focuses primarily on deep evaluations of analysis over a relatively
+small pool of benchmark subject programs.
+
+> TODO: Brief descriptions of the following previous evaluations.
+
 - [Mcsema: comparison with other machine code to llvm bitcode lifters](https://github.com/lifting-bits/mcsema#comparison-with-other-machine-code-to-llvm-bitcode-lifters)
 - [SoK: All You Ever Wanted to Know About x86/x64 Binary Disassembly But Were Afraid to Ask](https://arxiv.org/abs/2007.14266)
 - [On the Generation of Disassembly Ground Truth and the Evaluation of Disassemblers](https://dl.acm.org/doi/10.1145/3411502.3418429)
@@ -181,14 +192,32 @@ Optimization
 [^afl-plus-plus-binary-only]: https://aflplus.plus/docs/binaryonly_fuzzing/#mcsema
 
 # Methodology
+The results presented herein were collected using the following
+experimental methodology.  The infrastructure used to run this
+experiment is available at the following open repository.[^repo]
 
-1. For every member of the [Subjects](#subjects) corpus:
+[^repo]: https://GitLab.com/GrammaTech/lifter-eval
 
-2. Compile on an x64 Linux machine with each of the following
-   compilers using each of the following flags.  All programs compiled
-   as both position independent and position dependent code.
+## Corpus construction
 
-    - **compilers**: clang, gcc, icx, [OLLVM][] (lifter-eval#21)
+1. For every program in our corpus of [subject programs](#subjects) we
+   do the following and aggregate results across all programs:
+
+2. Linux programs, are compiled with a wide breadth of compilers and
+   flags (listed below) too reflect the diversity of compilers used in
+   real world practice on Linux systems.  Windows binaries are
+   typically only compiled with the MS Visual Studio again to reflect
+   common practice and limit our evaluation to binaries that are
+   characteristic of what users may encounter in the real world.
+   (E.g., artificially compiling windows programs with Linux compilers
+   under mingw is unlikely to provide robustness information relevant
+   to real world binary rewriting use cases.)
+
+   On Linux all programs are compiled using each of the following
+   compilers using each of the following flags.  All programs are
+   compiled as both position independent and position dependent code.
+
+    - **compilers**: clang[^clang], gcc[^gcc], icx[^icx], OLLVM[^OLLVM]
     - **optimization flags**: O0, O1, O2, O3, Os, Ofast
     - **obfuscator-llvm (OLLVM) flags**:
        - `clang -mllvm -fla` (control-flow flattening)
@@ -196,42 +225,63 @@ Optimization
        - `clang -mllvm -bcf -mllvm [-bcf_prob=100]`
          (bogus control flow; probability=100% means insert always, default 30%)
 
-[OLLVM]: https://github.com/obfuscator-llvm/obfuscator/wiki
+    These programs are build on Intel x64, ia32, and ARM64 systems.
+    The resulting benchmark corpus is available pre-built in archives
+    stored directly in the repository using git large file storage
+    (LFS).[^repo]
 
-3. Lift each binary to LLVM/ASM/IR with every member of the
-   [Tools](lifters/tools) corpus.  This will result in an LLVM/ASM/IR corpus.
+[^clang]: https://clang.llvm.org
+[^gcc]: https://gcc.gnu.org
+[^icx]: https://www.intel.com/content/www/us/en/developer/articles/release-notes/oneapi-c-compiler-release-notes.html
+[^OLLVM]: https://github.com/obfuscator-llvm/obfuscator/wiki
 
-4. For every tool we will compare the following to a [ground truth](#ground-truth):
-   - Symbolization (lifter-eval#22)
-   - Code vs. Data (lifter-eval#23)
-   - Function Boundary (lifter-eval#24)
-   - Control Flow Graph similarity (see [River Loop Security](https://www.riverloopsecurity.com) CFG similarity) (lifter-eval#25)
-   - Data Dependence Graph similarity (i.e., "cross references") (lifter-eval#26)
+3. Every subject program is then run through every one of the binary
+   analysis and rewriting [tools](lifters/tools) included in the
+   evaluation.  At this point the method of evaluation splits for
+   binary rewriting tools and 
 
-5. For those tools which support them we can modify the lifted IR with
-   the following transformation passes:
-   - ?**NOP**?: maybe by sprinkling in NOPs we disrupt relative offsets to test symbolization quality.
-   - **AFL**: most tools support transformation to add AFL instrumentation (`afl-gcc`)
-   - **ASan**: many tools support transformation with Address Sanitizer
-   - ?**AFL+ASan**?: maybe include these together as well?
+## Binary Rewriting Evaluation
+1. For each tool and subject program combination we rewrite the
+   subject program using the tool.  We apply two rewrites both of
+   which are supported by every rewriting tool included in our
+   evaluation:
+   1. **NOP**: This is the "null" transform in which we lift and then
+      rewrite without applying any modification to the program.
+   2. **AFL**: Every rewriting tool provides a transformation to add
+      AFL instrumentation (i.e. `afl-gcc`).
 
-6. Re-assemble and link every IR (raw and transformed) in the corpus to a new binary.
+2. Evaluate the following properties of the new binaries as compared
+   to the original:
 
-    1. Reassemble and re-link the IR to a new binary.
+    - **filesize** as measured using [Bloaty][].
+    - **smoke test** running a trivial program invocation (either
+      `--help` or `--version`) to check if minimal program
+      functionality is preserved.
 
-    3. Evaluate the following properties of the new binary as compared to the original.
-
-        - **filesize** as measured using [Bloaty][].
-        - **runtime** as measured running over the binary's test suite
-          using the `/usr/bin/time` command on a quiescent system.
-        - **memory highwater mark** as measured running over the
-          binary's test suite using the `/usr/bin/time` command on a
-          quiescent system.
-        - **functionality** measured as functional equivalence
-          (identical passes and failures) against the binary's test
-          suite.
+3. For those programs with available test suites we also assess the
+   following:
+    - **Functionality** measured as functional equivalence
+      (identical passes and failures) against the binary's test
+      suite.
+    - **Runtime** as measured running over the binary's test suite
+      using the `/usr/bin/time` command on a quiescent system.
+    - **Memory highwater mark** as measured running over the
+      binary's test suite using the `/usr/bin/time` command on a
+      quiescent system.
 
 [Bloaty]: https://github.com/google/bloaty
+
+## Binary Analysis Evaluation
+For every tool we will compare the following to a [ground
+truth](#ground-truth):
+- Symbolization (lifter-eval#22)
+- Code vs. Data (lifter-eval#23)
+- Function Boundary (lifter-eval#24)
+- Control Flow Graph similarity (see [River Loop
+  Security](https://www.riverloopsecurity.com) CFG similarity)
+  (lifter-eval#25)
+- Data Dependence Graph similarity (i.e., "cross references")
+  (lifter-eval#26)
 
 ## Subject Programs
 
