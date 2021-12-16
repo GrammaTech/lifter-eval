@@ -3,10 +3,11 @@ image: pandoc/core
 pages:
   script:
     - mkdir public
-    - pandoc -s pub/lifter-eval.md
-        --defaults pub/defaults.yaml
+    - cd pub
+    - pandoc -s lifter-eval.md
+        --defaults defaults.yaml
         --self-contained
-        -o public/lifter-eval.html
+        -o ../public/index.html
   artifacts:
     paths:
       - public
