@@ -1,4 +1,4 @@
-Binary	ddisasm	egalito	mctoll	multiverse	retrowrite	uroboros	zipr
+#	ddisasm	egalito	mctoll	multiverse	retrowrite	uroboros	zipr
 16_anope.clang.O0.nopie.nostrip	0,0	∅,∅	∅,∅	0,∅	∅,∅	∅,∅	0,0	
 16_anope.clang.O0.pie.nostrip	0,0	0,∅	∅,∅	∅,∅	∅,∅	∅,∅	0,0	
 16_anope.clang.O1.nopie.nostrip	0,0	∅,∅	∅,∅	0,∅	∅,∅	∅,∅	0,0	

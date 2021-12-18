@@ -68,8 +68,8 @@ function exists(){
 function size(){
     [ -f $1 ] || return 1
     [ -f $2 ] || return 1
-    local original_size=$(ls -ks $1|awk '{print $1}')
-    local rewritten_size=$(ls -ks $2|awk '{print $1}')
+    local original_size=$(du -L $1|awk '{print $1}')
+    local rewritten_size=$(du -L $2|awk '{print $1}')
     echo "($rewritten_size / $original_size)*100"|bc -l|cut -c-8
 }
 

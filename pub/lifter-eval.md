@@ -435,6 +435,8 @@ Table: Subject programs taken from lists compiled by DoD program managers.  The 
 
 # Experimental Results
 
+## Subject Functionality
+
 <!-- Ideall we fill this in with a script enabling easy re-runs. -->
 
 ```shell
@@ -459,6 +461,65 @@ Table: Number of x64 Linux binaries out of 3344 total that rewrite successfully 
 | retrowrite | 270            | 0             |
 | uroboros   | 96             | 0             |
 | zipr       | 2719           | 1592          |
+
+## Subject Size
+
+Change in size of binaries after rewriting.
+
+```size
+for i in $(seq 2 8);do
+  echo "$(head -1 sizes.txt|cut -f$i) $(cut -f$i sizes.txt|grep -v '∅'|sed '1d'|datamash mean 1)"
+done|sed 's/ / | /;s/^/| /'
+```
+
+Table: Average percent size increase of rewritten binaries for each tool.
+
+| Tool       | Rewritten subject size increase |
+|------------|---------------------------------|
+| ddisasm    | 91.054093935734                 |
+| egalito    | 168.4548442204                  |
+| mctoll     | 128.22219333333                 |
+| multiverse | 871.76243897727                 |
+| retrowrite | 80.657282335329                 |
+| uroboros   | 148.97550361111                 |
+| zipr       | 139.94680164694                 |
+
+
+```size
+(
+  echo -n "Tool "
+  head -1 sizes.txt|cut -f2-
+  for i in $(seq 2 8);do
+    echo -n "$(head -1 sizes.txt|cut -f$i) "
+    for j in $(seq 2 8);do
+    if [ $i -eq $j ];then
+      echo -n "100 "
+    elif [ $i -lt $j ];then
+      echo -n "$(cut -f$i,$j sizes.txt|grep -v ∅|awk '{left += $1; right += $2} END { print ((left / right) * 100)}' || echo "ERR") "
+    else
+      echo -n "$(cut -f$i,$j sizes.txt|grep -v ∅|awk '{right += $1; left += $2} END { print ((left / right) * 100)}' || echo "ERR") "
+    fi
+    done
+  echo
+  done 2>/dev/null
+)|sed 's/[[:space:]]/ | /g;s/^/| /'
+```
+
+Table: Comparative size of rewritten binaries between rewriting tools.  In each cell, the ratio of the rewritten sizes of those benchmark binaries successfully rewritten by both tools are given as the row tool as a percent of the size of the column tool.  So, e.g., multiverse binaries are just over 9 times bigger than ddisasm rewritten binaries on average.
+
+| Tool       | ddisasm | egalito | mctoll  | multiverse | retrowrite | uroboros | zipr    |
+|------------|---------|---------|---------|------------|------------|----------|---------|
+| ddisasm    | 100     | 51.2385 | 100.52  | 10.6692    | 109.954    | 64.5106  | 64.2107 |
+| egalito    | 195.166 | 100     | 189.775 | 21.572     | 171.231    | 95.5773  | 123.073 |
+| mctoll     | 99.4828 | 52.6941 | 100     | 27.0833    | 127.143    | 129.167  | 84.6041 |
+| multiverse | 937.281 | 463.565 | 369.231 | 100        | 991.078    | 567.147  | 624.174 |
+| retrowrite | 90.947  | 58.4006 | 78.6517 | 10.09      | 100        | ERR      | 65.6555 |
+| uroboros   | 155.013 | 104.627 | 77.4194 | 17.6321    | ERR        | 100      | 109.412 |
+| zipr       | 155.737 | 81.2525 | 118.198 | 16.0212    | 152.31     | 91.3976  | 100     |
+
+## Subject Runtime
+
+## Tool Runtime
 
 # Conclusion
 
