@@ -38,11 +38,19 @@ def stat(target_ext, opts):
     print(f"success rate: {rate:.2f}%")
     print(f"OK/ERR: {Colors.GREEN}{sum_ok}/{Colors.RED}{sum_fail}{Colors.ENDC}")
 
-def check(t: Target, s: Strip, ext, os_: OS):
+def check(t: Target, s: Strip, ext: str, os_: OS):
     fname = binary_base(t, s) + ext
     results_dir = {OS.ubuntu16: "results-16", OS.ubuntu20: "results"}[os_]
     path = os.path.join(results_dir, fname)
-    return os.path.exists(path)
+    return os.path.exists(path) and check_content(path)
+
+def check_content(path):
+    ext = os.path.splitext(path)[1]
+    if ext != ".errno":
+        return True
+    with open(path) as f:
+        exit_code = int(f.read())
+    return exit_code == 0
 
 def subject_stat(subject, target_ext, opts):
     ok, fail = [], []

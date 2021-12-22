@@ -127,7 +127,9 @@ results/%.egalito.afl: results/%.elf
 	@$(call check_failed_cache,$@)
 	$(call with_timeout,$@,bash -c "cd /egalito/app && ./etcoverage $(shell pwd)/$< $(shell pwd)/$@",$(EGALITO_TIMEOUT)) || $(call update_failed_cache,$@)
 
-afl_fuzz_smoke=set -e; rm -f $@; afl_args=$$(subjects/$(call subject_name,$(1)).sh afl-args $(1)); timeout 2m tools/afl-fuzz-smoke.sh $$afl_args; echo $$? > $(2)
+make_errno=($(1) && echo $$? > $(2)) || echo $$? > $(2)
+
+afl_fuzz_smoke=set -e; afl_args=$$(subjects/$(call subject_name,$(1)).sh afl-args $(1)); $(call make_errno,timeout 2m tools/afl-fuzz-smoke.sh $$afl_args,$(2))
 
 results/%.afl.errno: results/%.afl
 	$(call afl_fuzz_smoke,$<,$@)
@@ -201,8 +203,7 @@ results/%.func: results/%
 	echo $$? > $@
 
 results/%.errno: results/%
-	timeout 1m ./subjects/$(call subject_name,$<).sh smoke-test $< || (rm -f $@ && false)
-	echo $$? > $@
+	$(call make_errno,timeout 1m ./subjects/$(call subject_name,$<).sh smoke-test $<,$@)
 
 ########################################################################
 # Default rule. Without it the default will be the next one - `real-clean`.
