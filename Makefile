@@ -13,6 +13,7 @@ OBF_FLAGS := fla sub bcf
 ZIPR_TIMEOUT ?= 4h
 EGALITO_TIMEOUT ?= 4h
 LIBFILTER_TIMEOUT ?= 4h
+REOPT_TIMEOUT ?= 4h
 
 with_timeout = rm -f $(1).timeout; /usr/bin/time -v -o $(1).time -- timeout $(3) $(2) || (/usr/bin/test $$? == 124 && echo $(3) > $(1).timeout && exit 124)
 
@@ -108,6 +109,14 @@ results/%.multiverse.rewritten: results/%.elf
 
 results/%.mctoll.ll: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- /llvm-project/build/bin/llvm-mctoll -d --include-files="/usr/include/stdio.h" -o $@ $<
+
+results/%.reopt.ll: results/%.elf
+	@$(call check_failed_cache,$@)
+	$(call with_timeout,$@,reopt --export-llvm $@ $<,$(REOPT_TIMEOUT)) || $(call update_failed_cache,$@)
+
+results/%.reopt.rewritten: results/%.elf
+	@$(call check_failed_cache,$@)
+	$(call with_timeout,$@,reopt -o $@ $<,$(REOPT_TIMEOUT)) || $(call update_failed_cache,$@)
 
 results/%.mcsema.bc: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- mcsema-lift $< $@
