@@ -57,8 +57,8 @@ ENV LD_LIBRARY_PATH=/usr/local/lib
 
 # Bring in retrowrite
 RUN apt-get -y update && apt-get -y install python-is-python3 python3-pip python3-venv
-COPY --from=registry.gitlab.com/metis/lifter-eval/retrowrite /retrowrite /retrowrite
-COPY --from=registry.gitlab.com/metis/lifter-eval/retrowrite /usr/local/lib/python3.8/dist-packages /usr/local/lib/python3.8/dist-packages
+COPY --from=registry.gitlab.com/grammatech/lifter-eval/retrowrite /retrowrite /retrowrite
+COPY --from=registry.gitlab.com/grammatech/lifter-eval/retrowrite /usr/local/lib/python3.8/dist-packages /usr/local/lib/python3.8/dist-packages
 
 ########################################################################
 ## Subject Programs
@@ -208,10 +208,10 @@ RUN dpkg -i libzafl_latest_amd64.deb
 # docker run --rm -it -v $(pwd):/lifter-eval lifter-eval
 #
 # Run with "docker in docker":
-# docker run --rm -it -v $(pwd):/lifter-eval --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock registry.gitlab.com/metis/lifter-eval /bin/bash
+# docker run --rm -it -v $(pwd):/lifter-eval --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock registry.gitlab.com/grammatech/lifter-eval /bin/bash
 #
 # Run with a non-standard local results folder (useful to keep results organized locally):
-# docker run --rm -it -v $(pwd):/lifter-eval -v $(pwd)/results-$SUBJECT:/lifter-eval/results registry.gitlab.com/metis/lifter-eval
+# docker run --rm -it -v $(pwd):/lifter-eval -v $(pwd)/results-$SUBJECT:/lifter-eval/results registry.gitlab.com/grammatech/lifter-eval
 
 # Pre-Populate shell history with useful command lines
 RUN echo 'make -C lifter-eval -k results/$SUBJECT.{gcc,clang,icx}.{O0,O1,O2,O3,Os,Ofast}.{pie,nopie}.{strip,nostrip}.elf' > /root/.bash_history
