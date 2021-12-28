@@ -12,6 +12,7 @@ OBF_FLAGS := fla sub bcf
 # Timeouts
 ZIPR_TIMEOUT ?= 4h
 EGALITO_TIMEOUT ?= 4h
+LIBFILTER_TIMEOUT ?= 4h
 
 with_timeout = rm -f $(1).timeout; /usr/bin/time -v -o $(1).time -- timeout $(3) $(2) || (/usr/bin/test $$? == 124 && echo $(3) > $(1).timeout && exit 124)
 
@@ -126,6 +127,11 @@ results/%.egalito.rewritten: results/%.elf
 results/%.egalito.afl: results/%.elf
 	@$(call check_failed_cache,$@)
 	$(call with_timeout,$@,bash -c "cd /egalito/app && ./etcoverage $(shell pwd)/$< $(shell pwd)/$@",$(EGALITO_TIMEOUT)) || $(call update_failed_cache,$@)
+
+results/%.libfilter.rewritten: results/%.elf
+	@$(call check_failed_cache,$@)
+	cp $< $@
+	$(call with_timeout,$@,/libfilter/app/libfilter_main $@,$(LIBFILTER_TIMEOUT)) || $(call update_failed_cache,$@)
 
 make_errno=($(1) && echo $$? > $(2)) || echo $$? > $(2)
 

@@ -29,7 +29,7 @@ function compile(){
     declare -A cpp_compiler=(["gcc"]="g++" ["clang"]="clang++" ["icx"]="icpx")
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
-    
+
     save_cwd=$(pwd)
     cd $subject_dir
     git checkout -- .
@@ -37,7 +37,7 @@ function compile(){
     git clean -dfx
 
     echo -e '\n\n\n\n\n\n\n\n-DCMAKE_BUILD_TYPE:STRING=None -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON'\
-        | CXX=${cpp_compiler[$CC]} CXXFLAGS=$CFLAGS ./Config -nocache
+        | CXX=${cpp_compiler[$CC]} CXXFLAGS=$CFLAGS ./Config -nocache -nointro
     cd build
     make $binary_name
 
