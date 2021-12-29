@@ -123,7 +123,7 @@ def collect_targets(
             and (t.flags not in LLVMObfuscation\
                  or (t.compiler == Compiler.clang\
                      and platform != Platform.ubuntu16)):
-            if should_be_skipped(t, platform == Platform.ubuntu16):
+            if should_be_skipped(t, platform):
                 res = skipped
             else:
                 res = targets
@@ -223,8 +223,8 @@ so_subjects = [
     "poppler",
 ]
 
-def should_be_skipped(t: Target, ubuntu16):
-    if ubuntu16:
+def should_be_skipped(t: Target, platform: Platform):
+    if platform == Platform.ubuntu16:
         if t.subject in [
             "asterisk", # requires libjansson >= 2.11.
             "bitcoin",  # requires C++17 support
@@ -248,6 +248,11 @@ def should_be_skipped(t: Target, ubuntu16):
             if t.subject == "monero" and t.flags != Optimization._0:
                 # linking error
                 return True
+    elif platform == Platform.arm64:
+        if t.subject in [
+            "snort3", # "libdnet": cannot guess build type
+            ]:
+            return True
 
     if t.pie != Pie.pie:
         if t.subject in so_subjects + [
@@ -279,7 +284,7 @@ def should_be_skipped(t: Target, ubuntu16):
             if ( t.flags in [Optimization._1, Optimization._2]
                 or (t.flags == Optimization.s
                     and t.pie == Pie.pie
-                    and ubuntu16)):
+                    and platform == Platform.ubuntu16)):
                 # the same as O3
                 return True
             if t.flags == LLVMObfuscation.sub:
