@@ -7,7 +7,6 @@
 *.docx
 
 scratch/
-*.txt
 *.xlsx
 *.tar.xz
 !results.tar.xz
