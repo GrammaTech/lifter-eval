@@ -19,9 +19,9 @@ EOF
 }
 
 this_dir=$(realpath $(dirname $0))
-poppler_dir=$this_dir/poppler
+subject_dir=$this_dir/poppler
 poppler_test_dir=$this_dir/poppler_test
-build_dir=$poppler_dir/build
+build_dir=$subject_dir/build
 binary_name=libpoppler.so.112.0.0
 binary_path=$build_dir/$binary_name
 
@@ -32,9 +32,12 @@ function compile(){
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
     
+    save_cwd=$(pwd)
+    cd $subject_dir
+    git clean -dfx
+
     mkdir -p $build_dir
     cd $build_dir
-    rm -f CMakeCache.txt
 
     # Passing CFLAGS/LDFLAGS directly causes "configure" errors:
     # remove pie-related flags, currently we are building .so library anyway.
@@ -51,7 +54,7 @@ function compile(){
         cmake -DTESTDATADIR=$poppler_test_dir\
               -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON ..
     make
-    cd -
+    cd $save_cwd
 
     cp $binary_path $target
 }
