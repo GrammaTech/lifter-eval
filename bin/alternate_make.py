@@ -9,6 +9,16 @@ import subprocess
 import sys
 from typing import List, Sequence, Tuple, Union
 
+class Platform(Enum):
+    ubuntu16 = "ubuntu16"
+    ubuntu20 = "ubuntu20"
+    arm64 = "arm64"
+
+def results_subdir(platform: Platform):
+    return {platform.ubuntu16: "results-16",
+            platform.ubuntu20: "results",
+            platform.arm64: "results-arm64"}[platform]
+            
 class Pie(Enum):
     pie = "pie"
     nopie = "nopie"
@@ -63,8 +73,8 @@ def main():
                         type=UseVolume)
     parser.add_argument("--results-volume",
                         help="use a separate docker volume for the results")
-    parser.add_argument("--ubuntu16", action="store_true", default=False,
-                        help="use Ubuntu 16 as a base image")
+    parser.add_argument("--platform", action="store_true", default=False,
+                        help=enum_help(Platform))
     parser.add_argument("--cleanup", action="store_true", default=False,
                         help="clean subject's subdirectory after each"
                              " individual binary build")
@@ -73,15 +83,15 @@ def main():
     options = parser.parse_args()
 
     targets, skipped = collect_targets(
-        options.ubuntu16,
+        options.platform,
         options.subject, options.compiler, options.pie,
         options.obfuscate + options.optimize)
     ok, failed = make_targets(
         targets, 
         options.target_ext,
+        options.platform,
         options.use_volume,
         options.results_volume,
-        options.ubuntu16,
         options.cleanup,
         options.dry_run)
     dump_stat(ok, skipped, failed)
@@ -98,7 +108,7 @@ def all_subjects():
     return result
 
 def collect_targets(
-        ubuntu16,
+        platform: Platform,
         subjects=None, compilers=None, pie_options=None, flags=None
         ) -> Tuple[List[Target], List[Target]]:
     targets = []
@@ -109,9 +119,15 @@ def collect_targets(
             pie_options or Pie,
             flags or itertools.chain(Optimization, LLVMObfuscation)):
         t = Target(*args) 
-        if t.flags not in LLVMObfuscation\
-                or (t.compiler == Compiler.clang and not ubuntu16):
-            (skipped if should_be_skipped(t, ubuntu16) else targets).append(t)
+        if (platform != Platform.arm64 or t.compiler != Compiler.icx)\
+            and (t.flags not in LLVMObfuscation\
+                 or (t.compiler == Compiler.clang\
+                     and platform != Platform.ubuntu16)):
+            if should_be_skipped(t, platform == Platform.ubuntu16):
+                res = skipped
+            else:
+                res = targets
+            res.append(t)
     
     return targets, skipped
 
@@ -120,16 +136,16 @@ def enum_help(e: Enum):
 
 def make_targets(targets: Sequence[Target],
                  target_ext: List[str],
+                 platform: Platform,
                  volume=None,
                  results_volume=None,
-                 ubuntu16=False,
                  each_binary_cleanup=False,
                  dry_run=False
                  ):
     ok = []
     failed = []
     for t in targets:
-        env = TargetEnv(t, volume, results_volume, ubuntu16, dry_run)
+        env = TargetEnv(t, volume, results_volume, platform, dry_run)
         try:
             make_subject(t, env, target_ext)
             ok.append(t)
@@ -169,7 +185,7 @@ class TargetEnv:
 
     def __init__(
             self, target: Target, volume: UseVolume, results_volume,
-            ubuntu16, dry_run=False):
+            platform: Platform, dry_run=False):
         root_volume = "lifter-eval" if volume == UseVolume.root else os.getcwd()
         results_dir = f"{self.root_dir}/{self.results_subdir}"
         subject_dir = f"{self.root_dir}/subjects/{target.subject}"
@@ -178,13 +194,14 @@ class TargetEnv:
             volumes[target.subject] = subject_dir
         if results_volume:
             volumes[results_volume] = results_dir
-        elif ubuntu16 and volume != UseVolume.root:
-            volumes[os.path.join(os.getcwd(), "results-16")] = results_dir
+        elif volume != UseVolume.root:
+            host_results = os.path.join(os.getcwd(), results_subdir(platform))
+            volumes[host_results] = results_dir
 
         self.dry_run = dry_run
         self.__subject_dir = subject_dir
         self.__volumes = volumes
-        self.__image = _image(target, ubuntu16)
+        self.__image = _image(target, platform)
 
     def run_cmd(self, cmd, cwd=None, capture_stdout=False):
         docker_run = ["docker", "run", "--rm", "-w", cwd or self.root_dir]
@@ -349,14 +366,16 @@ def make_subject(target: Target, env: TargetEnv, target_ext: List[str]):
     if pie_result != target.pie:
         raise Exception(f"unexpected pie: {pie_result.value}")
 
-def _image(target: Target, ubuntu16=False):
-    result = "registry.gitlab.com/metis/lifter-eval"
+def _image(target: Target, platform: Platform):
+    result = "registry.gitlab.com/grammatech/lifter-eval"
     if target.compiler == Compiler.icx:
         result += "/icx"
     elif target.flags in LLVMObfuscation:
         result += "/ollvm"
-    if ubuntu16:
+    if platform == Platform.ubuntu16:
         result += ":16"
+    elif platform == Platform.arm64:
+        result += ":arm64"
     return result
 
 def _check_pie(env: TargetEnv, result_bin):
