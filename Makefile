@@ -130,8 +130,9 @@ results/%.egalito.afl: results/%.elf
 
 results/%.libfilter.rewritten: results/%.elf
 	@$(call check_failed_cache,$@)
-	cp $< $@
-	$(call with_timeout,$@,/libfilter/app/libfilter_main $@,$(LIBFILTER_TIMEOUT)) || $(call update_failed_cache,$@)
+	cp $< $@.int
+	$(call with_timeout,$@,/libfilter/app/libfilter_main $@.int,$(LIBFILTER_TIMEOUT)) || $(call update_failed_cache,$@)
+	mv $@.int $@
 
 make_errno=($(1) && echo $$? > $(2)) || echo $$? > $(2)
 
