@@ -122,7 +122,7 @@ def collect_targets(
         if (platform != Platform.arm64 or t.compiler != Compiler.icx)\
             and (t.flags not in LLVMObfuscation\
                  or (t.compiler == Compiler.clang\
-                     and platform != Platform.ubuntu16)):
+                     and platform == Platform.ubuntu20)):
             if should_be_skipped(t, platform):
                 res = skipped
             else:
