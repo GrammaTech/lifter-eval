@@ -248,11 +248,15 @@ def should_be_skipped(t: Target, platform: Platform):
             if t.subject == "monero" and t.flags != Optimization._0:
                 # linking error
                 return True
+    
     elif platform == Platform.ubuntu20_arm64:
         if t.subject in [
             "snort3", # "libdnet": cannot guess build type
             ]:
             return True
+        if t.subject == "libzmq"\
+            and (t.compiler != Compiler.gcc or t.flags != Optimization._1):
+            return True # testsuite fails
 
     if t.pie != Pie.pie:
         if t.subject in so_subjects + [
