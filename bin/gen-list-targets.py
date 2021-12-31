@@ -11,13 +11,13 @@ def dump_targets(file_name, platform: Platform, compilers, flags=Optimization):
             print(binary_name(t), file=f)
 
 dump_targets("list-targets.txt",
-             Platform.ubuntu20, [Compiler.gcc, Compiler.clang])
+             Platform.ubuntu20_x64, [Compiler.gcc, Compiler.clang])
 dump_targets("list-targets-icx.txt",
-             Platform.ubuntu20, [Compiler.icx])
+             Platform.ubuntu20_x64, [Compiler.icx])
 dump_targets("list-targets-16.txt",
-             Platform.ubuntu16, [Compiler.gcc, Compiler.clang])
+             Platform.ubuntu16_x64, [Compiler.gcc, Compiler.clang])
 dump_targets("list-targets-ollvm.txt",
-             Platform.ubuntu20, [Compiler.clang], LLVMObfuscation)
+             Platform.ubuntu20_x64, [Compiler.clang], LLVMObfuscation)
 dump_targets("list-targets-arm64.txt",
-             Platform.arm64, [Compiler.gcc, Compiler.clang])
+             Platform.ubuntu20_arm64, [Compiler.gcc, Compiler.clang])
 print("OK!")

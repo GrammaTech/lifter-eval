@@ -159,7 +159,7 @@ def default_transforms():
         Transform(".mctoll.ll"))
 
     def multiverse_can_run(t: Target, s: Strip, platform: Platform):
-        return platform == Platform.ubuntu16
+        return platform == Platform.ubuntu16_x64
 
     multiverse_transforms = transform_chains(
         "multiverse", [["rewritten.errno"]],
