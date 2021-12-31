@@ -94,6 +94,28 @@ results/%.ddisasm.asm: results/%.exe
 	@$(call check_failed_cache,$@)
 	/usr/bin/time -v -o $@.time -- ddisasm -j 16 --asm $@ $< || $(call update_failed_cache,$@)
 
+# begin chromium/ddisasm
+#
+CHROMIUM_SRC_DIR = results/chromium
+CHROMIUM_DDISASM_DIR = $(CHROMIUM_SRC_DIR).ddisasm
+CHROMIUM_SRC_SO = $(wildcard $(CHROMIUM_SRC_DIR)/*.so)
+CHROMIUM_DDISASM_SO = $(patsubst $(CHROMIUM_SRC_DIR)/%.so, $(CHROMIUM_DDISASM_DIR)/%.so, $(CHROMIUM_SRC_SO))
+
+$(CHROMIUM_DDISASM_DIR)/%.S: $(CHROMIUM_SRC_DIR)/%
+	mkdir -p $(CHROMIUM_DDISASM_DIR)
+	ddisasm --asm $@ $<
+
+$(CHROMIUM_DDISASM_DIR)/%.so: $(CHROMIUM_DDISASM_DIR)/%.so.S
+	gcc -shared $< $(call libs,$(CHROMIUM_SRC_DIR)/$(shell basename $@)) -o $@
+
+$(CHROMIUM_DDISASM_DIR)/chrome: $(CHROMIUM_DDISASM_DIR)/chrome.S $(CHROMIUM_DDISASM_SO)
+	gcc $< $(call libs,$(CHROMIUM_SRC_DIR)/chrome) -o $@
+
+$(CHROMIUM_DDISASM_DIR).rewritten.errno: $(CHROMIUM_DDISASM_DIR)/chrome
+	$(call make_errno,timeout 1m bash -c "$< --version | grep Chromium",$@)
+# 
+# end of chromium/ddisasm	
+
 results/%.retrowrite.S: results/%.elf
 	@$(call check_failed_cache,$@)
 	[ -f $< ] && (/usr/bin/time -v -o $@.time -- env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LD_LIBRARY_PATH=/usr/local/lib /retrowrite/retrowrite $< $@ || $(call update_failed_cache,$@))
