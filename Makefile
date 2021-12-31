@@ -96,9 +96,10 @@ results/%.ddisasm.asm: results/%.exe
 
 # begin chromium/ddisasm
 #
-CHROMIUM_SRC_DIR = results/chromium
+CHROMIUM_SRC_DIR = results/chromium.clang.Ostar.pie.nostrip
 CHROMIUM_DDISASM_DIR = $(CHROMIUM_SRC_DIR).ddisasm
 CHROMIUM_SRC_SO = $(wildcard $(CHROMIUM_SRC_DIR)/*.so)
+CHROMIUM_MAIN_EXE = chrome
 CHROMIUM_DDISASM_SO = $(patsubst $(CHROMIUM_SRC_DIR)/%.so, $(CHROMIUM_DDISASM_DIR)/%.so, $(CHROMIUM_SRC_SO))
 
 $(CHROMIUM_DDISASM_DIR)/%.S: $(CHROMIUM_SRC_DIR)/%
@@ -108,13 +109,40 @@ $(CHROMIUM_DDISASM_DIR)/%.S: $(CHROMIUM_SRC_DIR)/%
 $(CHROMIUM_DDISASM_DIR)/%.so: $(CHROMIUM_DDISASM_DIR)/%.so.S
 	gcc -shared $< $(call libs,$(CHROMIUM_SRC_DIR)/$(shell basename $@)) -o $@
 
-$(CHROMIUM_DDISASM_DIR)/chrome: $(CHROMIUM_DDISASM_DIR)/chrome.S $(CHROMIUM_DDISASM_SO)
-	gcc $< $(call libs,$(CHROMIUM_SRC_DIR)/chrome) -o $@
+$(CHROMIUM_DDISASM_DIR)/$(CHROMIUM_MAIN_EXE): $(CHROMIUM_DDISASM_DIR)/$(CHROMIUM_MAIN_EXE).S $(CHROMIUM_DDISASM_SO)
+	gcc $< $(call libs,$(CHROMIUM_SRC_DIR)/$(CHROMIUM_MAIN_EXE)) -o $@
 
-$(CHROMIUM_DDISASM_DIR).rewritten.errno: $(CHROMIUM_DDISASM_DIR)/chrome
+$(CHROMIUM_DDISASM_DIR).rewritten.errno: $(CHROMIUM_DDISASM_DIR)/$(CHROMIUM_MAIN_EXE)
 	$(call make_errno,timeout 1m bash -c "$< --version | grep Chromium",$@)
 # 
 # end of chromium/ddisasm	
+
+# begin firefoxium/ddisasm
+#
+FIREFOX_SRC_DIR = results/firefox.gcc.Ostart.nopie.nostrip
+FIREFOX_DDISASM_DIR = $(FIREFOX_SRC_DIR).ddisasm
+FIREFOX_SRC_SO = $(wildcard $(FIREFOX_SRC_DIR)/*.so)
+FIREFOX_MAIN_EXE = firefox
+FIREFOX_IMPL_EXE = firefox-bin
+FIREFOX_DDISASM_SO = $(patsubst $(FIREFOX_SRC_DIR)/%.so, $(FIREFOX_DDISASM_DIR)/%.so, $(FIREFOX_SRC_SO))
+
+$(FIREFOX_DDISASM_DIR)/%.S: $(FIREFOX_SRC_DIR)/%
+	mkdir -p $(FIREFOX_DDISASM_DIR)
+	ddisasm --asm $@ $<
+
+$(FIREFOX_DDISASM_DIR)/%.so: $(FIREFOX_DDISASM_DIR)/%.so.S
+	gcc -shared $< $(call libs,$(FIREFOX_SRC_DIR)/$(shell basename $@)) -o $@
+
+$(FIREFOX_DDISASM_DIR)/$(FIREFOX_IMPL_EXE): $(FIREFOX_DDISASM_DIR)/$(FIREFOX_IMPL_EXE).S
+	gcc $< $(call libs,$(FIREFOX_SRC_DIR)/$(FIREFOX_IMPL_EXE)) -o $@
+
+$(FIREFOX_DDISASM_DIR)/$(FIREFOX_MAIN_EXE): $(FIREFOX_DDISASM_DIR)/$(FIREFOX_MAIN_EXE).S $(FIREFOX_DDISASM_DIR)/$(FIREFOX_IMPL_EXE) $(FIREFOX_DDISASM_SO)
+	gcc $< $(call libs,$(FIREFOX_SRC_DIR)/$(FIREFOX_MAIN_EXE)) -o $@
+
+$(FIREFOX_DDISASM_DIR).rewritten.errno: $(FIREFOX_DDISASM_DIR)/$(FIREFOX_MAIN_EXE)
+	$(call make_errno,timeout 1m bash -c "$< --version | grep Firefox",$@)
+# 
+# end of firefox/ddisasm	
 
 results/%.retrowrite.S: results/%.elf
 	@$(call check_failed_cache,$@)
