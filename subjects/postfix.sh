@@ -18,23 +18,28 @@ EOF
     exit 1;
 }
 
+this_dir=$(realpath $(dirname $0))
+subject_dir=$this_dir/postfix
+binary_name=postfix
+binary_path=$subject_dir/bin/$binary_name
+
 function compile(){
     local target=$1
-    local dirname=$(dirname $0)/postfix/
 
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
-    cd $dirname/
+    cd $subject_dir/
+    git checkout -- .
     make tidy
     make makefiles CC=$CC OPT="$CFLAGS $LDFLAGS"
     make
     cd -
-    cp $dirname/bin/postfix $target
+    cp $binary_path $target
 }
 
 function binaries(){
-    echo bin/postfix
+    echo $binary_path
     # There are number of other programs generated. They are commented below.
     #echo bin/postalias
     #echo bin/postcat
