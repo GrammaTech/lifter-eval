@@ -53,10 +53,6 @@ class Target:
     pie: Pie
     flags: Union[Optimization, LLVMObfuscation]
 
-class UseVolume(Enum):
-    root = "root"
-    subject_only = "subject-only"
-
 def main():
     parser = argparse.ArgumentParser(description="Run make")
     parser.add_argument("subject", nargs="*")
@@ -70,17 +66,15 @@ def main():
                         help=enum_help(Optimization), type=Optimization)
     parser.add_argument("--obfuscate", nargs="+", default=[],
                         help=enum_help(LLVMObfuscation), type=LLVMObfuscation)
-    parser.add_argument("--use-volume", help=enum_help(UseVolume),
-                        type=UseVolume)
+    parser.add_argument("--build-volume",
+                        help="use specified docker volume as a sandbox"
+                             " (otherwise use the current durectory)")
     parser.add_argument("--results-volume",
                         help="use a separate docker volume for the results")
     parser.add_argument("--isa", nargs="+", default=[],
                         help=enum_help(ISA), type=ISA)
     parser.add_argument("--os", nargs="+", default=[],
                         help=enum_help(OS), type=OS)
-    parser.add_argument("--cleanup", action="store_true", default=False,
-                        help="clean subject's subdirectory after each"
-                             " individual binary build")
     parser.add_argument("--dry-run", action="store_true", default=False,
                         help="only print what is going to be run")
     options = parser.parse_args()
@@ -93,9 +87,8 @@ def main():
     ok, failed = make_targets(
         targets, 
         options.target_ext,
-        options.use_volume,
+        options.build_volume,
         options.results_volume,
-        options.cleanup,
         options.dry_run)
     dump_stat(ok, skipped, failed)
 
@@ -144,7 +137,6 @@ def make_targets(targets: Sequence[Target],
                  target_ext: List[str],
                  volume=None,
                  results_volume=None,
-                 each_binary_cleanup=False,
                  dry_run=False
                  ):
     ok = []
@@ -159,8 +151,6 @@ def make_targets(targets: Sequence[Target],
             failed.append(t)
             print(f"failed: {x}")
     
-        if each_binary_cleanup:
-            env.cleanup()
     return ok, failed
 
 def dump_stat(ok, skipped, failed):
@@ -189,22 +179,14 @@ class TargetEnv:
     root_dir = "/lifter-eval"
     results_subdir = "results"
 
-    def __init__(self, target: Target, volume: UseVolume, results_volume,
+    def __init__(self, target: Target, build_volume, results_volume,
                  dry_run=False):
-        root_volume = "lifter-eval" if volume == UseVolume.root else os.getcwd()
-        results_dir = f"{self.root_dir}/{self.results_subdir}"
-        subject_dir = f"{self.root_dir}/subjects/{target.subject}"
-        volumes = {root_volume: self.root_dir}
-        if volume == UseVolume.subject_only:
-            volumes[target.subject] = subject_dir
+        volumes = {build_volume or os.getcwd(): self.root_dir}
         if results_volume:
+            results_dir = f"{self.root_dir}/{self.results_subdir}"
             volumes[results_volume] = results_dir
-        elif volume != UseVolume.root:
-            host_results = os.path.join(os.getcwd(), self.results_subdir)
-            volumes[host_results] = results_dir
 
         self.dry_run = dry_run
-        self.__subject_dir = subject_dir
         self.__volumes = volumes
         self.__image = _image(target)
 
@@ -218,9 +200,6 @@ class TargetEnv:
             return None
             
         return run_cmd(docker_run, capture_stdout=capture_stdout)
-
-    def cleanup(self):
-        self.run_cmd(["git", "clean", "-dfx"], cwd=self.__subject_dir)
 
 so_subjects = [
     "libreoffice",
