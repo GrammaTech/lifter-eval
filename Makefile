@@ -1,6 +1,14 @@
 ########################################################################
 # Top level driver.
 
+ISA_X64 = x86_64
+ISA_ARM64 = aarch64
+ISAS := $(ISA_X64) $(ISA_ARM64)
+
+OS_UBUNTU20 := ubuntu20
+OS_UBUNTU16 := ubuntu16
+OS_LIST := $(OS_UBUNTU20) $(OS_UBUNTU16)
+
 COMPILERS := clang gcc icx
 OPT_FLAGS := O0 O1 O2 O3 Os Ofast
 EXE_FLAGS := pie nopie static
@@ -33,39 +41,64 @@ clang_if_ollvm = $(shell echo $(1)|sed 's/ollvm/clang/')
 
 subject_deps_dir = $(shell echo $(1) | sed -E 's/.(gcc|clang|ollvm).*.elf/.gcc-clang.deps/;s/.icx.*.elf/.icx.deps/')
 
-define make-binary-target
-results/%.$1.$2.$3.elf: subjects/%.sh
-	env CC=$(call clang_if_ollvm,$1) CFLAGS="$(call opt_or_ollvm_flags,$2) $(call pie_flags,$3)" $(call pie_ld_flags,$1,$3) ./$$< compile $$@
-	# collect and update dependency .so so they would not point to the build director
-	set -e; so_deps=$$$$(ldd $$@ | grep subjects/$$*/ | sed -E 's|.*(subjects/$$*/.*\.so.*)\s+.+|\1|') ; \
+check_isa = case "$(1)" in $(ISA_X64)) uname -m | grep -q "x86_64" || (echo "please use x86_64 base image to build the binary" >&2 && false);; \
+                           $(ISA_ARM64)) uname -m | grep -q "aarch64" || (echo "please use arm64 base image to build the binary" >&2 && false);; \
+                           *) echo "unknown isa: $(1)" >&2 && false;; \
+            esac
+
+check_os = case "$(1)" in $(OS_UBUNTU20)) grep -q "Ubuntu 20.04" /etc/issue || (echo "please use Ubuntu 20.04 base image to build the binary" >&2 && false);; \
+                          $(OS_UBUNTU16)) grep -q "Ubuntu 16.04" /etc/issue || (echo "please use Ubuntu 16.04 base image to build the binary" >&2 && false);; \
+                          *) echo "unknown os: $(1)" >&2 && false;; \
+           esac
+
+# collect and update dependency .so so they would not point to the build directory
+collect_and_update_dependency = \
+	set -e; so_deps=$$$$(ldd $(2) | grep subjects/$(1)/ | sed -E 's|.*(subjects/$(1)/.*\.so.*)\s+.+|\1|') ; \
 	if test ! -z "$$$$so_deps"; then \
-		so_deps_dir=$$$$(readlink -f $$(call subject_deps_dir,$$@)); \
+		so_deps_dir=$$$$(readlink -f $$(call subject_deps_dir,$(2))); \
 		mkdir -p $$$$so_deps_dir; \
 		cp $$$$so_deps $$$$so_deps_dir; \
-		patchelf --set-rpath $$$$so_deps_dir $$@; \
+		patchelf --set-rpath $$$$so_deps_dir $(2); \
 		for x in $$$$so_deps; \
 			do patchelf --set-rpath $$$$so_deps_dir $$$$so_deps_dir/$$$$(basename $$$$x); \
 		done; \
 	fi
+
+define make-binary-target
+results/$1.$2.%.$3.$4.$5.elf: subjects/%.sh
+	@$(call check_isa,$1)
+	@$(call check_os,$2)
+	env CC=$(call clang_if_ollvm,$3) \
+        CFLAGS="$(call opt_or_ollvm_flags,$4) $(call pie_flags,$5)" $(call pie_ld_flags,$3,$5) \
+        ./$$< compile $$@
+	@$(call collect_and_update_dependency,$$*,$$@)
 endef
 
-$(foreach compiler,$(COMPILERS), \
-	$(foreach opt_flag,$(OPT_FLAGS), \
-		$(foreach exe_flag,$(EXE_FLAGS), \
-			$(eval $(call make-binary-target,$(compiler),$(opt_flag),$(exe_flag))))))
+$(foreach isa,$(ISAS), \
+	$(foreach os,$(OS_LIST), \
+		$(foreach compiler,$(COMPILERS), \
+			$(foreach opt_flag,$(OPT_FLAGS), \
+				$(foreach exe_flag,$(EXE_FLAGS), \
+					$(eval $(call make-binary-target,$(isa),$(os),$(compiler),$(opt_flag),$(exe_flag))))))))
 
 $(foreach obf_flag,$(OBF_FLAGS), \
 	$(foreach exe_flag,$(EXE_FLAGS), \
-		$(eval $(call make-binary-target,ollvm,$(obf_flag),$(exe_flag)))))
+		$(eval $(call make-binary-target,$(ISA_X64),$(OS_UBUNTU20),ollvm,$(obf_flag),$(exe_flag)))))
 
-PRECIOUS_ELF = $(foreach compiler,$(COMPILERS), \
-	$(foreach opt_flag,$(OPT_FLAGS), \
-	$(foreach exe_flag,$(EXE_FLAGS), \
-		results/%.$(compiler).$(opt_flag).$(exe_flag).elf)))
+PRECIOUS_ELF = \
+$(foreach isa,$(ISAS), \
+	$(foreach os,$(OS_LIST), \
+        $(foreach compiler,$(COMPILERS), \
+            $(foreach opt_flag,$(OPT_FLAGS), \
+                $(foreach exe_flag,$(EXE_FLAGS), \
+                    results/$(isa).$(os).%.$(compiler).$(opt_flag).$(exe_flag).elf)))))
 
-PRECIOUS_ELF += $(foreach obf_flag,$(OBF_FLAGS), \
-	$(foreach exe_flag,$(EXE_FLAGS), \
-		results/%.ollvm.$(obf_flag).$(exe_flag).elf))
+PRECIOUS_ELF += \
+$(foreach isa,$(ISAS), \
+	$(foreach os,$(OS_LIST), \
+        $(foreach obf_flag,$(OBF_FLAGS), \
+            $(foreach exe_flag,$(EXE_FLAGS), \
+                results/$(isa).$(os).%.ollvm.$(obf_flag).$(exe_flag).elf))))
 
 %.nostrip.elf: %.elf
 	cp $< $@
@@ -262,7 +295,7 @@ results/nginx%.map: results/nginx%.afl
 results/%.size: results/%
 	bloaty --csv $< > $@
 
-subject_name = $(shell basename $(1)|sed 's/\..*$$//')
+subject_name = $(shell basename $(1) | sed -E 's/[^.]+\.[^.]+\.([^.]+).*/\1/')
 
 results/%.func: results/%
 	./subjects/$(call subject_name,$<).sh evaluate $<

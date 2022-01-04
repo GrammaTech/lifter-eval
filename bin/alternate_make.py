@@ -9,16 +9,15 @@ import subprocess
 import sys
 from typing import List, Sequence, Tuple, Union
 
-class Platform(Enum):
-    ubuntu16_x64 = "ubuntu16/x64"
-    ubuntu20_x64 = "ubuntu20/x64"
-    ubuntu20_arm64 = "ubuntu20/arm64"
+class ISA(Enum):
+    x64 = "x86_64"
+    x86 = "x86"
+    arm64 = "aarch64"
 
-def results_subdir(platform: Platform):
-    return {platform.ubuntu16_x64: "results-16",
-            platform.ubuntu20_x64: "results",
-            platform.ubuntu20_arm64: "results-arm64"}[platform]
-            
+class OS(Enum):
+    ubuntu16 = "ubuntu16"    
+    ubuntu20 = "ubuntu20"
+
 class Pie(Enum):
     pie = "pie"
     nopie = "nopie"
@@ -47,6 +46,8 @@ class Strip(Enum):
 
 @dataclass
 class Target:
+    isa: ISA
+    os: OS
     subject: str
     compiler: Compiler
     pie: Pie
@@ -73,8 +74,10 @@ def main():
                         type=UseVolume)
     parser.add_argument("--results-volume",
                         help="use a separate docker volume for the results")
-    parser.add_argument("--platform", action="store_true", default=False,
-                        help=enum_help(Platform))
+    parser.add_argument("--isa", nargs="+", default=[],
+                        help=enum_help(ISA), type=ISA)
+    parser.add_argument("--os", nargs="+", default=[],
+                        help=enum_help(OS), type=OS)
     parser.add_argument("--cleanup", action="store_true", default=False,
                         help="clean subject's subdirectory after each"
                              " individual binary build")
@@ -83,13 +86,13 @@ def main():
     options = parser.parse_args()
 
     targets, skipped = collect_targets(
-        options.platform,
+        options.isa,
+        options.os,
         options.subject, options.compiler, options.pie,
         options.obfuscate + options.optimize)
     ok, failed = make_targets(
         targets, 
         options.target_ext,
-        options.platform,
         options.use_volume,
         options.results_volume,
         options.cleanup,
@@ -108,22 +111,25 @@ def all_subjects():
     return result
 
 def collect_targets(
-        platform: Platform,
+        isas=None, os_list=None,
         subjects=None, compilers=None, pie_options=None, flags=None
         ) -> Tuple[List[Target], List[Target]]:
     targets = []
     skipped = []
     for args in itertools.product(
+            isas or ISA,
+            os_list or OS,
             subjects or all_subjects(),
             compilers or Compiler,
             pie_options or Pie,
             flags or itertools.chain(Optimization, LLVMObfuscation)):
         t = Target(*args) 
-        if (platform != Platform.ubuntu20_arm64 or t.compiler != Compiler.icx)\
+        if (t.isa == ISA.x64\
+                or (t.os == OS.ubuntu20 and t.compiler != Compiler.icx))\
             and (t.flags not in LLVMObfuscation\
                  or (t.compiler == Compiler.clang\
-                     and platform == Platform.ubuntu20_x64)):
-            if should_be_skipped(t, platform):
+                     and t.isa == ISA.x64)):
+            if should_be_skipped(t):
                 res = skipped
             else:
                 res = targets
@@ -136,7 +142,6 @@ def enum_help(e: Enum):
 
 def make_targets(targets: Sequence[Target],
                  target_ext: List[str],
-                 platform: Platform,
                  volume=None,
                  results_volume=None,
                  each_binary_cleanup=False,
@@ -145,7 +150,7 @@ def make_targets(targets: Sequence[Target],
     ok = []
     failed = []
     for t in targets:
-        env = TargetEnv(t, volume, results_volume, platform, dry_run)
+        env = TargetEnv(t, volume, results_volume, dry_run)
         try:
             make_subject(t, env, target_ext)
             ok.append(t)
@@ -171,7 +176,8 @@ def dump_stat(ok, skipped, failed):
 
 def binary_base(t: Target, s: Strip=None):
     compiler = "ollvm" if t.flags in LLVMObfuscation else t.compiler.value
-    result = f"{t.subject}.{compiler}.{t.flags.value}.{t.pie.value}"
+    result = f"{t.isa.value}.{t.os.value}"\
+             f".{t.subject}.{compiler}.{t.flags.value}.{t.pie.value}"
     if s:
         result += f".{s.value}"
     return result
@@ -183,9 +189,8 @@ class TargetEnv:
     root_dir = "/lifter-eval"
     results_subdir = "results"
 
-    def __init__(
-            self, target: Target, volume: UseVolume, results_volume,
-            platform: Platform, dry_run=False):
+    def __init__(self, target: Target, volume: UseVolume, results_volume,
+                 dry_run=False):
         root_volume = "lifter-eval" if volume == UseVolume.root else os.getcwd()
         results_dir = f"{self.root_dir}/{self.results_subdir}"
         subject_dir = f"{self.root_dir}/subjects/{target.subject}"
@@ -195,13 +200,13 @@ class TargetEnv:
         if results_volume:
             volumes[results_volume] = results_dir
         elif volume != UseVolume.root:
-            host_results = os.path.join(os.getcwd(), results_subdir(platform))
+            host_results = os.path.join(os.getcwd(), self.results_subdir)
             volumes[host_results] = results_dir
 
         self.dry_run = dry_run
         self.__subject_dir = subject_dir
         self.__volumes = volumes
-        self.__image = _image(target, platform)
+        self.__image = _image(target)
 
     def run_cmd(self, cmd, cwd=None, capture_stdout=False):
         docker_run = ["docker", "run", "--rm", "-w", cwd or self.root_dir]
@@ -223,8 +228,8 @@ so_subjects = [
     "poppler",
 ]
 
-def should_be_skipped(t: Target, platform: Platform):
-    if platform == Platform.ubuntu16_x64:
+def should_be_skipped(t: Target):
+    if t.os == OS.ubuntu16:
         if t.subject in [
             "asterisk", # requires libjansson >= 2.11.
             "bitcoin",  # requires C++17 support
@@ -249,7 +254,7 @@ def should_be_skipped(t: Target, platform: Platform):
                 # linking error
                 return True
     
-    elif platform == Platform.ubuntu20_arm64:
+    elif t.isa == ISA.arm64:
         if t.subject in [
             "snort3", # "libdnet": cannot guess build type
             ]:
@@ -288,7 +293,7 @@ def should_be_skipped(t: Target, platform: Platform):
             if ( t.flags in [Optimization._1, Optimization._2]
                 or (t.flags == Optimization.s
                     and t.pie == Pie.pie
-                    and platform == Platform.ubuntu16_x64)):
+                    and t.os == OS.ubuntu16)):
                 # the same as O3
                 return True
             if t.flags == LLVMObfuscation.sub:
@@ -375,16 +380,13 @@ def make_subject(target: Target, env: TargetEnv, target_ext: List[str]):
     if pie_result != target.pie:
         raise Exception(f"unexpected pie: {pie_result.value}")
 
-def _image(target: Target, platform: Platform):
-    result = "registry.gitlab.com/grammatech/lifter-eval"
+def _image(target: Target):
+    result = "registry.gitlab.com/grammatech/lifter-eval/build:"\
+             f"{target.isa.value}.{target.os.value}"
     if target.compiler == Compiler.icx:
-        result += "/icx"
+        result += ".icx"
     elif target.flags in LLVMObfuscation:
-        result += "/ollvm"
-    if platform == Platform.ubuntu16_x64:
-        result += ":16"
-    elif platform == Platform.ubuntu20_arm64:
-        result += ":arm64"
+        result += ".ollvm"
     return result
 
 def _check_pie(env: TargetEnv, result_bin):

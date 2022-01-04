@@ -72,16 +72,16 @@ For some binaries `-mllvm -bcf -mllvm -bcf_prob=100` option hangs the compiler:
 ## Building binaries
 
 Different docker images are used for building different sets of binaries:
-- [Ubuntu 20](compilers/Dockerfile)
-- [Obfuscator-LLVM](compilers/obfuscator-llvm/Dockerfile)
-- [Ubuntu 16](compilers/Dockerfile-16)
-- [Intel compiler](compilers/icx/Dockerfile)
+- [Ubuntu 20 (both x86_64 and aarch64)](compilers/Dockerfile.build)
+- [Obfuscator-LLVM (Ubuntu 20, x86_64)](compilers/obfuscator-llvm/Dockerfile)
+- [Ubuntu 16 (x86_64)](compilers/Dockerfile-16)
+- [Intel compiler (Ubuntu 20, x86_64)](compilers/icx/Dockerfile)
 
 There are also pre-generated lists of all make targets to build each set:
-- [Ubuntu 20](compilers/list-targets.txt)
-- [Obfuscator-LLVM](compilers/list-targets-ollvm.txt)
-- [Ubuntu 16](compilers/list-targets-16.txt)
-- [Intel compiler](compilers/list-targets-icx.txt)
+- [Ubuntu 20 (x86_64)](compilers/list-targets.txt)
+- [Obfuscator-LLVM (Ubuntu 20, x86_64)](compilers/list-targets-ollvm.txt)
+- [Ubuntu 16 (x86_64](compilers/list-targets-16.txt)
+- [Intel compiler (Ubuntu 20, x86_64)](compilers/list-targets-icx.txt)
 
 ```shell
 make $(sed 's|^|results/|' compilers/list-targets.txt)

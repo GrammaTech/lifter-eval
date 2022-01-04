@@ -12,7 +12,7 @@ RUN cmake .
 RUN make install 
 
 
-FROM registry.gitlab.com/grammatech/lifter-eval/build
+FROM registry.gitlab.com/grammatech/lifter-eval/build:x86_64.ubuntu20
 
 # Install latest AFL
 RUN apt update -y && apt install -y gcc-9-plugin-dev
