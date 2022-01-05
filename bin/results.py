@@ -183,8 +183,8 @@ def default_transforms():
                     ["afl", "afl.errno"]],
         Transform(".uroboros.S", can_run=uroboros_can_run))
 
-    zipr_transforms = transform_chains("zipr", [["rewritten", "rewritten.errno"]])\
-                    + transform_chains("", [["zafl", "zafl.errno"]])
+    zipr_transforms = transform_chains("zipr", [["rewritten", "rewritten.errno"],
+                                                ["afl", "afl.errno"]])
 
     result = ddisasm_transforms + egalito_transforms + mctoll_transforms\
            + multiverse_transforms + retrowrite_transforms\

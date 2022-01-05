@@ -208,7 +208,7 @@ results/%.zipr.rewritten: results/%.elf
 	@$(call check_failed_cache,$@)
 	$(call with_timeout,$@,/opt/ps_zipr/tools/pszr $< $@,$(ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
 
-results/%.zafl: results/%.elf
+results/%.zipr.afl: results/%.elf
 	@$(call check_failed_cache,$@)
 	$(call with_timeout,$@,bash /run_zafl.sh $(shell pwd)/$< $(shell pwd)/$@,$(ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
 
@@ -231,9 +231,6 @@ make_errno=($(1) && echo $$? > $(2)) || echo $$? > $(2)
 afl_fuzz_smoke=set -e; afl_args=$$(subjects/$(call subject_name,$(1)).sh afl-args $(1)); $(call make_errno,timeout 2m tools/afl-fuzz-smoke.sh $$afl_args,$(2))
 
 results/%.afl.errno: results/%.afl
-	$(call afl_fuzz_smoke,$<,$@)
-
-results/%.zafl.errno: results/%.zafl
 	$(call afl_fuzz_smoke,$<,$@)
 
 # Extract dependency libs and RUNPATH
@@ -316,4 +313,4 @@ all:
 real-clean:
 	rm results/*
 
-.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.ddisasm.S results/%.ddisasm.att.S results/%.ddisasm.afl results/%.egalito.afl results/%.retrowrite.S results/%.afl results/%.zafl results/%.uroboros.S results/%.uroboros.afl results/%.multiverse.S results/%.multiverse.afl results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten results/%.zipr.rewritten
+.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.ddisasm.S results/%.ddisasm.att.S results/%.ddisasm.afl results/%.egalito.afl results/%.retrowrite.S results/%.afl results/%.zipr.afl results/%.uroboros.S results/%.uroboros.afl results/%.multiverse.S results/%.multiverse.afl results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten results/%.zipr.rewritten

@@ -208,10 +208,6 @@ plot '~/Desktop/size-by-size.data' using 3:xticlabel(1) title 'ddisasm', '' usin
 [Uroboros]: https://github.com/s3team/uroboros
 [multiverse]: https://github.com/utds3lab/multiverse
 # Shell Snippets
-## Rename zafl results to match the schema
-```shell
-for file in results/*zafl*;do mv $file $(echo $file|sed  's/zafl/zipr.afl/'); done
-```
 
 ## Result counts by tool
 ```shell
