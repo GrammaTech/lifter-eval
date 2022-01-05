@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from enum import Enum
 import itertools
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -121,7 +122,7 @@ def collect_targets(
                 or (t.os == OS.ubuntu20 and t.compiler != Compiler.icx))\
             and (t.flags not in LLVMObfuscation\
                  or (t.compiler == Compiler.clang\
-                     and t.isa == ISA.x64)):
+                     and t.os == OS.ubuntu20 and t.isa == ISA.x64)):
             if should_be_skipped(t):
                 res = skipped
             else:
@@ -343,8 +344,6 @@ def should_be_skipped(t: Target):
     return False
 
 def make_subject(target: Target, env: TargetEnv, target_ext: List[str]):
-    result_bin = f"{env.results_subdir}/" + binary_name(target)
-
     make_cmd = ["make"] + [f"{env.results_subdir}/{binary_base(target)}{ext}" 
                            for ext in target_ext]
     if target.compiler == Compiler.icx:
@@ -354,10 +353,7 @@ def make_subject(target: Target, env: TargetEnv, target_ext: List[str]):
     if env.dry_run:
         return
 
-    print(f"checking if the result actually {target.pie.value}...")
-    pie_result = _check_pie(env, result_bin)
-    if pie_result != target.pie:
-        raise Exception(f"unexpected pie: {pie_result.value}")
+    _check_pie_and_isa(target, env)
 
 def _image(target: Target):
     result = "registry.gitlab.com/grammatech/lifter-eval/build:"\
@@ -368,14 +364,29 @@ def _image(target: Target):
         result += ".ollvm"
     return result
 
-def _check_pie(env: TargetEnv, result_bin):
+def _check_pie_and_isa(target: Target, env: TargetEnv):
+    print(f"checking if the resulting binary...")
+
+    result_bin = f"{env.results_subdir}/" + binary_name(target)
     output = env.run_cmd(["file", result_bin], capture_stdout=True)
-    map = {Pie.nopie: "executable", Pie.pie: "shared object"}
-    for k, v in map.items():
-        expect = f"ELF 64-bit LSB {v}, x86-64"
-        if expect.encode() in output:
-            return k
-    raise Exception("unexpected pie-checking output:\n" + output.decode())
+
+    match = re.search(rb"ELF 64-bit LSB\s+([^,]+),\s+([^,]+)", output)
+    if match is None:
+        raise Exception("unexpected file-checking output:\n" + output.decode())
+
+    pie_substr = match.group(1).decode()
+    pie = {"executable": Pie.nopie, "shared object": Pie.pie}.get(pie_substr)
+    if pie is None:
+        raise Exception(f"unknown file's pie format: {pie_substr}")
+    if pie != target.pie:
+        raise Exception(f"unexpected resulting pie: {pie.value}")
+        
+    isa_substr = match.group(2).decode()
+    isa = {"x86-64": ISA.x64, "ARM aarch64": ISA.arm64}.get(isa_substr)
+    if isa is None:
+        raise Exception(f"unknown file's isa format: {isa_substr}")
+    if isa != target.isa:
+        raise Exception(f"unexpected resulting isa: {isa.value}")
 
 def print_cmd(cmd):
     print(" ".join(map(shlex.quote, cmd)))
