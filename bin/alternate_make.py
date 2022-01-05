@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+from collections import defaultdict
 from dataclasses import dataclass
 from enum import Enum
 import itertools
@@ -76,6 +77,9 @@ def main():
                         help=enum_help(ISA), type=ISA)
     parser.add_argument("--os", nargs="+", default=[],
                         help=enum_help(OS), type=OS)
+    parser.add_argument("--batch", action="store_true", default=False,
+                        help="build multiple binaries within the same"
+                             " docker container")
     parser.add_argument("--dry-run", action="store_true", default=False,
                         help="only print what is going to be run")
     options = parser.parse_args()
@@ -90,6 +94,7 @@ def main():
         options.target_ext,
         options.build_volume,
         options.results_volume,
+        options.batch,
         options.dry_run)
     dump_stat(ok, skipped, failed)
 
@@ -138,21 +143,30 @@ def make_targets(targets: Sequence[Target],
                  target_ext: List[str],
                  volume=None,
                  results_volume=None,
+                 batch=False,
                  dry_run=False
                  ):
     ok = []
     failed = []
-    for t in targets:
-        env = TargetEnv(t, volume, results_volume, dry_run)
+    for image, targets in _group_targets_by_image(targets)\
+                          if batch else ((_image(t), [t]) for t in targets):
+        env = TargetEnv(image, volume, results_volume, dry_run)
         try:
-            make_subject(t, env, target_ext)
-            ok.append(t)
+            _make_targets_in_env(targets, env, target_ext)
+            ok.extend(targets)
             print("OK!")
         except Exception as x:
-            failed.append(t)
+            failed.extend(targets)
             print(f"failed: {x}")
     
     return ok, failed
+
+def _group_targets_by_image(targets):    
+    group_by_image = defaultdict(list)
+    for t in targets:
+        group_by_image[_image(t)].append(t)
+    
+    return group_by_image.items()
 
 def dump_stat(ok, skipped, failed):
     format_subjects = lambda subjects: "\n".join(map(binary_name, subjects))
@@ -180,7 +194,7 @@ class TargetEnv:
     root_dir = "/lifter-eval"
     results_subdir = "results"
 
-    def __init__(self, target: Target, build_volume, results_volume,
+    def __init__(self, image, build_volume, results_volume,
                  dry_run=False):
         volumes = {build_volume or os.getcwd(): self.root_dir}
         if results_volume:
@@ -189,9 +203,13 @@ class TargetEnv:
 
         self.dry_run = dry_run
         self.__volumes = volumes
-        self.__image = _image(target)
+        self.__image = image
 
     def run_cmd(self, cmd, cwd=None, capture_stdout=False):
+        if self.__image.endswith(_icx_image_suffix):
+            cmd = as_bash_args([". /opt/intel/oneapi/setvars.sh",
+                                " ".join(map(shlex.quote, cmd))])
+
         docker_run = ["docker", "run", "--rm", "-w", cwd or self.root_dir]
         docker_run.extend(itertools.chain(*(
                 ["-v", f"{k}:{v}"] for k, v in self.__volumes.items())))
@@ -343,29 +361,30 @@ def should_be_skipped(t: Target):
 
     return False
 
-def make_subject(target: Target, env: TargetEnv, target_ext: List[str]):
-    make_cmd = ["make"] + [f"{env.results_subdir}/{binary_base(target)}{ext}" 
-                           for ext in target_ext]
-    if target.compiler == Compiler.icx:
-        make_cmd = as_bash_args([". /opt/intel/oneapi/setvars.sh",
-                                 " ".join(map(shlex.quote, make_cmd))])
+def _make_targets_in_env(targets, env: TargetEnv, target_ext: List[str]):
+    make_cmd = ["make", "-k"]\
+             + [f"{env.results_subdir}/{binary_base(target)}{ext}" 
+                for ext in target_ext for target in targets]
     env.run_cmd(make_cmd)
     if env.dry_run:
         return
 
-    _check_pie_and_isa(target, env)
+    for t in targets:
+        _check_pie_and_isa(t, env)
+
+_icx_image_suffix = ".icx"
 
 def _image(target: Target):
     result = "registry.gitlab.com/grammatech/lifter-eval/build:"\
              f"{target.isa.value}.{target.os.value}"
     if target.compiler == Compiler.icx:
-        result += ".icx"
+        result += _icx_image_suffix
     elif target.flags in LLVMObfuscation:
         result += ".ollvm"
     return result
 
 def _check_pie_and_isa(target: Target, env: TargetEnv):
-    print(f"checking if the resulting binary...")
+    print(f"checking the resulting binary...")
 
     result_bin = f"{env.results_subdir}/" + binary_name(target)
     output = env.run_cmd(["file", result_bin], capture_stdout=True)
