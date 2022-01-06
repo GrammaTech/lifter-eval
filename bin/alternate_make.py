@@ -255,6 +255,8 @@ def should_be_skipped(t: Target):
     elif t.isa == ISA.arm64:
         if t.subject in [
             "snort3", # "libdnet": cannot guess build type
+            "filezilla", # builds but cannot run: "Unable to initialize GTK+"
+            "libreoffice", # builds but cannot run: "terminate called after throwing an instance of 'com::sun::star::uno::DeploymentException'"
             ]:
             return True
         if t.subject == "libzmq"\
