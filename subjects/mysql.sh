@@ -20,9 +20,10 @@ EOF
 
 this_dir=$(realpath $(dirname $0))
 subject_dir=$this_dir/mysql
+prefix=$subject_dir/inst-path-long-enough-for-patchelf
 build_dir=$subject_dir/build
 binary_name=mysqld
-binary_path=$build_dir/bin/$binary_name
+binary_path=$prefix/usr/local/mysql/bin/$binary_name
 
 function compile(){
     local target=$1
@@ -43,9 +44,9 @@ function compile(){
     cd $build_dir
     CFLAGS="$CFLAGS -DNDEBUG" # trying to workaround "error: use of undeclared identifier 'debug_sync_set_action'"
     CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
-        cmake -DWITH_BOOST=$subject_dir/$boost_name -DCMAKE_BUILD_TYPE:STRING=None -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON ..
+        cmake -DWITH_BOOST=$subject_dir/$boost_name -DCMAKE_BUILD_TYPE:STRING=None -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON -DCMAKE_INSTALL_RPATH=$prefix/usr/local/mysql/lib/private ..
     make -j 2
-    make install
+    make DESTDIR=$prefix install
     
     cd $save_cwd
     cp $binary_path $target
