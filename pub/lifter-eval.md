@@ -521,6 +521,41 @@ Table: Comparative size of rewritten binaries between rewriting tools.  In each 
 
 ## Tool Runtime
 
+```size
+for i in $(seq 2 8);do
+  echo "$(head -1 sizes.txt|cut -f$i) $(cut -f$i sizes.txt|grep -v '∅'|sed '1d'|datamash mean 1)"
+done|sed 's/ / | /;s/^/| /'
+```
+
+Table: Average tool runtime and memory high watermark for those binaries the tool was able to rewrite.
+
+| Tool | Runtime | Maximum Memory |
+|------|---------|----------------|
+|      |         |                |
+
+```size
+(
+  echo -n "Tool "
+  head -1 sizes.txt|cut -f2-
+  for i in $(seq 2 8);do
+    echo -n "$(head -1 sizes.txt|cut -f$i) "
+    for j in $(seq 2 8);do
+    if [ $i -eq $j ];then
+      echo -n "100 "
+    elif [ $i -lt $j ];then
+      echo -n "$(cut -f$i,$j sizes.txt|grep -v ∅|awk '{left += $1; right += $2} END { print ((left / right) * 100)}' || echo "ERR") "
+    else
+      echo -n "$(cut -f$i,$j sizes.txt|grep -v ∅|awk '{right += $1; left += $2} END { print ((left / right) * 100)}' || echo "ERR") "
+    fi
+    done
+  echo
+  done 2>/dev/null
+)|sed 's/[[:space:]]/ | /g;s/^/| /'
+```
+
+Table: Comparative runtime and memory high watermark between rewriting tools.  In each cell, the ratio of the rewritten sizes of those benchmark binaries successfully rewritten by both tools are given as the row tool as a percent of the size of the column tool.  So, e.g., multiverse binaries are just over 9 times bigger than ddisasm rewritten binaries on average.
+
+
 # Conclusion
 
 > TODO: Scenarios in which different tools are appropriate.
