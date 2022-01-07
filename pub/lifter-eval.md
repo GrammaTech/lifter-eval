@@ -583,7 +583,7 @@ for i in $(seq 2 8);do
 done|sed 's/ / | /;s/^/| /'
 ```
 
-Table: Average tool memory high-water mark for those binaries the tool was able to rewrite.
+Table: Average tool memory high-water mark in kilobytes for those binaries the tool was able to rewrite.
 
 | Tool       | Memory high-water mark |
 |------------|------------------------|
@@ -615,7 +615,7 @@ Table: Average tool memory high-water mark for those binaries the tool was able 
 )|sed 's/[[:space:]]/ | /g;s/^/| /'
 ```
 
-Table: Comparative memory high-water mark between rewriting tools.  In each cell, the ratio of the rewritten sizes of those benchmark binaries successfully rewritten by both tools are given as the row tool as a percent of the size of the column tool.  So, e.g., uroboros runtime is roughly 14% of the runtime of ddisasm.
+Table: Comparative memory high-water mark in kilobytes between rewriting tools.  In each cell, the ratio of the rewritten sizes of those benchmark binaries successfully rewritten by both tools are given as the row tool as a percent of the size of the column tool.  So, e.g., uroboros runtime is roughly 14% of the runtime of ddisasm.
 
 | Tool       | ddisasm | egalito  | mctoll  | multiverse | retrowrite | uroboros | zipr    |
 |------------|---------|----------|---------|------------|------------|----------|---------|
