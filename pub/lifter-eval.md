@@ -444,25 +444,26 @@ Table: Subject programs taken from lists compiled by DoD program managers.  The 
 <!-- Ideall we fill this in with a script enabling easy re-runs. -->
 
 ```bash
-for i in $(seq 2 8);do
+for i in $(seq 2 9);do
     (
         echo $(head -1 results.txt|cut -f$i)
         echo $(cut -f$i results.txt|grep -c 0,)
         echo $(cut -f$i results.txt|grep -c ,0)
     )|tr '\n' ' '
     echo
-done
+done|sed 's/ / | /g;s/^/| /'
 ```
 
 Table: Number of x64 Linux binaries out of 3344 total that rewrite successfully with both Null and AFL transforms.  Success in this context means a rewritten binary is created and passes a very trivial smoke test.  *Note these are early partial results and have not been confirmed.*
 
 | Tool       | Null Transform | AFL Transform |
 |------------|----------------|---------------|
-| ddisasm    | 2861           | 2344          |
+| ddisasm    | 2861           | 2346          |
 | egalito    | 983            | 0             |
-| mctoll     | 30             | 0             |
+| mctoll     | 30             | 30            |
 | multiverse | 362            | 0             |
-| retrowrite | 270            | 0             |
+| reopt      | 1134           | 0             |
+| retrowrite | 309            | 254           |
 | uroboros   | 96             | 0             |
 | zipr       | 2719           | 1592          |
 
@@ -471,7 +472,7 @@ Table: Number of x64 Linux binaries out of 3344 total that rewrite successfully 
 Change in size of binaries after rewriting.
 
 ```bash
-for i in $(seq 2 8);do
+for i in $(seq 2 9);do
   echo "$(head -1 sizes.txt|cut -f$i) $(cut -f$i sizes.txt|grep -v '∅'|sed '1d'|datamash mean 1)"
 done|sed 's/ / | /;s/^/| /'
 ```
