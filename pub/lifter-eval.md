@@ -563,7 +563,7 @@ Table: Average tool runtime in seconds for those binaries the tool was able to r
 )|sed 's/[[:space:]]/ | /g;s/^/| /'
 ```
 
-Table: Comparative runtime in seconds watermark between rewriting tools.  In each cell, the ratio of the rewritten sizes of those benchmark binaries successfully rewritten by both tools are given as the row tool as a percent of the size of the column tool.  So, e.g., uroboros runtime is roughly 14% of the runtime of ddisasm.
+Table: Comparative runtime in seconds between rewriting tools.  In each cell, the ratio of the rewritten sizes of those benchmark binaries successfully rewritten by both tools are given as the row tool as a percent of the size of the column tool.  So, e.g., uroboros runtime is roughly 14% of the runtime of ddisasm.
 
 | Tool       | ddisasm | egalito | mctoll  | multiverse | retrowrite | uroboros | zipr    |
 |------------|---------|---------|---------|------------|------------|----------|---------|
@@ -574,6 +574,58 @@ Table: Comparative runtime in seconds watermark between rewriting tools.  In eac
 | retrowrite | 553.633 | 29.2648 | 13439.8 | 38.1342    | 100        | 700      | 50.1544 |
 | uroboros   | 13.9174 | 4.52088 | 50.6464 | 0.489796   | 14.2857    | 100      | 6.01503 |
 | zipr       | 475.647 | 77.6182 | 1092.91 | 11.5878    | 199.384    | 1662.5   | 100     |
+
+## Tool Memory High-water Mark
+
+```shell
+for i in $(seq 2 8);do
+  echo "$(head -1 perf.txt|cut -f$i) $(cut -f$i perf.txt|sed 's/[^[:space:]]\+|//g;s/|/∅/g'|sed '1d'|grep -v '∅'|datamash mean 1)"
+done|sed 's/ / | /;s/^/| /'
+```
+
+Table: Average tool memory high-water mark for those binaries the tool was able to rewrite.
+
+| Tool       | Memory high-water mark |
+|------------|------------------------|
+| ddisasm    | 509216.18660287        |
+| egalito    | 10433233.077615        |
+| mctoll     | 559635.80980861        |
+| multiverse | 694832.33268859        |
+| retrowrite | 2496095.8115632        |
+| uroboros   | 93414.199052133        |
+| zipr       | 1305405.4888963        |
+
+```shell
+(
+  echo -n "Tool "
+  head -1 perf.txt|cut -f2-
+  for i in $(seq 2 8);do
+    echo -n "$(head -1 perf.txt|cut -f$i) "
+    for j in $(seq 2 8);do
+    if [ $i -eq $j ];then
+      echo -n "100 "
+    elif [ $i -lt $j ];then
+      echo -n "$(cut -f$i,$j perf.txt|sed 's/[^[:space:]]\+|//g;s/|/∅/g'|grep -v ∅|awk '{left += $1; right += $2} END { print ((left / right) * 100)}' || echo "ERR") "
+    else
+      echo -n "$(cut -f$i,$j perf.txt|sed 's/[^[:space:]]\+|//g;s/|/∅/g'|grep -v ∅|awk '{right += $1; left += $2} END { print ((left / right) * 100)}' || echo "ERR") "
+    fi
+    done
+  echo
+  done 2>/dev/null
+)|sed 's/[[:space:]]/ | /g;s/^/| /'
+```
+
+Table: Comparative memory high-water mark between rewriting tools.  In each cell, the ratio of the rewritten sizes of those benchmark binaries successfully rewritten by both tools are given as the row tool as a percent of the size of the column tool.  So, e.g., uroboros runtime is roughly 14% of the runtime of ddisasm.
+
+| Tool       | ddisasm | egalito  | mctoll  | multiverse | retrowrite | uroboros | zipr    |
+|------------|---------|----------|---------|------------|------------|----------|---------|
+| ddisasm    | 100     | 4.68824  | 90.9906 | 76.0823    | 18.7346    | 661.775  | 42.4768 |
+| egalito    | 2133    | 100      | 1904.76 | 1431.44    | 395.814    | 11531.4  | 828.157 |
+| mctoll     | 109.901 | 5.25001  | 100     | 66.2679    | 22.5698    | 641.455  | 43.6949 |
+| multiverse | 131.437 | 6.98596  | 150.903 | 100        | 27.6871    | 822.168  | 104.693 |
+| retrowrite | 533.771 | 25.2644  | 443.069 | 361.179    | 100        | 353.801  | 200.386 |
+| uroboros   | 15.1109 | 0.867196 | 15.5895 | 12.163     | 28.2645    | 100      | 8.16464 |
+| zipr       | 235.423 | 12.075   | 228.86  | 95.517     | 49.9037    | 1224.79  | 100     |
 
 # Conclusion
 
