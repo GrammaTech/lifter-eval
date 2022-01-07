@@ -443,7 +443,7 @@ Table: Subject programs taken from lists compiled by DoD program managers.  The 
 
 <!-- Ideall we fill this in with a script enabling easy re-runs. -->
 
-```shell
+```bash
 for i in $(seq 2 8);do
     (
         echo $(head -1 results.txt|cut -f$i)
@@ -470,7 +470,7 @@ Table: Number of x64 Linux binaries out of 3344 total that rewrite successfully 
 
 Change in size of binaries after rewriting.
 
-```shell
+```bash
 for i in $(seq 2 8);do
   echo "$(head -1 sizes.txt|cut -f$i) $(cut -f$i sizes.txt|grep -v '∅'|sed '1d'|datamash mean 1)"
 done|sed 's/ / | /;s/^/| /'
@@ -489,7 +489,7 @@ Table: Average percent size increase of rewritten binaries for each tool.
 | zipr       | 139.94680164694                 |
 
 
-```shell
+```bash
 (
   echo -n "Tool "
   head -1 sizes.txt|cut -f2-
@@ -525,7 +525,7 @@ Table: Comparative size of rewritten binaries between rewriting tools.  In each 
 
 ## Tool Runtime
 
-```shell
+```bash
 for i in $(seq 2 8);do
   echo "$(head -1 perf.txt|cut -f$i) $(cut -f$i perf.txt|sed 's/|[^[:space:]]\+//g;s/|/∅/g'|sed '1d'|grep -v '∅'|datamash mean 1)"
 done|sed 's/ / | /;s/^/| /'
@@ -543,7 +543,7 @@ Table: Average tool runtime in seconds for those binaries the tool was able to r
 | uroboros   | 18.413276912661 |
 | zipr       | 380.04771295989 |
 
-```shell
+```bash
 (
   echo -n "Tool "
   head -1 perf.txt|cut -f2-
@@ -577,7 +577,7 @@ Table: Comparative runtime in seconds between rewriting tools.  In each cell, th
 
 ## Tool Memory High-water Mark
 
-```shell
+```bash
 for i in $(seq 2 8);do
   echo "$(head -1 perf.txt|cut -f$i) $(cut -f$i perf.txt|sed 's/[^[:space:]]\+|//g;s/|/∅/g'|sed '1d'|grep -v '∅'|datamash mean 1)"
 done|sed 's/ / | /;s/^/| /'
@@ -595,7 +595,7 @@ Table: Average tool memory high-water mark for those binaries the tool was able 
 | uroboros   | 93414.199052133        |
 | zipr       | 1305405.4888963        |
 
-```shell
+```bash
 (
   echo -n "Tool "
   head -1 perf.txt|cut -f2-
