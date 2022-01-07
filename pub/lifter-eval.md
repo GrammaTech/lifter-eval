@@ -24,7 +24,11 @@ rewritten binaries.
 The goal of this broad evaluation is to provide a *state of the
 practice* for binary rewriting which we hope will both inform
 potential real world application of binary rewriting and set a shared
-context for future research in this area.
+context for future research in this area.  The binary rewriters and
+the evaluation infrastructure itself are all freely available
+open-source software.[^lifter-eval]
+
+[^lifter-eval]: https://gitlab.com/GrammaTech/lifter-eval
 
 # Introduction
 
