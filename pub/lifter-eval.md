@@ -470,7 +470,7 @@ Table: Number of x64 Linux binaries out of 3344 total that rewrite successfully 
 
 Change in size of binaries after rewriting.
 
-```size
+```shell
 for i in $(seq 2 8);do
   echo "$(head -1 sizes.txt|cut -f$i) $(cut -f$i sizes.txt|grep -v '∅'|sed '1d'|datamash mean 1)"
 done|sed 's/ / | /;s/^/| /'
@@ -489,7 +489,7 @@ Table: Average percent size increase of rewritten binaries for each tool.
 | zipr       | 139.94680164694                 |
 
 
-```size
+```shell
 (
   echo -n "Tool "
   head -1 sizes.txt|cut -f2-
@@ -525,31 +525,37 @@ Table: Comparative size of rewritten binaries between rewriting tools.  In each 
 
 ## Tool Runtime
 
-```size
+```shell
 for i in $(seq 2 8);do
-  echo "$(head -1 sizes.txt|cut -f$i) $(cut -f$i sizes.txt|grep -v '∅'|sed '1d'|datamash mean 1)"
+  echo "$(head -1 perf.txt|cut -f$i) $(cut -f$i perf.txt|sed 's/|[^[:space:]]\+//g;s/|/∅/g'|sed '1d'|grep -v '∅'|datamash mean 1)"
 done|sed 's/ / | /;s/^/| /'
 ```
 
-Table: Average tool runtime and memory high watermark for those binaries the tool was able to rewrite.
+Table: Average tool runtime in seconds for those binaries the tool was able to rewrite.
 
-| Tool | Runtime | Maximum Memory |
-|------|---------|----------------|
-|      |         |                |
+| Tool       | Runtime         |
+|------------|-----------------|
+| ddisasm    | 72.821486244019 |
+| egalito    | 454.4009919089  |
+| mctoll     | 31.779114832536 |
+| multiverse | 1200.5930464217 |
+| retrowrite | 172.48288008565 |
+| uroboros   | 18.413276912661 |
+| zipr       | 380.04771295989 |
 
-```size
+```shell
 (
   echo -n "Tool "
-  head -1 sizes.txt|cut -f2-
+  head -1 perf.txt|cut -f2-
   for i in $(seq 2 8);do
-    echo -n "$(head -1 sizes.txt|cut -f$i) "
+    echo -n "$(head -1 perf.txt|cut -f$i) "
     for j in $(seq 2 8);do
     if [ $i -eq $j ];then
       echo -n "100 "
     elif [ $i -lt $j ];then
-      echo -n "$(cut -f$i,$j sizes.txt|grep -v ∅|awk '{left += $1; right += $2} END { print ((left / right) * 100)}' || echo "ERR") "
+      echo -n "$(cut -f$i,$j perf.txt|sed 's/|[^[:space:]]\+//g;s/|/∅/g'|grep -v ∅|awk '{left += $1; right += $2} END { print ((left / right) * 100)}' || echo "ERR") "
     else
-      echo -n "$(cut -f$i,$j sizes.txt|grep -v ∅|awk '{right += $1; left += $2} END { print ((left / right) * 100)}' || echo "ERR") "
+      echo -n "$(cut -f$i,$j perf.txt|sed 's/|[^[:space:]]\+//g;s/|/∅/g'|grep -v ∅|awk '{right += $1; left += $2} END { print ((left / right) * 100)}' || echo "ERR") "
     fi
     done
   echo
@@ -557,8 +563,17 @@ Table: Average tool runtime and memory high watermark for those binaries the too
 )|sed 's/[[:space:]]/ | /g;s/^/| /'
 ```
 
-Table: Comparative runtime and memory high watermark between rewriting tools.  In each cell, the ratio of the rewritten sizes of those benchmark binaries successfully rewritten by both tools are given as the row tool as a percent of the size of the column tool.  So, e.g., multiverse binaries are just over 9 times bigger than ddisasm rewritten binaries on average.
+Table: Comparative runtime in seconds watermark between rewriting tools.  In each cell, the ratio of the rewritten sizes of those benchmark binaries successfully rewritten by both tools are given as the row tool as a percent of the size of the column tool.  So, e.g., uroboros runtime is roughly 14% of the runtime of ddisasm.
 
+| Tool       | ddisasm | egalito | mctoll  | multiverse | retrowrite | uroboros | zipr    |
+|------------|---------|---------|---------|------------|------------|----------|---------|
+| ddisasm    | 100     | 15.9563 | 229.149 | 4.38611    | 18.0625    | 718.527  | 21.024  |
+| egalito    | 626.712 | 100     | 1428.81 | 18.2241    | 341.708    | 2211.96  | 128.836 |
+| mctoll     | 43.6398 | 6.99882 | 100     | 0.477249   | 0.744058   | 197.447  | 9.14992 |
+| multiverse | 2279.92 | 548.723 | 20953.4 | 100        | 262.232    | 20416.7  | 862.979 |
+| retrowrite | 553.633 | 29.2648 | 13439.8 | 38.1342    | 100        | 700      | 50.1544 |
+| uroboros   | 13.9174 | 4.52088 | 50.6464 | 0.489796   | 14.2857    | 100      | 6.01503 |
+| zipr       | 475.647 | 77.6182 | 1092.91 | 11.5878    | 199.384    | 1662.5   | 100     |
 
 # Conclusion
 
