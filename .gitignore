@@ -5,7 +5,9 @@
 *.html
 *.pdf
 *.docx
+*.txt
 
+results/*
 scratch/
 *.xlsx
 *.tar.xz
