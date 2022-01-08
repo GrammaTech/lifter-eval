@@ -494,9 +494,9 @@ Table: Average percent size increase of rewritten binaries for each tool.
 (
   echo -n "Tool "
   head -1 sizes.txt|cut -f2-
-  for i in $(seq 2 8);do
+  for i in $(seq 2 9);do
     echo -n "$(head -1 sizes.txt|cut -f$i) "
-    for j in $(seq 2 8);do
+    for j in $(seq 2 9);do
     if [ $i -eq $j ];then
       echo -n "100 "
     elif [ $i -lt $j ];then
@@ -512,15 +512,16 @@ Table: Average percent size increase of rewritten binaries for each tool.
 
 Table: Comparative size of rewritten binaries between rewriting tools.  In each cell, the ratio of the rewritten sizes of those benchmark binaries successfully rewritten by both tools are given as the row tool as a percent of the size of the column tool.  So, e.g., multiverse binaries are just over 9 times bigger than ddisasm rewritten binaries on average.
 
-| Tool       | ddisasm | egalito | mctoll  | multiverse | retrowrite | uroboros | zipr    |
-|------------|---------|---------|---------|------------|------------|----------|---------|
-| ddisasm    | 100     | 51.2385 | 100.52  | 10.6692    | 109.954    | 64.5106  | 64.2107 |
-| egalito    | 195.166 | 100     | 189.775 | 21.572     | 171.231    | 95.5773  | 123.073 |
-| mctoll     | 99.4828 | 52.6941 | 100     | 27.0833    | 127.143    | 129.167  | 84.6041 |
-| multiverse | 937.281 | 463.565 | 369.231 | 100        | 991.078    | 567.147  | 624.174 |
-| retrowrite | 90.947  | 58.4006 | 78.6517 | 10.09      | 100        | ERR      | 65.6555 |
-| uroboros   | 155.013 | 104.627 | 77.4194 | 17.6321    | ERR        | 100      | 109.412 |
-| zipr       | 155.737 | 81.2525 | 118.198 | 16.0212    | 152.31     | 91.3976  | 100     |
+| Tool       | ddisasm | egalito | mctoll  | multiverse | reopt   | retrowrite | uroboros | zipr    |
+|------------|---------|---------|---------|------------|---------|------------|----------|---------|
+| ddisasm    | 100     | 51.4561 | 100.52  | 10.6701    | 92.6033 | 106.394    | 64.5098  | 63.6723 |
+| egalito    | 194.341 | 100     | 189.775 | 21.5827    | 167.908 | 164.719    | 95.5763  | 121.583 |
+| mctoll     | 99.4828 | 52.6941 | 100     | 27.0833    | 351.829 | 98.8889    | 129.167  | 84.6041 |
+| multiverse | 937.2   | 463.335 | 369.231 | 100        | 854.065 | 907.586    | 567.148  | 624.122 |
+| reopt      | 107.987 | 59.5564 | 28.4229 | 11.7087    | 100     | 114.934    | 56.2145  | 69.8109 |
+| retrowrite | 93.9901 | 60.7094 | 101.124 | 11.0182    | 87.0065 | 100        | ERR      | 67.4713 |
+| uroboros   | 155.015 | 104.628 | 77.4194 | 17.6321    | 177.89  | ERR        | 100      | 109.413 |
+| zipr       | 157.054 | 82.2481 | 118.198 | 16.0225    | 143.244 | 148.211    | 91.3966  | 100     |
 
 ## Subject Runtime
 
@@ -534,23 +535,24 @@ done|sed 's/ / | /;s/^/| /'
 
 Table: Average tool runtime in seconds for those binaries the tool was able to rewrite.
 
-| Tool       | Runtime         |
-|------------|-----------------|
-| ddisasm    | 72.821486244019 |
-| egalito    | 454.4009919089  |
-| mctoll     | 31.779114832536 |
-| multiverse | 1200.5930464217 |
-| retrowrite | 172.48288008565 |
-| uroboros   | 18.413276912661 |
-| zipr       | 380.04771295989 |
+| Tool       | Runtime             |
+|------------|---------------------|
+| ddisasm    | 746.79338516746     |
+| egalito    | 454.4009919089      |
+| mctoll     | 0.00020633971291866 |
+| multiverse | 1201.8412959381     |
+| reopt      | 169.89122308612     |
+| retrowrite | 115.07997923157     |
+| uroboros   | 19.177386594448     |
+| zipr       | 380.04771295989     |
 
 ```bash
 (
   echo -n "Tool "
   head -1 perf.txt|cut -f2-
-  for i in $(seq 2 8);do
+  for i in $(seq 2 9);do
     echo -n "$(head -1 perf.txt|cut -f$i) "
-    for j in $(seq 2 8);do
+    for j in $(seq 2 9);do
     if [ $i -eq $j ];then
       echo -n "100 "
     elif [ $i -lt $j ];then
@@ -564,22 +566,23 @@ Table: Average tool runtime in seconds for those binaries the tool was able to r
 )|sed 's/[[:space:]]/ | /g;s/^/| /'
 ```
 
-Table: Comparative runtime in seconds between rewriting tools.  In each cell, the ratio of the rewritten sizes of those benchmark binaries successfully rewritten by both tools are given as the row tool as a percent of the size of the column tool.  So, e.g., uroboros runtime is roughly 14% of the runtime of ddisasm.
+Table: Comparative runtime in seconds between rewriting tools.  In each cell, the ratio of the rewritten sizes of those benchmark binaries successfully rewritten by both tools are given as the row tool as a percent of the size of the column tool.  So, e.g., uroboros runtime is roughly 2.3% of the runtime of ddisasm.
 
-| Tool       | ddisasm | egalito | mctoll  | multiverse | retrowrite | uroboros | zipr    |
-|------------|---------|---------|---------|------------|------------|----------|---------|
-| ddisasm    | 100     | 15.9563 | 229.149 | 4.38611    | 18.0625    | 718.527  | 21.024  |
-| egalito    | 626.712 | 100     | 1428.81 | 18.2241    | 341.708    | 2211.96  | 128.836 |
-| mctoll     | 43.6398 | 6.99882 | 100     | 0.477249   | 0.744058   | 197.447  | 9.14992 |
-| multiverse | 2279.92 | 548.723 | 20953.4 | 100        | 262.232    | 20416.7  | 862.979 |
-| retrowrite | 553.633 | 29.2648 | 13439.8 | 38.1342    | 100        | 700      | 50.1544 |
-| uroboros   | 13.9174 | 4.52088 | 50.6464 | 0.489796   | 14.2857    | 100      | 6.01503 |
-| zipr       | 475.647 | 77.6182 | 1092.91 | 11.5878    | 199.384    | 1662.5   | 100     |
+| Tool       | ddisasm     | egalito     | mctoll      | multiverse  | reopt       | retrowrite  | uroboros   | zipr        |
+|------------|-------------|-------------|-------------|-------------|-------------|-------------|------------|-------------|
+| ddisasm    | 100         | 163.637     | 3.61924e+08 | 42.5608     | 439.571     | 563.515     | 4379.81    | 200.044     |
+| egalito    | 61.1108     | 100         | 2.19759e+08 | 18.205      | 270.906     | 501.46      | 2123.71    | 128.836     |
+| mctoll     | 2.76301e-05 | 4.55044e-05 | 100         | 2.25315e-05 | 0.000121454 | 0.000306798 | 0.00141218 | 6.01777e-05 |
+| multiverse | 234.958     | 549.3       | 4.43823e+08 | 100         | 753.241     | 1963.07     | 20446.2    | 863.876     |
+| reopt      | 22.7494     | 36.9132     | 8.23357e+07 | 13.276      | 100         | 165.336     | 811.098    | 46.3087     |
+| retrowrite | 17.7458     | 19.9418     | 3.25947e+07 | 5.09407     | 60.483      | 100         | 33.4505    | 32.9835     |
+| uroboros   | 2.28321     | 4.70874     | 7.08125e+06 | 0.489089    | 12.329      | 298.95      | 100        | 6.27128     |
+| zipr       | 49.9891     | 77.6182     | 1.66174e+08 | 11.5757     | 215.942     | 303.182     | 1594.57    | 100         |
 
 ## Tool Memory High-water Mark
 
 ```bash
-for i in $(seq 2 8);do
+for i in $(seq 2 9);do
   echo "$(head -1 perf.txt|cut -f$i) $(cut -f$i perf.txt|sed 's/[^[:space:]]\+|//g;s/|/∅/g'|sed '1d'|grep -v '∅'|datamash mean 1)"
 done|sed 's/ / | /;s/^/| /'
 ```
@@ -588,21 +591,22 @@ Table: Average tool memory high-water mark in kilobytes for those binaries the t
 
 | Tool       | Memory high-water mark |
 |------------|------------------------|
-| ddisasm    | 509216.18660287        |
+| ddisasm    | 3355465.5287081        |
 | egalito    | 10433233.077615        |
-| mctoll     | 559635.80980861        |
-| multiverse | 694832.33268859        |
-| retrowrite | 2496095.8115632        |
-| uroboros   | 93414.199052133        |
+| mctoll     | 1405.3086124402        |
+| multiverse | 694814.23597679        |
+| reopt      | 4061695                |
+| retrowrite | 2008647.9376947        |
+| uroboros   | 93575.588354773        |
 | zipr       | 1305405.4888963        |
 
 ```bash
 (
   echo -n "Tool "
   head -1 perf.txt|cut -f2-
-  for i in $(seq 2 8);do
+  for i in $(seq 2 9);do
     echo -n "$(head -1 perf.txt|cut -f$i) "
-    for j in $(seq 2 8);do
+    for j in $(seq 2 9);do
     if [ $i -eq $j ];then
       echo -n "100 "
     elif [ $i -lt $j ];then
@@ -616,17 +620,18 @@ Table: Average tool memory high-water mark in kilobytes for those binaries the t
 )|sed 's/[[:space:]]/ | /g;s/^/| /'
 ```
 
-Table: Comparative memory high-water mark in kilobytes between rewriting tools.  In each cell, the ratio of the rewritten sizes of those benchmark binaries successfully rewritten by both tools are given as the row tool as a percent of the size of the column tool.  So, e.g., uroboros runtime is roughly 14% of the runtime of ddisasm.
+Table: Comparative memory high-water mark in kilobytes between rewriting tools.  In each cell, the ratio of the rewritten sizes of those benchmark binaries successfully rewritten by both tools are given as the row tool as a percent of the size of the column tool.  So, e.g., uroboros memory consumption roughly 2.7% of the memory consumption of ddisasm.
 
-| Tool       | ddisasm | egalito  | mctoll  | multiverse | retrowrite | uroboros | zipr    |
-|------------|---------|----------|---------|------------|------------|----------|---------|
-| ddisasm    | 100     | 4.68824  | 90.9906 | 76.0823    | 18.7346    | 661.775  | 42.4768 |
-| egalito    | 2133    | 100      | 1904.76 | 1431.44    | 395.814    | 11531.4  | 828.157 |
-| mctoll     | 109.901 | 5.25001  | 100     | 66.2679    | 22.5698    | 641.455  | 43.6949 |
-| multiverse | 131.437 | 6.98596  | 150.903 | 100        | 27.6871    | 822.168  | 104.693 |
-| retrowrite | 533.771 | 25.2644  | 443.069 | 361.179    | 100        | 353.801  | 200.386 |
-| uroboros   | 15.1109 | 0.867196 | 15.5895 | 12.163     | 28.2645    | 100      | 8.16464 |
-| zipr       | 235.423 | 12.075   | 228.86  | 95.517     | 49.9037    | 1224.79  | 100     |
+| Tool       | ddisasm   | egalito   | mctoll  | multiverse | reopt     | retrowrite | uroboros | zipr     |
+|------------|-----------|-----------|---------|------------|-----------|------------|----------|----------|
+| ddisasm    | 100       | 31.8241   | 238771  | 362.347    | 82.6124   | 162.217    | 3631.61  | 261.96   |
+| egalito    | 314.228   | 100       | 741944  | 1431.48    | 259.7     | 489.282    | 11511.5  | 828.157  |
+| mctoll     | 0.0418812 | 0.0134781 | 100     | 0.229632   | 0.0345991 | 0.0874121  | 1.64368  | 0.111593 |
+| multiverse | 27.5979   | 6.98578   | 43547.9 | 100        | 18.6142   | 63.6278    | 822.128  | 104.691  |
+| reopt      | 121.047   | 38.506    | 289025  | 537.224    | 100       | 202.12     | 4336.39  | 318.145  |
+| retrowrite | 61.6458   | 20.4381   | 114401  | 157.164    | 49.4755   | 100        | 251.503  | 154.504  |
+| uroboros   | 2.7536    | 0.868699  | 6083.9  | 12.1636    | 2.30607   | 39.7609    | 100      | 8.17977  |
+| zipr       | 38.1737   | 12.075    | 89611   | 95.5195    | 31.4322   | 64.7234    | 1222.53  | 100      |
 
 # Conclusion
 
