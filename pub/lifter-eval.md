@@ -477,7 +477,7 @@ for i in $(seq 2 9);do
 done|sed 's/ / | /;s/^/| /'
 ```
 
-Table: Average percent size increase of rewritten binaries for each tool.
+Table: Average percent size of rewritten binaries for each tool as compared to the original binary.  So 100% means that the rewritten binaries are exactly the same size as the originals, 50% means rewritten binaries are half the size of the originals and 200% means rewritten binaries are twice the size of the originals.
 
 | Tool       | Rewritten subject size increase |
 |------------|---------------------------------|
