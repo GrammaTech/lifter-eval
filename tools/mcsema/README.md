@@ -17,3 +17,9 @@
     ```
 
     Add `--pie` option for pie binaries.
+
+
+- Batch Run McSema:
+    ```shell
+      python3 ./lift_directory.py --llvm_version 12 --disassembler /Applications/IDA/ida64.app/Contents/MacOS/ --workspace_dir /tmp --clang clang --binary_dir ./results --num_workers 5
+    ``` 
