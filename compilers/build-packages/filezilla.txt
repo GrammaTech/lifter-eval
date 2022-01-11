@@ -1,0 +1,7 @@
+libwxgtk3.0-gtk3-dev
+xdg-utils
+xvfb
+wget
+libdbus-1-dev
+libglib2.0-dev
+libgnutls28-dev

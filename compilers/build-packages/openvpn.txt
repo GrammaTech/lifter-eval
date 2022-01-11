@@ -1,0 +1,2 @@
+liblz4-dev
+liblzo2-dev

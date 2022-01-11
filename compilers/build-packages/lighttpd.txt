@@ -1,0 +1,6 @@
+autoconf
+automake
+libtool
+m4
+libpcre3-dev
+pkg-config

@@ -7,7 +7,7 @@
 
 Build "registry.gitlab.com/grammatech/lifter-eval/libfilter" docker image:
 ```shell
-docker build -t registry.gitlab.com/grammatech/lifter-eval/libfilter -f tools/libfilter/Dockerfile tools/libfilter
+docker build -t registry.gitlab.com/grammatech/lifter-eval/libfilter -f tools/libfilter/Dockerfile compilers/
 ```
 
 ## Ubuntu 20 binaries

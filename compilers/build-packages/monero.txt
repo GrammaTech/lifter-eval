@@ -1,0 +1,3 @@
+libboost-locale-dev
+libunbound-dev
+libzmq3-dev
