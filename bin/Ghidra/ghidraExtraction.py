@@ -27,7 +27,7 @@ def argumentSetup():
     parser = argparse.ArgumentParser()
     
     parser.add_argument('mode', type=str,
-                    help='function or code mode where function gives function boundaries and code gives code Data info')
+                    help='function or code mode where function gives function boundaries, code gives code Data info, symbols gives symbol info')
      
     parser.add_argument('txt_file_name', type=str, nargs="?",
             help='Text file to store information',
@@ -71,7 +71,28 @@ def sortBlock(start_addr, end_addr, funcs, code, data ):
         if(getDataAt(addr)):
             data.append(address)
             
-        addr = addr.next()       
+        addr = addr.next() 
+
+def getSymbolInfo():
+    prog = getCurrentProgram()
+    symbolTable = prog.getSymbolTable()
+    symbols = symbolTable.getAllSymbols(True)
+    
+    storage = {}
+     
+    for symbol in symbols:
+        tmp = []
+        if(symbol.hasReferences()):
+            for ref in symbol.getReferences():
+                tmp.append(ref.getFromAddress().toString())
+
+        storage[symbol.getName()] = {
+            "Name" : symbol.getName(),
+            "Address" : symbol.getAddress().toString(),
+            "References" : tmp
+        }
+    return storage
+        
 
 def main():
     args = argumentSetup()
@@ -106,7 +127,15 @@ def main():
             with open(args.txt_file_name, "w") as file:
                 dumpCodeDataResult(data, code, file);
         else:
-            dumpCodeDataResult(data, code, sys.stdout);        
+            dumpCodeDataResult(data, code, sys.stdout);
+            
+    elif((args.mode).lower()=="symbols"):
+        symbol_info = dict(getSymbolInfo()) 
+        if(args.txt_file_name):
+            with open(args.txt_file_name, "w") as file:
+                file.write(json.dumps(symbol_info))
+        else:
+            sys.stdout.write(json.dumps(symbol_info))            
 
 if __name__ == '__main__':
     main()   

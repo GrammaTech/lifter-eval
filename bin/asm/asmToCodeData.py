@@ -2,7 +2,7 @@ import argparse
 import json
 import os
 import sys
-from Ghidra.ghidraExtraction import truncate, dumpCodeDataResult
+
 
 DATA_INSTRUCTIONS = {".byte", ".string", "BYTE"}
 
@@ -36,10 +36,38 @@ def retroWrite(stream, Data, Code):
             break
 
 # General Functions
+def truncate(og_data):
+    if(len(og_data) <= 1):
+        return og_data
+    data = sorted(og_data)
+    start = data[0]
+    next_address = start+1
+    tmp = []
+    for i in range(1,len(data)):
+        if(data[i] != next_address):
+            if(start != data[i-1]):
+                tmp.append(hex(start) + "-" + hex(data[i-1]))
+            else:
+                tmp.append(hex(data[i-1]))
+            start = data[i]
+        next_address = data[i]+1
+    if(start != data[-1]):
+        tmp.append(hex(start) + "-" + hex(data[-1]))
+    else:
+        tmp.append(hex(data[-1]))
+    return tmp
+    
+def dumpResult(Data, Code, file = sys.stdout):
+    storage = {
+        "Data_Addresses" : truncate(Data),
+        "Code_Addresses": truncate(Code)
+    }
+    file.write(json.dumps(storage))
+
 def line2parse(address, instr, Data, Code):
     try:
         address = int(address,16)
-    except:
+    except ValueError:
         return
     instr1 = instr.strip().split(" ")[0]
     if instr in DATA_INSTRUCTIONS:
@@ -69,8 +97,7 @@ def main():
                     
     args = parser.parse_args()
     if(not os.path.exists(args.assembly_file_name)):
-        print("Assembly file not found")
-        return 
+        raise FileNotFoundError("Assembly file not found")
            
     if(args.dissasembler == "retro"):
         with open(args.assembly_file_name,"r") as file:    
@@ -79,14 +106,13 @@ def main():
         with open(args.assembly_file_name,"r") as file:    
             ddisasm(file, Data, Code);
     else:
-        print("Dissasembler not handled")
-        return
+        raise ValueError("Dissasembler not handled")
         
     if(args.txt_file_name):
         with open(args.txt_file_name, "w") as file:
-            dumpCodeDataResult(Data, Code, file);
+            dumpResult(Data, Code, file);
     else:
-        dumpCodeDataResult(Data, Code, sys.stdout);
+        dumpResult(Data, Code, sys.stdout);
                    
 if __name__ == '__main__':
     main()
