@@ -9,7 +9,17 @@ DEFAULT_COLOR = '\033[0m'
 SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
 LIFTER_EVAL_DIR = os.path.abspath(SCRIPT_DIR + "/..")
 LIFTER_EVAL_ROOT = "/lifter-eval"
-DEFAULT_TARGET_DIR = LIFTER_EVAL_ROOT + "/results"
+DEFAULT_TARGET_DIR = "results"
+SUBJECT_DIR = "subjects"
+DEFAULT_DOCKER_ARGS = ["docker",
+                       "run",
+                       "--rm",
+                       "-it",
+                       "-w",
+                       LIFTER_EVAL_ROOT,
+                       "-v",
+                       LIFTER_EVAL_DIR + ":" + LIFTER_EVAL_ROOT]
+LIFTER_EVAL_DOCKER_IMAGE = "registry.gitlab.com/grammatech/lifter-eval/build"
 
 def compile_target_list(target_list_path):
     target_file = open(target_list_path)
@@ -17,48 +27,55 @@ def compile_target_list(target_list_path):
     target_file.close()
     output = []
     for target in targets:
-        # Remove the platform tags
-        target = target[target.index(".") + 1:len(target)]
-        target = target[target.index(".") + 1:len(target)].strip()
+        target = target.strip()
         # Test both stripped and non-stripped versions
         output.append(target.replace(".elf", ".nostrip.elf"))
         output.append(target.replace(".elf", ".strip.elf"))
     return output
 
 def lift_target(docker_image, lift_command, target_dir, target_in, target_out):
-    fail_record_path = target_out + ".failed"
+    fail_record_path = target_dir + "/" + target_out + ".failed"
     if (exists(fail_record_path)):
-        print("Fail record " + fail_record_path + " exists, skipping test.")
-        return
+        print("Fail record " + fail_record_path + " exists, skipping lift.")
+        return False
 
-    lifter_args = ["docker",
-                    "run",
-                    "--rm",
-                    "-it",
-                    "-w",
-                    LIFTER_EVAL_ROOT,
-                    "-v",
-                    LIFTER_EVAL_DIR + ":" + LIFTER_EVAL_ROOT,
-                    docker_image,
-                    "bash",
-                    lift_command,
-                    target_dir + "/" + target_in,
-                    target_dir + "/" + target_out]
+    lifter_args = DEFAULT_DOCKER_ARGS.copy()
+    lifter_args.extend([docker_image,
+                        "bash",
+                        lift_command,
+                        target_dir + "/" + target_in,
+                        target_dir + "/" + target_out])
     try:
         subprocess.check_call(lifter_args)
+        return True
     except Exception as ex:
         # Record the failed lift
         fail_record = open(fail_record_path, "w")
         fail_record.write(str(ex))
         fail_record.close()
+        return False
 
-def lift_targets(docker_image, lift_command, target_dir, targets):
+def smoke_test_target(docker_image, target_dir, target):
+    errno = 0
+    smoke_test_args = DEFAULT_DOCKER_ARGS.copy()
+    smoke_test_args.extend([docker_image,
+                            "make",
+                            "-k",
+                            target_dir + "/" + target + ".errno"])
+    try:
+        subprocess.check_call(smoke_test_args)
+    except subprocess.CalledProcessError as ex:
+        errno = ex.returncode
+    return errno == 0
+
+def lift_and_test_targets(docker_image, lift_command, target_dir, targets):
     for target in targets:
+        # Remove the platform tags
+        target_in = target[target.index(".") + 1:len(target)]
+        target_in = target_in[target_in.index(".") + 1:len(target_in)].strip()
         target_out = target.replace(".elf", ".rewritten")
-        lift_target(docker_image, lift_command, target_dir, target, target_out)
-
-def smoke_test_results():
-    pass
+        if lift_target(docker_image, lift_command, target_dir, target_in, target_out):
+            smoke_test_target(LIFTER_EVAL_DOCKER_IMAGE, target_dir, target_out)
 
 def generate_report():
     pass
@@ -76,9 +93,9 @@ def main():
     args = parser.parse_args()
 
     targets = compile_target_list(args.target_list)
-    lift_targets(args.docker_image, args.lift_command, args.target_directory, targets)
-    smoke_test_results()
+    lift_and_test_targets(args.docker_image, args.lift_command, args.target_directory, targets)
     generate_report()
+    print("Lifter Eval Done!")
 
 try:
     main()
