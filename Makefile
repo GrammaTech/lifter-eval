@@ -147,8 +147,8 @@ $(CHROMIUM_DDISASM_DIR)/$(CHROMIUM_MAIN_EXE): $(CHROMIUM_DDISASM_DIR)/$(CHROMIUM
 
 $(CHROMIUM_DDISASM_DIR).rewritten.errno: $(CHROMIUM_DDISASM_DIR)/$(CHROMIUM_MAIN_EXE)
 	$(call make_errno,timeout 1m bash -c "$< --version | grep Chromium",$@)
-# 
-# end of chromium/ddisasm	
+#
+# end of chromium/ddisasm
 
 # begin firefoxium/ddisasm
 #
@@ -174,8 +174,8 @@ $(FIREFOX_DDISASM_DIR)/$(FIREFOX_MAIN_EXE): $(FIREFOX_DDISASM_DIR)/$(FIREFOX_MAI
 
 $(FIREFOX_DDISASM_DIR).rewritten.errno: $(FIREFOX_DDISASM_DIR)/$(FIREFOX_MAIN_EXE)
 	$(call make_errno,timeout 1m bash -c "$< --version | grep Firefox",$@)
-# 
-# end of firefox/ddisasm	
+#
+# end of firefox/ddisasm
 
 results/%.retrowrite.S: results/%.elf
 	@$(call check_failed_cache,$@)
@@ -223,7 +223,7 @@ results/%.egalito.afl: results/%.elf
 results/%.libfilter.rewritten: results/%.elf
 	@$(call check_failed_cache,$@)
 	cp $< $@.int
-	$(call with_timeout,$@,/libfilter/app/libfilter_main $@.int,$(LIBFILTER_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,/libfilter/app/libfilter_main -l _libfilter/$@.lib $@.int,$(LIBFILTER_TIMEOUT)) || $(call update_failed_cache,$@)
 	mv $@.int $@
 
 make_errno=($(1) && echo $$? > $(2)) || echo $$? > $(2)
