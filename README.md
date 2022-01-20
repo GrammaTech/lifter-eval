@@ -21,8 +21,8 @@ Some of the binaries were not built for Ubuntu 16:
 - "samba": python version >= 3.6.0 required.
 - "sipwitch": gcc/clang compile errors.
 - "unrealircd": libargon2 required.
-    
-Partially built:    
+
+Partially built:
 - "mysql": gcc only
 - "monero": gcc only and without -O0
 
@@ -38,7 +38,7 @@ Only PIE versions:
 - "libreoffice": dynamic library, only gcc without -O1
 
 
-Partially built:    
+Partially built:
 - "bind": only gcc/icx (clang compile error)
 - "gnome-calculator" is gcc and PIE only, -Ofast is not supported
 - "mysql": only gcc/clang without -Ofast (compile error)
@@ -101,6 +101,13 @@ ONR programs that were not included:
 - "postfix", "zip", "vim": have no sources for Windows (at the provided links)
 - "poppler": is a library used in "evince", cannot be build for windows with Visual Studio
 
+## Testing a generic lifter
+A script has been provided for testing lifters that have not already been included under `tools/`.
+This script (`tools/test-generic-lifter.py`) requires the following resources to run:
+- A directory containing target binaries (defaults to `results/`)
+- A target list (such as `compilers/list-targets.txt`)
+- A docker image for running the lifter
+- A command to run the lifter. This command must accept the input format: `lift_command target_in.elf target_out.rewritten`. `tools/libfilter/run_libfilter.sh` has been provided as an example wrapper for Libfilter.
 
 # Acknowledgment
 
