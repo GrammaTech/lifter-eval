@@ -122,3 +122,9 @@
 	path = subjects/snort3/libdnet
 	url = https://github.com/ofalk/libdnet.git
 	ignore = dirty
+[submodule "artifacts/x86_64"]
+	path = artifacts/x86_64
+	url = ../lifter-eval-artifacts/x86_64
+[submodule "artifacts/aarch64"]
+	path = artifacts/aarch64
+	url = ../lifter-eval-artifacts/aarch64
