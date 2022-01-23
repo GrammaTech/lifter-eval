@@ -1,7 +1,7 @@
 ---
-title: DRAFT Binary Lifter Evaluation
-author: METIS Evaluation Team
-date: 2022-01-01
+title: SoK: A Broad Comparative Evaluation of Binary Lifters and Rewriters 
+author: Anonymous Author(s)
+date: 2022-01-23
 ---
 <!-- pandoc -s lifter-eval.md --defaults defaults.yaml --self-contained -o lifter-eval.html;open lifter-eval.html -->
 
@@ -32,33 +32,26 @@ open-source software.[^lifter-eval]
 
 # Introduction
 
-With President Binden's 2021 executive order on cyber security
+<!--With President Biden's 2021 executive order on cyber security
 [@eo20210512] there is an increased demand for secure software
-development (DevSecOps) and deployment.  In both cases the software
-supply chain often includes binary-only libraries and executables.
-Applying security controls to these binaries -- e.g. instrumentation
-to enable gray-box dynamic software testing, optimization to meet size
-weight and power (SWAP) constraints, configuration and reduction, or
-cyber hardening -- requires binary rewriting.  In order for binary
-rewriting to be viable solution in these cases the underlying tools
-must be *general* able to be applied and *reliable* producing
-functional rewritten binaries.  In this work we only review *static*
-binary rewriting tools ignoring dynamic binary instrumentation and
-rewriting tools [@luk2005pin;@Dyninst] which have achieved more
-widespread use but whose runtime harnesses and overhead often make
-them impractical for the development and deployment scenarios
-considered by this work.
+development (DevSecOps) and deployment. -->
+Software supply chains have long been the target of offensive cyber operations
+by individual and organized actors alike. These supply chains often include 
+software libraries and executables available only in binary form.
+While the art of reverse engineering binaries is well established, emerging 
+binary supply chain and analysis and exploitation techniques are being enabled 
+by recent advances in binary lifting and rewriting. 
 
-<!-- Figure on software supply chain showing binary libraries and executables and potential binary rewriting cut-points. -->
-
-A surfeit of recent research into the application of binary rewriting
-to these varied use cases including instrumentation
+In order for binary rewriting to be a viable solution in these cases the underlying 
+tools must *generalize* to heterogenous computing plaforms and *reliably* produce
+functional rewritten binaries. A surfeit of recent research into the application of binary rewriting
+to varied use cases including instrumentation
 [@romer1997instrumentation;@PSI;@pebil;@williams2020egalito;@dinesh2019retrowrite],
 optimization
 [@romer1997instrumentation;@schwarz2001plto;@diablo;@tilevich2005binary;@williams2020egalito],
 configuration and reduction [@qian2019razor], and cyber hardening
-[@bincfi;@secondwrite;@reins]; demonstrates a wide and largely
-under-emphasized variance in the *generality* and *reliability* of the
+[@bincfi;@secondwrite;@reins;] demonstrates a wide and largely
+under-emphasized variance in the generality and reliability of the
 underlying tools and techniques.  Many publications very briefly
 mention large gaps in generality such as applicability only to
 binaries with relocation information
@@ -67,6 +60,36 @@ binaries with relocation information
 norm for commercial off the shelf (COTS) software.  Similarly, most
 tools support only a single file format or instruction set
 architecture (ISA).
+
+While there has been significant research to date seeking to systematize knowledge of 
+general binary rewriting techniques [wenzl2019hack] and evaluate the quality 
+of binary lifters and disassemblers [@meng2016binary;@andriesse2016], no broad systematic
+comparative evaluation of binary lifters and rewriters has been conducted. In this work,
+we address this important knowledge gap by conducting such an evaluation of [XXXX] binary 
+lifters/rewriters across [YYYY] different binaries sourced from [ZZZZ] different
+benchmark programs. The tools evaluated in this work are *static* binary rewriting tools; 
+we exclude dynamic binary instrumentation and rewriting tools (e.g., PIN and DynInst 
+[@luk2005pin;@Dyninst]) whose runtime harnesses and overhead often make
+them impractical for the applications considered by this work.
+
+Our work differs from previous surveys in two key ways. First, prior work systematizing knowledge
+on binary rewriters [wenzl2019hack] focused primarily on their underlying techniques and algorithms 
+and as such did not evaluate artifacts produced in these works empirically. In contrast, our 
+evaluation focuses on measuring and comparing the generality and reliability of a broad collection 
+of publicly available binary lifter and rewriter tools publicly available to the community. Second,
+prior works performing comparative evaluation of binary disassmblers and lifters 
+[@meng2016binary;@andriesse2016] focus on *depth* achieving near
+complete measurement of binary analysis accuracy in a small
+pool of binaries.  The difficulties implicit in a truly thorough
+analysis limits the breadth of this prior work to small numbers of
+binaries or to specific classes of binaries.  By contrast, this
+evaluation focuses on *breadth* of inputs to directly address
+*generality* and explicitly measures the functionality of rewritten
+results to directly address *reliability*.
+
+
+
+<!-- Figure on software supply chain showing binary libraries and executables and potential binary rewriting cut-points. -->
 
 <!--
 
@@ -79,16 +102,7 @@ required analysis for reliable binary rewriting.
 
 -->
 
-There has been significant research seeking to evaluate the quality of
-binary lifters and disassemblers [@meng2016binary;@andriesse2016].
-However, this work typically focuses on *depth* achieving near
-complete thorough measurement of binary analysis accuracy in a small
-pool of binaries.  The difficulties implicit in a truly thorough
-analysis limits the breadth of this prior work to small numbers of
-binaries or to specific classes of binaries.  By contrast, this
-evaluation focuses on *breadth* of inputs to directly address
-*generality* and explicitly measures the functionality of rewritten
-results to directly address *reliability*.
+## Summary of Contributions
 
 In this report we review related work evaluating binary analysis and
 transformation tools §@sec:background.  We then describe our the
