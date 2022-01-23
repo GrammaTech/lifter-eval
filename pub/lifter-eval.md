@@ -66,7 +66,7 @@ general binary rewriting techniques [wenzl2019hack] and evaluate the quality
 of binary lifters and disassemblers [@meng2016binary;@andriesse2016], no broad systematic
 comparative evaluation of binary lifters and rewriters has been conducted. In this work,
 we address this important knowledge gap by conducting such an evaluation of [XXXX] binary 
-lifters/rewriters across [YYYY] different binaries sourced from [ZZZZ] different
+lifters/rewriters across [YYYY] variant binaries sourced from [ZZZZ] different
 benchmark programs. The tools evaluated in this work are *static* binary rewriting tools; 
 we exclude dynamic binary instrumentation and rewriting tools (e.g., PIN and DynInst 
 [@luk2005pin;@Dyninst]) whose runtime harnesses and overhead often make
@@ -104,69 +104,69 @@ required analysis for reliable binary rewriting.
 
 ## Summary of Contributions
 
-In this report we review related work evaluating binary analysis and
+In this paper, we first review related work evaluating binary analysis and
 transformation tools §@sec:background.  We then describe our the
 experimental methodology used in our review to access the generality
-and reliability of existing tools §@sec:methodology.  We present our
+and reliability of existing tools §@sec:methodology. Next, we present our
 experimental results §@sec:experimental-results.  Finally we conclude
 with a summary of the state of the art in binary rewriting and of the
-options for potential consumers of these tools in software development
-or deployment scenarios in §@sec:conclusion.
+options for potential consumers of these tools in relevant scenarios in 
+§@sec:conclusion.
 
 # Background
 
-## Binary Rewriters
+## Types of Binary Rewriters
 
-**Direct rewriting**.  Zipr [@hiser2014framework] lifts a binary into
-a intermediate representation data base (IRDB) [@irdb].
-Transformations may then be applied to the IR in this form.  The IRDB
-may be directly written to a binary executable on disk.  Similarly
-Egalito [@williams2020egalito] lifts a binary into an intermediate
-representation (IR), provides an API for transforming this IR, and
-provides support for writing this IR back to disk.  Egalito side-steps
+**Direct Rewriting**.  Zipr [@hiser2014framework] lifts a binary into
+an intermediate representation data base (IRDB) [@irdb] upon which 
+transformations may be applied. The IRDB can then be written directly 
+to a binary executable.  Similarly, Egalito [@williams2020egalito] 
+lifts a binary into a low-level intermediate representation (IR), 
+provides an API for transforming this IR, and provides support for 
+lowering this IR back to a functioning biunary. Egalito side-steps
 many difficult binary analysis tasks by requiring full relocation and
-symbol information be present in the original binary.
+symbol information be present in the original binary (i.e, binaries 
+must be position-independent code).
 
-**Reassemblable disassemblers**. Uroboros [@uroboros] (now superseded
-by the Phoenix[^phoenix] reassemblable decompiler) was the first
-reassemblable disassembler to emit assembly code that could be
-reassembled.  Retrowrite [@dinesh2019retrowrite] also emits assembly
-code that can be reassembled.  Retrowrite side-steps many difficult
+**Reassemblable Disassemblers**. Uroboros [@uroboros], later superseded
+by the Phoenix[^phoenix] reassemblable decompiler, was the first
+reassemblable disassembler to emit assembly code that could be readily
+reassembled. Retrowrite [@dinesh2019retrowrite] also emits assembly
+code that can be reassembled. Retrowrite side-steps many difficult
 binary analysis tasks by requiring full relocation and symbol
 information be present in the original binary.  DDisasm [@ddisasm] can
 also emit assembly code that can be reassembled.
 
 [^phoenix]: https://github.com/s3team/phoenix
 
-**LLVM rewriting**.  SecondWrite [@secondwrite] was the first tool to
-lift binary executables to LLVM.  More recently Mcsema [@mcsema] has
-become the predominant binary rewriting tool to use LLVM as an
-intermediate representation.  Although LLVM provides a large user
-community, many optimization passes, many hardening passes, and many
-analysis passes there are two properties of LLVM that make it a
-difficult language for lifters to target.  First, represents data as
-*typed* data makes a difficult binary analysis (type analysis)
-required leaving many tools to *emulate* memory with a large array of
-bytes and similarly emulate the stack and stack maintenance around
-function calls.  This leads to baroque and inefficient rewritten
-binaries and to structures that limit the utility of many existing
-LLVM passes.  Second, LLVM represents code in static single assignment
-(SSA) form.  This leads to a loss of specificity as to the concrete
-machine code instructions used in an original binary.
+**LLVM Rewriting**.  SecondWrite [@secondwrite] was the first tool to
+lift binary executables to LLVM IR. More recently, McSema [@mcsema] has
+become the predominant binary rewriting tool to use LLVM IR as an
+intermediate representation. Although LLVM provides a large user
+community and has many analysis, optimization, and hardening passes built-in, 
+there are two properties of LLVM IR that make it difficult for 
+lifters to target. First, it represents data with *type* information which 
+requires the lifter to perform binary type analysis. Since this analysis is 
+quite difficult in practice, many tools instead *emulate* memory with a 
+large array of bytes. Additionally, they must emulate the stack and stack 
+maintenance around function calls in a similar manner, resulting in structures 
+that limit the utility of many existing LLVM passes and to baroque and 
+inefficient rewritten binaries. Second, LLVM IR represents code in static 
+single assignment (SSA) form, which leads to a loss of specificity with 
+respect to the concrete machine instructions used in the original binary.
 
 ## Binary Rewriter Evaluations
 
-There have been numerous previous evaluations of tools for binary
-analysis, lifting, and rewriting.  *However*, the evaluation presented
-herein is distinguished by our focus on *breadth* across many large
-real-world programs and a relatively shallow rewriting focused
-evaluation across this large breadth.  By contrast much previous work
-focuses primarily on deep evaluations of analysis over a relatively
-small pool of benchmark subject programs.
+There have been several prior evaluations of tools for binary
+analysis, lifting, and rewriting, which we summarize below. In general, these 
+works provide deep evaluations of binary analysis over a relatively
+small pool of benchmark programs. By contrast, this work presents a *broad* 
+comparative evaluation of many tools across a large set of 
+real-world program variants using a straightforward lifting and rewriting 
+task as the evaluation mechanism.  
 
-> TODO: Brief descriptions of the following previous evaluations.
+> (TODO): Brief descriptions of the following previous evaluations.
 
-- [Mcsema: comparison with other machine code to llvm bitcode lifters](https://github.com/lifting-bits/mcsema#comparison-with-other-machine-code-to-llvm-bitcode-lifters)
 - [SoK: All You Ever Wanted to Know About x86/x64 Binary Disassembly But Were Afraid to Ask](https://arxiv.org/abs/2007.14266)
 - [On the Generation of Disassembly Ground Truth and the Evaluation of Disassemblers](https://dl.acm.org/doi/10.1145/3411502.3418429)
   - [https://github.com/pangine](https://github.com/pangine)
@@ -175,39 +175,42 @@ small pool of benchmark subject programs.
 
 ## Binary Rewriting Workflows
 
-The following workflows are examples of the applications of binary
-rewriting in a secure software development (DevSecOps) environment or
-in end user software deployment.
+The following workflows are example applications of binary
+lifting and rewriting relevant to offensive cyber operations.
 
-Fuzz Testing
-:   Static instrumentation provides for more performant fuzz testing
-    than alternatives.  Many binary rewriting tools have used AFL++ as
-    a motivating use case.  The AFL++ page on "Fuzzing binary-only
-    programs"[^afl-plus-plus-binary-only] provides clear-eyed
-    assessments of practical utility of many of the available static
-    binary rewriting options.
+**Fuzz testing** (i.e., fuzzing) is a common method for vulnerability 
+discovery in binaries. Statically instrumentating binaries enables performant f
+uzz testing compared to black-box fuzzing. Many binary rewriting tools have used AFL++ as
+a motivating use case. The AFL++ page on "Fuzzing binary-only
+programs"[^afl-plus-plus-binary-only] provides clear-eyed
+assessments of practical utility of many of the available static
+binary rewriting options.
 
-Hardening
+> **Reversing and decompilation** (TODO)
+
+> **Binary modification** (TODO)
+
+<!--Hardening
 :   Binary rewriting may be used to add control flow protections such
     as CFI around indirect control flow in binaries and to add memory
-    protections around indirect memory access in binaries.
+    protections around indirect memory access in binaries.-->
 
-Debloating
+<!--Debloating
 :   Debloating a binary is the process of removing unused code and
     data.  Reducing a binary reduces the attack surface effectively
     securing the binary.  There can also be performance benefits from
-    binary reduction.
+    binary reduction.-->
 
-Configuration and Customization
+<!--Configuration and Customization
 :   In addition to removing unwanted functionality in some environment
     it may be useful to "hard code" critical configurations as part of
-    the software deployment process.
+    the software deployment process.-->
 
-Optimization
+<!--Optimization
 :   Optimization of binaries through binary rewriting is popular with
     approaches ranging from link time optimization (LTO) to end-user
     work load specific profile guided optimization (PGO) to larger
-    scale program refactorings.
+    scale program refactorings.-->
 
 [^afl-plus-plus-binary-only]: https://aflplus.plus/docs/binaryonly_fuzzing/#mcsema
 
