@@ -21,6 +21,7 @@ OBF_FLAGS := fla sub bcf
 ZIPR_TIMEOUT ?= 4h
 EGALITO_TIMEOUT ?= 4h
 LIBFILTER_TIMEOUT ?= 4h
+GENERIC_TIMEOUT ?= 4h
 REOPT_TIMEOUT ?= 4h
 
 with_timeout = rm -f $(1).timeout; /usr/bin/time -v -o $(1).time -- timeout $(3) $(2) || (/usr/bin/test $$? == 124 && echo $(3) > $(1).timeout && exit 124)
@@ -225,6 +226,10 @@ results/%.libfilter.rewritten: results/%.elf
 	cp $< $@.int
 	$(call with_timeout,$@,/libfilter/app/libfilter_main -l _libfilter/$@.lib $@.int,$(LIBFILTER_TIMEOUT)) || $(call update_failed_cache,$@)
 	mv $@.int $@
+
+results/%.generic.rewritten: results/%.elf
+	@$(call check_failed_cache,$@)
+	$(call with_timeout,$@,$(LIFT_COMMAND) $< $@,$(GENERIC_TIMEOUT)) || $(call update_failed_cache,$@)
 
 make_errno=($(1) && echo $$? > $(2)) || echo $$? > $(2)
 
