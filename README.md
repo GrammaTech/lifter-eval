@@ -105,7 +105,6 @@ ONR programs that were not included:
 A script has been provided for testing lifters that have not already been included under `tools/`.
 This script (`tools/test-generic-lifter.py`) requires the following resources to run:
 - A directory containing target binaries (defaults to `results/`)
-- A target list (such as `compilers/list-targets.txt`)
 - A docker image for running the lifter
 - A command to run the lifter. This command must accept the input format: `lift_command target_in.elf target_out.rewritten`. `tools/libfilter/run_libfilter.sh` has been provided as an example wrapper for Libfilter.
 
