@@ -46,22 +46,20 @@ def compile_target_list(isa_list, os_list, compiler_list, flags=Optimization):
         output.append(target.replace(".elf", ".strip.elf"))
     return output
 
-def lift_target(docker_image, lift_command, target_dir, target_out):
+def make_target(docker_image, make_args):
     lifter_args = DEFAULT_DOCKER_ARGS.copy()
     lifter_args.extend([docker_image,
-                        "make",
-                        "LIFT_COMMAND=" + lift_command,
-                        "-k",
-                        os.path.join(target_dir, target_out)])
+                        "make"])
+    lifter_args.extend(make_args)
     return subprocess.call(lifter_args) == 0
 
+def lift_target(docker_image, lift_command, target_dir, target):
+    return make_target(docker_image,
+                       ["LIFT_COMMAND=" + lift_command,
+                       os.path.join(target_dir, target)])
+
 def smoke_test_target(docker_image, target_dir, target):
-    smoke_test_args = DEFAULT_DOCKER_ARGS.copy()
-    smoke_test_args.extend([docker_image,
-                            "make",
-                            "-k",
-                            os.path.join(target_dir, target)])
-    subprocess.call(smoke_test_args)
+    return make_target(docker_image, [os.path.join(target_dir, target)])
 
 def lift_and_test_targets(docker_image, lift_command, target_dir, targets):
     for target in targets:
