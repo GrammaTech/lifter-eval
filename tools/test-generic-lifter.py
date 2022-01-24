@@ -10,6 +10,7 @@ LIFTER_EVAL_DIR = os.path.abspath(SCRIPT_DIR + "/..")
 # Import bin scripts
 sys.path.insert(1, LIFTER_EVAL_DIR + "/bin")
 import results
+from alternate_make import (collect_targets, Compiler, binary_name, ISA, Optimization, enum_help, OS)
 
 FAIL_COLOR = '\033[91m'
 DEFAULT_COLOR = '\033[0m'
@@ -35,14 +36,11 @@ def clean_test_artifacts(target_dir):
         if file.endswith((LIFT_OUTPUT_EXT, FAIL_RECORD_EXT, TEST_OUTPUT_EXT)):
             os.remove(os.path.join(target_dir, file))
 
-def compile_target_list(target_list_path):
-    targets = []
-    with open(target_list_path) as target_file:
-        targets = target_file.readlines()
-
+def compile_target_list(isa_list, os_list, compiler_list, flags=Optimization):
+    targets = collect_targets(isa_list, os_list, compilers=compiler_list, flags=flags)[0]
     output = []
     for target in targets:
-        target = target.strip()
+        target = binary_name(target).strip()
         # Test both stripped and non-stripped versions
         output.append(target.replace(".elf", ".nostrip.elf"))
         output.append(target.replace(".elf", ".strip.elf"))
@@ -72,15 +70,19 @@ def lift_and_test_targets(docker_image, lift_command, target_dir, targets):
             test_target = target.replace(".elf", TEST_OUTPUT_EXT)
             smoke_test_target(LIFTER_EVAL_DOCKER_IMAGE, target_dir, test_target)
 
-def generate_report():
-    sys.argv = ['bin/results.py', LIFT_OUTPUT_EXT, TEST_OUTPUT_EXT]
-    opts = results.parse_cmd_line()
+def generate_report(isa_list, os_list):
+    args = ['bin/results.py', LIFT_OUTPUT_EXT, TEST_OUTPUT_EXT]
+    args.append("--isa")
+    for isa_entry in isa_list:
+        args.append(isa_entry.value)
+    args.append("--os")
+    for os_entry in os_list:
+        args.append(os_entry.value)
+    opts = results.parse_cmd_line(args)
     results.stat(opts.target_ext, opts)
 
 def main():
     parser = argparse.ArgumentParser(description='Test a generic lifter against a list of subject binaries')
-    parser.add_argument('-t', dest='target_list', action='store', required=True,
-                        help='path to a file containing a list of valid target binaries')
     parser.add_argument('-i', dest='docker_image', action='store', required=True,
                         help='docker image to use for running the lifter')
     parser.add_argument('-l', dest='lift_command', action='store', required=True,
@@ -89,13 +91,21 @@ def main():
                         help='path to the subject binaries', default=DEFAULT_TARGET_DIR)
     parser.add_argument('-c', dest='clean', action='store_true', required=False,
                         help='clean test artifacts before running')
+    parser.add_argument("--isa", type=ISA, nargs="+", default=[], required=True,
+                        help=enum_help(ISA))
+    parser.add_argument("--os", type=OS, nargs="+", default=[], required=True,
+                        help=enum_help(OS))
+    parser.add_argument("--cplr", type=Compiler, nargs="+", default=[], required=True,
+                        help=enum_help(Compiler))
+    parser.add_argument("--opt", type=Optimization, nargs="+", default=[], required=True,
+                        help=enum_help(Optimization))
     args = parser.parse_args()
 
     if args.clean:
         clean_test_artifacts(args.target_directory)
-    targets = compile_target_list(args.target_list)
+    targets = compile_target_list(args.isa, args.os, args.cplr, args.opt)
     lift_and_test_targets(args.docker_image, args.lift_command, args.target_directory, targets)
-    generate_report()
+    generate_report(args.isa, args.os)
     print("Lifter Eval Done!")
 
 try:

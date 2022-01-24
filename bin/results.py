@@ -12,7 +12,7 @@ class Colors:
     RED = '\033[31m'
     GREEN = '\033[32m'
     ENDC = '\033[m'
-    
+
 def stat(target_ext, opts):
     sum_ok, sum_fail = 0, 0
     for s in all_subjects():
@@ -79,7 +79,7 @@ def agg(targets: List[Tuple[Target, Strip]]):
         result.sort()
         return result
 
-    return ".".join(["{" + ",".join(sort(x)) + "}" 
+    return ".".join(["{" + ",".join(sort(x)) + "}"
                      for x in [isas, os_set, compiler, flags, pie, strip]])
 
 class Transform:
@@ -115,7 +115,7 @@ def subject_csv(subject, transforms: List[Transform], isas, os_list,
                 record.append(status)
             add_record(record)
 
-def parse_cmd_line():
+def parse_cmd_line(args=None):
     parser = argparse.ArgumentParser(description="Collect results")
     parser.add_argument("--csv", action="store_true", help="generate CSV")
     parser.add_argument("--isa", type=ISA, nargs="+", default=[],
@@ -128,7 +128,7 @@ def parse_cmd_line():
                         help=enum_help(LLVMObfuscation), type=LLVMObfuscation)
     parser.add_argument("target_ext", nargs="*", type=str,
                         help="target extension(s)")
-    return parser.parse_args()
+    return parser.parse_args(args)
 
 def transform_chain(base, exts, common_dependency):
     result = []
@@ -169,7 +169,7 @@ def default_transforms():
 
     def retrowrite_can_run(t: Target, s: Strip):
         return t.pie != Pie.nopie and s != Strip.strip
-    
+
     retrowrite_transforms = transform_chains(
         "retrowrite", [["rewritten", "rewritten.errno"],
                     ["afl", "afl.errno"]],
@@ -177,7 +177,7 @@ def default_transforms():
 
     def uroboros_can_run(t: Target, s: Strip):
         return t.pie != Pie.pie
-    
+
     uroboros_transforms = transform_chains(
         "uroboros", [["rewritten", "rewritten.errno"],
                     ["afl", "afl.errno"]],
@@ -192,7 +192,7 @@ def default_transforms():
     return result
 
 if __name__ == "__main__":
-    opts = parse_cmd_line()
+    opts = parse_cmd_line(sys.argv)
     if opts.csv:
         add_record = lambda r: sys.stdout.write(",".join(r) + "\n")
         if opts.target_ext:
