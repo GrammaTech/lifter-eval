@@ -563,7 +563,8 @@ Table: Number of x64 Linux binaries out of 3347 total that rewrite successfully 
 
 ## Easy binaries
 
-easy 1673
+Table: Number of x64 Linux binaries out of 1673 total that rewrite successfully with both Null and AFL transforms.
+
 | Tool       | IR   | ELF  | Null Func. | AFL ELF | AFL Func. |
 |------------|------|------|------------|---------|-----------|
 | ddisasm    | 1638 | 1428 | 1373       | 1456    | 1125      |
@@ -577,7 +578,8 @@ easy 1673
 
 ## Broken out by compiler.
 
-gcc     1280
+Table: Number of x64 Linux binaries compiled with GCC out of 1280 total that ...
+
 | Tool       | IR   | ELF  | Null Func. | AFL ELF | AFL Func. |
 |------------|------|------|------------|---------|-----------|
 | ddisasm    | 1237 | 1146 | 1100       | 1157    | 871       |
@@ -589,7 +591,9 @@ gcc     1280
 | uroboros   | 150  | 92   | 16         | 92      | 0         |
 | zipr       | 0    | 1188 | 1164       | 1030    | 674       |
 
-clang     1176
+
+Table: Number of x64 Linux binaries compiled with Clang out of 1176 total that ...
+
 | Tool       | IR   | ELF  | Null Func. | AFL ELF | AFL Func. |
 |------------|------|------|------------|---------|-----------|
 | ddisasm    | 1167 | 1034 | 984        | 1057    | 799       |
@@ -601,7 +605,9 @@ clang     1176
 | uroboros   | 144  | 92   | 56         | 86      | 0         |
 | zipr       | 0    | 1021 | 999        | 1010    | 664       |
 
-icx      646
+
+Table: Number of x64 Linux binaries compiled with ICX (the Intel compiler) out of 646 total that ...
+
 | Tool       | IR  | ELF | Null Func. | AFL ELF | AFL Func. |
 |------------|-----|-----|------------|---------|-----------|
 | ddisasm    | 641 | 561 | 552        | 574     | 468       |
@@ -613,7 +619,9 @@ icx      646
 | uroboros   | 4   | 0   | 0          | 0       | 0         |
 | zipr       | 0   | 622 | 340        | 479     | 144       |
 
-ollvm      244
+
+Table: Number of x64 Linux binaries compiled with Ollvm (the Obfuscating LLVM compiler) out of 244 total that ...
+
 | Tool       | IR  | ELF | Null Func. | AFL ELF | AFL Func. |
 |------------|-----|-----|------------|---------|-----------|
 | ddisasm    | 237 | 231 | 225        | 232     | 208       |
