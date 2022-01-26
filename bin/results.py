@@ -192,7 +192,7 @@ def default_transforms():
     return result
 
 if __name__ == "__main__":
-    opts = parse_cmd_line(sys.argv)
+    opts = parse_cmd_line()
     if opts.csv:
         add_record = lambda r: sys.stdout.write(",".join(r) + "\n")
         if opts.target_ext:
