@@ -443,6 +443,7 @@ Table: Subject programs taken from lists compiled by DoD program managers.  The 
 
 <!-- Ideall we fill this in with a script enabling easy re-runs. -->
 
+Successful executions.
 ```bash
 for i in $(seq 2 9);do
     (
@@ -454,18 +455,175 @@ for i in $(seq 2 9);do
 done|sed 's/ / | /g;s/^/| /'
 ```
 
-Table: Number of x64 Linux binaries out of 3344 total that rewrite successfully with both Null and AFL transforms.  Success in this context means a rewritten binary is created and passes a very trivial smoke test.  *Note these are early partial results and have not been confirmed.*
+Successful assemblies.
+```bash
+for i in $(seq 2 9);do
+    (
+        echo $(head -1 asm.txt|cut -f$i)
+        echo $(cut -f$i asm.txt|grep -c ✓)
+    )|tr '\n' ' '
+    echo
+done|sed 's/ / | /g;s/^/| /'
+```
 
-| Tool       | Null Transform | AFL Transform |
-|------------|----------------|---------------|
-| ddisasm    | 2861           | 2346          |
-| egalito    | 983            | 0             |
-| mctoll     | 30             | 30            |
-| multiverse | 362            | 0             |
-| reopt      | 1134           | 0             |
-| retrowrite | 309            | 254           |
-| uroboros   | 96             | 0             |
-| zipr       | 2719           | 1592          |
+Successful ELF.
+```bash
+for i in $(seq 2 9);do
+    (
+        echo $(head -1 elf.txt|cut -f$i)
+        echo $(cut -f$i elf.txt|grep -c ✓)
+    )|tr '\n' ' '
+    echo
+done|sed 's/ / | /g;s/^/| /'
+```
+
+Everything
+```bash
+for i in $(seq 2 9);do
+    (
+        echo $(head -1 results.txt|cut -f$i)
+        echo $(cut -f$i results.txt|grep -c  ✓,.,.,.,.)
+        echo $(cut -f$i results.txt|grep -c  .,✓,.,.,.)
+        echo $(cut -f$i results.txt|grep -c  .,.,0,.,.)
+        echo $(cut -f$i results.txt|grep -c  .,.,.,✓,.)
+        echo $(cut -f$i results.txt|grep -c  .,.,.,.,0)
+    )|tr '\n' ' '
+    echo
+done|sed 's/ / | /g;s/^/| /'
+```
+
+Just the PIE and unstripped binaries.
+```bash
+cat results.txt|grep pie.nostrip > easy.txt
+for i in $(seq 2 9);do
+    (
+        echo $(head -1 results.txt|cut -f$i)
+        echo $(cut -f$i easy.txt|grep -c  ✓,.,.,.,.)
+        echo $(cut -f$i easy.txt|grep -c  .,✓,.,.,.)
+        echo $(cut -f$i easy.txt|grep -c  .,.,0,.,.)
+        echo $(cut -f$i easy.txt|grep -c  .,.,.,✓,.)
+        echo $(cut -f$i easy.txt|grep -c  .,.,.,.,0)
+    )|tr '\n' ' '
+    echo
+done|sed 's/ / | /g;s/^/| /'
+rm easy.txt
+```
+
+Broken out by compiler.
+```bash
+for compiler in gcc clang icx ollvm;do
+  cat results.txt|grep $compiler > comp.txt
+  (
+      echo $compiler
+      wc -l comp.txt
+  )|tr '\n' ' '
+  echo
+  for i in $(seq 2 9);do
+      (
+          echo $(head -1 results.txt|cut -f$i)
+          echo $(cut -f$i comp.txt|grep -c  ✓,.,.,.,.)
+          echo $(cut -f$i comp.txt|grep -c  .,✓,.,.,.)
+          echo $(cut -f$i comp.txt|grep -c  .,.,0,.,.)
+          echo $(cut -f$i comp.txt|grep -c  .,.,.,✓,.)
+          echo $(cut -f$i comp.txt|grep -c  .,.,.,.,0)
+      )|tr '\n' ' '
+      echo
+  done|sed 's/ / | /g;s/^/| /'
+  rm comp.txt
+  echo
+done
+```
+
+In this section we report the aggregate success rates of binary
+rewriters.  In this context success constitutes:
+
+1. Generating an intermediate representation (for those rewriters that
+   do generate an explicit intermediate representation --
+   i.e. excluding Egalito and Zipr),
+2. Generating a new executable, and
+3. Successfully executing the new executable using a simple test of
+   functionality.
+
+<!-- docker run --rm -it -v $(pwd):/lifter-eval -v vfolts-results-all:/lifter-eval/results:ro registry.gitlab.com/metis/lifter-eval -->
+
+# All binaries
+
+Table: Number of x64 Linux binaries out of 3347 total that rewrite successfully with both Null and AFL transforms.  Success in this context means a rewritten binary is created and passes a very trivial smoke test.  *Note these are early partial results and have not been confirmed.*
+
+| Tool       | IR   | ELF  | Null Func. | AFL ELF | AFL Func. |
+|------------|------|------|------------|---------|-----------|
+| ddisasm    | 3282 | 2972 | 2861       | 3020    | 2346      |
+| egalito    | NA   | 3294 | 983        | 2493    | 0         |
+| mctoll     | 30   | 30   | 30         | 30      | 30        |
+| multiverse | NA   | 880  | 362        | NA      | NA        |
+| reopt      | 3007 | 2556 | 1134       | 0       | 0         |
+| retrowrite | 817  | 334  | 309        | 330     | 254       |
+| uroboros   | 364  | 216  | 96         | 210     | 0         |
+| zipr       | NA   | 3059 | 2719       | 2705    | 1592      |
+
+## Easy binaries
+
+easy 1673
+| Tool       | IR   | ELF  | Null Func. | AFL ELF | AFL Func. |
+|------------|------|------|------------|---------|-----------|
+| ddisasm    | 1638 | 1428 | 1373       | 1456    | 1125      |
+| egalito    | NA   | 1661 | 492        | 1261    | 0         |
+| mctoll     | 30   | 30   | 30         | 30      | 30        |
+| multiverse | NA   | 437  | 181        | NA      | NA        |
+| reopt      | 1504 | 1425 | 684        | 0       | 0         |
+| retrowrite | 817  | 334  | 309        | 330     | 254       |
+| uroboros   | 183  | 108  | 48         | 105     | 0         |
+| zipr       | NA   | 1529 | 1359       | 1560    | 1071      |
+
+## Broken out by compiler.
+
+gcc     1280
+| Tool       | IR   | ELF  | Null Func. | AFL ELF | AFL Func. |
+|------------|------|------|------------|---------|-----------|
+| ddisasm    | 1237 | 1146 | 1100       | 1157    | 871       |
+| egalito    | 0    | 1257 | 235        | 1113    | 0         |
+| mctoll     | 16   | 16   | 16         | 16      | 16        |
+| multiverse | 0    | 438  | 176        | 0       | 0         |
+| reopt      | 1168 | 874  | 387        | 0       | 0         |
+| retrowrite | 308  | 129  | 124        | 126     | 99        |
+| uroboros   | 150  | 92   | 16         | 92      | 0         |
+| zipr       | 0    | 1188 | 1164       | 1030    | 674       |
+
+clang     1176
+| Tool       | IR   | ELF  | Null Func. | AFL ELF | AFL Func. |
+|------------|------|------|------------|---------|-----------|
+| ddisasm    | 1167 | 1034 | 984        | 1057    | 799       |
+| egalito    | 0    | 1161 | 494        | 1052    | 0         |
+| mctoll     | 11   | 11   | 11         | 11      | 11        |
+| multiverse | 0    | 442  | 186        | 0       | 0         |
+| reopt      | 1057 | 901  | 463        | 0       | 0         |
+| retrowrite | 288  | 147  | 136        | 146     | 108       |
+| uroboros   | 144  | 92   | 56         | 86      | 0         |
+| zipr       | 0    | 1021 | 999        | 1010    | 664       |
+
+icx      646
+| Tool       | IR  | ELF | Null Func. | AFL ELF | AFL Func. |
+|------------|-----|-----|------------|---------|-----------|
+| ddisasm    | 641 | 561 | 552        | 574     | 468       |
+| egalito    | 0   | 636 | 136        | 119     | 0         |
+| mctoll     | 0   | 0   | 0          | 0       | 0         |
+| multiverse | 0   | 0   | 0          | 0       | 0         |
+| reopt      | 575 | 571 | 173        | 0       | 0         |
+| retrowrite | 157 | 24  | 23         | 24      | 18        |
+| uroboros   | 4   | 0   | 0          | 0       | 0         |
+| zipr       | 0   | 622 | 340        | 479     | 144       |
+
+ollvm      244
+| Tool       | IR  | ELF | Null Func. | AFL ELF | AFL Func. |
+|------------|-----|-----|------------|---------|-----------|
+| ddisasm    | 237 | 231 | 225        | 232     | 208       |
+| egalito    | 0   | 240 | 118        | 209     | 0         |
+| mctoll     | 3   | 3   | 3          | 3       | 3         |
+| multiverse | 0   | 0   | 0          | 0       | 0         |
+| reopt      | 207 | 210 | 111        | 0       | 0         |
+| retrowrite | 64  | 34  | 26         | 34      | 29        |
+| uroboros   | 66  | 32  | 24         | 32      | 0         |
+| zipr       | 0   | 228 | 216        | 186     | 110       |
 
 ## Subject Size
 
