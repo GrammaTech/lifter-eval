@@ -1,0 +1,71 @@
+# From: https://learn.co/lessons/dsc-decision-trees-with-sklearn-codealong
+import numpy as np 
+import pandas as pd 
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier 
+from sklearn.metrics import accuracy_score
+from sklearn.preprocessing import OneHotEncoder
+from sklearn import tree
+
+df = pd.read_csv('nop-rw-w-data.csv')
+
+x = df[['pi', 'strip', 'rela.plt', 'note.abi-tag', 'interp', 'note.gnu.build-id', 'got.plt', 'data.rel.ro', 'symtab', 'strtab', 'plt.got', 'gcc_except_table', 'jcr', 'debug_str', 'debug_line', 'debug_info', 'debug_abbrev', 'note.gnu.property', 'debug_ranges']]
+
+for rewriter in ['ddisasm', 'egalito', 'mctoll', 'multiverse', 'reopt', 'retrowrite', 'uroboros', 'zipr']:
+    y = df[[rewriter]]
+    x_train, x_test, y_train, y_test = train_test_split(x, y, test_size = 0.3, random_state = 42)
+
+    # One-hot encode the training data and show the resulting DataFrame with proper column names
+    ohe = OneHotEncoder()
+    ohe.fit(x_train)
+    x_train_ohe = ohe.transform(x_train).toarray()
+
+    # Create the classifier, fit it on the training data and make predictions on the test set
+    clf = DecisionTreeClassifier()
+    clf.fit(x_train_ohe, y_train)
+
+    x_test_ohe = ohe.transform(x_test)
+    y_preds = clf.predict(x_test_ohe)
+
+    # tree.plot_tree(clf)
+    # plt.show()
+
+    x_test_ohe = ohe.transform(x_test)
+    y_preds = clf.predict(x_test_ohe)
+
+    print(f'Accuracy for {rewriter} is {accuracy_score(y_test, y_preds)}')
+
+# Understanding a tree.
+#
+# From: https://stackoverflow.com/questions/20224526/how-to-extract-the-decision-rules-from-scikit-learn-decision-tree
+from sklearn.tree import _tree
+
+feature_names = ohe.get_feature_names(x_train.columns)
+
+def feature(node_id):
+    feature_id = clf.tree_.feature[node_id]
+    if feature_id == _tree.TREE_UNDEFINED:
+        return "UNDEFINED"
+    else:
+        return feature_names[feature_id]
+
+def tree_to_code(tree, feature_names):
+    tree_ = tree.tree_
+    feature_name = [
+        feature_names[i] if i != _tree.TREE_UNDEFINED else "undefined!"
+        for i in tree_.feature
+    ]
+    print(f'def tree({", ".join(feature_names)}):')
+    def recurse(node, depth):
+        indent = "  " * depth
+        if tree_.feature[node] != _tree.TREE_UNDEFINED:
+            name = feature_name[node]
+            threshold = tree_.threshold[node]
+            print(f"{indent}if {name} <= {threshold}:")
+            recurse(tree_.children_left[node], depth + 1)
+            print(f"{indent}else:  # if {name} > {threshold}")
+            recurse(tree_.children_right[node], depth + 1)
+        else:
+            print(f"{indent}return {tree_.value[node]}")
+    recurse(0, 1)

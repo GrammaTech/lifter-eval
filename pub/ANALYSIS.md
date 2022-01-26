@@ -219,3 +219,87 @@ ls results/*{rewritten,errno,failed}|cut -d. -f6|sort|uniq -c
 ```bash
 bin/list.sh -aefEF -- $(echo $(head -1 results.txt|cut -f2-))|grep -v aarch|tee all.txt
 ```
+
+## Train a decision tree for success
+
+1. First we'll just isolate our output as PASS/FAIL for normal and AFL
+   rewrites respectively.
+
+    ```bash
+    cat results.txt|sed 's/[∅✓],[∅✓],0,[∅✓],[[:digit:]∅]*/PASS/g;s/[∅✓],[∅✓],[[:digit:]∅]*,[∅✓],[[:digit:]∅]*/FAIL/g' > nop-rw.txt
+    cat results.txt|sed 's/[∅✓],[∅✓],[[:digit:]∅]*,[∅✓],0/PASS/g;s/[∅✓],[∅✓],[[:digit:]∅]*,[∅✓],[[:digit:]∅]*/FAIL/g' > afl-rw.txt
+    ```
+
+2. Next we'll use Detect-it-Easy to try to grab compiler and library
+   version information from the binaries.
+   
+   ```bash
+   diec -t results/*.elf |cut -f2|tr '\n' ','|sed 's|/lifter-eval/results/|\n|g'|tee compiler-library.txt
+   ```
+
+    Actually it looks like DIE is useless as it reports everything as
+    GCC/glibc.  This tool it seems is only really useful for Windows
+    binaries.
+
+3. Then we can use normal `file` and `readelf` to collect
+   stripped/nostripped and PIE information.
+   ```bash
+   for elf in results/*.elf;do
+     (
+       basename $elf
+       readelf -S $elf|grep -q .eh_frame;echo $?
+     )|tr '\n' ' '
+     echo
+   done
+   ```
+
+3. Then we can use normal `file` and `readelf` to collect
+   stripped/nostripped, PIE, and exception information.
+   ```bash
+   for elf in results/*.elf;do
+     (
+       basename $elf
+       readelf -h $elf|grep Type|awk '{print $2}'
+       file $elf|sed 's/^.*, //'
+     )|tr '\n' ' '
+     echo
+   done
+   ```
+
+4. Sections that might be useful.
+
+    ```bash
+    for elf in results/*.elf;do
+      (
+        basename $elf;
+        readelf -SW $elf|grep "[[:digit:]]] \."|sed 's/^.* \././;s/ .*$//'|tr '\n' ' ';
+      )|tr '\n' ' '
+      echo
+    done|tee sections.txt
+    ```
+
+    ```bash
+    cat sections.txt|while read line;do
+      (
+        echo $line|cut -d' ' -f1
+        for section in rela.plt note.ABI-tag interp note.gnu.build-id got.plt data.rel.ro symtab strtab plt.got gcc_except_table jcr debug_str debug_line debug_info debug_abbrev note.gnu.property debug_ranges;do
+          echo $line|grep -wq $section
+          echo $?
+        done
+      )|tr '\n' ' '
+    echo
+    done|sed 's/.elf//;s/ 0/ YES/g;s/ 1/ NO/g;s/ /\t/g'|tee interesting-sections.txt
+    ```
+
+5. Join everything together.
+
+    ```bash
+    (
+      echo binary pi strip rela.plt note.abi-tag interp note.gnu.build-id got.plt data.rel.ro symtab strtab plt.got gcc_except_table jcr debug_str debug_line debug_info debug_abbrev note.gnu.property debug_ranges ddisasm egalito mctoll multiverse reopt retrowrite uroboros zipr
+      join <(join <(sort pie-strip.txt) <(sort interesting-sections.txt)|sed 's/ /\t/g') <(sort nop-rw.txt)
+    )|sed 's/ /\t/g'|tee nop-rw-w-data.txt
+    (
+      echo binary pi strip rela.plt note.abi-tag interp note.gnu.build-id got.plt data.rel.ro symtab strtab plt.got gcc_except_table jcr debug_str debug_line debug_info debug_abbrev note.gnu.property debug_ranges ddisasm egalito mctoll multiverse reopt retrowrite uroboros zipr
+      join <(join <(sort pie-strip.txt) <(sort interesting-sections.txt)|sed 's/ /\t/g') <(sort afl-rw.txt)
+    )|sed 's/ /\t/g'|tee afl-rw-w-data.txt
+    ```
