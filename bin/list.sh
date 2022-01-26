@@ -105,7 +105,7 @@ for original in ${DIRECTORY}/*.{nostrip,strip}.elf;do
         LINE=
         for TEST in ${TYPE[@]};do
             case $TEST in
-                asm) VALUE=$(exists ${DIRECTORY}/$base.$tool.S || echo "∅");;
+                asm) VALUE=$(exists ${DIRECTORY}/$base.$tool.S || exists ${DIRECTORY}/$base.$tool.ll || echo "∅");;
                 exe) VALUE=$(exists $rewritten || echo "∅");;
                 afl_exe) VALUE=$(exists ${DIRECTORY}/$base.$tool.afl || echo "∅");;
                 size) VALUE=$(size $original $rewritten || echo "∅");;

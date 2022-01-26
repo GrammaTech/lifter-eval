@@ -215,7 +215,7 @@ ls results/*{rewritten,errno,failed}|cut -d. -f6|sort|uniq -c
 ```
 
 ## Collect all results in the main `results/` directory
-```shell
-for file in results-16/*;do ln -s ../$file results/16_$(basename $file); done
-for file in results-20/*;do ln -s ../$file results/20_$(basename $file); done
+
+```bash
+bin/list.sh -aefEF -- $(echo $(head -1 results.txt|cut -f2-))|grep -v aarch|tee all.txt
 ```
