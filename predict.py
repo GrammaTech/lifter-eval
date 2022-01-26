@@ -4,6 +4,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier 
+from sklearn.tree import _tree
 from sklearn.metrics import accuracy_score
 from sklearn.preprocessing import OneHotEncoder
 from sklearn import tree
@@ -34,38 +35,47 @@ for rewriter in ['ddisasm', 'egalito', 'mctoll', 'multiverse', 'reopt', 'retrowr
     x_test_ohe = ohe.transform(x_test)
     y_preds = clf.predict(x_test_ohe)
 
-    print(f'Accuracy for {rewriter} is {accuracy_score(y_test, y_preds)}')
+    # Understanding a tree.
+    # From: https://stackoverflow.com/questions/20224526/how-to-extract-the-decision-rules-from-scikit-learn-decision-tree
+    feature_names = ohe.get_feature_names(x_train.columns)
 
-# Understanding a tree.
-#
-# From: https://stackoverflow.com/questions/20224526/how-to-extract-the-decision-rules-from-scikit-learn-decision-tree
-from sklearn.tree import _tree
-
-feature_names = ohe.get_feature_names(x_train.columns)
-
-def feature(node_id):
-    feature_id = clf.tree_.feature[node_id]
-    if feature_id == _tree.TREE_UNDEFINED:
-        return "UNDEFINED"
-    else:
-        return feature_names[feature_id]
-
-def tree_to_code(tree, feature_names):
-    tree_ = tree.tree_
-    feature_name = [
-        feature_names[i] if i != _tree.TREE_UNDEFINED else "undefined!"
-        for i in tree_.feature
-    ]
-    print(f'def tree({", ".join(feature_names)}):')
-    def recurse(node, depth):
-        indent = "  " * depth
-        if tree_.feature[node] != _tree.TREE_UNDEFINED:
-            name = feature_name[node]
-            threshold = tree_.threshold[node]
-            print(f"{indent}if {name} <= {threshold}:")
-            recurse(tree_.children_left[node], depth + 1)
-            print(f"{indent}else:  # if {name} > {threshold}")
-            recurse(tree_.children_right[node], depth + 1)
+    def feature(node_id):
+        feature_id = clf.tree_.feature[node_id]
+        if feature_id == _tree.TREE_UNDEFINED:
+            return "UNDEFINED"
         else:
-            print(f"{indent}return {tree_.value[node]}")
-    recurse(0, 1)
+            return feature_names[feature_id]
+
+    def tree_to_code(tree):
+        tree_ = tree.tree_
+        feature_name = [
+            feature_names[i] if i != _tree.TREE_UNDEFINED else "undefined!"
+            for i in tree_.feature
+        ]
+        print(f'def {rewriter}_tree({", ".join(feature_names).replace("not-st", "not_st")}):')
+        def recurse(node, depth):
+            indent = "  " * depth
+            if tree_.feature[node] != _tree.TREE_UNDEFINED:
+                name = feature_name[node].replace("not-st", "not_st")
+                threshold = tree_.threshold[node]
+                if threshold == 0.5:
+                    print(f"{indent}if not {name}:")
+                else:
+                    print(f"{indent}if {name} <= {threshold}:")
+                recurse(tree_.children_left[node], depth + 1)
+                if threshold == 0.5:
+                    print(f"{indent}else: # if {name}")
+                else:
+                    print(f"{indent}else:  # if {name} > {threshold}")
+                recurse(tree_.children_right[node], depth + 1)
+            else:
+                result = {'FAIL':tree_.value[node][0][0], 'PASS':tree_.value[node][0][1]}
+                print(f"{indent}return {result}")
+        recurse(0, 1)
+
+    print('################################################################################')
+    print(f'## Accuracy for {rewriter} is {accuracy_score(y_test, y_preds)}')
+    print('################################################################################')
+    tree_to_code(clf)
+    print('')
+    print('')
