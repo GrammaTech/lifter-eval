@@ -5,7 +5,7 @@ import sys
 from typing import List, Tuple
 
 from alternate_make import (
-    all_subjects, binary_base, collect_targets, enum_help,
+    all_subjects, binary_base, collect_targets, Compiler, enum_help,
     ISA, LLVMObfuscation, OS, Pie, Strip, Target, TargetEnv)
 
 class Colors:
@@ -13,10 +13,10 @@ class Colors:
     GREEN = '\033[32m'
     ENDC = '\033[m'
 
-def stat(target_ext, opts):
+def stat(opts):
     sum_ok, sum_fail = 0, 0
-    for s in all_subjects():
-        for t in target_ext:
+    for s in opts.subject:
+        for t in opts.target_ext:
             ok, fail = subject_stat(s, t, opts)
             print(s)
             if ok:
@@ -48,7 +48,8 @@ def check_content(path):
 
 def subject_stat(subject, target_ext, opts):
     ok, fail = [], []
-    targets, _ = collect_targets(opts.isa, opts.os, subjects=[subject])
+    targets, _ = collect_targets(opts.isa, opts.os, compilers=opts.compiler,
+                                 subjects=[subject])
     for t in filter(lambda t: t.pie != opts.ignore_pie\
                         and t.flags not in opts.ignore_obfuscate, targets):
         for s in filter(lambda s: s != opts.ignore_strip, Strip):
@@ -93,16 +94,23 @@ class Transform:
         return (dep is None or check(t, s, dep.ext))\
             and (self.__can_run is None or self.__can_run(t, s))
 
-def csv(transforms: List[Transform], isas, os_list, add_record):
+def csv(opts):
+    add_record = lambda r: sys.stdout.write(",".join(r) + "\n")
+    if opts.target_ext:
+        transforms = [Transform(t) for t in opts.target_ext]
+    else:
+        transforms = default_transforms()
+    
     columns = ["isa", "os", "binary", "compiler", "flags", "pie", "strip"]\
             + [t.ext for t in transforms]
     add_record(columns)
-    for s in all_subjects():
-        subject_csv(s, transforms, isas, os_list, add_record)
+    for s in opts.subject:
+        subject_csv(s, transforms, opts.isa, opts.os, opts.compiler, add_record)
 
-def subject_csv(subject, transforms: List[Transform], isas, os_list,
+def subject_csv(subject, transforms: List[Transform], isas, os_list, compilers,
                 add_record):
-    targets, _ = collect_targets(isas, os_list, subjects=[subject])
+    targets, _ = collect_targets(isas, os_list, compilers=compilers,
+                                 subjects=[subject])
     for t in targets:
         for strip in Strip:
             record = [t.isa.value, t.os.value, t.subject, t.compiler.value,
@@ -122,13 +130,22 @@ def parse_cmd_line(args=None):
                         help=enum_help(ISA))
     parser.add_argument("--os", type=OS, nargs="+", default=[],
                         help=enum_help(OS))
+    parser.add_argument("--compiler", type=Compiler, nargs="+", default=[],
+                        help=enum_help(Compiler))
+    parser.add_argument("--subject", nargs="+", default=all_subjects(),
+                        help="Collect results for the specified subject(s) only"
+                             ". Default: %(default)s"
+                        )
     parser.add_argument("--ignore-pie", help=enum_help(Pie), type=Pie)
     parser.add_argument("--ignore-strip", help=enum_help(Strip), type=Strip)
     parser.add_argument("--ignore-obfuscate", nargs="+", default=[],
                         help=enum_help(LLVMObfuscation), type=LLVMObfuscation)
     parser.add_argument("target_ext", nargs="*", type=str,
                         help="target extension(s)")
-    return parser.parse_args(args)
+    result = parser.parse_args(args)
+    if len(result.target_ext) == 0 and not result.csv:
+        parser.error('"target_ext" is required when --csv is not set.')
+    return result
 
 def transform_chain(base, exts, common_dependency):
     result = []
@@ -194,11 +211,6 @@ def default_transforms():
 if __name__ == "__main__":
     opts = parse_cmd_line()
     if opts.csv:
-        add_record = lambda r: sys.stdout.write(",".join(r) + "\n")
-        if opts.target_ext:
-            transforms = [Transform(t) for t in opts.target_ext]
-        else:
-            transforms = default_transforms()
-        csv(transforms, opts.isa, opts.os, add_record)
+        csv(opts)
     else:
-        stat(opts.target_ext, opts)
+        stat(opts)
