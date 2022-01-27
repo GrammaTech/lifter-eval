@@ -300,8 +300,7 @@ results/%.size: results/%
 subject_name = $(shell basename $(1) | sed -E 's/[^.]+\.[^.]+\.([^.]+).*/\1/')
 
 results/%.func: results/%
-	./subjects/$(call subject_name,$<).sh evaluate $<
-	echo $$? > $@
+	$(call make_errno,timeout 1h ./subjects/$(call subject_name,$<).sh evaluate $<,$@)
 
 results/%.errno: results/%
 	$(call make_errno,timeout 1m ./subjects/$(call subject_name,$<).sh smoke-test $<,$@)

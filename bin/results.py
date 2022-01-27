@@ -40,7 +40,7 @@ def check(t: Target, s: Strip, ext: str):
 
 def check_content(path):
     ext = os.path.splitext(path)[1]
-    if ext != ".errno":
+    if ext not in [".errno", ".func"]:
         return True
     with open(path) as f:
         exit_code = int(f.read())
