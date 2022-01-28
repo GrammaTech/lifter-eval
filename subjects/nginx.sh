@@ -49,8 +49,8 @@ function evaluate(){
     # Currently multiple tests fail
     local target=$1
     cp $target $binary_path
-    cd $subject_dir
-    prove .
+    cd $this_dir/nginx-tests
+    prove $(cat $this_dir/nginx.tests.txt)
     cd -
 }
 
