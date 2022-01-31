@@ -1,4 +1,5 @@
 # From: https://learn.co/lessons/dsc-decision-trees-with-sklearn-codealong
+import sys
 import numpy as np 
 import pandas as pd 
 import matplotlib.pyplot as plt
@@ -13,7 +14,12 @@ from sklearn.pipeline import Pipeline
 from sklearn.ensemble import RandomForestClassifier
 from sklearn import tree
 
-df = pd.read_csv('nop-rw-w-data.csv')
+try:
+    sys.argv[1]
+    df = pd.read_csv(sys.argv[1])
+except:
+    print("Require CSV input as first command line argument.")
+    sys.exit(1)
 
 x = df[['pi', 'strip', 'rela.plt', 'note.abi-tag', 'interp', 'note.gnu.build-id', 'got.plt', 'data.rel.ro', 'symtab', 'strtab', 'plt.got', 'gcc_except_table', 'jcr', 'debug_str', 'debug_line', 'debug_info', 'debug_abbrev', 'note.gnu.property', 'debug_ranges']]
 
