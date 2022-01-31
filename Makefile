@@ -299,7 +299,8 @@ results/%.size: results/%
 
 subject_name = $(shell basename $(1) | sed -E 's/[^.]+\.[^.]+\.([^.]+).*/\1/')
 
-results/%.func: results/%
+results/%.func: results/% results/%.errno
+	@errno_path=$(word 2,$^); /usr/bin/test $$(cat $$errno_path) "==" 0 || (echo "skipping evaluation because non-zero '$$errno_path' is present" && false)
 	$(call dump_errno,$(call with_timeout,$@,./subjects/$(call subject_name,$<).sh evaluate $<,1h),$@)
 
 results/%.errno: results/%
@@ -317,4 +318,4 @@ all:
 real-clean:
 	rm results/*
 
-.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.ddisasm.S results/%.ddisasm.att.S results/%.ddisasm.afl results/%.egalito.afl results/%.retrowrite.S results/%.afl results/%.zipr.afl results/%.uroboros.S results/%.uroboros.afl results/%.multiverse.S results/%.multiverse.afl results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten results/%.zipr.rewritten
+.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.errno results/%.ddisasm.S results/%.ddisasm.att.S results/%.ddisasm.afl results/%.egalito.afl results/%.retrowrite.S results/%.afl results/%.zipr.afl results/%.uroboros.S results/%.uroboros.afl results/%.multiverse.S results/%.multiverse.afl results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten results/%.zipr.rewritten
