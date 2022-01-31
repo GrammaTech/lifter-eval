@@ -13,8 +13,8 @@ scratch/
 sizes/
 *.xlsx
 *.tar.xz
-!results.tar.xz
-!results-16.tar.xz
+
+decision-trees.py
 
 peasoup_executable_directory*
 
