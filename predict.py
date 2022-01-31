@@ -7,6 +7,10 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.tree import _tree
 from sklearn.metrics import accuracy_score
 from sklearn.preprocessing import OneHotEncoder
+from sklearn.svm import LinearSVC
+from sklearn.feature_selection import SelectFromModel
+from sklearn.pipeline import Pipeline
+from sklearn.ensemble import RandomForestClassifier
 from sklearn import tree
 
 df = pd.read_csv('nop-rw-w-data.csv')
@@ -23,7 +27,12 @@ for rewriter in ['ddisasm', 'egalito', 'mctoll', 'multiverse', 'reopt', 'retrowr
     x_train_ohe = ohe.transform(x_train).toarray()
 
     # Create the classifier, fit it on the training data and make predictions on the test set
-    clf = DecisionTreeClassifier()
+    # clf = DecisionTreeClassifier()
+    clf = Pipeline([
+        ('feature_selection', SelectFromModel(LinearSVC())),
+        # ('classification', RandomForestClassifier())
+        ('classification', DecisionTreeClassifier())
+    ])
     clf.fit(x_train_ohe, y_train)
 
     x_test_ohe = ohe.transform(x_test)
@@ -40,7 +49,7 @@ for rewriter in ['ddisasm', 'egalito', 'mctoll', 'multiverse', 'reopt', 'retrowr
     feature_names = ohe.get_feature_names(x_train.columns)
 
     def feature(node_id):
-        feature_id = clf.tree_.feature[node_id]
+        feature_id = clf.steps[-1][1].tree_.feature[node_id]
         if feature_id == _tree.TREE_UNDEFINED:
             return "UNDEFINED"
         else:
@@ -76,6 +85,6 @@ for rewriter in ['ddisasm', 'egalito', 'mctoll', 'multiverse', 'reopt', 'retrowr
     print('################################################################################')
     print(f'## Accuracy for {rewriter} is {accuracy_score(y_test, y_preds)}')
     print('################################################################################')
-    tree_to_code(clf)
+    tree_to_code(clf.steps[-1][1])
     print('')
     print('')
