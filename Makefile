@@ -147,7 +147,7 @@ $(CHROMIUM_DDISASM_DIR)/$(CHROMIUM_MAIN_EXE): $(CHROMIUM_DDISASM_DIR)/$(CHROMIUM
 	gcc $< $(call libs,$(CHROMIUM_SRC_DIR)/$(CHROMIUM_MAIN_EXE)) -o $@
 
 $(CHROMIUM_DDISASM_DIR).rewritten.errno: $(CHROMIUM_DDISASM_DIR)/$(CHROMIUM_MAIN_EXE)
-	$(call make_errno,timeout 1m bash -c "$< --version | grep Chromium",$@)
+	$(call dump_errno,timeout 1m bash -c "$< --version | grep Chromium",$@)
 #
 # end of chromium/ddisasm
 
@@ -174,7 +174,7 @@ $(FIREFOX_DDISASM_DIR)/$(FIREFOX_MAIN_EXE): $(FIREFOX_DDISASM_DIR)/$(FIREFOX_MAI
 	gcc $< $(call libs,$(FIREFOX_SRC_DIR)/$(FIREFOX_MAIN_EXE)) -o $@
 
 $(FIREFOX_DDISASM_DIR).rewritten.errno: $(FIREFOX_DDISASM_DIR)/$(FIREFOX_MAIN_EXE)
-	$(call make_errno,timeout 1m bash -c "$< --version | grep Firefox",$@)
+	$(call dump_errno,timeout 1m bash -c "$< --version | grep Firefox",$@)
 #
 # end of firefox/ddisasm
 
@@ -231,9 +231,9 @@ results/%.generic.rewritten: results/%.elf
 	@$(call check_failed_cache,$@)
 	$(call with_timeout,$@,$(LIFT_COMMAND) $< $@,$(GENERIC_TIMEOUT)) || $(call update_failed_cache,$@)
 
-make_errno=($(1) && echo $$? > $(2)) || echo $$? > $(2)
+dump_errno=($(1) && echo $$? > $(2)) || echo $$? > $(2)
 
-afl_fuzz_smoke=set -e; afl_args=$$(subjects/$(call subject_name,$(1)).sh afl-args $(1)); $(call make_errno,timeout 2m tools/afl-fuzz-smoke.sh $$afl_args,$(2))
+afl_fuzz_smoke=set -e; afl_args=$$(subjects/$(call subject_name,$(1)).sh afl-args $(1)); $(call dump_errno,timeout 2m tools/afl-fuzz-smoke.sh $$afl_args,$(2))
 
 results/%.afl.errno: results/%.afl
 	$(call afl_fuzz_smoke,$<,$@)
@@ -300,10 +300,10 @@ results/%.size: results/%
 subject_name = $(shell basename $(1) | sed -E 's/[^.]+\.[^.]+\.([^.]+).*/\1/')
 
 results/%.func: results/%
-	$(call make_errno,timeout 1h ./subjects/$(call subject_name,$<).sh evaluate $<,$@)
+	$(call dump_errno,$(call with_timeout,$@,./subjects/$(call subject_name,$<).sh evaluate $<,1h),$@)
 
 results/%.errno: results/%
-	$(call make_errno,timeout 1m ./subjects/$(call subject_name,$<).sh smoke-test $<,$@)
+	$(call dump_errno,timeout 1m ./subjects/$(call subject_name,$<).sh smoke-test $<,$@)
 
 ########################################################################
 # Default rule. Without it the default will be the next one - `real-clean`.
