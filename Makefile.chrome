@@ -1,0 +1,40 @@
+CHROMIUM_SRC_DIR = results/chromium.clang.Ostar.pie.nostrip
+CHROMIUM_SRC_SO = $(wildcard $(CHROMIUM_SRC_DIR)/*.so)
+CHROMIUM_MAIN_EXE = chrome
+
+define make-chrome-target
+$1.rewritten.errno: $1/$(CHROMIUM_MAIN_EXE)
+	$(call dump_errno,timeout 1m bash -c "$$< --version | grep Chromium",$$@)
+endef
+
+chromium_rewritten_so = $(patsubst $(CHROMIUM_SRC_DIR)/%.so, $(1)/%.so, $(CHROMIUM_SRC_SO))
+
+# ddisasm
+CHROMIUM_DDISASM_DIR = $(CHROMIUM_SRC_DIR).ddisasm
+
+$(CHROMIUM_DDISASM_DIR)/%.S: $(CHROMIUM_SRC_DIR)/%
+	mkdir -p $(CHROMIUM_DDISASM_DIR)
+	ddisasm --asm $@ $<
+
+$(CHROMIUM_DDISASM_DIR)/%.so: $(CHROMIUM_DDISASM_DIR)/%.so.S
+	gcc -shared $< $(call libs,$(CHROMIUM_SRC_DIR)/$(shell basename $@)) -o $@
+
+$(CHROMIUM_DDISASM_DIR)/$(CHROMIUM_MAIN_EXE): $(CHROMIUM_DDISASM_DIR)/$(CHROMIUM_MAIN_EXE).S $(call chromium_rewritten_so,$(CHROMIUM_DDISASM_DIR))
+	gcc $< $(call libs,$(CHROMIUM_SRC_DIR)/$(CHROMIUM_MAIN_EXE)) -o $@
+
+$(eval $(call make-chrome-target,$(CHROMIUM_DDISASM_DIR)))
+
+# zipr
+CHROMIUM_ZIPR_DIR = $(CHROMIUM_SRC_DIR).zipr
+
+$(CHROMIUM_ZIPR_DIR)/%.so: $(CHROMIUM_SRC_DIR)/%.so
+	mkdir -p $(CHROMIUM_ZIPR_DIR)
+	@$(call check_failed_cache,$@)
+	$(call with_timeout,$@,/opt/ps_zipr/tools/pszr $< $@,$(ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
+
+$(CHROMIUM_ZIPR_DIR)/$(CHROMIUM_MAIN_EXE): $(CHROMIUM_SRC_DIR)/$(CHROMIUM_MAIN_EXE) $(call chromium_rewritten_so,$(CHROMIUM_ZIPR_DIR))
+	@$(call check_failed_cache,$@)
+	$(call with_timeout,$@,/opt/ps_zipr/tools/pszr $< $@,$(ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
+
+$(eval $(call make-chrome-target,$(CHROMIUM_ZIPR_DIR)))
+
