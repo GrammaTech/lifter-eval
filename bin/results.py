@@ -18,7 +18,7 @@ def stat(opts):
     for s in opts.subject:
         for t in opts.target_ext:
             ok, fail = subject_stat(s, t, opts)
-            print(s)
+            print(f"{s}{t}")
             if ok:
                 print(f"{Colors.GREEN}OK:  "\
                       f"{len(ok):<{2}} {agg(ok)}{Colors.ENDC}")
