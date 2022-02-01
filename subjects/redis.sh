@@ -30,6 +30,8 @@ function compile(){
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
     cd $dirname
+    git checkout -- .
+    git apply $this_dir/redis.patch
     git clean -dfx
     make MALLOC=libc
     cd -
