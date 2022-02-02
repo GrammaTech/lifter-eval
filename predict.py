@@ -24,7 +24,7 @@ except:
     print("Require CSV input as first command line argument.")
     sys.exit(1)
 
-k = 6
+k = 8
 
 x = df[
     [

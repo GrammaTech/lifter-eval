@@ -29,7 +29,7 @@ tools based on:
 - *Efficiency* of rewritten binaries.
 - *Performance* of the binary rewriting tool itself.
 
-Based on these criteria we recommend... 
+Based on these criteria we recommend...
 
 In each of the above criteria it performs ... relative to the other tools:
 
@@ -232,7 +232,7 @@ bin/list.sh -aefEF -- $(echo $(head -1 results.txt|cut -f2-))|grep -v aarch|tee 
 
 2. Next we'll use Detect-it-Easy to try to grab compiler and library
    version information from the binaries.
-   
+
    ```bash
    diec -t results/*.elf |cut -f2|tr '\n' ','|sed 's|/lifter-eval/results/|\n|g'|tee compiler-library.txt
    ```
@@ -303,3 +303,239 @@ bin/list.sh -aefEF -- $(echo $(head -1 results.txt|cut -f2-))|grep -v aarch|tee 
       join <(join <(sort pie-strip.txt) <(sort interesting-sections.txt)|sed 's/ /\t/g') <(sort afl-rw.txt)
     )|sed 's/ /\t/g'|tee afl-rw-w-data.txt
     ```
+
+## Collect size by function
+
+Apparently we need to check how many of each rewriter broke the elf
+information to that bloaty can't parse it.
+
+
+Next we can collect counts of popular sections from bloaty.
+
+1. Collect the change of every section for every rewritten file and
+   save it in a new file postfixed with `.growth`.
+
+    ```bash
+    for file in sizes/*rewritten*size;do
+      elf=$(echo $(echo $file|sed 's/\.[^\.]*\.[^\.]*.[^\.]*$/.elf.size/'))
+      if [ -f $elf ];then
+        join -t, -1 1 -2 1 $elf $file|grep -v "^sections," \
+            |awk -F, '{if($3 > 0){ printf "%s,%f\n", $1, $5/$3}}' > $file.growth
+      else
+        echo no $elf >&2
+      fi
+    done
+    ```
+
+2. Get the average change for popular sections by tool from these `.growth` files.
+
+    Popular sections.
+    ```bash
+    for file in sizes/*.growth;do
+      cut -d, -f1 $file
+    done|sort|uniq -c|sort -rn|less
+    ```
+
+    Average change by tool.
+    ```bash
+    cat common-section-names.txt|while read section;do
+      (
+        echo $section
+        for rewriter in $(head -1 results.txt|cut -f2-);do
+          matches=$(cat sizes/*$rewriter*.growth|grep "$(echo $section|sed 's/\[/\\[/;s/\]/\\]/;')")
+          if [ -z $matches ];then
+             echo NA
+          else
+              echo $matches|cut -d, -f2|datamash mean 1
+          fi
+        done
+      )|tr '\n' '\t'
+      echo
+    done|sed 's/^/| /;s/\t/ | /g'
+    ```
+
+| Section               | ddisasm          | egalito          | mctoll           | multiverse | reopt            | retrowrite       | uroboros         | zipr             |
+|-----------------------|------------------|------------------|------------------|------------|------------------|------------------|------------------|------------------|
+| .got.plt              | 0.99962724563591 | 1.0008735984252  | 1                | NA         | 1.0038423686869  | 1                | 0.99694277570093 | NA               |
+| .data                 | 1.0042031398747  | 1.0042087010613  | NA               | NA         | 1.0002244762846  | 1.0016734934211  | 1.0137369220779  | NA               |
+| .dynamic              | 0.98314751419878 | 0.64950361797753 | 0.94934311111111 | NA         | 1.00019875       | 1.0146542439024  | 1.0001156607143  | NA               |
+| .rela.dyn             | 0.98414345486415 | 16.665950818182  | 1                | NA         | 1.0008141347518  | 0.99941921367521 | 0.9761905        | NA               |
+| .strtab               | 1.0611801684679  | 0.89536185074627 | 0.9705265483871  | NA         | 0.98943727868852 | 1.089614584507   | 1.0405077321429  | NA               |
+| .dynsym               | 0.95247444       | 1.0015446964286  | 1                | NA         | 1.0075672570281  | 0.87066291860465 | 0.99582144444444 | NA               |
+| .dynstr               | 0.95507168609492 | 1.0041459298246  | 1                | NA         | 1.0077185163934  | 0.97134811111111 | 0.99838967826087 | NA               |
+| .symtab               | 1.1662424944403  | NA               | 0.96610229411765 | NA         | 1.0029160285714  | 0.94725280685358 | NA               | NA               |
+| .eh_frame_hdr         | 1.0021632176871  | NA               | NA               | NA         | 0.99702674193548 | 0.933333         | 1.0093057931034  | NA               |
+| .plt                  | 0.99932144850575 | 1.0014407941834  | 1                | NA         | 1.0038518145604  | 0.99894268791946 | 0.99903503539823 | NA               |
+| .rela.plt             | 0.99924622093023 | 0.99949810423453 | NA               | NA         | 1.0043773346304  | 0.9989230931677  | 1                | NA               |
+| .eh_frame             | 0.99815949688312 | NA               | 0.9827585        | NA         | 0.98449630852995 | 0.933333         | 1.0143467703349  | NA               |
+| [ELF Program Headers] | 0.96180543370006 | 0.94240687874659 | 0.92760188235294 | NA         | 0.94475861064426 | 1.0223510846561  | 0.96858074647887 | NA               |
+| [ELF Section Headers] | 0.97370966319773 | 0.721663893045   | 0.95983564705882 | NA         | 1.0367681856764  | 0.93485946636771 | 0.97303299390244 | NA               |
+| .rodata               | 1.0007250932302  | 1.0047402370861  | NA               | NA         | 1.000005847185   | 1.0005474846416  | 1.0003018695652  | NA               |
+| .text                 | 0.99186356082259 | 1.0876918291874  | 1.0363825        | NA         | 1.0066471757322  | 0.96932815987461 | 0.97510279347826 | NA               |
+| [Unmapped]            | 1.3021579345348  | 6.7391131459726  | 3.5039785        | NA         | 1.819773         | 2.2588618935484  | 1.6530975980861  | 0.10179713073488 |
+
+## Size of benchmarks
+
+```bash
+for source in $(find  subjects/ -maxdepth 1 -type d |grep -v "subjects/$");do
+  (
+    basename $source
+    # sloc $source|grep Source|awk '{print $3}'
+    sloccount $source |grep "Total Physical"|sed 's/,//g;s/^.* = //'
+  )|tr '\n' ' '
+  echo
+done 2>/dev/null
+```
+
+filezilla 176,324
+sipwitch 17,134
+nginx-tests 45,904
+unrealircd 90,988
+poppler 188,156
+bind 376,147
+libreoffice-win
+squid 212,848
+vlc-win
+openvpn 89,312
+libreoffice 5,090,852
+openssh 127,363
+mysql-win
+poppler_test 1,551
+vlc 592,960
+mysql 3,331,683
+npp
+samba 1,863,980
+libzmq 62,442
+monero 394,783
+chromium
+openssh_win
+zip30 54,390
+firefox
+pks 40,788
+lighttpd1.4 89,668
+asterisk 771,247
+postfix 134,957
+gnome-calculator 301
+proftpd 544,178
+pidgin 259,398
+leafnode 12,945
+vim 394,056
+sqlite 292,398
+qmail 14,685
+hello 5
+pidgin-win
+7zip
+bitcoin 229,928
+dnsmasq 34,671
+memcached 33,533
+mosh 12,890
+redis 182,768
+snort3 344,877
+anope 65,441
+sendmail 104,450
+nginx 170,602
+
+## Full functionality
+
+| tool                              | .func/.errno  |
+| ---                               | ---           |
+| lighttpd.elf.func                 | 30/30         |
+| lighttpd.ddisasm.rewritten.func   | 0/30          |
+| lighttpd.egalito.rewritten.func   | 18/18         |
+| lighttpd.multiverse.rewritten.func| 0/0           |
+| lighttpd.reopt.rewritten.func     | 2/19          |
+| lighttpd.retrowrite.rewritten.func| 0/9           |
+| lighttpd.uroboros.rewritten.func  | 0/0           |
+| lighttpd.zipr.rewritten.func      | 28/30         |
+| ---
+| nginx.elf.func                    | 60/60         |
+| nginx.ddisasm.rewritten.func      | 60/60         |
+| nginx.egalito.rewritten.func      | 18/18         |
+| nginx.multiverse.rewritten.func   | 0/0           |
+| nginx.reopt.rewritten.func        | 4/60          |
+| nginx.retrowrite.rewritten.func   | 10/15         |
+| nginx.uroboros.rewritten.func     | 0/0           |
+| nginx.zipr.rewritten.func         | 58/58         |
+| ---
+| redis.elf.func                    | 26/30         |  -Ofast binaries fail
+| redis.ddisasm.rewritten.func      | 26/30         |
+| redis.egalito.rewritten.func      | 10/10         |
+| redis.multiverse.rewritten.func   | 0/0           |
+| redis.reopt.rewritten.func        | 2/8           |
+| redis.retrowrite.rewritten.func   | 0/0           |
+| redis.uroboros.rewritten.func     | 0/0           |
+| redis.zipr.rewritten.func         | 22/30         |
+
+```lisp
+(reduce (lambda (pair acc)
+          (destructuring-bind (full . smoke) pair
+            (destructuring-bind (full-acc . smoke-acc) acc
+              (cons (+ full full-acc) (+ smoke smoke-acc)))))
+        '((0 . 30)
+          (18 . 18)
+          (0 . 0)
+          (2 . 19)
+          (0 . 9)
+          (0 . 0)
+          (28 . 30)
+          (60 . 60)
+          (18 . 18)
+          (0 . 0)
+          (4 . 60)
+          (10 . 15)
+          (0 . 0)
+          (58 . 58)
+          (26 . 30)
+          (10 . 10)
+          (0 . 0)
+          (2 . 8)
+          (0 . 0)
+          (0 . 0)
+          (22 . 30))
+        :initial-value '(0 . 0))
+```
+
+(258 . 395)
+
+## Full functionality performance
+
+```bash
+for rw in results/*rewritten.func.time;do
+  (
+    basename $rw
+    time=$(echo $rw|sed 's/\.[^\.]\+\.rewritten.func.time$/.elf.func.time/')
+    local memory=$()
+    local user=$(grep -i "User time" $time|awk '{print $4}')
+    local system=$(grep -i "System time" $time|awk '{print $4}')
+    echo "$user + $system"|bc -l
+    grep -i "Maximum resident set size" $time |awk '{print $6}'
+    time=$rw
+    local user=$(grep -i "User time" $time|awk '{print $4}')
+    local system=$(grep -i "System time" $time|awk '{print $4}')
+    echo "$user + $system"|bc -l
+    grep -i "Maximum resident set size" $time |awk '{print $6}'
+  )|tr '\n' ' '
+  echo
+done|tr ' ' '\t'|tee full-func-perf.txt
+```
+
+```bash
+for rewriter in $(head -1 results.txt|cut -f2-);do
+  if $(grep -q $rewriter full-func-perf.txt);then
+  (
+  echo $rewriter
+  echo "($(grep $rewriter full-func-perf.txt|datamash mean 4) / $(grep $rewriter full-func-perf.txt|datamash mean 2)) * 100"|bc -l
+  echo "($(grep $rewriter full-func-perf.txt|datamash mean 5) / $(grep $rewriter full-func-perf.txt|datamash mean 3)) * 100"|bc -l
+  )|tr '\n' ' '
+  echo
+  fi
+done
+```
+
+| benchmark  | runtime | memory   |
+|------------|---------|----------|
+| ddisasm    | 109.43  | 100.21   |
+| egalito    | 104.45  | 99.85    |
+| reopt      | 1324.66 | 51937.17 |
+| retrowrite | 103.84  | 100.17   |
+| zipr       | 102.50  | 102.38   |

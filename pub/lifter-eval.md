@@ -354,7 +354,7 @@ Table: Subject programs taken from lists compiled by DoD program managers.  The 
 [^zeromq]: http://zeromq.org/
 [^asterisk]: https://www.asterisk.org/
 [^mosh]: https://mosh.org/
-[^filezilla]: https://filezilla-project.org/ (FTP server)
+[^filezilla]: https://filezilla-project.org/
 [^proftpd]: http://www.proftpd.org/
 [^sipwitch]: http://www.gnu.org/software/sipwitch/
 [^openvpn]: https://openvpn.net/
