@@ -3,12 +3,12 @@ FIREFOX_SRC_SO = $(wildcard $(FIREFOX_SRC_DIR)/*.so)
 FIREFOX_MAIN_EXE = firefox
 FIREFOX_IMPL_EXE = firefox-bin
 
+firefox_rewritten_so = $(patsubst $(FIREFOX_SRC_DIR)/%.so, $(1)/%.so, $(FIREFOX_SRC_SO))
+
 define make-firefox-target
-$1.rewritten.errno: $1/$(FIREFOX_MAIN_EXE)
+$1.rewritten.errno: $1/$(FIREFOX_MAIN_EXE) $1/$(FIREFOX_IMPL_EXE) $(call firefox_rewritten_so,$1)
 	$(call dump_errno,timeout 1m bash -c "$$< --version | grep Firefox",$$@)
 endef
-
-firefox_rewritten_so = $(patsubst $(FIREFOX_SRC_DIR)/%.so, $(1)/%.so, $(FIREFOX_SRC_SO))
 
 # ddisasm
 FIREFOX_DDISASM_DIR = $(FIREFOX_SRC_DIR).ddisasm
@@ -23,7 +23,7 @@ $(FIREFOX_DDISASM_DIR)/%.so: $(FIREFOX_DDISASM_DIR)/%.so.S
 $(FIREFOX_DDISASM_DIR)/$(FIREFOX_IMPL_EXE): $(FIREFOX_DDISASM_DIR)/$(FIREFOX_IMPL_EXE).S
 	gcc $< $(call libs,$(FIREFOX_SRC_DIR)/$(FIREFOX_IMPL_EXE)) -o $@
 
-$(FIREFOX_DDISASM_DIR)/$(FIREFOX_MAIN_EXE): $(FIREFOX_DDISASM_DIR)/$(FIREFOX_MAIN_EXE).S $(FIREFOX_DDISASM_DIR)/$(FIREFOX_IMPL_EXE) $(call firefox_rewritten_so,$(FIREFOX_DDISASM_DIR))
+$(FIREFOX_DDISASM_DIR)/$(FIREFOX_MAIN_EXE): $(FIREFOX_DDISASM_DIR)/$(FIREFOX_MAIN_EXE).S
 	gcc $< $(call libs,$(FIREFOX_SRC_DIR)/$(FIREFOX_MAIN_EXE)) -o $@
 
 $(eval $(call make-firefox-target,$(FIREFOX_DDISASM_DIR)))
@@ -41,7 +41,7 @@ $(FIREFOX_ZIPR_DIR)/$(FIREFOX_IMPL_EXE): $(FIREFOX_SRC_DIR)/$(FIREFOX_IMPL_EXE)
 	@$(call check_failed_cache,$@)
 	$(call with_timeout,$@,/opt/ps_zipr/tools/pszr $< $@,$(ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
 
-$(FIREFOX_ZIPR_DIR)/$(FIREFOX_MAIN_EXE): $(FIREFOX_SRC_DIR)/$(FIREFOX_MAIN_EXE) $(FIREFOX_ZIPR_DIR)/$(FIREFOX_IMPL_EXE) $(call firefox_rewritten_so,$(FIREFOX_ZIPR_DIR))
+$(FIREFOX_ZIPR_DIR)/$(FIREFOX_MAIN_EXE): $(FIREFOX_SRC_DIR)/$(FIREFOX_MAIN_EXE)
 	@$(call check_failed_cache,$@)
 	$(call with_timeout,$@,/opt/ps_zipr/tools/pszr $< $@,$(ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
 
