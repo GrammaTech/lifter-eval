@@ -24,7 +24,7 @@ except:
     print("Require CSV input as first command line argument.")
     sys.exit(1)
 
-k = 8
+k = 4
 
 x = df[
     [
@@ -49,6 +49,9 @@ x = df[
         "debug_ranges",
     ]
 ]
+
+def uniq(lst):
+    return list(dict.fromkeys(lst))
 
 for rewriter in [
     "ddisasm",
@@ -99,10 +102,32 @@ for rewriter in [
     # From: https://stackoverflow.com/questions/20224526/how-to-extract-the-decision-rules-from-scikit-learn-decision-tree
     feature_names = ohe.get_feature_names(x_train.columns)
 
+    def tree_feature_names(tree):
+        return list(map(lambda n: feature_names[n], filter(lambda n: n != _tree.TREE_UNDEFINED, tree.tree_.feature)))
+
+    def nice_name(name):
+        name = name.replace("-", "_")
+        if name == "pi_DYN":
+            return ("pi", True)
+        elif name == "pi_EXEC":
+            return ("pi", False)
+        elif name == "strip_stripped":
+            return ("strip", True)
+        elif name == "strip_not_stripped":
+            return ("strip", False)
+        elif name[-4:] == "_YES":
+            return (name[0:-4], True)
+        elif name[-3:] == "_NO":
+            return (name[0:-3], False)
+        else:
+            print(f'BAD NAME {name}', file=sys.stderr)
+            sys.stderr.flush()
+            assert(False)
+
     def feature(node_id):
         feature_id = clf.steps[-1][1].tree_.feature[node_id]
         if feature_id == _tree.TREE_UNDEFINED:
-            return "UNDEFINED"
+            return ("UNDEFINED", False)
         else:
             return feature_names[feature_id]
 
@@ -111,22 +136,35 @@ for rewriter in [
         feature_name = [
             feature_names[i] if i != _tree.TREE_UNDEFINED else "undefined!" for i in tree_.feature
         ]
-        print(f'def {rewriter}_tree({", ".join(feature_names).replace("not-st", "not_st")}):')
+        tree_parameters = list(uniq(map(lambda name: nice_name(name)[0], tree_feature_names(tree))))
+        print(f'def {rewriter}_tree({", ".join(tree_parameters)}):')
 
         def recurse(node, depth):
             indent = "  " * depth
             if tree_.feature[node] != _tree.TREE_UNDEFINED:
-                name = feature_name[node].replace("not-st", "not_st")
+                nice, positive = nice_name(feature_name[node])
                 threshold = tree_.threshold[node]
                 if threshold == 0.5:
-                    print(f"{indent}if not {name}:")
+                    if positive:
+                        print(f"{indent}if not {nice}:")
+                    else:
+                        print(f"{indent}if {nice}:")
                 else:
-                    print(f"{indent}if {name} <= {threshold}:")
+                    if positive:
+                        print(f"{indent}if {nice} <= {threshold}:")
+                    else:
+                        print(f"{indent}if {nice} > {threshold}:")
                 recurse(tree_.children_left[node], depth + 1)
                 if threshold == 0.5:
-                    print(f"{indent}else: # if {name}")
+                    if positive:
+                        print(f"{indent}else: # {nice}")
+                    else:
+                        print(f"{indent}else: # not {nice}")
                 else:
-                    print(f"{indent}else:  # if {name} > {threshold}")
+                    if positive:
+                        print(f"{indent}else:  # {nice} > {threshold}")
+                    else:
+                        print(f"{indent}else:  # {nice} <= {threshold}")
                 recurse(tree_.children_right[node], depth + 1)
             else:
                 result = {"FAIL": tree_.value[node][0][0], "PASS": tree_.value[node][0][1]}
@@ -134,19 +172,19 @@ for rewriter in [
 
         recurse(0, 1)
 
-    selector = SelectKBest(chi2, k=k)
+    selector = SelectKBest(chi2, k=2*k)
     selector.fit_transform(x_train_ohe, y_train)
 
     print("################################################################################")
     padding = (78 - len(rewriter)) / 2
     print(f'{"#" * math.floor(padding)} {rewriter} {"#" * math.ceil(padding)}')
     print("##")
-    print(f"## {k} most discriminating features are:")
+    print(f"## {k} most individually discriminating features are:")
     best_features = "\n## - ".join(
-        map(
-            lambda pair: pair[1],
+        uniq(map(
+            lambda pair: nice_name(pair[1])[0],
             filter(lambda pair: pair[0], zip(selector.get_support(), feature_names)),
-        )
+        ))[0:k]
     )
     print(f"## - {best_features}")
     print("##")
