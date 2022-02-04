@@ -63,6 +63,15 @@ COPY --from=registry.gitlab.com/metis/lifter-eval/retrowrite /usr/local/lib/pyth
 # Packages for lighttpd
 RUN apt-get -y install autoconf automake libtool m4 libpcre3-dev pkg-config
 
+# Upgrade perl to version 5.30, required for lighttpd test suite
+RUN wget http://www.cpan.org/src/5.0/perl-5.30.0.tar.gz \
+    && tar xvfz perl-5.30.0.tar.gz \
+    && cd perl-5.30.0 \
+    && ./Configure -Duseithreads -des \
+    && make && make test && make install \
+    && cd .. && rm -rf perl-5.30.0
+
+
 # Packages for bitcoin
 RUN apt-get -y install \
         libboost-system-dev libboost-filesystem-dev libboost-chrono-dev \
