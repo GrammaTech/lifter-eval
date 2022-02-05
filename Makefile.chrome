@@ -14,7 +14,8 @@ CHROMIUM_DDISASM_DIR = $(CHROMIUM_SRC_DIR).ddisasm
 
 $(CHROMIUM_DDISASM_DIR)/%.S: $(CHROMIUM_SRC_DIR)/%
 	mkdir -p $(CHROMIUM_DDISASM_DIR)
-	ddisasm --asm $@ $<
+	@$(call check_failed_cache,$@)
+	ddisasm --asm $@ $< || $(call update_failed_cache,$@)
 
 $(CHROMIUM_DDISASM_DIR)/%.so: $(CHROMIUM_DDISASM_DIR)/%.so.S
 	gcc -shared $< $(call libs,$(CHROMIUM_SRC_DIR)/$(shell basename $@)) -o $@
