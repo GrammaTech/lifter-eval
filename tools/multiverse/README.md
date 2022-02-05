@@ -23,7 +23,7 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-ev
 
 Run smoke tests for the rewritten binaries:
 ```shell
-LD_BIND_NOW=1 make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.multiverse.rewritten.errno\nresults/\1.nostrip.multiverse.rewritten.errno|')
+make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.multiverse.rewritten.errno\nresults/\1.nostrip.multiverse.rewritten.errno|')
 ```
 
 # Results

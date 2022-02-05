@@ -112,6 +112,13 @@ update_failed_cache = (rm -f $(1) && touch $(1).failed && false)
 
 ddisasm_with_syntax = ddisasm --ir results/$(3).ddisasm.gtirb $(1) \
 				   && gtirb-pprinter results/$(3).ddisasm.gtirb --syntax $(4) --asm $(2)
+
+smoke_test = timeout 1m $(2) ./subjects/$(call subject_name,$(1)).sh smoke-test $(1)
+
+evaluate = $(call with_timeout,$(2),$(3) ./subjects/$(call subject_name,$(1)).sh evaluate $(1),1h)
+
+check_errno = /usr/bin/test $$(cat $(1)) "==" 0 || (echo "skipping evaluation because non-zero '$(1)' is present" && false)
+
 ########################################################################
 # Lift IR
 results/%.ddisasm.S: results/%.elf
@@ -140,6 +147,13 @@ results/%.multiverse.rewritten: results/%.elf
 	@$(call check_failed_cache,$@)
 	[ -f $< ] && (cp $< /multiverse/target.elf && /usr/bin/time -v -o $@.time -- bash -c "cd /multiverse && python2 multiverse.py --execonly --arch x86-64 target.elf" || $(call update_failed_cache,$@))
 	mv -f /multiverse/target.elf-r $@
+
+results/%.multiverse.rewritten.errno: results/%.multiverse.rewritten
+	$(call dump_errno,$(call smoke_test,$<,env LD_BIND_NOW=1),$@)
+
+results/%.multiverse.rewritten.func: results/%.multiverse.rewritten results/%.multiverse.rewritten.errno
+	@$(call check_errno,$(word 2,$^))
+	$(call dump_errno,$(call evaluate,$<,$@,env LD_BIND_NOW=1),$@)
 
 results/%.mctoll.ll: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- /llvm-project/build/bin/llvm-mctoll -d --include-files="/usr/include/stdio.h" -o $@ $<
@@ -253,11 +267,11 @@ results/%.size: results/%
 subject_name = $(shell basename $(1) | sed -E 's/[^.]+\.[^.]+\.([^.]+).*/\1/')
 
 results/%.func: results/% results/%.errno
-	@errno_path=$(word 2,$^); /usr/bin/test $$(cat $$errno_path) "==" 0 || (echo "skipping evaluation because non-zero '$$errno_path' is present" && false)
-	$(call dump_errno,$(call with_timeout,$@,./subjects/$(call subject_name,$<).sh evaluate $<,1h),$@)
+	@$(call check_errno,$(word 2,$^))
+	$(call dump_errno,$(call evaluate,$<,$@),$@)
 
 results/%.errno: results/%
-	$(call dump_errno,timeout 1m ./subjects/$(call subject_name,$<).sh smoke-test $<,$@)
+	$(call dump_errno,$(call smoke_test,$<),$@)
 
 ########################################################################
 # Default rule. Without it the default will be the next one - `real-clean`.
@@ -271,4 +285,4 @@ all:
 real-clean:
 	rm results/*
 
-.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.errno results/%.ddisasm.S results/%.ddisasm.att.S results/%.ddisasm.afl results/%.egalito.afl results/%.retrowrite.S results/%.afl results/%.zipr.afl results/%.uroboros.S results/%.uroboros.afl results/%.multiverse.S results/%.multiverse.afl results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten results/%.zipr.rewritten
+.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.errno results/%.multiverse.rewritten.errno results/%.ddisasm.S results/%.ddisasm.att.S results/%.ddisasm.afl results/%.egalito.afl results/%.retrowrite.S results/%.afl results/%.zipr.afl results/%.uroboros.S results/%.uroboros.afl results/%.multiverse.S results/%.multiverse.afl results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten results/%.zipr.rewritten
