@@ -110,6 +110,24 @@ You can also use different docker volumes for storing resulting binaries and bui
 
 On adding a new subject update the target lists ("compiler/list-targets*.txt) using [gen-list-targets.py](bin/gen-list-targets.py). Also, update `should_be_skipped` function in "bin/alternate_make.py" if there are known failures for specific isa/compiler.
 
+## Collecting results
+
+"bin/results.py" can be used for quick results assessment. The script knows the baseline (every binary from the corpus that has been successfully built) and can report if specified tools/transforms were successful. E.g. to see if all the corpus binaries for x64/arm64 are present in "results" subdirectory and have been successfully smoke-tested:
+
+```shell
+bin/results.py .elf .elf.errno --isa x86_64 aarch64
+```
+It should report "success rate: 100.00%" in the end.
+
+To report results for particular subjects and transforms:
+
+```shell
+bin/results.py .ddisasm.S --isa x86_64 aarch64 --subject hello nginx
+```
+
+See "--help" output for more details.
+
+
 ## Windows binaries
 
 - "npp": Notepad++ -- https://github.com/notepad-plus-plus/notepad-plus-plus
