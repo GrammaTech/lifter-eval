@@ -83,11 +83,32 @@ There are also pre-generated lists of all make targets to build each set:
 - [Ubuntu 16 (x86_64](compilers/list-targets-16.txt)
 - [Intel compiler (Ubuntu 20, x86_64)](compilers/list-targets-icx.txt)
 
+### Using "Makefile"
+
 ```shell
 make $(sed 's|^|results/|' compilers/list-targets.txt)
 ```
 
-On adding a new subject binary you can update these target lists using [gen-list-targets.py](bin/gen-list-targets.py).
+### Using "alternate_make.py"
+
+"bin/alternate_make.py" is a high-level driver over make. The script knows how to build every binary from the corpus and which docker image should be used. The script also reports binaries that cannot be built for a particular combination of os/compiler/optimization. The script also checks if the produced binary corresponds to the intended pie/isa options. Use "--dry-run" option to get an idea of what the script does:
+
+```shell
+bin/alternate_make.py --dry-run
+```
+
+You can specify a subset of binaries to build. To build "hello" subject only with "icx" compiler:
+
+```shell
+bin/alternate_make.py hello --compiler icx
+```
+
+You can also use different docker volumes for storing resulting binaries and build artifacts. See "--help" output for more details.
+
+
+## Adding a new subject/isa/os to the corpus
+
+On adding a new subject update the target lists ("compiler/list-targets*.txt) using [gen-list-targets.py](bin/gen-list-targets.py). Also, update `should_be_skipped` function in "bin/alternate_make.py" if there are known failures for specific isa/compiler.
 
 ## Windows binaries
 
