@@ -1,5 +1,6 @@
 strip-comments: True
 number-sections: True
 citeproc: True
+listings: True
 bibliography: lifter-eval.bib
 filters: [pandoc-include, tikz.lua, pandoc-xnos]

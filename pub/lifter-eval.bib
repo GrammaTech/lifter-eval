@@ -39,6 +39,11 @@ month={May},
   year={2019}
 }
 
+@misc{reopt,
+    author = {Galois, Inc.},
+    title = {ReOpt},
+    note={\url{https://github.com/GaloisInc/reopt}}}
+
 @book{ida,
   title		= {The IDA Pro Book: The Unofficial Guide to the World's Most Popular Disassembler},
   author	= {Eagle, Chris},
@@ -71,6 +76,11 @@ month={May},
   title = {Hopper},
   note = {\url{https://www.hopperapp.com/}}
 }
+
+@misc{phoenix,
+    author = {Phoenix},
+    title = {Phoenix},
+    note = {\url{https://github.com/s3team/phoenix}}}
 
 @inproceedings{diablo,
   author={Van Put, Ludo and Chanet, Dominique and De Bus, Bruno and De Sutter, Bjorn and De Bosschere, Koen},
@@ -112,9 +122,25 @@ month={May},
   note = {\url{https://github.com/GaloisInc/macaw}}
 }
 
+@misc{lifter-eval,
+    author = {Grammatech, Inc.},
+    title = {Lifter Evaluation},
+    note = {\url{https://GitLab.com/GrammaTech/lifter-eval}}}
+    
+
+@misc{aflpp,
+    author = {AFL++},
+    title = {AFL++},
+    note = {\url{https://aflplus.plus/}}}
+
+@misc{aflpp-binary-only,
+    author = {AFL++},
+    title = {Fuzzing binary-only programs with AFL++},
+    note = {\url{https://aflplus.plus/docs/binaryonly_fuzzing/}}}
+
 @inproceedings{mcsema,
-  author={DINABURG, ARTEM and RUEF, ANDREW},
-  title={Mcsema: Static translation of x86 instructions to llvm},
+  author={Dinaburg, Artem and Ruef, Andrew},
+  title={McSema: Static translation of x86 instructions to llvm},
   booktitle={ReCon 2014 Conference, Montreal, Canada},
   year={2014}
 }
@@ -124,6 +150,12 @@ month={May},
   title = {Automated static analysis tools for binary programs},
   note = {\url{https://github.com/cmu-sei/pharos}}
 }
+
+@misc{mctoll,
+    author = {Microsoft},
+    title = {mctoll},
+    note = {\url{https://github.com/microsoft/llvm-mctoll}}}
+    
 
 @misc{irdb,
   author = {Zephyr Software LLC.},
@@ -551,4 +583,93 @@ month = aug,
   title={Trace-based Debloat for Java Bytecode},
   journal={arXiv preprint arXiv:2008.08401},
   year={2020}
+}
+
+@article{wenzl2019hack,
+  title={From hack to elaborate technique—a survey on binary rewriting},
+  author={Wenzl, Matthias and Merzdovnik, Georg and Ullrich, Johanna and Weippl, Edgar},
+  journal={ACM Computing Surveys (CSUR)},
+  volume={52},
+  number={3},
+  pages={1--37},
+  year={2019},
+  publisher={ACM New York, NY, USA}
+}
+
+
+@inproceedings{altinay2020binrec,
+  title={BinRec: dynamic binary lifting and recompilation},
+  author={Altinay, Anil and Nash, Joseph and Kroes, Taddeus and Rajasekaran, Prabhu and Zhou, Dixin and Dabrowski, Adrian and Gens, David and Na, Yeoul and Volckaert, Stijn and Giuffrida, Cristiano and others},
+  booktitle={Proceedings of the Fifteenth European Conference on Computer Systems},
+  pages={1--16},
+  year={2020}
+}
+
+@misc{bloaty,
+    author={Google},
+    title={Bloaty: a size profiler for binaries},
+    note={\url{https://github.com/google/bloaty}}}
+
+@inproceedings{pang2021sok,
+  title={Sok: All you ever wanted to know about x86/x64 binary disassembly but were afraid to ask},
+  author={Pang, Chengbin and Yu, Ruotong and Chen, Yaohui and Koskinen, Eric and Portokalidis, Georgios and Mao, Bing and Xu, Jun},
+  booktitle={2021 IEEE Symposium on Security and Privacy (SP)},
+  pages={833--851},
+  year={2021},
+  organization={IEEE}
+}
+
+@inproceedings{li2020generation,
+  title={On the Generation of Disassembly Ground Truth and the Evaluation of Disassemblers},
+  author={Li, Kaiyuan and Woo, Maverick and Jia, Limin},
+  booktitle={Proceedings of the 2020 ACM Workshop on Forming an Ecosystem Around Software Transformation},
+  pages={9--14},
+  year={2020}
+}
+
+@inproceedings{10.1145/3385412.3385964,
+author = {Dasgupta, Sandeep and Dinesh, Sushant and Venkatesh, Deepan and Adve, Vikram S. and Fletcher, Christopher W.},
+title = {Scalable Validation of Binary Lifters},
+year = {2020},
+isbn = {9781450376136},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/3385412.3385964},
+doi = {10.1145/3385412.3385964},
+abstract = {Validating the correctness of binary lifters is pivotal to gain trust in binary analysis, especially when used in scenarios where correctness is important. Existing approaches focus on validating the correctness of lifting instructions or basic blocks in isolation and do not scale to full programs. In this work, we show that formal translation validation of single instructions for a complex ISA like x86-64 is not only practical, but can be used as a building block for scalable full-program validation. Our work is the first to do translation validation of single instructions on an architecture as extensive as x86-64, uses the most precise formal semantics available, and has the widest coverage in terms of the number of instructions tested for correctness. Next, we develop a novel technique that uses validated instructions to enable program-level validation, without resorting to performance-heavy semantic equivalence checking. Specifically, we compose the validated IR sequences using a tool we develop called Compositional Lifter to create a reference standard. The semantic equivalence check between the reference and the lifter output is then reduced to a graph-isomorphism check through the use of semantic preserving transformations. The translation validation of instructions in isolation revealed 29 new bugs in McSema – a mature open-source lifter from x86-64 to LLVM IR. Towards the validation of full programs, our approach was able to prove the translational correctness of 2254/2348 functions taken from LLVM’s single-source benchmark test-suite.},
+booktitle = {Proceedings of the 41st ACM SIGPLAN Conference on Programming Language Design and Implementation},
+pages = {655–671},
+numpages = {17},
+keywords = {Compiler Optimizations, Graph Isomorphism, Formal Semantics, LLVM IR, Translation Validation, x86-64},
+location = {London, UK},
+series = {PLDI 2020}
+}
+
+@InProceedings{woodruff21differential,
+  author       = "William Woodruff and Niki Carroll and Sebastiaan Peters",
+  title        = "Differential analysis of x86-64 instruction decoders",
+  booktitle    = "Proceedings of the Seventh Language-Theoretic Security Workshop~({LangSec}) at the {IEEE} Symposium on Security and Privacy",
+  year         = "2021",
+  month        = "May"
+}
+
+
+
+
+
+
+@misc{egalito-afl-readme,
+  author = {Williams-King, David},
+  title = {README},
+  note = {\url{https://github.com/columbia/egalito-artefact/blob/master/README-afl.txt}}
+}
+@misc{egalito-afl-readelf,
+  author = {Williams-King, David},
+  title = {AFL Support},
+  note = {\url{https://github.com/columbia/egalito-artefact/blob/master/afl-support/test-readelf.sh\#L10}}
+}
+@misc{egalito-afl-setup,
+  author = {Williams-King, David},
+  title = {AFL Setup},
+  note = {\url{https://github.com/columbia/egalito-artefact/blob/master/afl-support/setup.sh\#L25}}
 }
