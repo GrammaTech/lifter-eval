@@ -1,16 +1,15 @@
 ---
-title: DRAFT Binary Lifter Evaluation
+title: Binary Lifter Evaluation
 author: METIS Evaluation Team
 date: 2022-02-10
 ---
 <!-- pandoc -s lifter-eval.md --defaults defaults.yaml --self-contained -o lifter-eval.html;open lifter-eval.html -->
 <style>
-  html { font-size: 11pt; }
+  html { font-size: 12pt; }
+  .abstract{ width: 80%; font-size: 11pt; font-style: italic; margin: auto; }
 </style>
 
-<center><span style="color:red;">**DRAFT**</span></center>
-
-<!-- Abstract -->
+::: abstract
 
 Binary rewriting gives software developers, consumers, attackers, and
 defenders the ability to modify both their own and third-party
@@ -37,6 +36,8 @@ developers, and set a shared context for future research in this area.
 The binary rewriters, our corpus of 3344 sample binaries, and the
 evaluation infrastructure itself are all freely available as
 open-source software.
+
+:::
 
 # Introduction
 
