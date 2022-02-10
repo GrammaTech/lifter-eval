@@ -58,7 +58,7 @@ function evaluate(){
 
 function smoke-args(){
     local target=$1
-    echo "$target --version"
+    echo "$target -v"
 }
 
 case $1 in
