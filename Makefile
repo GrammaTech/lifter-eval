@@ -66,12 +66,12 @@ collect_and_update_dependency = \
 	fi
 
 define make-binary-target
-results/$1.$2.%.$3.$4.$5.elf: subjects/%.sh
+results/$1.$2.%.$3.$4.$5.elf:
 	@$(call check_isa,$1)
 	@$(call check_os,$2)
 	env CC=$(call clang_if_ollvm,$3) \
         CFLAGS="$(call opt_or_ollvm_flags,$4) $(call pie_flags,$5)" $(call pie_ld_flags,$3,$5) \
-        ./$$< compile $$@
+        ./subjects/$$(call subject_name,$$@).sh compile $$@
 	@$(call collect_and_update_dependency,$$*,$$@)
 endef
 
