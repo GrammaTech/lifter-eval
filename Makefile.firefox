@@ -1,4 +1,4 @@
-FIREFOX_SRC_DIR = results/firefox.gcc.Ostart.nopie.nostrip
+FIREFOX_SRC_DIR = results/firefox.gcc.Ostar.nopie.nostrip
 FIREFOX_SRC_SO = $(wildcard $(FIREFOX_SRC_DIR)/*.so)
 FIREFOX_MAIN_EXE = firefox
 FIREFOX_IMPL_EXE = firefox-bin
