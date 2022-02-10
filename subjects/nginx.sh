@@ -42,7 +42,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) 2>&1 | grep nginx
+    $(smoke-args $1) 2>&1 | grep "nginx version"
 }
 
 function evaluate(){
