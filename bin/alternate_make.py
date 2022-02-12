@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import argparse
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 import itertools
 import os
@@ -82,20 +82,19 @@ def main():
                              " docker container")
     parser.add_argument("--dry-run", action="store_true", default=False,
                         help="only print what is going to be run")
-    options = parser.parse_args()
+    opts = parser.parse_args()
 
-    targets, skipped = collect_targets(
-        options.isa,
-        options.os,
-        options.subject, options.compiler, options.pie,
-        options.obfuscate + options.optimize)
+    spec = CollectionSpec(
+        opts.isa, opts.os, opts.compiler, opts.pie,
+        opts.optimize, opts.obfuscate)
+    targets, skipped = collect_targets(opts.subject or all_subjects(), spec)
     ok, failed = make_targets(
         targets, 
-        options.target_ext,
-        options.build_volume,
-        options.results_volume,
-        options.batch,
-        options.dry_run)
+        opts.target_ext,
+        opts.build_volume,
+        opts.results_volume,
+        opts.batch,
+        opts.dry_run)
     dump_stat(ok, skipped, failed)
 
 repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -109,19 +108,37 @@ def all_subjects():
     result.sort()
     return result
 
-def collect_targets(
-        isas=None, os_list=None,
-        subjects=None, compilers=None, pie_options=None, flags=None
-        ) -> Tuple[List[Target], List[Target]]:
+class CollectionSpec:
+    def __init__(
+        self,
+        isas: List[ISA]=None,
+        os_list: List[OS]=None,
+        compilers: List[Compiler]=None,
+        pie_options: List[Pie]=None,
+        optimizations: List[Optimization]=None,
+        obfuscations: List[LLVMObfuscation]=None
+        ):
+        self.isas = isas or ISA
+        self.os_list = os_list or OS
+        self.compilers = compilers or Compiler
+        self.pie_options = pie_options or Pie
+        self.optimizations = optimizations or (
+            [] if obfuscations else Optimization)
+        self.obfuscations = obfuscations or (
+            [] if optimizations else LLVMObfuscation)
+
+def collect_targets(subjects: List[str], spec: CollectionSpec=None
+                   ) -> Tuple[List[Target], List[Target]]:
     targets = []
     skipped = []
+    spec = spec or CollectionSpec()
     for args in itertools.product(
-            isas or ISA,
-            os_list or OS,
-            subjects or all_subjects(),
-            compilers or Compiler,
-            pie_options or Pie,
-            flags or itertools.chain(Optimization, LLVMObfuscation)):
+            spec.isas,
+            spec.os_list,
+            subjects,
+            spec.compilers,
+            spec.pie_options,
+            itertools.chain(spec.optimizations, spec.obfuscations)):
         t = Target(*args) 
         if (t.isa == ISA.x64\
                 or (t.os == OS.ubuntu20 and t.compiler != Compiler.icx))\

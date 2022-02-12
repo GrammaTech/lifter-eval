@@ -5,19 +5,21 @@ import sys
 from typing import List, Tuple
 
 from alternate_make import (
-    all_subjects, binary_base, collect_targets, Compiler, enum_help,
-    ISA, LLVMObfuscation, OS, Pie, Strip, Target, TargetEnv)
+    all_subjects, binary_base,
+    collect_targets, CollectionSpec,
+    Compiler, enum_help, ISA, LLVMObfuscation, Optimization, OS, Pie, Strip,
+    Target, TargetEnv)
 
 class Colors:
     RED = '\033[31m'
     GREEN = '\033[32m'
     ENDC = '\033[m'
 
-def stat(opts):
+def stat(subjects, target_exts, spec: CollectionSpec=None, ignore_strip=None):
     sum_ok, sum_fail = 0, 0
-    for s in opts.subject:
-        for t in opts.target_ext:
-            ok, fail = subject_stat(s, t, opts)
+    for s in subjects:
+        for t in target_exts:
+            ok, fail = subject_stat(s, t, spec, ignore_strip)
             print(f"{s}{t}")
             if ok:
                 print(f"{Colors.GREEN}OK:  "\
@@ -46,13 +48,12 @@ def check_content(path):
         exit_code = int(f.read())
     return exit_code == 0
 
-def subject_stat(subject, target_ext, opts):
+def subject_stat(subject, target_ext,
+                 spec: CollectionSpec=None, ignore_strip=None):
     ok, fail = [], []
-    targets, _ = collect_targets(opts.isa, opts.os, compilers=opts.compiler,
-                                 subjects=[subject])
-    for t in filter(lambda t: t.pie != opts.ignore_pie\
-                        and t.flags not in opts.ignore_obfuscate, targets):
-        for s in filter(lambda s: s != opts.ignore_strip, Strip):
+    targets, _ = collect_targets([subject], spec)
+    for t in targets:
+        for s in filter(lambda s: s != ignore_strip, Strip):
             res = ok if check(t, s, target_ext) else fail
             res.append((t, s))
     return ok, fail
@@ -94,23 +95,22 @@ class Transform:
         return (dep is None or check(t, s, dep.ext))\
             and (self.__can_run is None or self.__can_run(t, s))
 
-def csv(opts):
+def csv(subjects, target_ext=None, spec: CollectionSpec=None):
     add_record = lambda r: sys.stdout.write(",".join(r) + "\n")
-    if opts.target_ext:
-        transforms = [Transform(t) for t in opts.target_ext]
+    if target_ext:
+        transforms = [Transform(t) for t in target_ext]
     else:
         transforms = default_transforms()
     
     columns = ["isa", "os", "binary", "compiler", "flags", "pie", "strip"]\
             + [t.ext for t in transforms]
     add_record(columns)
-    for s in opts.subject:
-        subject_csv(s, transforms, opts.isa, opts.os, opts.compiler, add_record)
+    for s in subjects:
+        subject_csv(s, transforms, add_record, spec)
 
-def subject_csv(subject, transforms: List[Transform], isas, os_list, compilers,
-                add_record):
-    targets, _ = collect_targets(isas, os_list, compilers=compilers,
-                                 subjects=[subject])
+def subject_csv(subject, transforms: List[Transform], add_record,
+                spec: CollectionSpec=None):
+    targets, _ = collect_targets([subject], spec)
     for t in targets:
         for strip in Strip:
             record = [t.isa.value, t.os.value, t.subject, t.compiler.value,
@@ -136,10 +136,12 @@ def parse_cmd_line(args=None):
                         help="Collect results for the specified subject(s) only"
                              ". Default: %(default)s"
                         )
-    parser.add_argument("--ignore-pie", help=enum_help(Pie), type=Pie)
-    parser.add_argument("--ignore-strip", help=enum_help(Strip), type=Strip)
-    parser.add_argument("--ignore-obfuscate", nargs="+", default=[],
+    parser.add_argument("--pie", type=Pie, nargs="+", help=enum_help(Pie))
+    parser.add_argument("--optimize", nargs="+", default=[],
+                        help=enum_help(Optimization), type=Optimization)
+    parser.add_argument("--obfuscate", nargs="+", default=[],
                         help=enum_help(LLVMObfuscation), type=LLVMObfuscation)
+    parser.add_argument("--ignore-strip", help=enum_help(Strip), type=Strip)
     parser.add_argument("target_ext", nargs="*", type=str,
                         help="target extension(s)")
     result = parser.parse_args(args)
@@ -210,7 +212,10 @@ def default_transforms():
 
 if __name__ == "__main__":
     opts = parse_cmd_line()
+    spec = CollectionSpec(
+        opts.isa, opts.os, opts.compiler, opts.pie,
+        opts.optimize, opts.obfuscate)
     if opts.csv:
-        csv(opts)
+        csv(opts.subject, opts.target_ext, spec)
     else:
-        stat(opts)
+        stat(opts.subject, opts.target_ext, spec, opts.ignore_strip)
