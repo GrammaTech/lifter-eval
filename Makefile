@@ -255,8 +255,8 @@ results/sqlite%.map: results/sqlite%.afl
 results/nginx%.map: results/nginx%.afl
 	afl-showmap -o $@ -- $< -h
 
-include Makefile.chrome
-include Makefile.firefox
+include subjects/chromium/Makefile.chrome
+include subjects/firefox/Makefile.firefox
 
 ########################################################################
 # Metrics
