@@ -129,31 +129,31 @@ check_errno = /usr/bin/test $$(cat $(1)) "==" 0 || (echo "skipping evaluation be
 
 ########################################################################
 # Lift IR
-results/%.ddisasm.S: results/%.elf
+results/%.ddisasm.S:
 	@$(call check_failed_cache,$@)
 	/usr/bin/time -v -o $@.time -- bash -c "\
 	set -ex; \
 	if echo $* | grep -q icx ; then \
-		$(call ddisasm_with_syntax,$<,$@,$*,intel) ; \
+		$(call ddisasm_with_syntax,results/$*.elf,$@,$*,intel) ; \
 	else \
-		ddisasm -j 16 --asm $@ $< ; \
+		ddisasm -j 16 --asm $@ results/$*.elf ; \
 	fi" || $(call update_failed_cache,$@);
 
-results/%.ddisasm.asm: results/%.exe
+results/%.ddisasm.asm:
 	@$(call check_failed_cache,$@)
-	/usr/bin/time -v -o $@.time -- ddisasm -j 16 --asm $@ $< || $(call update_failed_cache,$@)
+	/usr/bin/time -v -o $@.time -- ddisasm -j 16 --asm $@ results/$*.exe || $(call update_failed_cache,$@)
 
-results/%.retrowrite.S: results/%.elf
+results/%.retrowrite.S:
 	@$(call check_failed_cache,$@)
-	[ -f $< ] && (/usr/bin/time -v -o $@.time -- env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LD_LIBRARY_PATH=/usr/local/lib /retrowrite/retrowrite $< $@ || $(call update_failed_cache,$@))
+	[ -f results/$*.elf ] && (/usr/bin/time -v -o $@.time -- env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LD_LIBRARY_PATH=/usr/local/lib /retrowrite/retrowrite results/$*.elf $@ || $(call update_failed_cache,$@))
 
-results/%.uroboros.S: results/%.elf
+results/%.uroboros.S:
 	@$(call check_failed_cache,$@)
-	[ -f $< ] && (/usr/bin/time -v -o $@.time -- uroboros $< $@ || $(call update_failed_cache,$@))
+	[ -f results/$*.elf ] && (/usr/bin/time -v -o $@.time -- uroboros results/$*.elf $@ || $(call update_failed_cache,$@))
 
-results/%.multiverse.rewritten: results/%.elf
+results/%.multiverse.rewritten:
 	@$(call check_failed_cache,$@)
-	[ -f $< ] && (cp $< /multiverse/target.elf && /usr/bin/time -v -o $@.time -- bash -c "cd /multiverse && python2 multiverse.py --execonly --arch x86-64 target.elf" || $(call update_failed_cache,$@))
+	[ -f results/$*.elf ] && (cp results/$*.elf /multiverse/target.elf && /usr/bin/time -v -o $@.time -- bash -c "cd /multiverse && python2 multiverse.py --execonly --arch x86-64 target.elf" || $(call update_failed_cache,$@))
 	mv -f /multiverse/target.elf-r $@
 
 results/%.multiverse.rewritten.errno: results/%.multiverse.rewritten
@@ -163,19 +163,19 @@ results/%.multiverse.rewritten.func: results/%.multiverse.rewritten results/%.mu
 	@$(call check_errno,$(word 2,$^))
 	$(call dump_errno,$(call evaluate,$<,$@,env LD_BIND_NOW=1),$@)
 
-results/%.mctoll.ll: results/%.elf
-	[ -f $< ] && /usr/bin/time -v -o $@.time -- /llvm-project/build/bin/llvm-mctoll -d --include-files="/usr/include/stdio.h" -o $@ $<
+results/%.mctoll.ll:
+	[ -f results/$*.elf ] && /usr/bin/time -v -o $@.time -- /llvm-project/build/bin/llvm-mctoll -d --include-files="/usr/include/stdio.h" -o $@ results/$*.elf
 
-results/%.reopt.ll: results/%.elf
+results/%.reopt.ll:
 	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,reopt --export-llvm $@ $<,$(REOPT_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,reopt --export-llvm $@ results/$*.elf,$(REOPT_TIMEOUT)) || $(call update_failed_cache,$@)
 
-results/%.reopt.rewritten: results/%.elf
+results/%.reopt.rewritten:
 	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,reopt -o $@ $<,$(REOPT_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,reopt -o $@ results/$*.elf,$(REOPT_TIMEOUT)) || $(call update_failed_cache,$@)
 
-results/%.mcsema.bc: results/%.elf
-	[ -f $< ] && /usr/bin/time -v -o $@.time -- mcsema-lift $< $@
+results/%.mcsema.bc:
+	[ -f results/$*.elf ] && /usr/bin/time -v -o $@.time -- mcsema-lift results/$*.elf $@
 
 results/%.zipr.rewritten:
 	@$(call with_failures_cache,\
@@ -186,27 +186,27 @@ results/%.zipr.rewritten:
 				/opt/ps_zipr/tools/pszr results/$*.elf $@,$(ZIPR_TIMEOUT)),\
 			rm -rf peasoup_executable_directory.$*.*))
 
-results/%.zipr.afl: results/%.elf
+results/%.zipr.afl:
 	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,bash /run_zafl.sh $(shell pwd)/$< $(shell pwd)/$@,$(ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,bash /run_zafl.sh $(shell pwd)/results/$*.elf $(shell pwd)/$@,$(ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
 
-results/%.egalito.rewritten: results/%.elf
+results/%.egalito.rewritten:
 	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,/egalito/app/etelf -m $< $@,$(EGALITO_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,/egalito/app/etelf -m results/$*.elf $@,$(EGALITO_TIMEOUT)) || $(call update_failed_cache,$@)
 
-results/%.egalito.afl: results/%.elf
+results/%.egalito.afl:
 	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,bash -c "cd /egalito/app && ./etcoverage $(shell pwd)/$< $(shell pwd)/$@",$(EGALITO_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,bash -c "cd /egalito/app && ./etcoverage $(shell pwd)/results/$*.elf $(shell pwd)/$@",$(EGALITO_TIMEOUT)) || $(call update_failed_cache,$@)
 
-results/%.libfilter.rewritten: results/%.elf
+results/%.libfilter.rewritten:
 	@$(call check_failed_cache,$@)
-	cp $< $@.int
+	cp results/$*.elf $@.int
 	$(call with_timeout,$@,/libfilter/app/libfilter_main -l _libfilter/$@.lib $@.int,$(LIBFILTER_TIMEOUT)) || $(call update_failed_cache,$@)
 	mv $@.int $@
 
-results/%.generic.rewritten: results/%.elf
+results/%.generic.rewritten:
 	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,$(LIFT_COMMAND) $< $@,$(GENERIC_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,$(LIFT_COMMAND) results/$*.elf $@,$(GENERIC_TIMEOUT)) || $(call update_failed_cache,$@)
 
 dump_errno=($(1) && echo $$? > $(2)) || echo $$? > $(2)
 
@@ -238,9 +238,9 @@ results/%.rewritten: results/%.bc
 	[ -f $< ] && mcsema-reassemble $< $@
 	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
 
-results/%.ddisasm.att.S: results/%.elf
+results/%.ddisasm.att.S:
 	@$(call check_failed_cache,$@)
-	/usr/bin/time -v -o $@.time -- bash -c "$(call ddisasm_with_syntax,$<,$@,$*,att)" || $(call update_failed_cache,$@)
+	/usr/bin/time -v -o $@.time -- bash -c "$(call ddisasm_with_syntax,results/$*.elf,$@,$*,att)" || $(call update_failed_cache,$@)
 
 results/%.ddisasm.afl: results/%.ddisasm.att.S
 	@$(call check_failed_cache,$@)
