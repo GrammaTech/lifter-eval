@@ -113,6 +113,7 @@ $(foreach isa,$(ISAS), \
 	strip -s $< -o $@
 
 with_cleanup = ($(1); rc=$$?; $(2); exit $$rc)
+with_error_ignored = ($(1); rc=$$?; /usr/bin/test $$rc == $(2) || exit $$rc)
 
 check_failed_cache = ([ ! -f $(1).failed ] || (echo "skipping previously failed target because '$(1).failed' is present" && false))
 update_failed_cache = (rm -f $(1) && touch $(1).failed && false)
@@ -183,7 +184,8 @@ results/%.zipr.rewritten:
 		$(call with_cleanup,\
 			$(call with_timeout,\
 				$@,\
-				/opt/ps_zipr/tools/pszr results/$*.elf $@,$(ZIPR_TIMEOUT)),\
+				bash -c '$(call with_error_ignored,/opt/ps_zipr/tools/pszr results/$*.elf $@,1)',\
+				$(ZIPR_TIMEOUT)),\
 			rm -rf peasoup_executable_directory.$*.*))
 
 results/%.zipr.afl:
