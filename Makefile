@@ -24,7 +24,12 @@ LIBFILTER_TIMEOUT ?= 4h
 GENERIC_TIMEOUT ?= 4h
 REOPT_TIMEOUT ?= 4h
 
-with_timeout = rm -f $(1).timeout; /usr/bin/time -v -o $(1).time -- timeout $(3) $(2) || (/usr/bin/test $$? == 124 && echo $(3) > $(1).timeout && exit 124)
+with_timeout = rm -f $(1).timeout; \
+			   /usr/bin/time -v -o $(1).time -- timeout $(3) $(2) \
+			   		|| (/usr/bin/test $$? == 124 \
+					   	&& echo "timed out: $(3)" \
+						&& echo $(3) > $(1).timeout \
+						&& exit 124)
 
 ########################################################################
 # Build binaries
@@ -107,8 +112,11 @@ $(foreach isa,$(ISAS), \
 %.strip.elf: %.elf
 	strip -s $< -o $@
 
+with_cleanup = ($(1); rc=$$?; $(2); exit $$rc)
+
 check_failed_cache = ([ ! -f $(1).failed ] || (echo "skipping previously failed target because '$(1).failed' is present" && false))
 update_failed_cache = (rm -f $(1) && touch $(1).failed && false)
+with_failures_cache = $(call check_failed_cache,$(1)) && (($(2)) || $(call update_failed_cache,$(1)))
 
 ddisasm_with_syntax = ddisasm --ir results/$(3).ddisasm.gtirb $(1) \
 				   && gtirb-pprinter results/$(3).ddisasm.gtirb --syntax $(4) --asm $(2)
@@ -169,9 +177,14 @@ results/%.reopt.rewritten: results/%.elf
 results/%.mcsema.bc: results/%.elf
 	[ -f $< ] && /usr/bin/time -v -o $@.time -- mcsema-lift $< $@
 
-results/%.zipr.rewritten: results/%.elf
-	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,/opt/ps_zipr/tools/pszr $< $@,$(ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
+results/%.zipr.rewritten:
+	@$(call with_failures_cache,\
+		$@,\
+		$(call with_cleanup,\
+			$(call with_timeout,\
+				$@,\
+				/opt/ps_zipr/tools/pszr results/$*.elf $@,$(ZIPR_TIMEOUT)),\
+			rm -rf peasoup_executable_directory.$*.*))
 
 results/%.zipr.afl: results/%.elf
 	@$(call check_failed_cache,$@)

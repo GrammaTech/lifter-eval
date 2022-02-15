@@ -14,8 +14,8 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/g
 
 Produce LLVM assembler files and rewritten binaries (`.ll` and `.rewritten` files):
 ```shell
-make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.reopt.ll\nresults/\1.nostrip.reopt.ll|')
-make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.reopt.rewritten\nresultgs/\1.nostrip.reopt.rewritten|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.reopt.ll|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.reopt.rewritten|')
 ```
 
 Exit docker container and run "Ubuntu 20" image ("registry.gitlab.com/grammatech/lifter-eval"):
@@ -25,7 +25,7 @@ docker run --rm -it --hostname test.com -w /lifter-eval -v $(pwd):/lifter-eval r
 
 Run smoke tests for the rewritten gcc/clang binaries:
 ```
-make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.reopt.rewritten.errno\nresults/\1.nostrip.reopt.rewritten.errno|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.reopt.rewritten.errno|')
 ```
 
 Exit docker container and run "icx" image ("registry.gitlab.com/grammatech/lifter-eval/icx"):
@@ -35,7 +35,7 @@ docker run --rm -it --hostname test.com -w /lifter-eval -v $(pwd):/lifter-eval r
 
 Run smoke tests for the rewritten icx binaries:
 ```
-make -k $(cat compilers/list-targets-icx.txt | sed -E 's|(.+).elf|results/\1.strip.reopt.rewritten.errno\nresults/\1.nostrip.reopt.rewritten.errno|')
+make -k $(cat compilers/list-targets-icx.txt | sed -E 's|(.+).elf|results/\1.reopt.rewritten.errno|')
 ```
 
 ## Ubuntu 16 binaries
@@ -47,7 +47,7 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-ev
 
 Produce LLVM assembler files and rewritten binaries (`.ll` and `.rewritten` files):
 ```shell
-make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.reopt.ll\nresults/\1.nostrip.reopt.ll|')
+make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.reopt.ll|')
 ```
 
 Exit docker container and run "Ubuntu 16" image ("registry.gitlab.com/grammatech/lifter-eval:16") with host's "results-16" mapped to container's "results":
@@ -57,7 +57,7 @@ docker run --rm -it --hostname test.com -w /lifter-eval -v $(pwd):/lifter-eval r
 
 Run smoke tests for the rewritten binaries:
 ```
-make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.reopt.rewritten.errno\nresults/\1.nostrip.reopt.rewritten.errno|')
+make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.reopt.rewritten.errno|')
 ```
 
 # Results

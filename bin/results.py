@@ -15,11 +15,11 @@ class Colors:
     GREEN = '\033[32m'
     ENDC = '\033[m'
 
-def stat(subjects, target_exts, spec: CollectionSpec=None, ignore_strip=None):
+def stat(subjects, target_exts, spec: CollectionSpec=None):
     sum_ok, sum_fail = 0, 0
     for s in subjects:
         for t in target_exts:
-            ok, fail = subject_stat(s, t, spec, ignore_strip)
+            ok, fail = subject_stat(s, t, spec)
             print(f"{s}{t}")
             if ok:
                 print(f"{Colors.GREEN}OK:  "\
@@ -35,8 +35,8 @@ def stat(subjects, target_exts, spec: CollectionSpec=None, ignore_strip=None):
     print(f"success rate: {rate:.2f}%")
     print(f"OK/ERR: {Colors.GREEN}{sum_ok}/{Colors.RED}{sum_fail}{Colors.ENDC}")
 
-def check(t: Target, s: Strip, ext: str):
-    fname = binary_base(t, s) + ext
+def check(t: Target, ext: str):
+    fname = binary_base(t) + ext
     path = os.path.join(TargetEnv.results_subdir, fname)
     return os.path.exists(path) and check_content(path)
 
@@ -48,17 +48,15 @@ def check_content(path):
         exit_code = int(f.read())
     return exit_code == 0
 
-def subject_stat(subject, target_ext,
-                 spec: CollectionSpec=None, ignore_strip=None):
+def subject_stat(subject, target_ext, spec: CollectionSpec=None):
     ok, fail = [], []
     targets, _ = collect_targets([subject], spec)
     for t in targets:
-        for s in filter(lambda s: s != ignore_strip, Strip):
-            res = ok if check(t, s, target_ext) else fail
-            res.append((t, s))
+        res = ok if check(t, target_ext) else fail
+        res.append(t)
     return ok, fail
 
-def agg(targets: List[Tuple[Target, Strip]]):
+def agg(targets: List[Target]):
     if len(targets) == 0:
         return "-"
 
@@ -68,13 +66,13 @@ def agg(targets: List[Tuple[Target, Strip]]):
     flags = set()
     pie = set()
     strip = set()
-    for t, s in targets:
+    for t in targets:
         isas.add(t.isa.value)
         os_set.add(t.os.value)
         compiler.add(t.compiler.value)
         flags.add(t.flags.value)
         pie.add(t.pie.value)
-        strip.add(s.value)
+        strip.add(t.strip.value)
 
     def sort(s):
         result = list(s)
@@ -90,10 +88,10 @@ class Transform:
         self.__dependency = dependency
         self.__can_run = can_run
 
-    def can_run(self, t: Target, s: Strip):
+    def can_run(self, t: Target):
         dep = self.__dependency
-        return (dep is None or check(t, s, dep.ext))\
-            and (self.__can_run is None or self.__can_run(t, s))
+        return (dep is None or check(t, dep.ext))\
+            and (self.__can_run is None or self.__can_run(t))
 
 def csv(subjects, target_ext=None, spec: CollectionSpec=None):
     add_record = lambda r: sys.stdout.write(",".join(r) + "\n")
@@ -112,16 +110,15 @@ def subject_csv(subject, transforms: List[Transform], add_record,
                 spec: CollectionSpec=None):
     targets, _ = collect_targets([subject], spec)
     for t in targets:
-        for strip in Strip:
-            record = [t.isa.value, t.os.value, t.subject, t.compiler.value,
-                      t.flags.value, t.pie.value, strip.value]
-            for trans in transforms:
-                if not trans.can_run(t, strip):
-                    status = "-"
-                else:
-                    status = "OK" if check(t, strip, trans.ext) else "ERR"
-                record.append(status)
-            add_record(record)
+        record = [t.isa.value, t.os.value, t.subject, t.compiler.value,
+                  t.flags.value, t.pie.value, t.strip.value]
+        for trans in transforms:
+            if not trans.can_run(t):
+                status = "-"
+            else:
+                status = "OK" if check(t, trans.ext) else "ERR"
+            record.append(status)
+        add_record(record)
 
 def parse_cmd_line(args=None):
     parser = argparse.ArgumentParser(description="Collect results")
@@ -141,7 +138,7 @@ def parse_cmd_line(args=None):
                         help=enum_help(Optimization), type=Optimization)
     parser.add_argument("--obfuscate", nargs="+", default=[],
                         help=enum_help(LLVMObfuscation), type=LLVMObfuscation)
-    parser.add_argument("--ignore-strip", help=enum_help(Strip), type=Strip)
+    parser.add_argument("--strip", help=enum_help(Strip), type=Strip)
     parser.add_argument("target_ext", nargs="*", type=str,
                         help="target extension(s)")
     result = parser.parse_args(args)
@@ -179,22 +176,22 @@ def default_transforms():
                 ["afl", "afl.errno"]],
         Transform(".mctoll.ll"))
 
-    def multiverse_can_run(t: Target, s: Strip):
+    def multiverse_can_run(t: Target):
         return t.isa == ISA.x64 and t.os == OS.ubuntu16
 
     multiverse_transforms = transform_chains(
         "multiverse", [["rewritten.errno"]],
         Transform(".multiverse.rewritten", can_run=multiverse_can_run))
 
-    def retrowrite_can_run(t: Target, s: Strip):
-        return t.pie != Pie.nopie and s != Strip.strip
+    def retrowrite_can_run(t: Target):
+        return t.pie != Pie.nopie and t.strip != Strip.strip
 
     retrowrite_transforms = transform_chains(
         "retrowrite", [["rewritten", "rewritten.errno"],
                     ["afl", "afl.errno"]],
         Transform(".retrowrite.S", can_run=retrowrite_can_run))
 
-    def uroboros_can_run(t: Target, s: Strip):
+    def uroboros_can_run(t: Target):
         return t.pie != Pie.pie
 
     uroboros_transforms = transform_chains(
@@ -214,8 +211,8 @@ if __name__ == "__main__":
     opts = parse_cmd_line()
     spec = CollectionSpec(
         opts.isa, opts.os, opts.compiler, opts.pie,
-        opts.optimize, opts.obfuscate)
+        opts.optimize, opts.obfuscate, opts.strip)
     if opts.csv:
         csv(opts.subject, opts.target_ext, spec)
     else:
-        stat(opts.subject, opts.target_ext, spec, opts.ignore_strip)
+        stat(opts.subject, opts.target_ext, spec)

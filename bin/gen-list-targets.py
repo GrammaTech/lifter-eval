@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 from alternate_make import (
-    collect_targets, Compiler, binary_name, ISA, LLVMObfuscation, Optimization,
+    all_subjects, collect_targets, CollectionSpec, Compiler, binary_name, ISA, LLVMObfuscation, Optimization,
     OS)
 
-def dump_targets(file_name, isa: ISA, os: OS, compilers, flags=Optimization):
-    targets = collect_targets([isa], [os], compilers=compilers, flags=flags)[0]
+def dump_targets(file_name, isa: ISA, os: OS, compilers, obfuscations=None):
+    optimizations = Optimization if obfuscations is None else None
+    spec = CollectionSpec([isa], [os], compilers,
+                          optimizations=optimizations, obfuscations=obfuscations)
+    targets = collect_targets(all_subjects(), spec)[0]
     print(f"generating '{file_name}'...")
     with open(file_name, "w") as f:
         for t in targets:

@@ -7,17 +7,17 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/m
 
 Dissassemble the binaries (produce "*.ddisasm.S" and "*.ddisasm.att.S"):
 ```shell
-make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.ddisasm.S\nresults/\1.nostrip.ddisasm.S\nresults/\1.strip.ddisasm.att.S\nresults/\1.nostrip.ddisasm.att.S|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.ddisasm.S\nresults/\1.ddisasm.att.S|')
 ```
 
 Rewrite the gcc/clang binaries and run the smoke tests:
 ```shell
-make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.ddisasm.rewritten.errno\nresults/\1.nostrip.ddisasm.rewritten.errno|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.ddisasm.rewritten.errno|')
 ```
 
 Run AFL transform and smoke test AFL instrumentation (make sure to produce "*.ddisasm.att.S" first):
 ```shell
-make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.ddisasm.afl.errno\nresults/\1.nostrip.ddisasm.afl.errno|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.ddisasm.afl.errno|')
 ```
 
 Exit docker container and run "icx" image ("registry.gitlab.com/metis/lifter-eval/icx"):
@@ -27,12 +27,12 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/m
 
 Rewrite the icx binaries and run the smoke tests:
 ```shell
-make -k $(cat compilers/list-targets-icx.txt | sed -E 's|(.+).elf|results/\1.strip.ddisasm.rewritten.errno\nresults/\1.nostrip.ddisasm.rewritten.errno|')
+make -k $(cat compilers/list-targets-icx.txt | sed -E 's|(.+).elf|results/\1.ddisasm.rewritten.errno|')
 ```
 
 Run AFL transform and smoke test AFL instrumentation (make sure to produce "*.ddisasm.att.S" first):
 ```shell
-make -k $(cat compilers/list-targets-icx.txt | sed -E 's|(.+).elf|results/\1.strip.ddisasm.afl.errno\nresults/\1.nostrip.ddisasm.afl.errno|')
+make -k $(cat compilers/list-targets-icx.txt | sed -E 's|(.+).elf|results/\1.ddisasm.afl.errno|')
 ```
 
 # Ubuntu 16 binaries
@@ -44,7 +44,7 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-ev
 
 Dissassemble the binaries (produce "*.ddisasm.S" and "*.ddisasm.att.S"):
 ```shell
-make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.ddisasm.S\nresults/\1.nostrip.ddisasm.S\nresults/\1.strip.ddisasm.att.S\nresults/\1.nostrip.ddisasm.att.S|')
+make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.ddisasm.S\nresults/\1.ddisasm.att.S|')
 ```
 
 Exit docker container and run "Ubuntu 16" image ("registry.gitlab.com/metis/lifter-eval:16"):
@@ -56,12 +56,12 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-ev
 Rewrite the binaries and run the smoke tests:
 
 ```shell
-make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.ddisasm.rewritten.errno\nresults/\1.nostrip.ddisasm.rewritten.errno|')
+make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.ddisasm.rewritten.errno|')
 ```
 
 Run AFL transform and smoke test AFL instrumentation (make sure to produce "*.ddisasm.att.S" first):
 ```shell
-make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.ddisasm.afl.errno\nresults/\1.nostrip.ddisasm.afl.errno|')
+make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.ddisasm.afl.errno|')
 ```
 
 # Results

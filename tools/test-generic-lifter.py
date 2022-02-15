@@ -40,10 +40,7 @@ def compile_target_list(isa_list, os_list, compiler_list, flags=Optimization):
     targets = collect_targets(isa_list, os_list, compilers=compiler_list, flags=flags)[0]
     output = []
     for target in targets:
-        target = binary_name(target).strip()
-        # Test both stripped and non-stripped versions
-        output.append(target.replace(".elf", ".nostrip.elf"))
-        output.append(target.replace(".elf", ".strip.elf"))
+        output.append(binary_name(target))
     return output
 
 def make_target(docker_image, make_args):

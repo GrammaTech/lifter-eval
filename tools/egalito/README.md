@@ -12,12 +12,12 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/m
 
 Rewrite the binaries (produce `*.egalito.rewritten`):
 ```shell
-make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.egalito.rewritten\nresults/\1.nostrip.egalito.rewritten|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.egalito.rewritten|')
 ```
 
 Produce binaries with AFL instrumentation (`*.egalito.afl`):
 ```shell
-make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.egalito.afl\nresults/\1.nostrip.egalito.afl|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.egalito.afl|')
 ```
 
 Exit docker container and run "Ubuntu 20" image ("registry.gitlab.com/metis/lifter-eval"):
@@ -27,7 +27,7 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/m
 
 Run smoke tests for the rewritten binaries:
 ```shell
-make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.egalito.rewritten.errno\nresults/\1.nostrip.egalito.rewritten.errno|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.egalito.rewritten.errno|')
 ```
 
 ## Ubuntu 16 binaries
@@ -39,12 +39,12 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-ev
 
 Run rewriting (produce `*.egalito.rewritten`):
 ```shell
-make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.egalito.rewritten\nresults/\1.nostrip.egalito.rewritten|')
+make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.egalito.rewritten|')
 ```
 
 Produce binaries with AFL instrumentation (`*.egalito.afl`):
 ```shell
-make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.egalito.afl\nresults/\1.nostrip.egalito.afl|')
+make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.egalito.afl|')
 ```
 
 Exit docker container and run "Ubuntu 16" image ("registry.gitlab.com/metis/lifter-eval:16"):
@@ -55,7 +55,7 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-ev
 
 Run smoke tests for the rewritten binaries:
 ```
-make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.egalito.rewritten.errno\nresults/\1.nostrip.egalito.rewritten.errno|')
+make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.egalito.rewritten.errno|')
 ```
 
 ## Results

@@ -54,6 +54,7 @@ class Target:
     compiler: Compiler
     pie: Pie
     flags: Union[Optimization, LLVMObfuscation]
+    strip: Strip
 
 def main():
     parser = argparse.ArgumentParser(description="Run make")
@@ -77,6 +78,7 @@ def main():
                         help=enum_help(ISA), type=ISA)
     parser.add_argument("--os", nargs="+", default=[],
                         help=enum_help(OS), type=OS)
+    parser.add_argument("--strip", nargs="+", help=enum_help(Strip), type=Strip)
     parser.add_argument("--batch", action="store_true", default=False,
                         help="build multiple binaries within the same"
                              " docker container")
@@ -86,7 +88,7 @@ def main():
 
     spec = CollectionSpec(
         opts.isa, opts.os, opts.compiler, opts.pie,
-        opts.optimize, opts.obfuscate)
+        opts.optimize, opts.obfuscate, opts.strip)
     targets, skipped = collect_targets(opts.subject or all_subjects(), spec)
     ok, failed = make_targets(
         targets, 
@@ -116,7 +118,8 @@ class CollectionSpec:
         compilers: List[Compiler]=None,
         pie_options: List[Pie]=None,
         optimizations: List[Optimization]=None,
-        obfuscations: List[LLVMObfuscation]=None
+        obfuscations: List[LLVMObfuscation]=None,
+        strip_options: List[Strip]=None
         ):
         self.isas = isas or ISA
         self.os_list = os_list or OS
@@ -126,6 +129,7 @@ class CollectionSpec:
             [] if obfuscations else Optimization)
         self.obfuscations = obfuscations or (
             [] if optimizations else LLVMObfuscation)
+        self.strip_options = strip_options or Strip
 
 def collect_targets(subjects: List[str], spec: CollectionSpec=None
                    ) -> Tuple[List[Target], List[Target]]:
@@ -138,7 +142,8 @@ def collect_targets(subjects: List[str], spec: CollectionSpec=None
             subjects,
             spec.compilers,
             spec.pie_options,
-            itertools.chain(spec.optimizations, spec.obfuscations)):
+            itertools.chain(spec.optimizations, spec.obfuscations),
+            spec.strip_options):
         t = Target(*args) 
         if (t.isa == ISA.x64\
                 or (t.os == OS.ubuntu20 and t.compiler != Compiler.icx))\
@@ -162,50 +167,58 @@ def make_targets(targets: Sequence[Target],
                  results_volume=None,
                  batch=False,
                  dry_run=False
-                 ):
+                 ) -> Tuple[List[Tuple[Target,str]], List[Tuple[Target,str]]]:
     ok = []
     failed = []
-    for image, targets in _group_targets_by_image(targets)\
-                          if batch else ((_image(t), [t]) for t in targets):
+    
+    if batch:
+        image_grouped_targets = _group_targets_by_image(targets, target_ext)
+    else:
+        image_grouped_targets = ((_image(t, ext), [(t, ext)])
+            for t in targets for ext in target_ext)
+    
+    for image, grouped_targets in image_grouped_targets:
         env = TargetEnv(image, volume, results_volume, dry_run)
         try:
-            _make_targets_in_env(targets, env, target_ext)
-            ok.extend(targets)
+            _make_targets_in_env(grouped_targets, env)
+            ok.extend(grouped_targets)
             print("OK!")
         except Exception as x:
-            failed.extend(targets)
+            failed.extend(grouped_targets)
             print(f"failed: {x}")
     
     return ok, failed
 
-def _group_targets_by_image(targets):    
+def _group_targets_by_image(
+        targets, exts) -> List[Tuple[str,List[Tuple[Target,str]]]]:
     group_by_image = defaultdict(list)
     for t in targets:
-        group_by_image[_image(t)].append(t)
+        for ext in exts:
+            group_by_image[_image(t, ext)].append((t, ext))
     
     return group_by_image.items()
 
+def _format_grouped_targets(grouped_targets):
+    return "\n".join([binary_base(t) + ext for t, ext in grouped_targets])
+
 def dump_stat(ok, skipped, failed):
-    format_subjects = lambda subjects: "\n".join(map(binary_name, subjects))
     if ok:
-        print("successful subjects:\n" + format_subjects(ok))
+        print("successful targets:\n" + _format_grouped_targets(ok))
     if skipped:
-        print("skipped subjects:\n" + format_subjects(skipped))
+        print("skipped subjects:\n" + "\n".join(map(binary_base,skipped)))
     if failed:
-        print("failed subjects:\n" + format_subjects(failed))
+        print("failed targets:\n" + _format_grouped_targets(failed))
     else:
         print("All subjects are OK!")
 
-def binary_base(t: Target, s: Strip=None):
+def binary_base(t: Target):
     compiler = "ollvm" if t.flags in LLVMObfuscation else t.compiler.value
-    result = f"{t.isa.value}.{t.os.value}"\
-             f".{t.subject}.{compiler}.{t.flags.value}.{t.pie.value}"
-    if s:
-        result += f".{s.value}"
-    return result
+    return f"{t.isa.value}.{t.os.value}"\
+           f".{t.subject}.{compiler}.{t.flags.value}.{t.pie.value}"\
+           f".{t.strip.value}"
 
-def binary_name(t: Target, s: Strip=None):
-    return binary_base(t, s) + ".elf"
+def binary_name(t: Target):
+    return binary_base(t) + ".elf"
 
 class TargetEnv:
     root_dir = "/lifter-eval"
@@ -380,27 +393,31 @@ def should_be_skipped(t: Target):
 
     return False
 
-def _make_targets_in_env(targets, env: TargetEnv, target_ext: List[str]):
+def _make_targets_in_env(grouped_targets: List[Tuple[Target,str]],
+                         env: TargetEnv):
     make_cmd = ["make", "-k"]\
-             + [f"{env.results_subdir}/{binary_base(target)}{ext}" 
-                for ext in target_ext for target in targets]
+             + [f"{env.results_subdir}/{binary_base(t)}{ext}" 
+                for t, ext in grouped_targets]
     env.run_cmd(make_cmd)
     if env.dry_run:
         return
 
-    for t in targets:
-        _check_pie_and_isa(t, env)
+    for t, ext in grouped_targets:
+        if binary_name(t) == binary_base(t) + ext:
+            _check_pie_and_isa(t, env)
 
 _icx_image_suffix = ".icx"
 
-def _image(target: Target):
-    result = "registry.gitlab.com/grammatech/lifter-eval/build:"\
-             f"{target.isa.value}.{target.os.value}"
-    if target.compiler == Compiler.icx:
-        result += _icx_image_suffix
-    elif target.flags in LLVMObfuscation:
-        result += ".ollvm"
-    return result
+def _image(target: Target, ext):
+    if ext == ".zipr.rewritten":
+        result = "zipr"
+    else:
+        result = f"build:{target.isa.value}.{target.os.value}"
+        if target.compiler == Compiler.icx:
+            result += _icx_image_suffix
+        elif target.flags in LLVMObfuscation:
+            result += ".ollvm"
+    return "registry.gitlab.com/grammatech/lifter-eval/" + result
 
 def _check_pie_and_isa(target: Target, env: TargetEnv):
     print(f"checking the resulting binary...")

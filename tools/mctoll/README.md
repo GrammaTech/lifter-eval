@@ -29,7 +29,7 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/m
 
 Produce `*.mctoll.ll`:
 ```shell
-make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.mctoll.ll\nresults/\1.nostrip.mctoll.ll|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.mctoll.ll|')
 ```
 
 Exit docker container and run "Ubuntu 20" image ("registry.gitlab.com/metis/lifter-eval"):
@@ -39,12 +39,12 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/m
 
 Rewrite the binaries and run the smoke tests:
 ```shell
-make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.mctoll.rewritten.errno\nresults/\1.nostrip.mctoll.rewritten.errno|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.mctoll.rewritten.errno|')
 ```
 
 Produce binaries with AFL instrumentation and smoke-test them:
 ```shell
-make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.mctoll.afl.errno\nresults/\1.nostrip.mctoll.afl.errno|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.mctoll.afl.errno|')
 ```
 
 # Ubuntu 16 binaries
@@ -56,7 +56,7 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-ev
 
 Produce `*.mctoll.ll`:
 ```shell
-make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.mctoll.ll\nresults/\1.nostrip.mctoll.ll|')
+make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.mctoll.ll|')
 ```
 
 Exit docker container and run "Ubuntu 20" image ("registry.gitlab.com/metis/lifter-eval"):
@@ -67,12 +67,12 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-ev
 
 Rewrite the binaries and run the smoke tests:
 ```
-make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.mctoll.rewritten.errno\nresults/\1.nostrip.mctoll.rewritten.errno|')
+make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.mctoll.rewritten.errno|')
 ```
 
 Produce binaries with AFL instrumentation and smoke-test them:
 ```
-make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.strip.mctoll.afl.errno\nresults/\1.nostrip.mctoll.afl.errno|')
+make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.mctoll.afl.errno|')
 ```
 
 # Results

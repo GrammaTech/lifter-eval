@@ -19,7 +19,7 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/g
 
 Filter the binaries and their libraries (produce `*.libfilter.rewritten`):
 ```shell
-make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.libfilter.rewritten\nresults/\1.nostrip.libfilter.rewritten|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.libfilter.rewritten|')
 ```
 
 Exit docker container and run "Ubuntu 20" image ("registry.gitlab.com/metis/lifter-eval"):
@@ -29,7 +29,7 @@ docker run --rm -it --hostname test.com -w /lifter-eval -v $(pwd):/lifter-eval r
 
 Run smoke tests for the rewritten binaries:
 ```shell
-make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.strip.libfilter.rewritten.errno\nresults/\1.nostrip.libfilter.rewritten.errno|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.libfilter.rewritten.errno|')
 ```
 
 ## Results

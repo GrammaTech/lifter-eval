@@ -13,7 +13,7 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/m
 
 Produce `*.uroboros.S`:
 ```shell
-make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.S\nresults/\1.nostrip.uroboros.S|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.uroboros.S|')
 ```
 
 Exit docker container and run "Ubuntu 20" image ("registry.gitlab.com/metis/lifter-eval"):
@@ -23,12 +23,12 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/m
 
 Rewrite the binaries and run the smoke tests:
 ```shell
-make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.rewritten.errno\nresults/\1.nostrip.uroboros.rewritten.errno|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.uroboros.rewritten.errno|')
 ```
 
 Produce binaries with AFL instrumentation and smoke-test them:
 ```shell
-make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.afl.errno\nresults/\1.nostrip.uroboros.afl.errno|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-icx.txt compilers/list-targets-ollvm.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.uroboros.afl.errno|')
 ```
 
 # Ubuntu 16 binaries
@@ -40,7 +40,7 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-ev
 
 Produce `*.uroboros.S`:
 ```shell
-make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.S\nresults/\1.nostrip.uroboros.S|')
+make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.uroboros.S|')
 ```
 
 Exit docker container and run "Ubuntu 20" image ("registry.gitlab.com/metis/lifter-eval:16"):
@@ -51,12 +51,12 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-ev
 
 Rewrite the binaries:
 ```
-make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.rewritten\nresults/\1.nostrip.uroboros.rewritten|')
+make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.uroboros.rewritten|')
 ```
 
 Produce binaries with AFL instrumentation (`*.uroboros.afl`):
 ```
-make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.afl\nresults/\1.nostrip.uroboros.afl|')
+make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.uroboros.afl|')
 
 
 Exit docker container and run "Ubuntu 16" image ("registry.gitlab.com/metis/lifter-eval:16"):
@@ -67,12 +67,12 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-ev
 
 Run the smoke tests for rewritten binaries:
 ```
-make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.rewritten.errno\nresults/\1.nostrip.uroboros.rewritten.errno|')
+make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.uroboros.rewritten.errno|')
 ```
 
 Smoke-test AFL binaries:
 ```
-make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.strip.uroboros.afl.errno\nresults/\1.nostrip.uroboros.afl.errno|')
+make -k $(cat compilers/list-targets-16.txt | grep \\.nopie | sed -E 's|(.+).elf|results/\1.uroboros.afl.errno|')
 ```
 
 # Results

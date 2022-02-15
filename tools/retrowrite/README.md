@@ -19,17 +19,17 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/m
 
 Disassemble the binaries (produce "*.retrowrite.S"):
 ```shell: 
-make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt compilers/list-targets-icx.txt | grep \\.pie | sed -E 's|(.+).elf|results/\1.nostrip.retrowrite.S|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt compilers/list-targets-icx.txt | grep \\.pie | grep \\.nostrip | sed -E 's|(.+).elf|results/\1.retrowrite.S|')
 ```
 
 Rewrite gcc/clang binaries and run the smoke tests:
 ```shell: 
-make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt | grep \\.pie | sed -E 's|(.+).elf|results/\1.nostrip.retrowrite.rewritten.errno|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt | grep \\.pie | grep \\.nostrip | sed -E 's|(.+).elf|results/\1.retrowrite.rewritten.errno|')
 ```
 
 Produce gcc/clang binaries with AFL instrumentation and smoke-test them:
 ```shell
-make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt | grep \\.pie | sed -E 's|(.+).elf|results/\1.nostrip.retrowrite.afl.errno|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt | grep \\.pie | grep \\.nostrip | sed -E 's|(.+).elf|results/\1.retrowrite.afl.errno|')
 ```
 
 Run docker with icx image ("registry.gitlab.com/metis/lifter-eval/retrowrite"):
@@ -39,7 +39,7 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/m
 
 Rewrite icx binaries and run the smoke tests:
 ```shell: 
-make -k $(cat compilers/list-targets-icx.txt | grep \\.pie | sed -E 's|(.+).elf|results/\1.nostrip.retrowrite.rewritten.errno|')
+make -k $(cat compilers/list-targets-icx.txt | grep \\.pie | grep \\.nostrip | sed -E 's|(.+).elf|results/\1.retrowrite.rewritten.errno|')
 ```
 
 Produce icx binaries with AFL instrumentation and smoke-test them:
@@ -56,7 +56,7 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-ev
 
 Produce assembler files ("*.retrowrite.S"):
 ```shell
-make -k $(grep \\.pie compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.nostrip.retrowrite.S|')
+make -k $(grep \\.pie compilers/list-targets-16.txt | grep \\.nostrip | sed -E 's|(.+).elf|results/\1.retrowrite.S|')
 ```
 
 Exit docker container and run "Ubuntu 16" image ("registry.gitlab.com/metis/lifter-eval:16"):
@@ -66,12 +66,12 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-ev
 
 Rewrite the binaries and run the smoke tests:
 ```shell: 
-make -k $(grep \\.pie compilers/list-targets-16.txt | grep \\.pie | sed -E 's|(.+).elf|results/\1.nostrip.retrowrite.rewritten.errno|')
+make -k $(grep \\.pie compilers/list-targets-16.txt | grep \\.pie | grep \\.nostrip | sed -E 's|(.+).elf|results/\1.retrowrite.rewritten.errno|')
 ```
 
 Produce binaries with AFL instrumentation and smoke-test them:
 ```shell
-make -k $(grep \\.pie compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.nostrip.retrowrite.afl.errno|')
+make -k $(grep \\.pie compilers/list-targets-16.txt | grep \\.nostrip | sed -E 's|(.+).elf|results/\1.retrowrite.afl.errno|')
 ```
 
 # Results
