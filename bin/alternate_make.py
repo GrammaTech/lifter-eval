@@ -56,40 +56,44 @@ class Target:
     flags: Union[Optimization, LLVMObfuscation]
     strip: Strip
 
-def main():
-    parser = argparse.ArgumentParser(description="Run make")
-    parser.add_argument("subject", nargs="*")
-    parser.add_argument("--target-ext", nargs="+", default=[".elf.errno"],
-                        help="target extension to build, default: %(default)s")
+def add_target_options(parser):
+    parser.add_argument("--isa", nargs="+", default=[],
+                        help=enum_help(ISA), type=ISA)
+    parser.add_argument("--os", nargs="+", default=[],
+                        help=enum_help(OS), type=OS)
+    parser.add_argument("--subject", nargs="+", default=all_subjects(),
+                        help="subject(s), all by default: %(default)s")
     parser.add_argument("--compiler", nargs="+",
                         help=enum_help(Compiler), type=Compiler)
-    parser.add_argument("--pie", nargs="+",
-                        help=enum_help(Pie), type=Pie)
     parser.add_argument("--optimize", nargs="+", default=[],
                         help=enum_help(Optimization), type=Optimization)
     parser.add_argument("--obfuscate", nargs="+", default=[],
                         help=enum_help(LLVMObfuscation), type=LLVMObfuscation)
+    parser.add_argument("--pie", nargs="+",
+                        help=enum_help(Pie), type=Pie)
+    parser.add_argument("--strip", nargs="+", help=enum_help(Strip), type=Strip)
+    parser.add_argument("target_ext", nargs="*", type=str,
+                        help="target extension(s)")
+
+def main():
+    parser = argparse.ArgumentParser(description="Run make")
     parser.add_argument("--build-volume",
                         help="use specified docker volume as a sandbox"
                              " (otherwise use the current durectory)")
     parser.add_argument("--results-volume",
                         help="use a separate docker volume for the results")
-    parser.add_argument("--isa", nargs="+", default=[],
-                        help=enum_help(ISA), type=ISA)
-    parser.add_argument("--os", nargs="+", default=[],
-                        help=enum_help(OS), type=OS)
-    parser.add_argument("--strip", nargs="+", help=enum_help(Strip), type=Strip)
     parser.add_argument("--batch", action="store_true", default=False,
                         help="build multiple binaries within the same"
                              " docker container")
     parser.add_argument("--dry-run", action="store_true", default=False,
                         help="only print what is going to be run")
+    add_target_options(parser)                        
     opts = parser.parse_args()
 
     spec = CollectionSpec(
         opts.isa, opts.os, opts.compiler, opts.pie,
         opts.optimize, opts.obfuscate, opts.strip)
-    targets, skipped = collect_targets(opts.subject or all_subjects(), spec)
+    targets, skipped = collect_targets(opts.subject, spec)
     ok, failed = make_targets(
         targets, 
         opts.target_ext,

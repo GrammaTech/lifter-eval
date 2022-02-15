@@ -2,13 +2,11 @@
 import argparse
 import os
 import sys
-from typing import List, Tuple
+from typing import List
 
 from alternate_make import (
-    all_subjects, binary_base,
-    collect_targets, CollectionSpec,
-    Compiler, enum_help, ISA, LLVMObfuscation, Optimization, OS, Pie, Strip,
-    Target, TargetEnv)
+    add_target_options, binary_base, collect_targets, CollectionSpec,
+    ISA, OS, Pie, Strip, Target, TargetEnv)
 
 class Colors:
     RED = '\033[31m'
@@ -123,24 +121,7 @@ def subject_csv(subject, transforms: List[Transform], add_record,
 def parse_cmd_line(args=None):
     parser = argparse.ArgumentParser(description="Collect results")
     parser.add_argument("--csv", action="store_true", help="generate CSV")
-    parser.add_argument("--isa", type=ISA, nargs="+", default=[],
-                        help=enum_help(ISA))
-    parser.add_argument("--os", type=OS, nargs="+", default=[],
-                        help=enum_help(OS))
-    parser.add_argument("--compiler", type=Compiler, nargs="+", default=[],
-                        help=enum_help(Compiler))
-    parser.add_argument("--subject", nargs="+", default=all_subjects(),
-                        help="Collect results for the specified subject(s) only"
-                             ". Default: %(default)s"
-                        )
-    parser.add_argument("--pie", type=Pie, nargs="+", help=enum_help(Pie))
-    parser.add_argument("--optimize", nargs="+", default=[],
-                        help=enum_help(Optimization), type=Optimization)
-    parser.add_argument("--obfuscate", nargs="+", default=[],
-                        help=enum_help(LLVMObfuscation), type=LLVMObfuscation)
-    parser.add_argument("--strip", help=enum_help(Strip), type=Strip)
-    parser.add_argument("target_ext", nargs="*", type=str,
-                        help="target extension(s)")
+    add_target_options(parser)                        
     result = parser.parse_args(args)
     if len(result.target_ext) == 0 and not result.csv:
         parser.error('"target_ext" is required when --csv is not set.')
