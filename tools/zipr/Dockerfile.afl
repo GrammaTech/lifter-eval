@@ -1,0 +1,8 @@
+# To build
+# docker build --progress plain -f tools/zipr/Dockerfile.afl -t registry.gitlab.com/grammatech/lifter-eval/zafl tools/zipr
+
+FROM git.zephyr-software.com:4567/opensrc/zafl/zafl:latest
+
+RUN sudo apt update -y && sudo apt install -y time
+
+ENTRYPOINT []

@@ -1,3 +1,7 @@
+# To build image for different ISAs:
+# docker buildx build --progress plain --platform linux/amd64 -f compilers/Dockerfile.build -t registry.gitlab.com/grammatech/lifter-eval/build:x86_64.ubuntu20 compilers
+# docker buildx build --progress plain --platform linux/arm64 -f compilers/Dockerfile.build -t registry.gitlab.com/grammatech/lifter-eval/build:aarch64.ubuntu20 compilers
+
 FROM ubuntu:20.04
 
 # Pull in package lists
@@ -31,3 +35,22 @@ RUN cd gnutls-3.6.16 && ./configure --with-included-unistring && make && make in
 
 # Install all packages
 RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat /build-packages/*)
+
+# Install latest AFL
+RUN apt update -y && apt install -y gcc-9-plugin-dev
+RUN git clone https://github.com/AFLplusplus/AFLplusplus.git
+RUN cd AFLplusplus && make && make install
+
+#  Make possible to evaluate AFL instrumentation in Zipr
+ARG TARGETPLATFORM
+RUN if test ${TARGETPLATFORM} = linux/amd64; then \
+        wget http://opensrc.pages.zephyr-software.com/libzafl/libzafl_latest_amd64.deb; \
+        dpkg -i libzafl_latest_amd64.deb; \
+    fi
+
+#  Make possible to evaluate AFL instrumentation in Zipr
+ARG TARGETPLATFORM
+RUN if test ${TARGETPLATFORM} = linux/amd64; then \
+        wget http://opensrc.pages.zephyr-software.com/libzafl/libzafl_latest_amd64.deb; \
+        dpkg -i libzafl_latest_amd64.deb; \
+    fi

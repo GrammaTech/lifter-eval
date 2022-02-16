@@ -112,6 +112,8 @@ $(foreach isa,$(ISAS), \
 %.strip.elf: %.elf
 	strip -s $< -o $@
 
+check_prerequisite = test -f $(1) || (echo "required '$(1)' is missing" && false)
+
 with_cleanup = ($(1); rc=$$?; $(2); exit $$rc)
 with_error_ignored = ($(1); rc=$$?; /usr/bin/test $$rc == $(2) || exit $$rc)
 
@@ -179,6 +181,7 @@ results/%.mcsema.bc:
 	[ -f results/$*.elf ] && /usr/bin/time -v -o $@.time -- mcsema-lift results/$*.elf $@
 
 results/%.zipr.rewritten:
+	@$(call check_prerequisite,results/$*.elf)
 	@$(call with_failures_cache,\
 		$@,\
 		$(call with_cleanup,\
@@ -189,8 +192,13 @@ results/%.zipr.rewritten:
 			rm -rf peasoup_executable_directory.$*.*))
 
 results/%.zipr.afl:
-	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,bash /run_zafl.sh $(shell pwd)/results/$*.elf $(shell pwd)/$@,$(ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
+	@$(call check_prerequisite,results/$*.elf)
+	@$(call with_failures_cache,\
+		$@,\
+		$(call with_timeout,\
+			$@,\
+			bash /run_zafl.sh $(shell pwd)/results/$*.elf $(shell pwd)/$@,\
+			$(ZIPR_TIMEOUT)))
 
 results/%.egalito.rewritten:
 	@$(call check_failed_cache,$@)
@@ -212,10 +220,15 @@ results/%.generic.rewritten:
 
 dump_errno=($(1) && echo $$? > $(2)) || echo $$? > $(2)
 
-afl_fuzz_smoke=set -e; afl_args=$$(subjects/$(call subject_name,$(1)).sh afl-args $(1)); $(call dump_errno,timeout 2m tools/afl-fuzz-smoke.sh $$afl_args,$(2))
+afl_fuzz_smoke=set -e; afl_args=$$(subjects/$(call subject_name,$(1)).sh afl-args $(1)); $(call dump_errno,$(3) timeout 2m tools/afl-fuzz-smoke.sh $$afl_args,$(2))
 
-results/%.afl.errno: results/%.afl
-	$(call afl_fuzz_smoke,$<,$@)
+results/%.zipr.afl.errno:
+	@$(call check_prerequisite,results/$*.zipr.afl)
+	$(call afl_fuzz_smoke,results/$*.zipr.afl,$@,AFL_SKIP_BIN_CHECK=1)
+
+results/%.afl.errno:
+	@$(call check_prerequisite,results/$*.afl)
+	$(call afl_fuzz_smoke,results/$*.afl,$@)
 
 # Extract dependency libs and RUNPATH
 libs = $(shell ldd $(1) \

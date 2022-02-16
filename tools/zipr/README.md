@@ -87,7 +87,7 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/m
 
 Run smoke tests for the gcc/clang AFL instrumented binaries:
 ```
-AFL_SKIP_BIN_CHECK=1 make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.zipr.afl.errno|')
+make -k $(cat compilers/list-targets.txt compilers/list-targets-ollvm.txt | sed -E 's|(.+).elf|results/\1.zipr.afl.errno|')
 ```
 
 Exit docker container and run "icx" image ("registry.gitlab.com/metis/lifter-eval/icx"):
@@ -97,7 +97,7 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval registry.gitlab.com/m
 
 Run smoke tests for the icx AFL instrumented binaries:
 ```
-AFL_SKIP_BIN_CHECK=1 make -k $(cat compilers/list-targets-icx.txt | sed -E 's|(.+).elf|results/\1.zipr.afl.errno|')
+make -k $(cat compilers/list-targets-icx.txt | sed -E 's|(.+).elf|results/\1.zipr.afl.errno|')
 ```
 
 ## Ubuntu16
@@ -120,7 +120,7 @@ docker run --rm -it -w /lifter-eval -v $(pwd):/lifter-eval results-16:/lifter-ev
 
 Run smoke tests for the rewritten binaries:
 ```
-AFL_SKIP_BIN_CHECK=1 make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.zipr.afl.errno|')
+make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.zipr.afl.errno|')
 ```
 
 # Results

@@ -435,11 +435,13 @@ _icx_image_suffix = ".icx"
 def _image(target: Target, ext):
     if ext == ".zipr.rewritten":
         result = "zipr"
+    elif ext == ".zipr.afl":
+        result = "zafl"
     else:
         result = f"build:{target.isa.value}.{target.os.value}"
         if target.compiler == Compiler.icx:
             result += _icx_image_suffix
-        elif target.flags in LLVMObfuscation:
+        elif ext.endswith(".elf") and target.flags in LLVMObfuscation:
             result += ".ollvm"
     return "registry.gitlab.com/grammatech/lifter-eval/" + result
 

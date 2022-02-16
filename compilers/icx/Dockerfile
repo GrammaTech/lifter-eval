@@ -1,3 +1,6 @@
+# To build:
+# docker build --progress plain -f compilers/icx/Dockerfile -t registry.gitlab.com/grammatech/lifter-eval/build:x86_64.ubuntu20.icx compilers/icx
+
 FROM ubuntu:20.04 as icx
 RUN export DEBIAN_FRONTEND=noninteractive
 RUN ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime

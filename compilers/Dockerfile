@@ -14,11 +14,6 @@ RUN make install
 
 FROM registry.gitlab.com/grammatech/lifter-eval/build:x86_64.ubuntu20
 
-# Install latest AFL
-RUN apt update -y && apt install -y gcc-9-plugin-dev
-RUN git clone https://github.com/AFLplusplus/AFLplusplus.git
-RUN cd AFLplusplus && make && make install
-
 # Bring in bloaty
 COPY --from=bloaty /usr/local/bin/bloaty /usr/local/bin/bloaty
 
@@ -43,10 +38,6 @@ ENV LD_LIBRARY_PATH=/usr/local/lib
 RUN apt-get -y update && apt-get -y install python-is-python3 python3-pip python3-venv
 COPY --from=registry.gitlab.com/grammatech/lifter-eval/retrowrite /retrowrite /retrowrite
 COPY --from=registry.gitlab.com/grammatech/lifter-eval/retrowrite /usr/local/lib/python3.8/dist-packages /usr/local/lib/python3.8/dist-packages
-
-#  Make possible to evaluate AFL instrumentation in Zipr
-RUN wget http://opensrc.pages.zephyr-software.com/libzafl/libzafl_latest_amd64.deb
-RUN dpkg -i libzafl_latest_amd64.deb
 
 # docker client
 # COPY --from=docker:dind /usr/local/bin/docker /usr/local/bin/
