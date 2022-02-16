@@ -239,7 +239,7 @@ class TargetEnv:
         self.__volumes = volumes
         self.__image = image
 
-    def run_cmd(self, cmd, env=None, capture_stdout=False):
+    def run_cmd(self, cmd, env=None, hostname=None, capture_stdout=False):
         if self.__image.endswith(_icx_image_suffix):
             cmd = as_bash_args([". /opt/intel/oneapi/setvars.sh",
                                 " ".join(map(shlex.quote, cmd))])
@@ -248,6 +248,8 @@ class TargetEnv:
         if env:
             docker_run.extend(itertools.chain(*(
                     ["-e", f"{k}={v}"] for k, v in env.items())))
+        if hostname:
+            docker_run += ["--hostname", hostname]
         docker_run.extend(itertools.chain(*(
                 ["-v", f"{k}:{v}"] for k, v in self.__volumes.items())))
         docker_run += [self.__image] + cmd
@@ -414,8 +416,13 @@ def _make_targets_in_env(grouped_targets: List[Tuple[Target,str]],
         v = os.environ.get(t)
         if v:
             env_vars[t] = v
+
+    hostname = None
+    if any(t.subject == "sendmail" and ext.endswith(".errno")
+           for t, ext in grouped_targets):
+        hostname = "test.com"
     
-    env.run_cmd(make_cmd, env=env_vars)
+    env.run_cmd(make_cmd, env=env_vars, hostname=hostname)
     if env.dry_run:
         return
 
