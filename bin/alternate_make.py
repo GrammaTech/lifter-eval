@@ -239,12 +239,15 @@ class TargetEnv:
         self.__volumes = volumes
         self.__image = image
 
-    def run_cmd(self, cmd, cwd=None, capture_stdout=False):
+    def run_cmd(self, cmd, env=None, capture_stdout=False):
         if self.__image.endswith(_icx_image_suffix):
             cmd = as_bash_args([". /opt/intel/oneapi/setvars.sh",
                                 " ".join(map(shlex.quote, cmd))])
 
-        docker_run = ["docker", "run", "--rm", "-w", cwd or self.root_dir]
+        docker_run = ["docker", "run", "--rm", "-w", self.root_dir]
+        if env:
+            docker_run.extend(itertools.chain(*(
+                    ["-e", f"{k}={v}"] for k, v in env.items())))
         docker_run.extend(itertools.chain(*(
                 ["-v", f"{k}:{v}"] for k, v in self.__volumes.items())))
         docker_run += [self.__image] + cmd
@@ -402,7 +405,17 @@ def _make_targets_in_env(grouped_targets: List[Tuple[Target,str]],
     make_cmd = ["make", "-k"]\
              + [f"{env.results_subdir}/{binary_base(t)}{ext}" 
                 for t, ext in grouped_targets]
-    env.run_cmd(make_cmd)
+    
+    prapagate_timeouts = [
+        "ZIPR_TIMEOUT", "EGALITO_TIMEOUT",
+        "LIBFILTER_TIMEOUT", "GENERIC_TIMEOUT", "REOPT_TIMEOUT"]
+    env_vars = {}
+    for t in prapagate_timeouts:
+        v = os.environ.get(t)
+        if v:
+            env_vars[t] = v
+    
+    env.run_cmd(make_cmd, env=env_vars)
     if env.dry_run:
         return
 
@@ -450,12 +463,12 @@ def _check_pie_and_isa(target: Target, env: TargetEnv):
 def print_cmd(cmd):
     print(" ".join(map(shlex.quote, cmd)))
 
-def run_cmd(cmd, cwd=None, env=None, capture_stdout=False):
+def run_cmd(cmd, capture_stdout=False):
     print_cmd(cmd)
     sys.stdout.flush()
 
     f = subprocess.check_output if capture_stdout else subprocess.check_call
-    return f(cmd, cwd=cwd, env=env)
+    return f(cmd)
 
 def as_bash_args(cmds):
     return ["bash", "-x", "-c", " && ".join(cmds)]
