@@ -228,9 +228,10 @@ class TargetEnv:
     root_dir = "/lifter-eval"
     results_subdir = "results"
 
-    def __init__(self, image, build_volume, results_volume,
-                 dry_run=False):
+    def __init__(self, image, build_volume, results_volume=None, dry_run=False):
         volumes = {build_volume or os.getcwd(): self.root_dir}
+        if results_volume is None and build_volume:
+            results_volume = f"{os.getcwd()}/{self.results_subdir}"
         if results_volume:
             results_dir = f"{self.root_dir}/{self.results_subdir}"
             volumes[results_volume] = results_dir
