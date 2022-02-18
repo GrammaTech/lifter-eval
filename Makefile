@@ -218,7 +218,7 @@ results/%.generic.rewritten:
 	@$(call check_failed_cache,$@)
 	$(call with_timeout,$@,$(LIFT_COMMAND) results/$*.elf $@,$(GENERIC_TIMEOUT)) || $(call update_failed_cache,$@)
 
-dump_errno=($(1) && echo $$? > $(2)) || echo $$? > $(2)
+dump_errno=($(1) && echo $$? > $(2)) || (echo $$? > $(2) && false)
 
 afl_fuzz_smoke=set -e; afl_args=$$(subjects/$(call subject_name,$(1)).sh afl-args $(1)); $(call dump_errno,$(3) timeout 2m tools/afl-fuzz-smoke.sh $$afl_args,$(2))
 
