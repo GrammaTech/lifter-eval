@@ -292,6 +292,7 @@ def should_be_skipped(t: Target):
             "samba",    # python version >= 3.6.0 required
             "sipwitch", # gcc/clang compile errors
             "unrealircd", # libargon2 required
+            "vlc"       # gettext-0.19.8 or newer is required
             ]:
             return True
 

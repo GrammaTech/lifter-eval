@@ -1,0 +1,12 @@
+lua5.2
+liblua5.2-dev
+libmpg123-dev
+libavutil-dev
+libavcodec-dev
+libavformat-dev
+libswscale-dev
+liba52-0.7.4-dev
+libxcb-composite0-dev
+libxcb-xvmc0-dev
+libxcb-randr0-dev
+libasound2-dev

@@ -47,10 +47,3 @@ RUN if test ${TARGETPLATFORM} = linux/amd64; then \
         wget http://opensrc.pages.zephyr-software.com/libzafl/libzafl_latest_amd64.deb; \
         dpkg -i libzafl_latest_amd64.deb; \
     fi
-
-#  Make possible to evaluate AFL instrumentation in Zipr
-ARG TARGETPLATFORM
-RUN if test ${TARGETPLATFORM} = linux/amd64; then \
-        wget http://opensrc.pages.zephyr-software.com/libzafl/libzafl_latest_amd64.deb; \
-        dpkg -i libzafl_latest_amd64.deb; \
-    fi

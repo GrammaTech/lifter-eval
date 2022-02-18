@@ -1,4 +1,5 @@
-# docker build -t registry.gitlab.com/metis/lifter-eval/ollvm .
+# To build:
+# docker build --progress plain -f compilers/obfuscator-llvm/Dockerfile -t registry.gitlab.com/grammatech/lifter-eval/build:x86_64.ubuntu20.ollvm compilers
 
 FROM ubuntu:20.04
 
@@ -29,87 +30,22 @@ RUN mkdir /build \
  && cmake -DCMAKE_BUILD_TYPE=Release -DLLVM_INCLUDE_TESTS=OFF /obfuscator \
  && make -j4 install
 
+# Pull in package lists
+COPY /build-packages/ /build-packages/
+
+# Install apt packages
+RUN export DEBIAN_FRONTEND=noninteractive
+RUN ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime
+RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat /build-packages/common-packages.txt | grep -v clang)
+
 ########################################################################
 ## Subject Programs
 
-# Packages for lighttpd
-RUN apt-get -y install autoconf automake libtool m4 libpcre3-dev pkg-config
-
-# Packages for vim
-RUN apt-get -y install autoconf automake libtool libtool-bin
-
-#Pacakges for memecached
-RUN apt-get -y install libevent-dev
-
-#Packages for squid
-RUN apt-get -y install libcppunit-dev
-
-#Packages for postfix
+#Dependencies for postfix
 RUN cp /etc/apt/sources.list /etc/apt/sources.list~
 RUN sed -Ei 's/^# deb-src /deb-src /' /etc/apt/sources.list
 RUN apt-get update
 RUN apt-get -y build-dep postfix
-
-#Packages for "samba"
-RUN apt update -y\
-    && DEBIAN_FRONTEND=noninteractive\
-        apt install -y\
-            bison \
-            flex \
-            glusterfs-common \
-            heimdal-multidev \
-            libacl1-dev \
-            libarchive-dev \
-            libattr1-dev \
-            libavahi-common-dev \
-            libblkid-dev \
-            libbsd-dev \
-            libcap-dev \
-            libcephfs-dev \
-            libcups2-dev \
-            libdbus-1-dev \
-            libglib2.0-dev \
-            libgnutls28-dev \
-            libgpgme11-dev \
-            libicu-dev \
-            libjansson-dev \
-            libjs-jquery \
-            libjson-perl \
-            libkrb5-dev \
-            libldap2-dev \
-            liblmdb-dev \
-            libncurses5-dev \
-            libpam0g-dev \
-            libparse-yapp-perl \
-            libpcap-dev \
-            libpopt-dev \
-            libreadline-dev \
-            libsystemd-dev \
-            libtasn1-bin \
-            libtasn1-dev \
-            libtracker-sparql-2.0-dev \
-            libunwind-dev \
-            lmdb-utils \
-            perl \
-            perl-modules \
-            pkg-config \
-            python3-cryptography \
-            python3-dev \
-            python3-dnspython \
-            python3-gpg \
-            python3-iso8601 \
-            python3-markdown \
-            python3-matplotlib \
-            python3-pexpect \
-            python3-pyasn1 \
-            python3-setproctitle \
-            xsltproc
-
-#Packages for pidgin
-RUN apt install -y intltool libgtk2.0-dev libsasl2-dev libxml2-dev
-
-#Packages for "mosh"
-RUN apt install -y libprotobuf-dev protobuf-compiler
 
 #Packages for "sipwitch"
 RUN apt -y update && apt install -y libucommon-dev wget
@@ -120,11 +56,9 @@ RUN cd libosip2-4.1.0 && ./autogen.sh && ./configure && make && make install && 
 RUN wget -O - http://download.savannah.nongnu.org/releases/exosip/libeXosip2-4.1.0.tar.gz | tar -xz
 RUN cd libeXosip2-4.1.0 && ./autogen.sh && ./configure --enable-openssl=no && make && make install && cd .. && rm -r libeXosip2-4.1.0
 
-#Packages for "openvpn"
-RUN apt -y update && apt install -y liblz4-dev liblzo2-dev
+#Dependencies for Gnome calculator
+RUN add-apt-repository ppa:apandada1/libhandy-1
 
-#Packages for "sqlite"
-RUN apt -y update && apt install -y tclsh
+# Install all packages
+RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat /build-packages/* | grep -v clang)
 
-#Packages for "unrealirc"
-RUN apt -y update && apt install -y libargon2-dev

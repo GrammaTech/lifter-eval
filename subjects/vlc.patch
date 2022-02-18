@@ -1,0 +1,13 @@
+diff --git a/src/Makefile.am b/src/Makefile.am
+index 502990c70c..cdf7172dc9 100644
+--- a/src/Makefile.am
++++ b/src/Makefile.am
+@@ -560,7 +560,7 @@ $(srcdir)/revision.txt:
+ stamp-revision:
+ 	$(AM_V_at)rm -f -- revision.tmp
+ 	$(AM_V_GEN)if ! git \
+-			--git-dir="$(top_srcdir)/.git/" describe \
++			-C "$(top_srcdir)" describe \
+ 			--tags --long --match '?.*.*' --always; then \
+ 		cat $(srcdir)/revision.txt ; \
+ 	fi > revision.tmp
