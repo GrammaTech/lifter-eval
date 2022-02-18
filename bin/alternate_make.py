@@ -8,8 +8,9 @@ import os
 import re
 import shlex
 import subprocess
-import sys
 from typing import List, Sequence, Tuple, Union
+
+from parallelize import ProcessPool
 
 class ISA(Enum):
     x64 = "x86_64"
@@ -82,6 +83,9 @@ def main():
                              " (otherwise use the current durectory)")
     parser.add_argument("--results-volume",
                         help="use a separate docker volume for the results")
+    parser.add_argument("--max-containers", type=int, metavar="N", default=1,
+                        help="run up to N docker containers in parallel, "
+                             "default: %(default)s")
     parser.add_argument("--batch", action="store_true", default=False,
                         help="build multiple binaries within the same"
                              " docker container")
@@ -99,6 +103,7 @@ def main():
         opts.target_ext,
         opts.build_volume,
         opts.results_volume,
+        opts.max_containers,
         opts.batch,
         opts.dry_run)
     dump_stat(ok, skipped, failed)
@@ -169,6 +174,7 @@ def make_targets(targets: Sequence[Target],
                  target_ext: List[str],
                  volume=None,
                  results_volume=None,
+                 max_containers=1,
                  batch=False,
                  dry_run=False
                  ) -> Tuple[List[Tuple[Target,str]], List[Tuple[Target,str]]]:
@@ -179,18 +185,14 @@ def make_targets(targets: Sequence[Target],
         image_grouped_targets = _group_targets_by_image(targets, target_ext)
     else:
         image_grouped_targets = ((_image(t, ext), [(t, ext)])
-            for t in targets for ext in target_ext)
+            for ext in target_ext for t in targets)
     
+    proc_pool = ProcessPool(max_containers)
     for image, grouped_targets in image_grouped_targets:
-        env = TargetEnv(image, volume, results_volume, dry_run)
-        try:
-            _make_targets_in_env(grouped_targets, env)
-            ok.extend(grouped_targets)
-            print("OK!")
-        except Exception as x:
-            failed.extend(grouped_targets)
-            print(f"failed: {x}")
-    
+        env = TargetEnv(proc_pool, image, volume, results_volume, dry_run)
+        _make_targets_in_env(grouped_targets, env, ok, failed)
+    proc_pool.wait()
+
     return ok, failed
 
 def _group_targets_by_image(
@@ -228,7 +230,9 @@ class TargetEnv:
     root_dir = "/lifter-eval"
     results_subdir = "results"
 
-    def __init__(self, image, build_volume, results_volume=None, dry_run=False):
+    def __init__(self, proc_pool: ProcessPool, image,
+                 build_volume, results_volume=None, dry_run=False):
+        self.__proc_pool = proc_pool
         volumes = {build_volume or os.getcwd(): self.root_dir}
         if results_volume is None and build_volume:
             results_volume = f"{os.getcwd()}/{self.results_subdir}"
@@ -241,24 +245,34 @@ class TargetEnv:
         self.__image = image
 
     def run_cmd(self, cmd, env=None, hostname=None, capture_stdout=False):
+        cmd = self.__docker_run_cmd(cmd, env, hostname)
+        if self.dry_run:
+            return
+        f = subprocess.check_output if capture_stdout else subprocess.check_call
+        return f(cmd)
+
+    def async_cmd(self, handle_exit_code, cmd, env=None, hostname=None):
+        cmd = self.__docker_run_cmd(cmd, env, hostname)
+        if self.dry_run:
+            return
+        self.__proc_pool.add(cmd, handle_exit_code)
+
+    def __docker_run_cmd(self, cmd, env=None, hostname=None):
         if self.__image.endswith(_icx_image_suffix):
             cmd = as_bash_args([". /opt/intel/oneapi/setvars.sh",
                                 " ".join(map(shlex.quote, cmd))])
 
-        docker_run = ["docker", "run", "--rm", "-w", self.root_dir]
+        result = ["docker", "run", "--rm", "-w", self.root_dir]
         if env:
-            docker_run.extend(itertools.chain(*(
+            result.extend(itertools.chain(*(
                     ["-e", f"{k}={v}"] for k, v in env.items())))
         if hostname:
-            docker_run += ["--hostname", hostname]
-        docker_run.extend(itertools.chain(*(
+            result += ["--hostname", hostname]
+        result.extend(itertools.chain(*(
                 ["-v", f"{k}:{v}"] for k, v in self.__volumes.items())))
-        docker_run += [self.__image] + cmd
-        if self.dry_run:
-            print_cmd(docker_run)
-            return None
-            
-        return run_cmd(docker_run, capture_stdout=capture_stdout)
+        result += [self.__image] + cmd
+        print_cmd(result)
+        return result
 
 so_subjects = [
     "libreoffice",
@@ -404,16 +418,16 @@ def should_be_skipped(t: Target):
     return False
 
 def _make_targets_in_env(grouped_targets: List[Tuple[Target,str]],
-                         env: TargetEnv):
+                         env: TargetEnv, ok, failed):
     make_cmd = ["make", "-k"]\
              + [f"{env.results_subdir}/{binary_base(t)}{ext}" 
                 for t, ext in grouped_targets]
     
-    prapagate_timeouts = [
+    propagate_timeouts = [
         "ZIPR_TIMEOUT", "EGALITO_TIMEOUT",
         "LIBFILTER_TIMEOUT", "GENERIC_TIMEOUT", "REOPT_TIMEOUT"]
     env_vars = {}
-    for t in prapagate_timeouts:
+    for t in propagate_timeouts:
         v = os.environ.get(t)
         if v:
             env_vars[t] = v
@@ -423,13 +437,21 @@ def _make_targets_in_env(grouped_targets: List[Tuple[Target,str]],
            for t, ext in grouped_targets):
         hostname = "test.com"
     
-    env.run_cmd(make_cmd, env=env_vars, hostname=hostname)
-    if env.dry_run:
-        return
+    def handle_make_result(exit_code):
+        try:
+            if exit_code:
+                raise Exception(f"make's error code: {exit_code}")
 
-    for t, ext in grouped_targets:
-        if binary_name(t) == binary_base(t) + ext:
-            _check_pie_and_isa(t, env)
+            for t, ext in grouped_targets:
+                if binary_name(t) == binary_base(t) + ext:
+                    _check_pie_and_isa(t, env)
+            ok.extend(grouped_targets)
+            print("OK!")
+        except Exception as x:
+            failed.extend(grouped_targets)
+            print(f"failed: {x}")
+
+    env.async_cmd(handle_make_result, make_cmd, env=env_vars, hostname=hostname)    
 
 _icx_image_suffix = ".icx"
 
@@ -471,14 +493,7 @@ def _check_pie_and_isa(target: Target, env: TargetEnv):
         raise Exception(f"unexpected resulting isa: {isa.value}")
 
 def print_cmd(cmd):
-    print(" ".join(map(shlex.quote, cmd)))
-
-def run_cmd(cmd, capture_stdout=False):
-    print_cmd(cmd)
-    sys.stdout.flush()
-
-    f = subprocess.check_output if capture_stdout else subprocess.check_call
-    return f(cmd)
+    print(" ".join(map(shlex.quote, cmd)), flush=True)
 
 def as_bash_args(cmds):
     return ["bash", "-x", "-c", " && ".join(cmds)]
