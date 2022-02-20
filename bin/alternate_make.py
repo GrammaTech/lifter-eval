@@ -459,16 +459,21 @@ _icx_image_suffix = ".icx"
 
 def _image(target: Target, ext):
     if ext == ".zipr.rewritten":
-        result = "zipr"
+        suffix = "zipr"
     elif ext == ".zipr.afl":
-        result = "zafl"
+        suffix = "zafl"
+    elif ext in [".ddisasm.S", ".ddisasm.att.S"]:
+        suffix = ""
     else:
-        result = f"build:{target.isa.value}.{target.os.value}"
+        suffix = f"build:{target.isa.value}.{target.os.value}"
         if target.compiler == Compiler.icx:
-            result += _icx_image_suffix
+            suffix += _icx_image_suffix
         elif ext.endswith(".elf") and target.flags in LLVMObfuscation:
-            result += ".ollvm"
-    return "registry.gitlab.com/grammatech/lifter-eval/" + result
+            suffix += ".ollvm"
+    result = "registry.gitlab.com/grammatech/lifter-eval"
+    if suffix:
+        result += "/" + suffix
+    return result
 
 def _check_pie_and_isa(target: Target, env: TargetEnv):
     print(f"checking the resulting binary...")
