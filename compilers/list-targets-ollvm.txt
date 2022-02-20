@@ -234,14 +234,10 @@ x86_64.ubuntu20.vlc.ollvm.fla.pie.strip.elf
 x86_64.ubuntu20.vlc.ollvm.fla.pie.nostrip.elf
 x86_64.ubuntu20.vlc.ollvm.sub.pie.strip.elf
 x86_64.ubuntu20.vlc.ollvm.sub.pie.nostrip.elf
-x86_64.ubuntu20.vlc.ollvm.bcf.pie.strip.elf
-x86_64.ubuntu20.vlc.ollvm.bcf.pie.nostrip.elf
 x86_64.ubuntu20.vlc.ollvm.fla.nopie.strip.elf
 x86_64.ubuntu20.vlc.ollvm.fla.nopie.nostrip.elf
 x86_64.ubuntu20.vlc.ollvm.sub.nopie.strip.elf
 x86_64.ubuntu20.vlc.ollvm.sub.nopie.nostrip.elf
-x86_64.ubuntu20.vlc.ollvm.bcf.nopie.strip.elf
-x86_64.ubuntu20.vlc.ollvm.bcf.nopie.nostrip.elf
 x86_64.ubuntu20.zip.ollvm.fla.pie.strip.elf
 x86_64.ubuntu20.zip.ollvm.fla.pie.nostrip.elf
 x86_64.ubuntu20.zip.ollvm.sub.pie.strip.elf

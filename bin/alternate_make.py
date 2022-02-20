@@ -383,6 +383,7 @@ def should_be_skipped(t: Target):
                 "sipwitch", # hangs on compiling "service.cpp"
                 "snort3",# hangs on compiling "fst/daq_fst.cc"
                 "squid", # "configure" hangs on "checking whether linking without -latomic works..."
+                "vlc",   # hangs
                 ]:
                 return True
 
