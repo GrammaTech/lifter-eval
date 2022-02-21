@@ -296,15 +296,15 @@ of any closed source binary rewriting tools.
 
 Table: Tools selected for this evaluation and their ISA coverage. {#tbl:tools}
 
-| Tool                               | x86-64 Linux/ELF | x86-32 Linux/ELF | x86-64 Windows/PE | ARM64 Linux/Elf | ARM32 Linux/ELF | Mips64 Linux/Elf | Mips32 Linux/Elf | PPC64 Linux/Elf | PPC32 Linux/Elf |
-|------------------------------------|------------------|------------------|-------------------|-----------------|-----------------|------------------|------------------|-----------------|-----------------|
-| DDisasm  [@ddisasm]                | ✓                | ✓                | ✓                 | ✓               | ✓               | ✘                | ✓                | ✘               | ✘               |
-| Egalito [@williams2020egalito]     | ✓                | ✘                | ✘                 | ✓               | ✘               | ✘                | ✘                | ✘               | ✘               |
-| McToll [@mctoll]                   | ✓                |                  |                   |                 |                 |                  |                  |                 |                 |
-| multiverse [@superset]             | ✓                | ✓                | ✘                 | ✘               | ✘               | ✘                | ✘                | ✘               | ✘               |
-| Retrowrite [@dinesh2019retrowrite] | ✓                | ✘                | ✘                 | ✘               | ✘               | ✘                | ✘                | ✘               | ✘               |
-| Uroboros [@uroboros]               | ✓                | ✓                | ✘                 | ✘               | ✘               | ✘                | ✘                | ✘               | ✘               |
-| Zipr [@hiser2014framework]         | ✓                | ✓                | ✓                 | ✓               | ✓               | ✓                | ✓                | ✓               | ✓               |
+| Tool                               | x86-64 Linux/ELF | x86-32 Linux/ELF | x86-64 Windows/PE | x86-32 Windows/PE | ARM64 Linux/Elf | ARM32 Linux/ELF | Mips64 Linux/Elf | Mips32 Linux/Elf | PPC64 Linux/Elf | PPC32 Linux/Elf |
+|------------------------------------|------------------|------------------|-------------------|-------------------|-----------------|-----------------|------------------|------------------|-----------------|-----------------|
+| DDisasm  [@ddisasm]                | ✓                | ✓                | ✓                 | ✓                 | ✓               | ✓               | ✘                | ✓                | ✘               | ✘               |
+| Egalito [@williams2020egalito]     | ✓                | ✘                | ✘                 | ✘                 | ✓               | ✘               | ✘                | ✘                | ✘               | ✘               |
+| McToll [@mctoll]                   | ✓                | ✘                | ✘                 | ✘                 | ✘               | ✘               | ✘                | ✘                | ✘               | ✘               |
+| multiverse [@superset]             | ✓                | ✓                | ✘                 | ✘                 | ✘               | ✘               | ✘                | ✘                | ✘               | ✘               |
+| Retrowrite [@dinesh2019retrowrite] | ✓                | ✘                | ✘                 | ✘                 | ✓               | ✘               | ✘                | ✘                | ✘               | ✘               |
+| Uroboros [@uroboros]               | ✓                | ✓                | ✘                 | ✘                 | ✘               | ✘               | ✘                | ✘                | ✘               | ✘               |
+| Zipr [@hiser2014framework]         | ✓                | ✓                | ✓                 | ✓                 | ✓               | ✓               | ✓                | ✓                | ✓               | ✓               |
 
 ## Benchmark Selection and Variant Generation
 
