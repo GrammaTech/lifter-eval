@@ -24,8 +24,9 @@ LIBFILTER_TIMEOUT ?= 4h
 GENERIC_TIMEOUT ?= 4h
 REOPT_TIMEOUT ?= 4h
 
+with_timings = /usr/bin/time -v -o $(1).time -- $(2)
 with_timeout = rm -f $(1).timeout; \
-			   /usr/bin/time -v -o $(1).time -- timeout $(3) $(2) \
+			   $(call with_timings,$(1),timeout $(3) $(2)) \
 			   		|| (/usr/bin/test $$? == 124 \
 					   	&& echo "timed out: $(3)" \
 						&& echo $(3) > $(1).timeout \
@@ -257,13 +258,13 @@ results/%.ddisasm.att.S:
 	@$(call check_failed_cache,$@)
 	/usr/bin/time -v -o $@.time -- bash -c "$(call ddisasm_with_syntax,results/$*.elf,$@,$*,att)" || $(call update_failed_cache,$@)
 
-results/%.ddisasm.afl: results/%.ddisasm.att.S
-	@$(call check_failed_cache,$@)
-	/usr/bin/time -v -o $@.time -- compilers/afl-as/afl-ins-as.sh $< $@ $(call libs,$(call base,$@)) $(call pie,$(call base,$@)) || $(call update_failed_cache,$@)
-
-results/%.ddisasm.afl: results/%.ddisasm.S
-	@echo "results/$*.ddisasm.att.S is not present, cannot produce $@"
-	exit 1
+results/%.ddisasm.afl:
+	@$(call check_prerequisite,results/$*.ddisasm.att.S)
+	@$(call with_failures_cache,\
+		$@,\
+		$(call with_timings,\
+			$@,\
+			compilers/afl-as/afl-ins-as.sh results/$*.ddisasm.att.S $@ $(call libs,$(call base,$@)) $(call pie,$(call base,$@))))
 
 results/%.afl: results/%.S
 	@$(call check_failed_cache,$@)
