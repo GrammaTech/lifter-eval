@@ -458,7 +458,9 @@ def _make_targets_in_env(grouped_targets: List[Tuple[Target,str]],
 _icx_image_suffix = ".icx"
 
 def _image(target: Target, ext):
-    if ext == ".zipr.rewritten":
+    if ext in [".egalito.rewritten", ".egalito.afl"]:
+        suffix = "egalito"
+    elif ext == ".zipr.rewritten":
         suffix = "zipr"
     elif ext == ".zipr.afl":
         suffix = "zafl"

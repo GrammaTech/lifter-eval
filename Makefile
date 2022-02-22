@@ -202,12 +202,16 @@ results/%.zipr.afl:
 			$(ZIPR_TIMEOUT)))
 
 results/%.egalito.rewritten:
-	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,/egalito/app/etelf -m results/$*.elf $@,$(EGALITO_TIMEOUT)) || $(call update_failed_cache,$@)
+	@$(call check_prerequisite,results/$*.elf)
+	@$(call with_failures_cache,\
+		$@,\
+		$(call with_timeout,$@,/egalito/app/etelf -m results/$*.elf $@,$(EGALITO_TIMEOUT)))
 
 results/%.egalito.afl:
-	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,bash -c "cd /egalito/app && ./etcoverage $(shell pwd)/results/$*.elf $(shell pwd)/$@",$(EGALITO_TIMEOUT)) || $(call update_failed_cache,$@)
+	@$(call check_prerequisite,results/$*.elf)
+	@$(call with_failures_cache,\
+		$@,\
+		$(call with_timeout,$@,bash -c "cd /egalito/app && ./etcoverage $(shell pwd)/results/$*.elf $(shell pwd)/$@",$(EGALITO_TIMEOUT)))
 
 results/%.libfilter.rewritten:
 	@$(call check_failed_cache,$@)
