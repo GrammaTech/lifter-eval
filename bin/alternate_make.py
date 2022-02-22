@@ -358,6 +358,10 @@ def should_be_skipped(t: Target):
             # the same as O3
             return True
 
+        if t.subject == "vlc" and t.flags == Optimization._3:
+            # the same as O2
+            return True
+
         if t.flags in LLVMObfuscation:
             if t.subject in [
                 "asterisk", # "configure" error in "third-party/pjproject/source"
@@ -398,6 +402,10 @@ def should_be_skipped(t: Target):
         if t.subject == "hello"\
                 and t.flags in [Optimization._1, Optimization._2]:
             # the same as O3
+            return True
+
+        if t.subject == "vlc" and t.flags == Optimization._3:
+            # the same as O2
             return True
 
         if t.flags not in [Optimization._0, Optimization._1]:

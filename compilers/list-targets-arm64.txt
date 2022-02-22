@@ -1260,8 +1260,6 @@ aarch64.ubuntu20.vlc.clang.O1.pie.strip.elf
 aarch64.ubuntu20.vlc.clang.O1.pie.nostrip.elf
 aarch64.ubuntu20.vlc.clang.O2.pie.strip.elf
 aarch64.ubuntu20.vlc.clang.O2.pie.nostrip.elf
-aarch64.ubuntu20.vlc.clang.O3.pie.strip.elf
-aarch64.ubuntu20.vlc.clang.O3.pie.nostrip.elf
 aarch64.ubuntu20.vlc.clang.Os.pie.strip.elf
 aarch64.ubuntu20.vlc.clang.Os.pie.nostrip.elf
 aarch64.ubuntu20.vlc.clang.Ofast.pie.strip.elf
@@ -1272,8 +1270,6 @@ aarch64.ubuntu20.vlc.clang.O1.nopie.strip.elf
 aarch64.ubuntu20.vlc.clang.O1.nopie.nostrip.elf
 aarch64.ubuntu20.vlc.clang.O2.nopie.strip.elf
 aarch64.ubuntu20.vlc.clang.O2.nopie.nostrip.elf
-aarch64.ubuntu20.vlc.clang.O3.nopie.strip.elf
-aarch64.ubuntu20.vlc.clang.O3.nopie.nostrip.elf
 aarch64.ubuntu20.vlc.clang.Os.nopie.strip.elf
 aarch64.ubuntu20.vlc.clang.Os.nopie.nostrip.elf
 aarch64.ubuntu20.vlc.clang.Ofast.nopie.strip.elf

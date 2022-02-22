@@ -630,8 +630,6 @@ x86_64.ubuntu20.vlc.icx.O1.pie.strip.elf
 x86_64.ubuntu20.vlc.icx.O1.pie.nostrip.elf
 x86_64.ubuntu20.vlc.icx.O2.pie.strip.elf
 x86_64.ubuntu20.vlc.icx.O2.pie.nostrip.elf
-x86_64.ubuntu20.vlc.icx.O3.pie.strip.elf
-x86_64.ubuntu20.vlc.icx.O3.pie.nostrip.elf
 x86_64.ubuntu20.vlc.icx.Os.pie.strip.elf
 x86_64.ubuntu20.vlc.icx.Os.pie.nostrip.elf
 x86_64.ubuntu20.vlc.icx.Ofast.pie.strip.elf
@@ -642,8 +640,6 @@ x86_64.ubuntu20.vlc.icx.O1.nopie.strip.elf
 x86_64.ubuntu20.vlc.icx.O1.nopie.nostrip.elf
 x86_64.ubuntu20.vlc.icx.O2.nopie.strip.elf
 x86_64.ubuntu20.vlc.icx.O2.nopie.nostrip.elf
-x86_64.ubuntu20.vlc.icx.O3.nopie.strip.elf
-x86_64.ubuntu20.vlc.icx.O3.nopie.nostrip.elf
 x86_64.ubuntu20.vlc.icx.Os.nopie.strip.elf
 x86_64.ubuntu20.vlc.icx.Os.nopie.nostrip.elf
 x86_64.ubuntu20.vlc.icx.Ofast.nopie.strip.elf
