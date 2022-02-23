@@ -2,6 +2,7 @@
 
 - Seems like AFL binaries require patched `afl-fuzz` version: https://github.com/columbia/egalito-artefact/blob/master/README-afl.txt
 - Windows binaries are not supported.
+- It seems like egalito does not convey `RUNPATH` into rewritten binaries, this might prevent them from running (observed rfor "vlc" subject).
 
 ## Ubuntu 20 binaries
 
