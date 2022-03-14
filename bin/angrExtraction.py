@@ -114,7 +114,7 @@ def main():
         else:
             sys.stdout.write(json.dumps(symbol_info))
     else:
-        return ValueError("Mode not supported")
+        raise ValueError("Mode not supported")
 
 if __name__ == '__main__':
     main()   

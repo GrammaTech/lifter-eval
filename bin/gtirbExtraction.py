@@ -74,8 +74,7 @@ def main():
     elif((args.mode).lower()=="symbol"):
         storage_info = symbolInfo(ir)
     else:
-        print("Mode not supported")
-        return
+        raise Exception("Mode not supported")
         
     if(args.txt_file_name):
         with open(args.txt_file_name, "w") as file:
