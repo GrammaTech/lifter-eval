@@ -1,0 +1,4 @@
+libxt-dev:i386
+libsasl2-dev:i386
+libgtk2.0-dev:i386
+libluajit-5.1-dev:i386

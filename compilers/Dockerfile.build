@@ -34,16 +34,25 @@ RUN wget -O - https://www.gnupg.org/ftp/gcrypt/gnutls/v3.6/gnutls-3.6.16.tar.xz 
 RUN cd gnutls-3.6.16 && ./configure --with-included-unistring && make && make install && cd .. && rm -r gnutls-3.6.16
 
 # Install all packages
-RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat /build-packages/*)
+RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat $(find /build-packages -maxdepth 1 -type f))
 
 # Install latest AFL
 RUN apt update -y && apt install -y gcc-9-plugin-dev
 RUN git clone https://github.com/AFLplusplus/AFLplusplus.git
 RUN cd AFLplusplus && make && make install
 
-#  Make possible to evaluate AFL instrumentation in Zipr
 ARG TARGETPLATFORM
 RUN if test ${TARGETPLATFORM} = linux/amd64; then \
+        # Make possible to evaluate AFL instrumentation in Zipr \
         wget http://opensrc.pages.zephyr-software.com/libzafl/libzafl_latest_amd64.deb; \
         dpkg -i libzafl_latest_amd64.deb; \
+        # install i386 libs \
+        dpkg --add-architecture i386 && apt update -y && apt install -y $(cat $(find /build-packages/x86 -maxdepth 1 -type f)); \
+        # i386 "filezilla" dependencies \
+        wget -O- https://www.gnupg.org/ftp/gcrypt/gnutls/v3.6/gnutls-3.6.16.tar.xz | tar -xJ; \
+        cd gnutls-3.6.16 && ./configure --build=i386-pc-linux-gnu --libdir=/usr/lib/i386-linux-gnu CFLAGS=-m32 CXXFLAGS=-m32 LDFLAGS=-m32 --with-included-unistring && make && make install && cd .. && rm -r gnutls-3.6.16; \
+        wget -O- https://github.com/wxWidgets/wxWidgets/releases/download/v3.0.5/wxWidgets-3.0.5.tar.bz2 | tar -xj; \
+        cd wxWidgets-3.0.5 && ./configure --build=i386-pc-linux-gnu --libdir=/usr/lib/i386-linux-gnu CFLAGS=-m32 CXXFLAGS=-m32 LDFLAGS=-m32 --enable-printfposparam --with-gtk && make && make install && cd .. ; \
+        wget -O- http://www.sqlite.org/sqlite-autoconf-3070603.tar.gz | tar -xz; \
+        cd sqlite-autoconf-3070603 && ./configure --build=i386-pc-linux-gnu --libdir=/usr/lib/i386-linux-gnu CFLAGS=-m32 CXXFLAGS=-m32 LDFLAGS=-m32 && make && make install && cd ..; \
     fi
