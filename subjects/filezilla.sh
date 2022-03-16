@@ -31,19 +31,24 @@ function compile(){
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
+    if [[ $CFLAGS =~ "-m32" ]]; then
+        PKG_CONFIG_PATH=/usr/lib/i386-linux-gnu/pkgconfig
+        CONFIGURE_ARCH_OPTS="--build=i386-pc-linux-gnu --libdir=/usr/lib/i386-linux-gnu"
+    fi
+
     save_cwd=$(pwd)
     cd $subject_dir
     git clean -dfx
     
     cd libfilezilla
-    CXX=${cpp_compiler[$CC]} CXXFLAGS=$CFLAGS \
-        ./configure --prefix=$prefix
+    PKG_CONFIG_PATH=$PKG_CONFIG_PATH CXX=${cpp_compiler[$CC]} CXXFLAGS=$CFLAGS \
+        ./configure --prefix=$prefix $CONFIGURE_ARCH_OPTS
     make install
     cd ..
     
     PKG_CONFIG_PATH=$prefix/lib/pkgconfig \
     CXX=${cpp_compiler[$CC]} CXXFLAGS=$CFLAGS\
-        ./configure --prefix=$prefix --with-pugixml=builtin
+        ./configure --prefix=$prefix --with-pugixml=builtin $CONFIGURE_ARCH_OPTS
     make install
     cd $save_cwd
 
