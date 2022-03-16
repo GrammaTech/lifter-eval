@@ -1174,6 +1174,10 @@ findings and conclusions or recommendations expressed in this material
 are those of the author(s) and do not necessarily reflect the views of
 the ONR.
 
+# References
+
+<div id="refs"></div>
+
 # Appendix
 
 ## Predictive Models {#trees}
@@ -1400,5 +1404,3 @@ def zipr_tree(got.plt, interp, pi, rela.plt,
       else: # note.gnu.build_id
         return {'FAIL': 355.0, 'PASS': 0.0}
 ```
-
-# References
