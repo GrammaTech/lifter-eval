@@ -2,6 +2,13 @@
 title: Binary Lifter Evaluation
 author: METIS Evaluation Team
 date: 2022-02-10
+header-includes: |
+    \usepackage{pifont}
+    \usepackage{fdsymbol}
+    \usepackage{newunicodechar}
+    \newunicodechar{⌀}{\ensuremath{\diameter}}
+    \newunicodechar{✓}{\ding{51}}
+    \newunicodechar{✘}{\ding{55}}
 ---
 <!-- pandoc -s lifter-eval.md --defaults defaults.yaml --self-contained -o lifter-eval.html;open lifter-eval.html -->
 <style>
