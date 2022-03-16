@@ -495,23 +495,35 @@ def _check_pie_and_isa(target: Target, env: TargetEnv):
     result_bin = f"{env.results_subdir}/" + binary_name(target)
     output = env.run_cmd(["file", result_bin], capture_stdout=True)
 
-    match = re.search(rb"ELF 64-bit LSB\s+([^,]+),\s+([^,]+)", output)
+    match = re.search(rb"ELF (32|64)-bit LSB\s+([^,]+),\s+([^,]+)", output)
     if match is None:
         raise Exception("unexpected file-checking output:\n" + output.decode())
 
-    pie_substr = match.group(1).decode()
+    bits = int(match.group(1).decode())
+    if bits != _isa_bits(target.isa):
+        raise Exception(f"unexpected resulting architecture: {bits}")
+
+    pie_substr = match.group(2).decode()
     pie = {"executable": Pie.nopie, "shared object": Pie.pie}.get(pie_substr)
     if pie is None:
         raise Exception(f"unknown file's pie format: {pie_substr}")
     if pie != target.pie:
         raise Exception(f"unexpected resulting pie: {pie.value}")
         
-    isa_substr = match.group(2).decode()
-    isa = {"x86-64": ISA.x64, "ARM aarch64": ISA.arm64}.get(isa_substr)
+    isa_substr = match.group(3).decode()
+    isa = {"x86-64": ISA.x64,
+           "Intel 80386": ISA.x86,
+           "ARM aarch64": ISA.arm64
+          }.get(isa_substr)
     if isa is None:
         raise Exception(f"unknown file's isa format: {isa_substr}")
     if isa != target.isa:
         raise Exception(f"unexpected resulting isa: {isa.value}")
+
+def _isa_bits(isa: ISA):
+    if isa == ISA.x86:
+        return 32
+    return 64
 
 def print_cmd(cmd):
     print(" ".join(map(shlex.quote, cmd)), flush=True)
