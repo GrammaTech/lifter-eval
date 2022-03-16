@@ -475,7 +475,11 @@ def _image(target: Target, ext):
     elif ext in [".ddisasm.S", ".ddisasm.att.S"]:
         suffix = ""
     else:
-        suffix = f"build:{target.isa.value}.{target.os.value}"
+        isa_tag = target.isa.value
+        if target.isa == ISA.x86:
+            # for x86 use the samae image as for x64
+            isa_tag = ISA.x64.value
+        suffix = f"build:{isa_tag}.{target.os.value}"
         if target.compiler == Compiler.icx:
             suffix += _icx_image_suffix
         elif ext.endswith(".elf") and target.flags in LLVMObfuscation:
