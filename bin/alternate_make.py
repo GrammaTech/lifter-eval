@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 import argparse
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 import itertools
 import os
 import re
 import shlex
 import subprocess
-from typing import List, Sequence, Tuple, Union
+from typing import Dict, Iterable, Iterator, List, Optional, Sequence, Tuple, Type, Union
 
-from parallelize import ProcessPool
+from parallelize import (
+    ExclusiveTaskGroup, ProcessScheduler,
+    print_cmd, run_groups,
+    Task, TaskGroup)
 
 class ISA(Enum):
     x64 = "x86_64"
@@ -76,7 +79,7 @@ def add_target_options(parser):
     parser.add_argument("target_ext", nargs="*", type=str,
                         help="target extension(s)")
 
-def main():
+def _parse_args():
     parser = argparse.ArgumentParser(description="Run make")
     parser.add_argument("--build-volume",
                         help="use specified docker volume as a sandbox"
@@ -92,21 +95,28 @@ def main():
     parser.add_argument("--dry-run", action="store_true", default=False,
                         help="only print what is going to be run")
     add_target_options(parser)                        
-    opts = parser.parse_args()
+    return parser.parse_args()
 
+def main():
+    opts = _parse_args()
     spec = CollectionSpec(
         opts.isa, opts.os, opts.compiler, opts.pie,
         opts.optimize, opts.obfuscate, opts.strip)
     targets, skipped = collect_targets(opts.subject, spec)
-    ok, failed = make_targets(
-        targets, 
+    env_targets = _group_targets_by_env(targets, 
         opts.target_ext,
         opts.build_volume,
         opts.results_volume,
-        opts.max_containers,
-        opts.batch,
-        opts.dry_run)
-    dump_stat(ok, skipped, failed)
+        opts.batch)
+    results = Results(opts.dry_run)
+    task_groups = _make_task_groups(env_targets, results)
+    if opts.dry_run:
+        for g in task_groups:
+            for t in g.tasks():
+                print_cmd(t.cmd)
+    else:
+        run_groups(task_groups, ProcessScheduler(opts.max_containers))
+    dump_stat(results.ok, skipped, results.failed)
 
 repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -142,8 +152,8 @@ class CollectionSpec:
 
 def collect_targets(subjects: List[str], spec: CollectionSpec=None
                    ) -> Tuple[List[Target], List[Target]]:
-    targets = []
-    skipped = []
+    targets: List[Target] = []
+    skipped: List[Target] = []
     spec = spec or CollectionSpec()
     for args in itertools.product(
             spec.isas,
@@ -167,36 +177,125 @@ def collect_targets(subjects: List[str], spec: CollectionSpec=None
     
     return targets, skipped
 
-def enum_help(e: Enum):
+def enum_help(e: Type[Enum]):
     return "{%s}" % ",".join(v.value for v in e)
 
-def make_targets(targets: Sequence[Target],
-                 target_ext: List[str],
-                 volume=None,
-                 results_volume=None,
-                 max_containers=1,
-                 batch=False,
-                 dry_run=False
-                 ) -> Tuple[List[Tuple[Target,str]], List[Tuple[Target,str]]]:
-    ok = []
-    failed = []
-    
-    if batch:
-        image_grouped_targets = _group_targets_by_image(targets, target_ext)
-    else:
-        image_grouped_targets = ((_image(t, ext), [(t, ext)])
-            for ext in target_ext for t in targets)
-    
-    proc_pool = ProcessPool(max_containers)
-    for image, grouped_targets in image_grouped_targets:
-        env = TargetEnv(proc_pool, image, volume, results_volume, dry_run)
-        _make_targets_in_env(grouped_targets, env, ok, failed)
-    proc_pool.wait()
+class TargetEnv:
+    root_dir = "/lifter-eval"
+    results_subdir = "results"
 
-    return ok, failed
+    def __init__(self, image, build_volume, results_volume=None):
+        volumes = {build_volume or os.getcwd(): self.root_dir}
+        if results_volume is None and build_volume:
+            results_volume = f"{os.getcwd()}/{self.results_subdir}"
+        if results_volume:
+            results_dir = f"{self.root_dir}/{self.results_subdir}"
+            volumes[results_volume] = results_dir
+
+        self.__volumes = volumes
+        self.__image = image
+
+    def make_cmd(self, cmd, env=None, hostname=None):
+        return self.__docker_run_cmd(cmd, env, hostname)
+
+    def __docker_run_cmd(self, cmd, env=None, hostname=None):
+        if self.__image.endswith(_icx_image_suffix):
+            cmd = as_bash_args([". /opt/intel/oneapi/setvars.sh",
+                                " ".join(map(shlex.quote, cmd))])
+
+        result = ["docker", "run", "--rm", "-w", self.root_dir]
+        if env:
+            result.extend(itertools.chain(*(
+                    ["-e", f"{k}={v}"] for k, v in env.items())))
+        if hostname:
+            result += ["--hostname", hostname]
+        result.extend(itertools.chain(*(
+                ["-v", f"{k}:{v}"] for k, v in self.__volumes.items())))
+        result += [self.__image] + cmd
+        return result
+
+def _group_targets_by_env(
+    targets: Sequence[Target],
+    target_ext: List[str],
+    volume: Optional[str],
+    results_volume: Optional[str],
+    batch: bool
+    ):
+    """Group targets by docker image so they could be made with one `make` call"""
+    if batch:
+        return ((TargetEnv(image, volume, results_volume), targets)
+                 for image, targets in _group_targets_by_image(targets, target_ext))
+    else:
+        return ((TargetEnv(_image(t, ext), volume, results_volume), [(t, ext)])
+                for ext in target_ext for t in targets)
+
+MakeTargetT = Tuple[Target,str]
+
+class Results:
+    def __init__(self, dry_run: bool):
+        self.__dry_run = dry_run
+        self.ok: List[MakeTargetT] = []
+        self.failed: List[MakeTargetT] = []
+
+    def handle_make_result(
+        self,
+        make_targets: Iterable[MakeTargetT],
+        env: TargetEnv,
+        exit_code: int):
+        try:
+            if exit_code:
+                raise Exception(f"make's error code: {exit_code}")
+
+            for t, ext in make_targets:
+                if is_binary_target(ext):
+                    _check_pie_and_isa(t, env, self.__dry_run)
+        except Exception as x:
+            self.failed.extend(make_targets)
+            print(f"failed: {x}")
+        else:
+            self.ok.extend(make_targets)
+            print("OK!")
+
+def _make_task_groups(
+    env_targets: Iterable[Tuple[TargetEnv,List[MakeTargetT]]],
+    results: Results
+    ) -> Iterable[TaskGroup]:
+    # Tasks that can be run in parallel with other tasks
+    independent_tasks = []
+
+    # Group targets by a subject - the same subject targets (.elf)
+    # cannot be built in parallel with different options in the same sandbox
+    exclusive_groups = defaultdict(list)
+
+    for env, grouped_targets in env_targets:
+        # split .elf targets and group them by subject
+        binary_targets: Dict[str,List[MakeTargetT]] = defaultdict(list)
+        other_targets: List[MakeTargetT] = []
+        for target, ext in grouped_targets:
+            if is_binary_target(ext):
+                group = binary_targets[target.subject]
+            else:
+                group = other_targets
+            group.append((target, ext))
+
+        def make_task(make_targets: Iterable[MakeTargetT]):
+            cmd = _make_cmd(make_targets, env)
+            return Task(
+                cmd,
+                lambda ec: results.handle_make_result(make_targets, env, ec))
+
+        if other_targets:
+            independent_tasks.append(make_task(other_targets))
+        for subject, subject_targets in binary_targets.items():
+            exclusive_groups[subject].append(make_task(subject_targets))
+    
+    result: List[TaskGroup] = []
+    result += [ExclusiveTaskGroup(tasks) for tasks in exclusive_groups.values()]
+    result.append(TaskGroup(independent_tasks))
+    return result
 
 def _group_targets_by_image(
-        targets, exts) -> List[Tuple[str,List[Tuple[Target,str]]]]:
+        targets, exts) -> Iterable[Tuple[str,List[MakeTargetT]]]:
     group_by_image = defaultdict(list)
     for t in targets:
         for ext in exts:
@@ -223,56 +322,13 @@ def binary_base(t: Target):
            f".{t.subject}.{compiler}.{t.flags.value}.{t.pie.value}"\
            f".{t.strip.value}"
 
+BINARY_EXT = ".elf"
+
 def binary_name(t: Target):
-    return binary_base(t) + ".elf"
+    return binary_base(t) + BINARY_EXT
 
-class TargetEnv:
-    root_dir = "/lifter-eval"
-    results_subdir = "results"
-
-    def __init__(self, proc_pool: ProcessPool, image,
-                 build_volume, results_volume=None, dry_run=False):
-        self.__proc_pool = proc_pool
-        volumes = {build_volume or os.getcwd(): self.root_dir}
-        if results_volume is None and build_volume:
-            results_volume = f"{os.getcwd()}/{self.results_subdir}"
-        if results_volume:
-            results_dir = f"{self.root_dir}/{self.results_subdir}"
-            volumes[results_volume] = results_dir
-
-        self.dry_run = dry_run
-        self.__volumes = volumes
-        self.__image = image
-
-    def run_cmd(self, cmd, env=None, hostname=None, capture_stdout=False):
-        cmd = self.__docker_run_cmd(cmd, env, hostname)
-        if self.dry_run:
-            return
-        f = subprocess.check_output if capture_stdout else subprocess.check_call
-        return f(cmd)
-
-    def async_cmd(self, handle_exit_code, cmd, env=None, hostname=None):
-        cmd = self.__docker_run_cmd(cmd, env, hostname)
-        if self.dry_run:
-            return
-        self.__proc_pool.add(cmd, handle_exit_code)
-
-    def __docker_run_cmd(self, cmd, env=None, hostname=None):
-        if self.__image.endswith(_icx_image_suffix):
-            cmd = as_bash_args([". /opt/intel/oneapi/setvars.sh",
-                                " ".join(map(shlex.quote, cmd))])
-
-        result = ["docker", "run", "--rm", "-w", self.root_dir]
-        if env:
-            result.extend(itertools.chain(*(
-                    ["-e", f"{k}={v}"] for k, v in env.items())))
-        if hostname:
-            result += ["--hostname", hostname]
-        result.extend(itertools.chain(*(
-                ["-v", f"{k}:{v}"] for k, v in self.__volumes.items())))
-        result += [self.__image] + cmd
-        print_cmd(result)
-        return result
+def is_binary_target(ext: str):
+    return ext == BINARY_EXT
 
 so_subjects = [
     "libreoffice",
@@ -427,11 +483,10 @@ def should_be_skipped(t: Target):
 
     return False
 
-def _make_targets_in_env(grouped_targets: List[Tuple[Target,str]],
-                         env: TargetEnv, ok, failed):
+def _make_cmd(make_targets: Iterable[MakeTargetT], env: TargetEnv):
     make_cmd = ["make", "-k"]\
              + [f"{env.results_subdir}/{binary_base(t)}{ext}" 
-                for t, ext in grouped_targets]
+                for t, ext in make_targets]
     
     propagate_timeouts = [
         "ZIPR_TIMEOUT", "EGALITO_TIMEOUT",
@@ -444,24 +499,10 @@ def _make_targets_in_env(grouped_targets: List[Tuple[Target,str]],
 
     hostname = None
     if any(t.subject == "sendmail" and ext.endswith(".errno")
-           for t, ext in grouped_targets):
+           for t, ext in make_targets):
         hostname = "test.com"
     
-    def handle_make_result(exit_code):
-        try:
-            if exit_code:
-                raise Exception(f"make's error code: {exit_code}")
-
-            for t, ext in grouped_targets:
-                if binary_name(t) == binary_base(t) + ext:
-                    _check_pie_and_isa(t, env)
-            ok.extend(grouped_targets)
-            print("OK!")
-        except Exception as x:
-            failed.extend(grouped_targets)
-            print(f"failed: {x}")
-
-    env.async_cmd(handle_make_result, make_cmd, env=env_vars, hostname=hostname)    
+    return env.make_cmd(make_cmd, env=env_vars, hostname=hostname)    
 
 _icx_image_suffix = ".icx"
 
@@ -482,18 +523,22 @@ def _image(target: Target, ext):
         suffix = f"build:{isa_tag}.{target.os.value}"
         if target.compiler == Compiler.icx:
             suffix += _icx_image_suffix
-        elif ext.endswith(".elf") and target.flags in LLVMObfuscation:
+        elif is_binary_target(ext) and target.flags in LLVMObfuscation:
             suffix += ".ollvm"
     result = "registry.gitlab.com/grammatech/lifter-eval"
     if suffix:
         result += "/" + suffix
     return result
 
-def _check_pie_and_isa(target: Target, env: TargetEnv):
+def _check_pie_and_isa(target: Target, env: TargetEnv, dry_run: bool):
     print(f"checking the resulting binary...")
 
     result_bin = f"{env.results_subdir}/" + binary_name(target)
-    output = env.run_cmd(["file", result_bin], capture_stdout=True)
+    cmd = env.make_cmd(["file", result_bin])
+    print_cmd(cmd)
+    if dry_run:
+        return
+    output = subprocess.check_output(cmd)
 
     match = re.search(rb"ELF (32|64)-bit LSB\s+([^,]+),\s+([^,]+)", output)
     if match is None:
@@ -524,9 +569,6 @@ def _isa_bits(isa: ISA):
     if isa == ISA.x86:
         return 32
     return 64
-
-def print_cmd(cmd):
-    print(" ".join(map(shlex.quote, cmd)), flush=True)
 
 def as_bash_args(cmds):
     return ["bash", "-x", "-c", " && ".join(cmds)]
