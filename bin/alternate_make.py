@@ -81,9 +81,11 @@ def add_target_options(parser):
 
 def _parse_args():
     parser = argparse.ArgumentParser(description="Run make")
-    parser.add_argument("--build-volume",
-                        help="use specified docker volume as a sandbox"
-                             " (otherwise use the current durectory)")
+    parser.add_argument(
+        "--sandbox-volume", action="store_true",
+        help="use a separate docker volume as a sandbox for each ISA/OS"
+            f" ('{_sandbox_volume(ISA.x64, OS.ubuntu20)}')"
+             " otherwise use the current directory")
     parser.add_argument("--results-volume",
                         help="use a separate docker volume for the results")
     parser.add_argument("--max-containers", type=int, metavar="N", default=1,
@@ -103,9 +105,9 @@ def main():
         opts.isa, opts.os, opts.compiler, opts.pie,
         opts.optimize, opts.obfuscate, opts.strip)
     targets, skipped = collect_targets(opts.subject, spec)
-    env_targets = _group_targets_by_env(targets, 
+    env_targets = group_targets_by_env(targets, 
         opts.target_ext,
-        opts.build_volume,
+        opts.sandbox_volume,
         opts.results_volume,
         opts.batch)
     results = Results(opts.dry_run)
@@ -114,6 +116,7 @@ def main():
         for g in task_groups:
             for t in g.tasks():
                 print_cmd(t.cmd)
+                t.handle_exit_code(0)
     else:
         run_groups(task_groups, ProcessScheduler(opts.max_containers))
     dump_stat(results.ok, skipped, results.failed)
@@ -184,7 +187,10 @@ class TargetEnv:
     root_dir = "/lifter-eval"
     results_subdir = "results"
 
-    def __init__(self, image, build_volume, results_volume=None):
+    def __init__(self,
+                 image: str,
+                 build_volume: Optional[str]=None,
+                 results_volume: Optional[str]=None):
         volumes = {build_volume or os.getcwd(): self.root_dir}
         if results_volume is None and build_volume:
             results_volume = f"{os.getcwd()}/{self.results_subdir}"
@@ -214,22 +220,42 @@ class TargetEnv:
         result += [self.__image] + cmd
         return result
 
-def _group_targets_by_env(
-    targets: Sequence[Target],
-    target_ext: List[str],
-    volume: Optional[str],
-    results_volume: Optional[str],
-    batch: bool
-    ):
-    """Group targets by docker image so they could be made with one `make` call"""
-    if batch:
-        return ((TargetEnv(image, volume, results_volume), targets)
-                 for image, targets in _group_targets_by_image(targets, target_ext))
-    else:
-        return ((TargetEnv(_image(t, ext), volume, results_volume), [(t, ext)])
-                for ext in target_ext for t in targets)
+def _sandbox_volume(isa: ISA, os: OS):
+    return f"sandbox.{isa.value}.{os.value}"
 
 MakeTargetT = Tuple[Target,str]
+
+def group_targets_by_env(
+    targets: Sequence[Target],
+    target_ext: List[str],
+    sandbox_volume: bool=False,
+    results_volume: Optional[str]=None,
+    batch: bool=False
+    ) -> Iterable[Tuple[TargetEnv,List[MakeTargetT]]]:
+    """Group targets by docker image and (maybe) sandbox volume so they
+    could be made with one `make` call
+    """
+    if not batch:
+        return ((TargetEnv(_image(t, ext),
+                           _sandbox_volume(t.isa, t.os) if sandbox_volume
+                                                        else None,
+                           results_volume),
+                 [(t, ext)]) for ext in target_ext for t in targets)
+
+    targets_by_image = _group_targets_by_image(targets, target_ext)
+    if not sandbox_volume:
+        return ((TargetEnv(image, None, results_volume), targets)
+                for image, targets in targets_by_image)
+
+    result: List[Tuple[TargetEnv,List[MakeTargetT]]] = []
+    for image, make_targets in targets_by_image:
+        target_volumes = defaultdict(list)
+        for t, ext in make_targets:
+            target_volumes[_sandbox_volume(t.isa, t.os)].append((t, ext))
+        result.extend(
+            (TargetEnv(image, sandbox_volume_name, results_volume), targets)
+             for sandbox_volume_name, targets in target_volumes.items())
+    return result
 
 class Results:
     def __init__(self, dry_run: bool):
