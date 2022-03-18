@@ -422,6 +422,10 @@ def should_be_skipped(t: Target):
             return True
 
     if t.compiler == Compiler.clang:
+        if t.isa == ISA.x86:
+            if t.subject in ["asterisk"]:
+                # "libBlocksRuntime" is not available (no "libblocksruntime-dev:i386" package)
+                return True
         if t.subject in ["bind",  # clang compiler error
                          "gnome-calculator" # gcc only supported
                         ]:

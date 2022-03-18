@@ -23,4 +23,6 @@ dump_targets("list-targets-ollvm.txt",
              ISA.x64, OS.ubuntu20, [Compiler.clang], LLVMObfuscation)
 dump_targets("list-targets-arm64.txt",
              ISA.arm64, OS.ubuntu20, [Compiler.gcc, Compiler.clang])
+dump_targets("list-targets-x86.txt",
+             ISA.x86, OS.ubuntu20, [Compiler.gcc, Compiler.clang])
 print("OK!")
