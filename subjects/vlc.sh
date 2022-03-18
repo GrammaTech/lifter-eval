@@ -31,6 +31,13 @@ function compile(){
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
+    CONFIGURE_OPTS="--prefix=$prefix"
+    CONFIGURE_OPTS="$CONFIGURE_OPTS --disable-optimizations" # prevent from adding -O3
+    if [[ $CFLAGS =~ "-m32" ]]; then
+        PKG_CONFIG_PATH=/usr/lib/i386-linux-gnu/pkgconfig
+        CONFIGURE_OPTS="$CONFIGURE_OPTS --build=i386-pc-linux-gnu --libdir=/usr/lib/i386-linux-gnu"
+    fi
+
     if [[ $CC =~ "icx" ]]; then
         # current icx image finds "/opt/intel/oneapi/intelpython/latest/bin/protoc"
         # first and it does not work
@@ -43,10 +50,8 @@ function compile(){
     git checkout -- .
     git apply $this_dir/vlc.patch
     autoreconf -fi
-    CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" PROTOC=$PROTOC\
-        ./configure\
-            --prefix=$prefix\
-            --disable-optimizations # prevent from adding -O3
+    CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" PROTOC=$PROTOC PKG_CONFIG_PATH=$PKG_CONFIG_PATH\
+        ./configure $CONFIGURE_OPTS
     make AM_DEFAULT_VERBOSITY=1
     make install
     cd -
