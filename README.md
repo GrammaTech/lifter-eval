@@ -52,7 +52,6 @@ In some cases different optimization flags produce the same binary (e.g. `-O3` a
 - "poppler": cmake issues
 - "libreoffice": jawt library
 - "sipwitch"
-- "squid": requires depedendecies that intefere with other binaries 
 
 # "ollvm" binaries
 

@@ -400,6 +400,27 @@ def should_be_skipped(t: Target):
             and (t.compiler != Compiler.gcc or t.flags != Optimization._1):
             return True # testsuite fails
 
+    elif t.isa == ISA.x86:
+        if t.subject in [
+            "gnome-calculator", # Lib-gee rquires a number of dependecies
+            "monero", # cmake issues
+            "poppler", # cmake issues
+            "libreoffice", # jawt library
+            "sipwitch"
+            ]:
+            return True
+        if t.compiler == Compiler.clang:
+            if t.subject in [
+                "redis", # link errors: deps/hdr_histogram/hdr_histogram.c:73: undefined reference to `__atomic_fetch_add_8' and others
+                ]:
+                return True
+
+        if t.subject == "vlc":
+            # video_filter/deinterlace/yadif_template.h:134:9: error: 'asm' operand has impossible constraints
+            if t.compiler == Compiler.clang and t.flags == Optimization._0:
+                return True
+            if t.compiler == Compiler.gcc and t.flags in [Optimization._0, Optimization.s]:
+                return True
     if t.pie != Pie.pie:
         if t.subject in so_subjects + [
             "gnome-calculator",
