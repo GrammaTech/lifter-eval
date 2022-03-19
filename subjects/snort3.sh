@@ -51,9 +51,8 @@ function compile(){
     git checkout -- .
     git apply $this_dir/snort3.patch
     git clean -dfx
-    CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
-        ./configure_cmake.sh --prefix=$prefix \
-                             --define=CMAKE_EXE_LINKER_FLAGS=-Wl,-rpath=$prefix/lib
+    CMAKE_EXE_LINKER_FLAGS="$LDFLAGS -Wl,-rpath=$prefix/lib" CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
+        ./configure_cmake.sh --prefix=$prefix
     cd build
     make
     make install
