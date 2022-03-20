@@ -33,7 +33,7 @@ function compile(){
 
     if [[ $CFLAGS =~ "-m32" ]]; then
         PKG_CONFIG_PATH=/usr/lib/i386-linux-gnu/pkgconfig
-        CONFIGURE_ARCH_OPTS="--build=i386-pc-linux-gnu --libdir=/usr/lib/i386-linux-gnu"
+        CONFIGURE_ARCH_OPTS=--build=i386-pc-linux-gnu
     fi
 
     save_cwd=$(pwd)
