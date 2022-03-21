@@ -1,6 +1,15 @@
 ---
 title: Binary Lifter Evaluation
-author: METIS Evaluation Team
+author:
+  - |
+      Eric Schulte\
+      eschulte@grammatech.com
+  - |
+      Vlad Folts\
+      vfolts@grammatech.com
+  - |
+      Michael Brown\
+      michael.brown@trailofbits.com
 date: 2022-02-10
 header-includes: |
     \usepackage{pifont}
