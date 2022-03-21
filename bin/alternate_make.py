@@ -542,14 +542,8 @@ def _make_cmd(make_targets: Iterable[MakeTargetT], env: TargetEnv):
              + [f"{env.results_subdir}/{binary_base(t)}{ext}"
                 for t, ext in make_targets]
 
-    propagate_timeouts = [
-        "ZIPR_TIMEOUT", "EGALITO_TIMEOUT",
-        "LIBFILTER_TIMEOUT", "GENERIC_TIMEOUT", "REOPT_TIMEOUT"]
-    env_vars = {}
-    for t in propagate_timeouts:
-        v = os.environ.get(t)
-        if v:
-            env_vars[t] = v
+    env_vars = {k: v for k, v in os.environ.items() 
+                        if k.startswith("LIFTER_EVAL_")}
 
     hostname = None
     if any(t.subject == "sendmail" and ext.endswith(".errno")

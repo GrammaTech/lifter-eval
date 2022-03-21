@@ -17,12 +17,16 @@ STRIPPED := nostrip strip
 OBF_FLAGS := fla sub bcf
 
 ########################################################################
+# Optional environment variables, must start with "LIFTER_EVAL_" prefix
+
 # Timeouts
-ZIPR_TIMEOUT ?= 4h
-EGALITO_TIMEOUT ?= 4h
-LIBFILTER_TIMEOUT ?= 4h
-GENERIC_TIMEOUT ?= 4h
-REOPT_TIMEOUT ?= 4h
+LIFTER_EVAL_ZIPR_TIMEOUT ?= 4h
+LIFTER_EVAL_EGALITO_TIMEOUT ?= 4h
+LIFTER_EVAL_LIBFILTER_TIMEOUT ?= 4h
+LIFTER_EVAL_GENERIC_TIMEOUT ?= 4h
+LIFTER_EVAL_REOPT_TIMEOUT ?= 4h
+
+LIFTER_EVAL_DDISASM_OPTIONS ?= # custom ddisasm options, e.g. "-j 16"
 
 with_timings = /usr/bin/time -v -o $(1).time -- $(2)
 with_timeout = rm -f $(1).timeout; \
@@ -142,12 +146,12 @@ results/%.ddisasm.S:
 	if echo $* | grep -q icx ; then \
 		$(call ddisasm_with_syntax,results/$*.elf,$@,$*,intel) ; \
 	else \
-		ddisasm -j 16 --asm $@ results/$*.elf ; \
+		ddisasm $(LIFTER_EVAL_DDISASM_OPTIONS) --asm $@ results/$*.elf ; \
 	fi" || $(call update_failed_cache,$@);
 
 results/%.ddisasm.asm:
 	@$(call check_failed_cache,$@)
-	/usr/bin/time -v -o $@.time -- ddisasm -j 16 --asm $@ results/$*.exe || $(call update_failed_cache,$@)
+	/usr/bin/time -v -o $@.time -- ddisasm $(LIFTER_EVAL_DDISASM_OPTIONS) --asm $@ results/$*.exe || $(call update_failed_cache,$@)
 
 results/%.retrowrite.S:
 	@$(call check_failed_cache,$@)
@@ -174,11 +178,11 @@ results/%.mctoll.ll:
 
 results/%.reopt.ll:
 	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,reopt --export-llvm $@ results/$*.elf,$(REOPT_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,reopt --export-llvm $@ results/$*.elf,$(LIFTER_EVAL_REOPT_TIMEOUT)) || $(call update_failed_cache,$@)
 
 results/%.reopt.rewritten:
 	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,reopt -o $@ results/$*.elf,$(REOPT_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,reopt -o $@ results/$*.elf,$(LIFTER_EVAL_REOPT_TIMEOUT)) || $(call update_failed_cache,$@)
 
 results/%.mcsema.bc:
 	[ -f results/$*.elf ] && /usr/bin/time -v -o $@.time -- mcsema-lift results/$*.elf $@
@@ -191,7 +195,7 @@ results/%.zipr.rewritten:
 			$(call with_timeout,\
 				$@,\
 				bash -c '$(call with_error_ignored,/opt/ps_zipr/tools/pszr results/$*.elf $@,1)',\
-				$(ZIPR_TIMEOUT)),\
+				$(LIFTER_EVAL_ZIPR_TIMEOUT)),\
 			rm -rf peasoup_executable_directory.$*.*))
 
 results/%.zipr.afl:
@@ -201,29 +205,29 @@ results/%.zipr.afl:
 		$(call with_timeout,\
 			$@,\
 			bash /run_zafl.sh $(shell pwd)/results/$*.elf $(shell pwd)/$@,\
-			$(ZIPR_TIMEOUT)))
+			$(LIFTER_EVAL_ZIPR_TIMEOUT)))
 
 results/%.egalito.rewritten:
 	@$(call check_prerequisite,results/$*.elf)
 	@$(call with_failures_cache,\
 		$@,\
-		$(call with_timeout,$@,/egalito/app/etelf -m results/$*.elf $@,$(EGALITO_TIMEOUT)))
+		$(call with_timeout,$@,/egalito/app/etelf -m results/$*.elf $@,$(LIFTER_EVAL_EGALITO_TIMEOUT)))
 
 results/%.egalito.afl:
 	@$(call check_prerequisite,results/$*.elf)
 	@$(call with_failures_cache,\
 		$@,\
-		$(call with_timeout,$@,bash -c "cd /egalito/app && ./etcoverage $(shell pwd)/results/$*.elf $(shell pwd)/$@",$(EGALITO_TIMEOUT)))
+		$(call with_timeout,$@,bash -c "cd /egalito/app && ./etcoverage $(shell pwd)/results/$*.elf $(shell pwd)/$@",$(LIFTER_EVAL_EGALITO_TIMEOUT)))
 
 results/%.libfilter.rewritten:
 	@$(call check_failed_cache,$@)
 	cp results/$*.elf $@.int
-	$(call with_timeout,$@,/libfilter/app/libfilter_main -l _libfilter/$@.lib $@.int,$(LIBFILTER_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,/libfilter/app/libfilter_main -l _libfilter/$@.lib $@.int,$(LIFTER_EVAL_LIBFILTER_TIMEOUT)) || $(call update_failed_cache,$@)
 	mv $@.int $@
 
 results/%.generic.rewritten:
 	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,$(LIFT_COMMAND) results/$*.elf $@,$(GENERIC_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,$(LIFT_COMMAND) results/$*.elf $@,$(LIFTER_EVAL_GENERIC_TIMEOUT)) || $(call update_failed_cache,$@)
 
 dump_errno=($(1) && echo $$? > $(2)) || (echo $$? > $(2) && false)
 
