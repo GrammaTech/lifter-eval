@@ -35,7 +35,7 @@ function compile(){
     CONFIGURE_OPTS="$CONFIGURE_OPTS --disable-optimizations" # prevent from adding -O3
     if [[ $CFLAGS =~ "-m32" ]]; then
         PKG_CONFIG_PATH=/usr/lib/i386-linux-gnu/pkgconfig
-        CONFIGURE_OPTS="$CONFIGURE_OPTS --build=i386-pc-linux-gnu --libdir=/usr/lib/i386-linux-gnu"
+        CONFIGURE_OPTS="$CONFIGURE_OPTS --build=i386-pc-linux-gnu"
     fi
 
     if [[ $CC =~ "icx" ]]; then
