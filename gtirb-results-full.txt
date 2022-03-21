@@ -1,0 +1,252 @@
+anope
+OK:  48 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+ERR: 32 {x86_64}.{ubuntu20}.{clang,icx}.{O0,O1,O2,O3,Ofast,Os,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+anope
+OK:  6  {x86_64}.{ubuntu20}.{clang}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip}
+ERR: 74 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+asterisk
+ERR: 72 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+
+asterisk
+ERR: 72 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+
+bind
+OK:  25 {x86_64}.{ubuntu20}.{gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+ERR: 23 {x86_64}.{ubuntu20}.{icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+
+bind
+OK:  5  {x86_64}.{ubuntu20}.{gcc}.{O1,O2,O3,Ofast,Os}.{pie}.{strip}
+ERR: 43 {x86_64}.{ubuntu20}.{gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+
+bitcoin
+ERR: 56 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+
+bitcoin
+ERR: 56 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+
+dnsmasq
+OK:  62 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+ERR: 18 {x86_64}.{ubuntu20}.{clang,icx}.{O2,O3,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+dnsmasq
+OK:  28 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 52 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+filezilla
+OK:  1  {x86_64}.{ubuntu20}.{icx}.{O0}.{nopie}.{nostrip}
+ERR: 71 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+
+filezilla
+ERR: 72 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+
+gnome-calculator
+OK:  10 {x86_64}.{ubuntu20}.{gcc}.{O0,O1,O2,O3,Os}.{pie}.{nostrip,strip}
+
+gnome-calculator
+ERR: 10 {x86_64}.{ubuntu20}.{gcc}.{O0,O1,O2,O3,Os}.{pie}.{nostrip,strip}
+
+hello
+OK:  52 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+ERR: 8  {x86_64}.{ubuntu20}.{clang}.{bcf,fla}.{nopie,pie}.{nostrip,strip}
+
+hello
+OK:  33 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+ERR: 27 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O3,Ofast,Os,bcf,fla}.{nopie,pie}.{nostrip,strip}
+
+leafnode
+OK:  48 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+ERR: 36 {x86_64}.{ubuntu20}.{clang,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+leafnode
+OK:  15 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 69 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+libreoffice
+ERR: 22 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+
+libreoffice
+ERR: 22 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+
+libzmq
+ERR: 40 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,fla,sub}.{pie}.{nostrip,strip}
+
+libzmq
+ERR: 40 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,fla,sub}.{pie}.{nostrip,strip}
+
+lighttpd
+OK:  32 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 10 {x86_64}.{ubuntu20}.{clang,icx}.{O2,O3,Ofast,Os,bcf,fla,sub}.{pie}.{nostrip,strip}
+
+lighttpd
+OK:  11 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 31 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{pie}.{nostrip,strip}
+
+memcached
+ERR: 36 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+
+memcached
+ERR: 36 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+
+monero
+OK:  3  {x86_64}.{ubuntu20}.{gcc}.{O2,O3,Ofast}.{nopie}.{strip}
+ERR: 69 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+
+monero
+ERR: 72 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+
+mosh
+OK:  48 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+ERR: 32 {x86_64}.{ubuntu20}.{clang,icx}.{O0,O1,O2,O3,Ofast,Os,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+mosh
+OK:  10 {x86_64}.{ubuntu20}.{clang}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 70 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+mysql
+ERR: 48 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Os,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+mysql
+ERR: 48 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Os,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+nginx
+OK:  48 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+ERR: 32 {x86_64}.{ubuntu20}.{clang,icx}.{O0,O1,O2,O3,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+nginx
+OK:  18 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 62 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+openssh
+OK:  17 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 23 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Os,bcf,fla,sub}.{pie}.{nostrip,strip}
+
+openssh
+OK:  7  {x86_64}.{ubuntu20}.{clang}.{O0,O2,O3,Ofast}.{pie}.{nostrip,strip}
+ERR: 33 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{pie}.{nostrip,strip}
+
+openvpn
+OK:  48 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+ERR: 36 {x86_64}.{ubuntu20}.{clang,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+openvpn
+OK:  12 {x86_64}.{ubuntu20}.{clang}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 72 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+pidgin
+ERR: 84 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+pidgin
+ERR: 84 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+pks
+OK:  48 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+ERR: 32 {x86_64}.{ubuntu20}.{clang,icx}.{O0,O1,O2,O3,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+pks
+OK:  12 {x86_64}.{ubuntu20}.{clang}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 68 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+poppler
+ERR: 36 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+
+poppler
+ERR: 36 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+
+postfix
+OK:  48 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+ERR: 36 {x86_64}.{ubuntu20}.{clang,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+postfix
+OK:  24 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 60 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+proftpd
+OK:  68 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+ERR: 16 {x86_64}.{ubuntu20}.{clang,icx}.{O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+proftpd
+OK:  15 {x86_64}.{ubuntu20}.{clang,icx}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 69 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+qmail
+OK:  40 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Os}.{nopie,pie}.{nostrip,strip}
+ERR: 32 {x86_64}.{ubuntu20}.{clang,icx}.{O0,O1,O2,O3,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+qmail
+ERR: 72 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+redis
+OK:  24 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 18 {x86_64}.{ubuntu20}.{clang,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{pie}.{nostrip,strip}
+
+redis
+OK:  9  {x86_64}.{ubuntu20}.{clang}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 33 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{pie}.{nostrip,strip}
+
+samba
+ERR: 78 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+samba
+ERR: 78 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+sendmail
+OK:  48 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+ERR: 32 {x86_64}.{ubuntu20}.{clang,icx}.{O0,O1,O2,O3,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+sendmail
+ERR: 80 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+sipwitch
+ERR: 80 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+sipwitch
+ERR: 80 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+snort3
+ERR: 72 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+
+snort3
+ERR: 72 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+
+sqlite
+OK:  48 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+ERR: 36 {x86_64}.{ubuntu20}.{clang,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+sqlite
+OK:  12 {x86_64}.{ubuntu20}.{clang}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 72 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+squid
+OK:  28 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+ERR: 52 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+squid
+ERR: 80 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+unrealircd
+ERR: 84 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+unrealircd
+ERR: 84 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+vim
+OK:  48 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+ERR: 36 {x86_64}.{ubuntu20}.{clang,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+vim
+OK:  17 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 67 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+zip
+OK:  48 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+ERR: 32 {x86_64}.{ubuntu20}.{clang,icx}.{O0,O1,O2,O3,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+zip
+OK:  13 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 67 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os,bcf,fla,sub}.{nopie,pie}.{nostrip,strip}
+
+success rate: 16.41%
+OK/ERR: 1137/5793
+Lifter Eval Done!

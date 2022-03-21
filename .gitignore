@@ -7,9 +7,12 @@
 *.docx
 *.tex
 
+results-gtirb/**
+results-etapp/**
 results/*
 scratch/
 sizes/
+subjects/**
 *.xlsx
 *.tar.xz
 
