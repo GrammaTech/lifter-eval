@@ -459,7 +459,7 @@ EXE
 observe the rewrite success rate for each tool across all variants for
 both tasks (i.e., NOP and AFL) at both checkpoints (i.e., IR and EXE).
 Next, we perform a simple invocation of the NOP rewritten programs
-(e.g., running `–help`) to ensure the rewrite did not obviously corrupt
+(e.g., running `help`) to ensure the rewrite did not obviously corrupt
 the program. We refer to this test as the *Null Function* test. Finally,
 we execute the AFL rewritten programs with the driver provided by AFL++
 to ensure instrumenting the program via binary rewriting did not corrupt
@@ -797,7 +797,8 @@ We evaluate the resulting decision tree using 70% of our binaries for
 training and reserving 30% for testing. The accuracy of the resulting
 tree is shown in .
 
-::: {#tbl:tree}
+Table: Decision tree accuracy predicting binary rewriting success based on simple binary features {#tbl:tree}
+
       Rewriter      NOP AFL
   ------------ -------- --------
        ddisasm   90.03% 81.47%
@@ -808,10 +809,6 @@ tree is shown in .
     retrowrite   94.32% 93.02%
       uroboros   96.31% 
           zipr   86.65% 79.98%
-
-  : Decision tree accuracy predicting binary rewriting success based on
-  simple binary features
-:::
 
 As shown in the resulting decision trees, despite their reliance on very
 simple binary features were very accurate in predicting the changes of
@@ -932,24 +929,20 @@ significant static analysis. These analyses often scale super-linearly
 with the size of the program being rewritten. We summarize the average
 run time of each tool in .
 
-::: {#tbl:perf}
-  ------------ ----------- -------------------
-                   Runtime   Memory high-water
-      Tool       (seconds)       Mark (kbytes)
-    ddisasm         746.79          3355465.52
-    egalito         454.40         10433233.07
-     mctoll           0.00             1405.30
-   multiverse      1201.84           694814.23
-     reopt          169.89          4061695.00
-   retrowrite       115.07          2008647.93
-    uroboros         19.17            93575.58
-      zipr          380.04          1305405.48
-  ------------ ----------- -------------------
+Table: Average tool runtime in seconds and memory high-water mark across successfully rewritten binaries. {#tbl:perf}
 
-  : Average tool runtime in seconds and memory high-water mark across
-  successfully rewritten binaries
-:::
-
+------------ ----------- -------------------
+                 Runtime   Memory high-water
+    Tool       (seconds)       Mark (kbytes)
+  ddisasm         746.79          3355465.52
+  egalito         454.40         10433233.07
+   mctoll           0.00             1405.30
+ multiverse      1201.84           694814.23
+   reopt          169.89          4061695.00
+ retrowrite       115.07          2008647.93
+  uroboros         19.17            93575.58
+    zipr          380.04          1305405.48
+------------ ----------- -------------------
 
 As with rewritten program size, the reported averages are skewed because
 they are calculated across the set of binaries successfully rewritten by
@@ -1042,21 +1035,18 @@ original binaries (i.e., inputs to the binary rewriter) that pass the
 Null Function test do not pass the full test suite (e.g., `redis` when
 compiled with `-Ofast`).
 
-::: {#tbl:test-func}
-      Tool      lighttpd   nginx   redis
-  ------------ ---------- ------- -------
-    original     30/30     60/60   26/30
-    ddisasm       0/30     60/60   26/30
-    egalito      18/18     18/18   10/10
-   multiverse     0/0       0/0     0/0
-     reopt        2/19     4/60     2/8
-   retrowrite     0/9      16/26    0/0
-    uroboros      0/0       0/0     0/0
-      zipr       28/30     58/58   22/30
+Table: Number of binaries passing their full test suite compared to the number of binaries passing the Null Function test. {#tbl:test-func}
 
-  : Number of binaries passing their full test suite compared to the
-  number of binaries passing the Null Function test
-:::
+    Tool      lighttpd   nginx   redis
+------------ ---------- ------- -------
+  original     30/30     60/60   26/30
+  ddisasm       0/30     60/60   26/30
+  egalito      18/18     18/18   10/10
+ multiverse     0/0       0/0     0/0
+   reopt        2/19     4/60     2/8
+ retrowrite     0/9      16/26    0/0
+  uroboros      0/0       0/0     0/0
+    zipr       28/30     58/58   22/30
 
 Note that we disable one test in `redis` because it looks for a specific
 symbol in the stack trace. This is sufficiently *internal* that we
@@ -1082,20 +1072,17 @@ over the original, runtime and memory consumption of the rewritten
 binaries is close to that of the original binary. This is especially
 true of the memory high-water mark.
 
-::: {#tbl:test-perf}
-  ------------ ----------- -------------------
-                   Runtime   Memory High-water
-      Tool       (seconds)       Mark (kbytes)
-    ddisasm        109.43%             100.21%
-    egalito        104.45%              99.85%
-     reopt        1324.66%           51937.17%
-   retrowrite      103.84%             100.17%
-      zipr         102.50%             102.38%
-  ------------ ----------- -------------------
+Table: Performance of rewritten binaries when run against the full test suite. {#tbl:test-perf}
 
-  : Performance of rewritten binaries when run against the full test
-  suite
-:::
+------------ ----------- -------------------
+                 Runtime   Memory High-water
+    Tool       (seconds)       Mark (kbytes)
+  ddisasm        109.43%             100.21%
+  egalito        104.45%              99.85%
+   reopt        1324.66%           51937.17%
+ retrowrite      103.84%             100.17%
+    zipr         102.50%             102.38%
+------------ ----------- -------------------
 
 # Discussion {#sec:conclusion}
 
@@ -1256,7 +1243,7 @@ def mctoll_tree(note.abi_tag, strip, pi, got.plt,
       return {'FAIL': 334.0, 'PASS': 0.0}
 ```
 
-``` { .Python id="retrowrite" Caption="Decision tree to predict the success of AFL instrumentation with retrowrite.  Accuracy of 93.02%." }
+``` { .Python id="retrowrite" caption="Decision tree to predict the success of AFL instrumentation with retrowrite.  Accuracy of 93.02%." }
 def retrowrite_tree(note.gnu.build_id, pi, got.plt,
                     note.abi_tag, rela.plt,
                     data.rel.ro,interp):
@@ -1293,7 +1280,7 @@ def retrowrite_tree(note.gnu.build_id, pi, got.plt,
     return {'FAIL': 1166.0, 'PASS': 0.0}
 ```
 
-``` { .Python id="zipr" Caption="Decision tree to predict the success of AFL instrumentation with zipr.  Accuracy of 79.98%." }
+``` { .Python id="zipr" caption="Decision tree to predict the success of AFL instrumentation with zipr.  Accuracy of 79.98%." }
 def zipr_tree(got.plt, interp, pi, rela.plt,
               note.gnu.build_id, note.abi_tag,
               strip):
