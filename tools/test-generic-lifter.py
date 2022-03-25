@@ -12,14 +12,10 @@ LIFTER_EVAL_DIR = os.path.abspath(SCRIPT_DIR + "/..")
 sys.path.insert(1, LIFTER_EVAL_DIR + "/bin")
 import results
 from alternate_make import (
+    add_options_no_target,
     CollectionSpec,
     collect_targets,
-    Compiler,
     binary_name,
-    ISA,
-    Optimization,
-    enum_help,
-    OS,
 )
 
 FAIL_COLOR = "\033[91m"
@@ -50,8 +46,8 @@ def clean_test_artifacts(target_dir):
             os.remove(os.path.join(target_dir, file))
 
 
-def compile_target_list(subject, spec):
-    targets = collect_targets(subject, spec)[0]
+def compile_target_list(subjects, spec):
+    targets = collect_targets(subjects, spec)[0]
     output = []
     for target in targets:
         output.append(binary_name(target))
@@ -92,36 +88,8 @@ def lift_and_test_targets(docker_image, lift_command, target_dir, targets, timeo
             )
 
 
-def generate_report(opts, spec):
-    results.stat(opts.subject, opts.target_ext, spec)
-
-
-def collect_results_opts(main_args):
-    arg_list = [LIFT_OUTPUT_EXT, TEST_OUTPUT_EXT]
-    arg_list.append("--isa")
-    for isa_entry in main_args.isa:
-        arg_list.append(isa_entry.value)
-    arg_list.append("--os")
-    for os_entry in main_args.os:
-        arg_list.append(os_entry.value)
-    arg_list.append("--compiler")
-    for cmplr in main_args.cplr:
-        arg_list.append(cmplr.value)
-    arg_list.append("--optimize")
-    for opt in main_args.opt:
-        arg_list.append(opt.value)
-
-    opts = results.parse_cmd_line(arg_list)
-    spec = CollectionSpec(
-        opts.isa,
-        opts.os,
-        opts.compiler,
-        opts.pie,
-        opts.optimize,
-        opts.obfuscate,
-        opts.strip,
-    )
-    return opts, spec
+def generate_report(subjects, spec):
+    results.stat(subjects, [LIFT_OUTPUT_EXT, TEST_OUTPUT_EXT], spec)
 
 
 def main():
@@ -158,28 +126,6 @@ def main():
         help="clean test artifacts before running",
     )
     parser.add_argument(
-        "--isa", type=ISA, nargs="+", default=[], required=True, help=enum_help(ISA)
-    )
-    parser.add_argument(
-        "--os", type=OS, nargs="+", default=[], required=True, help=enum_help(OS)
-    )
-    parser.add_argument(
-        "--cplr",
-        type=Compiler,
-        nargs="+",
-        default=[],
-        required=True,
-        help=enum_help(Compiler),
-    )
-    parser.add_argument(
-        "--opt",
-        type=Optimization,
-        nargs="+",
-        default=[],
-        required=True,
-        help=enum_help(Optimization),
-    )
-    parser.add_argument(
         "--timeout",
         type=int,
         action="store",
@@ -187,12 +133,22 @@ def main():
         help="Lift timeout in seconds",
         default=DEFAULT_TIMEOUT_S,
     )
+    add_options_no_target(parser)
+
     args = parser.parse_args()
-    results_opts, results_spec = collect_results_opts(args)
+    results_spec = CollectionSpec(
+        args.isa,
+        args.os,
+        args.compiler,
+        args.pie,
+        args.optimize,
+        args.obfuscate,
+        args.strip,
+    )
 
     if args.clean:
         clean_test_artifacts(args.target_directory)
-    targets = compile_target_list(results_opts.subject, results_spec)
+    targets = compile_target_list(args.subject, results_spec)
     lift_and_test_targets(
         args.docker_image,
         args.lift_command,
@@ -200,7 +156,7 @@ def main():
         targets,
         args.timeout,
     )
-    generate_report(results_opts, results_spec)
+    generate_report(args.subject, results_spec)
     print("Lifter Eval Done!")
 
 

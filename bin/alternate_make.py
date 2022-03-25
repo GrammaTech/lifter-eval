@@ -21,7 +21,7 @@ class ISA(Enum):
     arm64 = "aarch64"
 
 class OS(Enum):
-    ubuntu16 = "ubuntu16"    
+    ubuntu16 = "ubuntu16"
     ubuntu20 = "ubuntu20"
 
 class Pie(Enum):
@@ -60,7 +60,7 @@ class Target:
     flags: Union[Optimization, LLVMObfuscation]
     strip: Strip
 
-def add_target_options(parser):
+def add_options_no_target(parser):
     parser.add_argument("--isa", nargs="+", default=[],
                         help=enum_help(ISA), type=ISA)
     parser.add_argument("--os", nargs="+", default=[],
@@ -76,6 +76,9 @@ def add_target_options(parser):
     parser.add_argument("--pie", nargs="+",
                         help=enum_help(Pie), type=Pie)
     parser.add_argument("--strip", nargs="+", help=enum_help(Strip), type=Strip)
+
+def add_target_options(parser):
+    add_options_no_target(parser)
     parser.add_argument("target_ext", nargs="*", type=str,
                         help="target extension(s)")
 
@@ -96,7 +99,7 @@ def _parse_args():
                              " docker container")
     parser.add_argument("--dry-run", action="store_true", default=False,
                         help="only print what is going to be run")
-    add_target_options(parser)                        
+    add_target_options(parser)
     return parser.parse_args()
 
 def main():
@@ -105,7 +108,7 @@ def main():
         opts.isa, opts.os, opts.compiler, opts.pie,
         opts.optimize, opts.obfuscate, opts.strip)
     targets, skipped = collect_targets(opts.subject, spec)
-    env_targets = group_targets_by_env(targets, 
+    env_targets = group_targets_by_env(targets,
         opts.target_ext,
         opts.sandbox_volume,
         opts.results_volume,
@@ -166,7 +169,7 @@ def collect_targets(subjects: List[str], spec: CollectionSpec=None
             spec.pie_options,
             itertools.chain(spec.optimizations, spec.obfuscations),
             spec.strip_options):
-        t = Target(*args) 
+        t = Target(*args)
         if (t.isa == ISA.x64\
                 or (t.os == OS.ubuntu20 and t.compiler != Compiler.icx))\
             and (t.flags not in LLVMObfuscation\
@@ -177,7 +180,7 @@ def collect_targets(subjects: List[str], spec: CollectionSpec=None
             else:
                 res = targets
             res.append(t)
-    
+
     return targets, skipped
 
 def enum_help(e: Type[Enum]):
@@ -314,7 +317,7 @@ def _make_task_groups(
             independent_tasks.append(make_task(other_targets))
         for subject, subject_targets in binary_targets.items():
             exclusive_groups[subject].append(make_task(subject_targets))
-    
+
     result: List[TaskGroup] = []
     result += [ExclusiveTaskGroup(tasks) for tasks in exclusive_groups.values()]
     result.append(TaskGroup(independent_tasks))
@@ -326,7 +329,7 @@ def _group_targets_by_image(
     for t in targets:
         for ext in exts:
             group_by_image[_image(t, ext)].append((t, ext))
-    
+
     return group_by_image.items()
 
 def _format_grouped_targets(grouped_targets):
@@ -380,7 +383,7 @@ def should_be_skipped(t: Target):
 
         if t.compiler == Compiler.icx:
             return True
-        
+
         if t.compiler == Compiler.clang:
             if t.subject in ["mysql"]:
                 # compilation error
@@ -388,7 +391,7 @@ def should_be_skipped(t: Target):
             if t.subject == "monero" and t.flags != Optimization._0:
                 # linking error
                 return True
-    
+
     elif t.isa == ISA.arm64:
         if t.subject in [
             "snort3", # "libdnet": cannot guess build type
@@ -479,13 +482,13 @@ def should_be_skipped(t: Target):
                 "monero",   # the -fla option: may only occur zero or one times
                 "poppler",  # clang compile errors
                 "snort3",   # "cannot find libdnet.so.1"
-                ]:            
+                ]:
                 return True
 
             if t.subject == "samba" and t.pie == Pie.nopie:
                 # unknown argument: '-no-pie'
                 return True
-            
+
             if t.flags == LLVMObfuscation.bcf and t.subject in [
                 "anope", # hangs on compiling "anope/include/version.cpp"
                 "libzmq",# hangs on compiling "src/address.cpp"
@@ -536,9 +539,9 @@ def should_be_skipped(t: Target):
 
 def _make_cmd(make_targets: Iterable[MakeTargetT], env: TargetEnv):
     make_cmd = ["make", "-k"]\
-             + [f"{env.results_subdir}/{binary_base(t)}{ext}" 
+             + [f"{env.results_subdir}/{binary_base(t)}{ext}"
                 for t, ext in make_targets]
-    
+
     propagate_timeouts = [
         "ZIPR_TIMEOUT", "EGALITO_TIMEOUT",
         "LIBFILTER_TIMEOUT", "GENERIC_TIMEOUT", "REOPT_TIMEOUT"]
@@ -552,8 +555,8 @@ def _make_cmd(make_targets: Iterable[MakeTargetT], env: TargetEnv):
     if any(t.subject == "sendmail" and ext.endswith(".errno")
            for t, ext in make_targets):
         hostname = "test.com"
-    
-    return env.make_cmd(make_cmd, env=env_vars, hostname=hostname)    
+
+    return env.make_cmd(make_cmd, env=env_vars, hostname=hostname)
 
 _icx_image_suffix = ".icx"
 
@@ -605,7 +608,7 @@ def _check_pie_and_isa(target: Target, env: TargetEnv, dry_run: bool):
         raise Exception(f"unknown file's pie format: {pie_substr}")
     if pie != target.pie:
         raise Exception(f"unexpected resulting pie: {pie.value}")
-        
+
     isa_substr = match.group(3).decode()
     isa = {"x86-64": ISA.x64,
            "Intel 80386": ISA.x86,
