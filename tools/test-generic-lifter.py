@@ -59,12 +59,7 @@ def make_target(docker_image, make_args, timeout_s):
     lifter_args.extend(["--env", f"GENERIC_TIMEOUT={timeout_s}s"])
     lifter_args.extend([docker_image, "make"])
     lifter_args.extend(make_args)
-    make_success = True
-    try:
-        subprocess.run(lifter_args, check=True, timeout=MAKE_TIMEOUT_S)
-    except:
-        make_success = False
-    return make_success
+    return subprocess.call(lifter_args) == 0
 
 
 def lift_target(docker_image, lift_command, target_dir, target, timeout_s):
