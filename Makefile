@@ -1,9 +1,9 @@
 ########################################################################
 # Top level driver.
-
 ISA_X64 = x86_64
+ISA_X32 = x86
 ISA_ARM64 = aarch64
-ISAS := $(ISA_X64) $(ISA_ARM64)
+ISAS := $(ISA_X64) $(ISA_ARM64) $(ISA_X32)
 
 OS_UBUNTU20 := ubuntu20
 OS_UBUNTU16 := ubuntu16
@@ -35,12 +35,13 @@ with_timeout = rm -f $(1).timeout; \
 ########################################################################
 # Build binaries
 pie_flags = $(shell echo $(1)|grep -q nopie && echo "-fno-pie" ||echo -fpie)
+arch_flag = $(shell echo $(1)|grep -q '$(ISA_X32)$$' && echo "-m32" ||echo "")
 
 # clang/ollvm ->  "-nopie"
 # others -> "-no-pie"
-pie_ld_flags = $(shell (echo $(2) | grep -q nopie && ((echo $(1) | grep -q "clang\|ollvm" && echo 'LDFLAGS="-nopie"') \
-                                                                                          || echo 'LDFLAGS="-no-pie"') \
-                                                  || echo 'LDFLAGS="-pie"'))
+pie_ld_flags = $(shell (echo $(2) | grep -q nopie && ((echo $(1) | grep -q "clang\|ollvm" && echo "-nopie") \
+                                                                                          || echo "-no-pie") \
+                                                  || echo "-pie"))
 
 opt_or_ollvm_flags = $(shell echo $(1)|sed 's/fla/-mllvm -fla/;s/sub/-mllvm -sub/;s/bcf/-mllvm -bcf -mllvm -bcf_prob=100/;s/O/-O/')
 
@@ -48,7 +49,7 @@ clang_if_ollvm = $(shell echo $(1)|sed 's/ollvm/clang/')
 
 subject_deps_dir = $(shell echo $(1) | sed -E 's/.(gcc|clang|ollvm).*.elf/.gcc-clang.deps/;s/.icx.*.elf/.icx.deps/')
 
-check_isa = case "$(1)" in $(ISA_X64)) uname -m | grep -q "x86_64" || (echo "please use x86_64 base image to build the binary" >&2 && false);; \
+check_isa = case "$(1)" in $(ISA_X64)|$(ISA_X32)) uname -m | grep -q "x86_64" || (echo "please use x86_64 base image to build the binary" >&2 && false);; \
                            $(ISA_ARM64)) uname -m | grep -q "aarch64" || (echo "please use arm64 base image to build the binary" >&2 && false);; \
                            *) echo "unknown isa: $(1)" >&2 && false;; \
             esac
@@ -76,7 +77,8 @@ results/$1.$2.%.$3.$4.$5.elf:
 	@$(call check_isa,$1)
 	@$(call check_os,$2)
 	env CC=$(call clang_if_ollvm,$3) \
-        CFLAGS="$(call opt_or_ollvm_flags,$4) $(call pie_flags,$5)" $(call pie_ld_flags,$3,$5) \
+        CFLAGS="$(call opt_or_ollvm_flags,$4) $(call pie_flags,$5) $(call arch_flag,$1)" \
+        LDFLAGS="$(call pie_ld_flags,$3,$5) $(call arch_flag,$1)" \
         ./subjects/$$(call subject_name,$$@).sh compile $$@
 	@$(call collect_and_update_dependency,$$*,$$@)
 endef

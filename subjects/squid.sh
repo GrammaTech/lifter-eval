@@ -29,14 +29,20 @@ function compile(){
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
+    if [[ $CFLAGS =~ "-m32" ]]; then
+        PKG_CONFIG_PATH=/usr/lib/i386-linux-gnu/pkgconfig
+        CONFIGURE_ARCH_OPTS="--build=i386-pc-linux-gnu --libdir=/usr/lib/i386-linux-gnu --with-ltdl-lib=/usr/lib/i386-linux-gnu --with-ltdl-include=/usr/include"
+    fi
+
     cd $subject_dir
     git clean -dfx
     git checkout -- .
     git apply $this_dir/squid.patch
 
-    ./bootstrap.sh
-    CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
-        ./configure --prefix=/usr/local/squid --disable-strict-error-checking
+    PKG_CONFIG_PATH=$PKG_CONFIG_PATH ./bootstrap.sh
+    PKG_CONFIG_PATH=$PKG_CONFIG_PATH CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
+        ./configure --prefix=/usr/local/squid --disable-strict-error-checking \
+        $CONFIGURE_ARCH_OPTS
     make all
     make install
     cd -

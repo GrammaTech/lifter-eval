@@ -46,6 +46,13 @@ Partially built:
 
 In some cases different optimization flags produce the same binary (e.g. `-O3` and `-Ofast` for Intel compiler). Such duplicates were not included for: "dnsmasq", "hello", "nginx", "qmail", "openssh", "pks", "sendmail", "zip".
 
+## Ubuntu 20.04 32 bit binaries
+- "gnome-calculator": Lib-gee rquires a number of dependecies
+- "monero": cmake issues
+- "poppler": cmake issues
+- "libreoffice": jawt library
+- "sipwitch"
+
 # "ollvm" binaries
 
 Obfuscator-LLVM binaries are a reduced set of Ubuntu 20.04 and clang binaries.

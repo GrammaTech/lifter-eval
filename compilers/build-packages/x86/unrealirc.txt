@@ -1,0 +1,2 @@
+libsodium-dev:i386
+libargon2-0-dev:i386

@@ -128,3 +128,6 @@
 [submodule "artifacts/aarch64"]
 	path = artifacts/aarch64
 	url = ../lifter-eval-artifacts/aarch64
+[submodule "artifacts/x86"]
+	path = artifacts/x86
+	url = ../lifter-eval-artifacts/x86

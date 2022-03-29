@@ -1,0 +1,2 @@
+libevent-dev:i386
+libboost-filesystem-dev:i386

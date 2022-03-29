@@ -1,0 +1,2 @@
+libgnutls28-dev:i386
+libldap2-dev:i386

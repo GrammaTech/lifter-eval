@@ -1,34 +1,45 @@
+from dataclasses import dataclass
+import shlex
 import subprocess
 import sys
 import tempfile
-from typing import Any, Callable, List, Tuple
+from typing import IO, Any, Callable, Iterable, List, Optional, Tuple, cast
 import shutil
 
-class ProcessPool:
+def print_cmd(cmd):
+    print(" ".join(map(shlex.quote, cmd)), flush=True)
+
+@dataclass
+class Task:
+    cmd: List[str]
+    handle_exit_code: Callable[[int], None]
+
+class ProcessScheduler:
     def __init__(self, max):
         self.__max = max
         self.__processes: List[Tuple[subprocess.Popen,Any,Callable[[int]]]] = []
         self.__stdout_captured = False
 
-    def add(self, cmd, handle_exit_code):
+    def add(self, task: Task):
         if len(self.__processes) == self.__max:
-            self.__wait_for_any_process()
+            self.wait_for_any_process()
 
         stdout = None
         if self.__stdout_captured:
             stdout = tempfile.TemporaryFile()
+        print_cmd(task.cmd)
         proc = subprocess.Popen(
-            cmd, stdin=subprocess.PIPE, stdout=stdout, stderr=stdout)
-        proc.stdin.close()
+            task.cmd, stdin=subprocess.PIPE, stdout=stdout, stderr=stdout)
+        cast(IO[bytes], proc.stdin).close()
         if stdout is None:
             self.__stdout_captured = True
-        self.__processes.append((proc, stdout, handle_exit_code))
+        self.__processes.append((proc, stdout, task.handle_exit_code))
 
     def wait(self):
         while len(self.__processes):
-            self.__wait_for_any_process()
+            self.wait_for_any_process()
 
-    def __wait_for_any_process(self):
+    def wait_for_any_process(self):
         while True:
             i = 0
             while i < len(self.__processes):
@@ -59,3 +70,57 @@ def _move_to_stdout(fo):
         sys.stdout.flush()
     finally:
         fo.close()
+
+class TaskGroup:
+    def __init__(self, tasks: Iterable[Task]):
+        self.__tasks = list(tasks)
+
+    def tasks(self):
+        return self.__tasks
+    
+    def empty(self):
+        return len(self.__tasks) == 0
+
+    def pop_next(self) -> Optional[Task]:
+        assert not self.empty()
+        return self.__tasks.pop(0)
+
+class ExclusiveTaskGroup(TaskGroup):
+    def __init__(self, tasks: Iterable[Task]):
+        super().__init__(tasks)
+        self.__exclusive = False
+
+    def pop_next(self) -> Optional[Task]:
+        if self.__exclusive:
+            return None
+
+        task = cast(Task, super().pop_next())
+        
+        def handle_exit_code(exit_code: int):
+            self.__exclusive = False
+            task.handle_exit_code(exit_code)
+
+        self.__exclusive = True
+        return Task(task.cmd, handle_exit_code)
+
+def run_groups(groups_iter: Iterable[TaskGroup], scheduler: ProcessScheduler):
+    groups = list(filter(lambda g: not g.empty(), groups_iter))
+    
+    while groups:
+        new_task_scheduled = False
+        i = 0
+        while i < len(groups):
+            tasks = groups[i]
+            task = tasks.pop_next()
+            if task:
+                scheduler.add(task)
+                new_task_scheduled = True
+            
+            if tasks.empty():
+                del groups[i]
+            else:
+                i += 1
+        
+        if not new_task_scheduled:
+            scheduler.wait_for_any_process()
+    scheduler.wait()

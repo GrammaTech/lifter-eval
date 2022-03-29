@@ -1,0 +1,7 @@
+libgpgme11-dev:i386
+libarchive-dev:i386
+python3-markdown
+python3-dnspython
+libacl1-dev:i386
+libdbus-glib-1-dev:i386
+libpython3-dev:i386
