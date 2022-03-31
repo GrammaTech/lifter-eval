@@ -80,7 +80,7 @@ def add_options_no_target(parser):
 
 def add_target_options(parser):
     add_options_no_target(parser)
-    parser.add_argument("target_ext", nargs="*", type=str,
+    parser.add_argument("target_ext", nargs="+", type=str,
                         help="target extension(s)")
 
 def _parse_args():
@@ -98,10 +98,17 @@ def _parse_args():
     parser.add_argument("--batch", action="store_true", default=False,
                         help="build multiple binaries within the same"
                              " docker container")
+    parser.add_argument(
+        "--ignore-batch-errors", action="store_true", default=False,
+        help="keep going even if a particular target in --batch fails")
     parser.add_argument("--dry-run", action="store_true", default=False,
                         help="only print what is going to be run")
     add_target_options(parser)
-    return parser.parse_args()
+
+    result = parser.parse_args()
+    if result.ignore_batch_errors and not result.batch:
+        parser.error('"--ignore-batch-errors" can be used only with "--batch".')
+    return result
 
 def main():
     opts = _parse_args()
@@ -115,7 +122,8 @@ def main():
         opts.results_volume,
         opts.batch)
     results = Results(opts.dry_run)
-    task_groups = _make_task_groups(env_targets, results)
+    task_groups = _make_task_groups(
+        env_targets, opts.ignore_batch_errors, results)
     if opts.dry_run:
         for g in task_groups:
             for t in g.tasks():
@@ -288,6 +296,7 @@ class Results:
 
 def _make_task_groups(
     env_targets: Iterable[Tuple[TargetEnv,List[MakeTargetT]]],
+    ignore_batch_errors: bool,
     results: Results
     ) -> Iterable[TaskGroup]:
     # Tasks that can be run in parallel with other tasks
@@ -309,7 +318,7 @@ def _make_task_groups(
             group.append((target, ext))
 
         def make_task(make_targets: Iterable[MakeTargetT]):
-            cmd = _make_cmd(make_targets, env)
+            cmd = _make_cmd(make_targets, env, ignore_batch_errors)
             return Task(
                 cmd,
                 lambda ec: results.handle_make_result(make_targets, env, ec))
@@ -538,10 +547,14 @@ def should_be_skipped(t: Target):
 
     return False
 
-def _make_cmd(make_targets: Iterable[MakeTargetT], env: TargetEnv):
-    make_cmd = ["make", "-k"]\
-             + [f"{env.results_subdir}/{binary_base(t)}{ext}"
-                for t, ext in make_targets]
+def _make_cmd(make_targets: Iterable[MakeTargetT],
+              env: TargetEnv,
+              ignore_batch_errors: bool):
+    make_cmd = ["make"]
+    if ignore_batch_errors:
+        make_cmd += ["-k"]
+    make_cmd += [f"{env.results_subdir}/{binary_base(t)}{ext}"
+                 for t, ext in make_targets]
 
     env_vars = {k: v for k, v in os.environ.items() 
                         if k.startswith("LIFTER_EVAL_")}
