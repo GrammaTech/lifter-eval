@@ -28,7 +28,7 @@ def main():
     print_row("---", "---")
     for s in subjects:
         for t in tools:
-            stats = (subject_stat(s, t + r, spec) for r in exts)
+            stats = (subject_stat([s], t + r, spec) for r in exts)
             print_row(f"{s}{t}", format_rate(str(len(s[0])) for s in stats))
 
 if __name__ == "__main__":

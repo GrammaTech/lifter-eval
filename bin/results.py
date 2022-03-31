@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import itertools
 import os
 import sys
 from typing import List
@@ -13,11 +14,32 @@ class Colors:
     GREEN = '\033[32m'
     ENDC = '\033[m'
 
+def summary(subjects, target_exts, spec: CollectionSpec):
+    def format_target(isa: ISA, os: OS, target_ext: str):
+        return f"{isa.value}.{os.value}{target_ext}"
+
+    isa_os_targets = list(itertools.product(spec.isas, spec.os_list, target_exts))
+    padding = max(len(format_target(*x)) for x in isa_os_targets)
+
+    def add_row(transform, rate, fail):
+        print(f"| {str.ljust(transform, padding)} | {rate:<{7}} | {fail:<{9}}|")
+
+    add_row("transform", "rate", "failures")
+    add_row("---", "---", "---")
+    for isa, os, t in isa_os_targets:
+        isa_os_spec = CollectionSpec(
+            [isa], [os],
+            spec.compilers, spec.pie_options, spec.optimizations,
+            spec.obfuscations, spec.strip_options)
+        ok, fail = subject_stat(subjects, t, isa_os_spec)
+        rate = len(ok) * 100 / (len(ok) + len(fail))
+        add_row(format_target(isa, os, t), f"{rate:.2f}%", len(fail))
+
 def stat(subjects, target_exts, spec: CollectionSpec=None):
     sum_ok, sum_fail = 0, 0
     for s in subjects:
         for t in target_exts:
-            ok, fail = subject_stat(s, t, spec)
+            ok, fail = subject_stat([s], t, spec)
             print(f"{s}{t}")
             if ok:
                 print(f"{Colors.GREEN}OK:  "\
@@ -46,9 +68,9 @@ def check_content(path):
         exit_code = int(f.read())
     return exit_code == 0
 
-def subject_stat(subject, target_ext, spec: CollectionSpec=None):
+def subject_stat(subjects, target_ext, spec: CollectionSpec=None):
     ok, fail = [], []
-    targets, _ = collect_targets([subject], spec)
+    targets, _ = collect_targets(subjects, spec)
     for t in targets:
         res = ok if check(t, target_ext) else fail
         res.append(t)
@@ -121,8 +143,12 @@ def subject_csv(subject, transforms: List[Transform], add_record,
 def parse_cmd_line(args=None):
     parser = argparse.ArgumentParser(description="Collect results")
     parser.add_argument("--csv", action="store_true", help="generate CSV")
+    parser.add_argument("--isa-os-summary", action="store_true",
+                        help="summary per ISA/OS")
     add_target_options(parser)                        
     result = parser.parse_args(args)
+    if result.isa_os_summary and result.csv:
+        parser.error('"--isa-os-summary" cannot be combined with "--csv".')
     if len(result.target_ext) == 0 and not result.csv:
         parser.error('"target_ext" is required when --csv is not set.')
     return result
@@ -195,5 +221,7 @@ if __name__ == "__main__":
         opts.optimize, opts.obfuscate, opts.strip)
     if opts.csv:
         csv(opts.subject, opts.target_ext, spec)
+    elif opts.isa_os_summary:
+        summary(opts.subject, opts.target_ext, spec)
     else:
         stat(opts.subject, opts.target_ext, spec)
