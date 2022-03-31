@@ -3,7 +3,8 @@
 ISA_X64 = x86_64
 ISA_X32 = x86
 ISA_ARM64 = aarch64
-ISAS := $(ISA_X64) $(ISA_ARM64) $(ISA_X32)
+ISA_ARM32 = arm
+ISAS := $(ISA_X64) $(ISA_ARM64) $(ISA_X32) $(ISA_ARM32)
 
 OS_UBUNTU20 := ubuntu20
 OS_UBUNTU16 := ubuntu16
@@ -53,8 +54,9 @@ clang_if_ollvm = $(shell echo $(1)|sed 's/ollvm/clang/')
 
 subject_deps_dir = $(shell echo $(1) | sed -E 's/.(gcc|clang|ollvm).*.elf/.gcc-clang.deps/;s/.icx.*.elf/.icx.deps/')
 
-check_isa = case "$(1)" in $(ISA_X64)|$(ISA_X32)) uname -m | grep -q "x86_64" || (echo "please use x86_64 base image to build the binary" >&2 && false);; \
-                           $(ISA_ARM64)) uname -m | grep -q "aarch64" || (echo "please use arm64 base image to build the binary" >&2 && false);; \
+check_isa = case "$(1)" in $(ISA_X64)|$(ISA_X32)) uname -m | grep -q "x86_64" || (echo "please use linux/amd64 base image to build the binary" >&2 && false);; \
+                           $(ISA_ARM64)) uname -m | grep -q "aarch64" || (echo "please use linux/arm64 base image to build the binary" >&2 && false);; \
+                           $(ISA_ARM32)) uname -m | grep -q "armv7l" || (echo "please use linux/arm base image to build the binary" >&2 && false);; \
                            *) echo "unknown isa: $(1)" >&2 && false;; \
             esac
 

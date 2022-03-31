@@ -19,6 +19,7 @@ class ISA(Enum):
     x64 = "x86_64"
     x86 = "x86"
     arm64 = "aarch64"
+    arm = "arm"
 
 class OS(Enum):
     ubuntu16 = "ubuntu16"
@@ -606,7 +607,8 @@ def _check_pie_and_isa(target: Target, env: TargetEnv, dry_run: bool):
     isa_substr = match.group(3).decode()
     isa = {"x86-64": ISA.x64,
            "Intel 80386": ISA.x86,
-           "ARM aarch64": ISA.arm64
+           "ARM aarch64": ISA.arm64,
+           "ARM": ISA.arm
           }.get(isa_substr)
     if isa is None:
         raise Exception(f"unknown file's isa format: {isa_substr}")
@@ -614,7 +616,7 @@ def _check_pie_and_isa(target: Target, env: TargetEnv, dry_run: bool):
         raise Exception(f"unexpected resulting isa: {isa.value}")
 
 def _isa_bits(isa: ISA):
-    if isa == ISA.x86:
+    if isa in [ISA.x86, ISA.arm]:
         return 32
     return 64
 
