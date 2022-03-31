@@ -1,3 +1,7 @@
+# Limitations
+
+- ARM64 is not supported: "Recovery does not support EM_AARCH64 binaries."
+
 # Environment
 
 Build "registry.gitlab.com/grammatech/lifter-eval/reopt" docker image:
