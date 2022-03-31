@@ -13,7 +13,6 @@ OS_LIST := $(OS_UBUNTU20) $(OS_UBUNTU16)
 COMPILERS := clang gcc icx
 OPT_FLAGS := O0 O1 O2 O3 Os Ofast
 EXE_FLAGS := pie nopie static
-STRIPPED := nostrip strip
 
 OBF_FLAGS := fla sub bcf
 
@@ -42,16 +41,6 @@ with_timeout = rm -f $(1).timeout; \
 pie_flags = $(shell echo $(1)|grep -q nopie && echo "-fno-pie" ||echo -fpie)
 arch_flag = $(shell echo $(1)|grep -q '$(ISA_X32)$$' && echo "-m32" ||echo "")
 
-# clang/ollvm ->  "-nopie"
-# others -> "-no-pie"
-pie_ld_flags = $(shell (echo $(2) | grep -q nopie && ((echo $(1) | grep -q "clang\|ollvm" && echo "-nopie") \
-                                                                                          || echo "-no-pie") \
-                                                  || echo "-pie"))
-
-opt_or_ollvm_flags = $(shell echo $(1)|sed 's/fla/-mllvm -fla/;s/sub/-mllvm -sub/;s/bcf/-mllvm -bcf -mllvm -bcf_prob=100/;s/O/-O/')
-
-clang_if_ollvm = $(shell echo $(1)|sed 's/ollvm/clang/')
-
 subject_deps_dir = $(shell echo $(1) | sed -E 's/.(gcc|clang|ollvm).*.elf/.gcc-clang.deps/;s/.icx.*.elf/.icx.deps/')
 
 check_isa = case "$(1)" in $(ISA_X64)|$(ISA_X32)) uname -m | grep -q "x86_64" || (echo "please use linux/amd64 base image to build the binary" >&2 && false);; \
@@ -67,58 +56,43 @@ check_os = case "$(1)" in $(OS_UBUNTU20)) grep -q "Ubuntu 20.04" /etc/issue || (
 
 # collect and update dependency .so so they would not point to the build directory
 collect_and_update_dependency = \
-	set -e; so_deps=$$$$(ldd $(2) | grep subjects/$(1)/ | sed -E 's|.*(subjects/$(1)/.*\.so.*)\s+.+|\1|') ; \
-	if test ! -z "$$$$so_deps"; then \
-		so_deps_dir=$$$$(readlink -f $$(call subject_deps_dir,$(2))); \
-		mkdir -p $$$$so_deps_dir; \
-		cp $$$$so_deps $$$$so_deps_dir; \
-		patchelf --set-rpath $$$$so_deps_dir $(2); \
-		for x in $$$$so_deps; \
-			do patchelf --set-rpath $$$$so_deps_dir $$$$so_deps_dir/$$$$(basename $$$$x); \
+	set -e; \
+	subject=$(call subject_name,$(1)); \
+	so_deps=$$(ldd $(1) | grep subjects/$$subject/ | sed -E 's|.*(subjects/'$$subject'/.*\.so.*)\s+.+|\1|') ; \
+	if test ! -z "$$so_deps"; then \
+		so_deps_dir=$$(readlink -f $(call subject_deps_dir,$(1))); \
+		mkdir -p $$so_deps_dir; \
+		cp $$so_deps $$so_deps_dir; \
+		patchelf --set-rpath $$so_deps_dir $(1); \
+		for x in $$so_deps; \
+			do patchelf --set-rpath $$so_deps_dir $$so_deps_dir/$$(basename $$x); \
 		done; \
 	fi
 
-define make-binary-target
-results/$1.$2.%.$3.$4.$5.elf:
-	@$(call check_isa,$1)
-	@$(call check_os,$2)
-	env CC=$(call clang_if_ollvm,$3) \
-        CFLAGS="$(call opt_or_ollvm_flags,$4) $(call pie_flags,$5) $(call arch_flag,$1)" \
-        LDFLAGS="$(call pie_ld_flags,$3,$5) $(call arch_flag,$1)" \
-        ./subjects/$$(call subject_name,$$@).sh compile $$@
-	@$(call collect_and_update_dependency,$$*,$$@)
-endef
+results/%pie.elf: # matches "nopie" as well but won't match strip/nostrip
+	@set -e;\
+	isa=$$(echo $@ | cut -d . -f 1 | sed 's|results/||');\
+	$(call check_isa,$$isa);\
+	os=$$(echo $@ | cut -d . -f 2);\
+	$(call check_os,$$os);\
+	compiler=$$(echo $@ | cut -d . -f 4 | sed 's/ollvm/clang/') ;\
+	opt_flag=$$(echo $@ | cut -d . -f 5 | sed 's/fla/-mllvm -fla/;s/sub/-mllvm -sub/;s/bcf/-mllvm -bcf -mllvm -bcf_prob=100/;s/O/-O/');\
+	pie_flag=$$(echo $@ | cut -d . -f 6);\
+	arch_flag=$$(echo $$isa | grep -q '$(ISA_X32)$$' && echo "-m32" || echo "");\
+	pie_cc_flag=$$(echo $$pie_flag | grep -q nopie && echo "-fno-pie" || echo -fpie);\
+	pie_ld_flag=$$(echo $$pie_flag | grep -q nopie && ((echo $$compiler | grep -q clang && echo "-nopie") \
+                                                                               		    || echo "-no-pie") \
+                                                   || echo "-pie");\
+	env CC=$$compiler\
+		CFLAGS="$$opt_flag $$pie_cc_flag $$arch_flag"\
+		LDFLAGS="$$pie_ld_flag $$arch_flag"\
+		./subjects/$(call subject_name,$@).sh compile $@
+	@$(call collect_and_update_dependency,$@)
 
-$(foreach isa,$(ISAS), \
-	$(foreach os,$(OS_LIST), \
-		$(foreach compiler,$(COMPILERS), \
-			$(foreach opt_flag,$(OPT_FLAGS), \
-				$(foreach exe_flag,$(EXE_FLAGS), \
-					$(eval $(call make-binary-target,$(isa),$(os),$(compiler),$(opt_flag),$(exe_flag))))))))
-
-$(foreach obf_flag,$(OBF_FLAGS), \
-	$(foreach exe_flag,$(EXE_FLAGS), \
-		$(eval $(call make-binary-target,$(ISA_X64),$(OS_UBUNTU20),ollvm,$(obf_flag),$(exe_flag)))))
-
-PRECIOUS_ELF = \
-$(foreach isa,$(ISAS), \
-	$(foreach os,$(OS_LIST), \
-        $(foreach compiler,$(COMPILERS), \
-            $(foreach opt_flag,$(OPT_FLAGS), \
-                $(foreach exe_flag,$(EXE_FLAGS), \
-                    results/$(isa).$(os).%.$(compiler).$(opt_flag).$(exe_flag).elf)))))
-
-PRECIOUS_ELF += \
-$(foreach isa,$(ISAS), \
-	$(foreach os,$(OS_LIST), \
-        $(foreach obf_flag,$(OBF_FLAGS), \
-            $(foreach exe_flag,$(EXE_FLAGS), \
-                results/$(isa).$(os).%.ollvm.$(obf_flag).$(exe_flag).elf))))
-
-%.nostrip.elf: %.elf
+results/%.nostrip.elf: results/%.elf
 	cp $< $@
 
-%.strip.elf: %.elf
+results/%.strip.elf: results/%.elf
 	strip -s $< -o $@
 
 check_prerequisite = test -f $(1) || (echo "required '$(1)' is missing" && false)
@@ -326,4 +300,4 @@ all:
 real-clean:
 	rm results/*
 
-.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.errno results/%.multiverse.rewritten.errno results/%.ddisasm.S results/%.ddisasm.att.S results/%.ddisasm.afl results/%.egalito.afl results/%.retrowrite.S results/%.afl results/%.zipr.afl results/%.uroboros.S results/%.uroboros.afl results/%.multiverse.S results/%.multiverse.afl results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten results/%.zipr.rewritten
+.PRECIOUS: results/%pie.elf results/%.strip.elf results/%.nostrip.elf results/%.errno results/%.multiverse.rewritten.errno results/%.ddisasm.S results/%.ddisasm.att.S results/%.ddisasm.afl results/%.egalito.afl results/%.retrowrite.S results/%.afl results/%.zipr.afl results/%.uroboros.S results/%.uroboros.afl results/%.multiverse.S results/%.multiverse.afl results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten results/%.zipr.rewritten
