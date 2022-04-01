@@ -30,6 +30,7 @@ RUN add-apt-repository ppa:apandada1/libhandy-1
 
 #Dependencies for "filezilla"
 RUN apt -y update && DEBIAN_FRONTEND=noninteractive apt install -y $(cat /build-packages/filezilla.txt)
+RUN update-ca-certificates -f # trying to resolve "ERROR: cannot verify raw.githubusercontent.com's certificate" for the following "wget" (observed on "linux/arm/v7")
 RUN wget -O - https://www.gnupg.org/ftp/gcrypt/gnutls/v3.6/gnutls-3.6.16.tar.xz | tar -xJ
 RUN cd gnutls-3.6.16 && ./configure --with-included-unistring && make && make install && cd .. && rm -r gnutls-3.6.16
 
