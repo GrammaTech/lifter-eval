@@ -402,6 +402,12 @@ def should_be_skipped(t: Target):
                 # linking error
                 return True
 
+    elif t.isa == ISA.arm:
+        if t.subject in [
+            "bind",
+            "libreoffice" # building fails: "workdir/UnpackedTarball/jfreereport_libloader/common_build.xml:1072: Compile failed"
+            ]: # "./gen -s . -t" fails
+            return True
     elif t.isa == ISA.arm64:
         if t.subject in [
             "snort3", # "libdnet": cannot guess build type
