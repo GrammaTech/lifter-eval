@@ -28,7 +28,6 @@ DEFAULT_DOCKER_ARGS = [
     "docker",
     "run",
     "--rm",
-    "-it",
     "-w",
     LIFTER_EVAL_ROOT,
     "-v",

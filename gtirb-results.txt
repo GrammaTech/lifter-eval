@@ -28,8 +28,8 @@ dnsmasq.generic.rewritten
 OK:  16 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
 
 dnsmasq.generic.rewritten.errno
-OK:  8  {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{pie}.{nostrip,strip}
-ERR: 8  {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie}.{nostrip,strip}
+OK:  10 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
+ERR: 6  {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie}.{nostrip,strip}
 
 filezilla.generic.rewritten
 ERR: 16 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
@@ -47,15 +47,14 @@ hello.generic.rewritten
 OK:  16 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
 
 hello.generic.rewritten.errno
-OK:  11 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
-ERR: 5  {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie}.{nostrip,strip}
+OK:  16 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
 
 leafnode.generic.rewritten
 OK:  16 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
 
 leafnode.generic.rewritten.errno
-OK:  7  {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{pie}.{nostrip,strip}
-ERR: 9  {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
+OK:  9  {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
+ERR: 7  {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
 
 libreoffice.generic.rewritten
 ERR: 8  {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{pie}.{nostrip,strip}
@@ -121,8 +120,8 @@ openvpn.generic.rewritten
 OK:  16 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
 
 openvpn.generic.rewritten.errno
-OK:  8  {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{pie}.{nostrip,strip}
-ERR: 8  {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie}.{nostrip,strip}
+OK:  12 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
+ERR: 4  {x86_64}.{ubuntu20}.{gcc}.{O0,O3}.{nopie}.{nostrip,strip}
 
 pidgin.generic.rewritten
 ERR: 16 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
@@ -134,8 +133,8 @@ pks.generic.rewritten
 OK:  16 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
 
 pks.generic.rewritten.errno
-OK:  8  {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{pie}.{nostrip,strip}
-ERR: 8  {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie}.{nostrip,strip}
+OK:  12 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
+ERR: 4  {x86_64}.{ubuntu20}.{gcc}.{O0,O3}.{nopie}.{nostrip,strip}
 
 poppler.generic.rewritten
 ERR: 8  {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{pie}.{nostrip,strip}
@@ -161,7 +160,8 @@ qmail.generic.rewritten
 OK:  16 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
 
 qmail.generic.rewritten.errno
-ERR: 16 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
+OK:  12 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
+ERR: 4  {x86_64}.{ubuntu20}.{gcc}.{O0,O3}.{nopie}.{nostrip,strip}
 
 redis.generic.rewritten
 OK:  8  {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{pie}.{nostrip,strip}
@@ -234,6 +234,6 @@ zip.generic.rewritten.errno
 OK:  6  {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{pie}.{nostrip,strip}
 ERR: 10 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O3}.{nopie,pie}.{nostrip,strip}
 
-success rate: 39.42%
-OK/ERR: 391/601
+success rate: 42.34%
+OK/ERR: 420/572
 Lifter Eval Done!

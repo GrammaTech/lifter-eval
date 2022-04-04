@@ -22,6 +22,10 @@ RUN apt-get install -y ./libegalito-0.1.0.deb \
                        ./libegalito-static-0.1.0.deb \
                        ./egalito-0.1.0.deb
 
+# Bring in icx
+COPY --from=registry.gitlab.com/grammatech/lifter-eval/build:x86_64.ubuntu20.icx /opt/intel/ /opt/intel/
+RUN echo ". /opt/intel/oneapi/setvars.sh" >> /root/.bashrc
+
 ########################################################################
 ## Subject dependencies are required for Libfilter to work
 ## This setup should reflect /compilers/Dockerfile.build

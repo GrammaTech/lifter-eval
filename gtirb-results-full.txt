@@ -3,8 +3,8 @@ OK:  48 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nost
 ERR: 24 {x86_64}.{ubuntu20}.{icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
 
 anope.generic.rewritten.errno
-OK:  14 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
-ERR: 58 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+OK:  24 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 48 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
 
 asterisk.generic.rewritten
 ERR: 72 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
@@ -59,8 +59,8 @@ OK:  48 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nost
 ERR: 24 {x86_64}.{ubuntu20}.{icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
 
 leafnode.generic.rewritten.errno
-OK:  20 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
-ERR: 52 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+OK:  22 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 50 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
 
 libreoffice.generic.rewritten
 ERR: 22 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
@@ -79,8 +79,8 @@ OK:  32 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostri
 ERR: 4  {x86_64}.{ubuntu20}.{icx}.{O2,O3,Ofast,Os}.{pie}.{strip}
 
 lighttpd.generic.rewritten.errno
-OK:  16 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
-ERR: 20 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+OK:  26 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 10 {x86_64}.{ubuntu20}.{gcc,icx}.{O0,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
 
 memcached.generic.rewritten
 ERR: 36 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
@@ -114,8 +114,8 @@ OK:  48 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nost
 ERR: 20 {x86_64}.{ubuntu20}.{icx}.{O0,O1,O2,O3,Os}.{nopie,pie}.{nostrip,strip}
 
 nginx.generic.rewritten.errno
-OK:  18 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
-ERR: 50 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+OK:  22 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 46 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
 
 openssh.generic.rewritten
 OK:  17 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
@@ -166,23 +166,24 @@ OK:  68 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{
 ERR: 4  {x86_64}.{ubuntu20}.{icx}.{O2,O3,Ofast,Os}.{pie}.{strip}
 
 proftpd.generic.rewritten.errno
-OK:  21 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
-ERR: 51 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
+OK:  26 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 46 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
 
 qmail.generic.rewritten
 OK:  40 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Os}.{nopie,pie}.{nostrip,strip}
 ERR: 20 {x86_64}.{ubuntu20}.{icx}.{O0,O1,O2,O3,Os}.{nopie,pie}.{nostrip,strip}
 
 qmail.generic.rewritten.errno
-ERR: 60 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Os}.{nopie,pie}.{nostrip,strip}
+OK:  20 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Os}.{pie}.{nostrip,strip}
+ERR: 40 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Os}.{nopie,pie}.{nostrip,strip}
 
 redis.generic.rewritten
 OK:  24 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
 ERR: 12 {x86_64}.{ubuntu20}.{icx}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
 
 redis.generic.rewritten.errno
-OK:  10 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
-ERR: 26 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+OK:  14 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
+ERR: 22 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
 
 samba.generic.rewritten
 ERR: 72 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
@@ -252,6 +253,6 @@ zip.generic.rewritten.errno
 OK:  22 {x86_64}.{ubuntu20}.{clang,gcc}.{O0,O1,O2,O3,Ofast,Os}.{pie}.{nostrip,strip}
 ERR: 46 {x86_64}.{ubuntu20}.{clang,gcc,icx}.{O0,O1,O2,O3,Ofast,Os}.{nopie,pie}.{nostrip,strip}
 
-success rate: 29.04%
-OK/ERR: 1237/3023
+success rate: 30.33%
+OK/ERR: 1292/2968
 Lifter Eval Done!
