@@ -34,6 +34,8 @@ DEFAULT_DOCKER_ARGS = [
     LIFTER_EVAL_DIR + ":" + LIFTER_EVAL_ROOT,
 ]
 LIFTER_EVAL_DOCKER_IMAGE = "registry.gitlab.com/grammatech/lifter-eval/build"
+LIFTER_EVAL_DOCKER_IMAGE_ICX = "registry.gitlab.com/grammatech/lifter-eval/build:x86_64.ubuntu20.icx"
+LIFTER_EVAL_DOCKER_IMAGE_OLLVM = "registry.gitlab.com/grammatech/lifter-eval/build:x86_64.ubuntu20.ollvm"
 LIFT_OUTPUT_EXT = ".generic.rewritten"
 FAIL_RECORD_EXT = ".failed"
 TEST_OUTPUT_EXT = LIFT_OUTPUT_EXT + ".errno"
@@ -78,8 +80,13 @@ def lift_and_test_targets(docker_image, lift_command, target_dir, targets, timeo
         target_out = target.replace(".elf", LIFT_OUTPUT_EXT)
         if lift_target(docker_image, lift_command, target_dir, target_out, timeout_s):
             test_target = target.replace(".elf", TEST_OUTPUT_EXT)
+            test_image = LIFTER_EVAL_DOCKER_IMAGE
+            if  ".icx." in test_target:
+                test_image = LIFTER_EVAL_DOCKER_IMAGE_ICX
+            elif ".ollvm." in test_target:
+                test_image = LIFTER_EVAL_DOCKER_IMAGE_OLLVM
             smoke_test_target(
-                LIFTER_EVAL_DOCKER_IMAGE, target_dir, test_target, timeout_s
+                test_image, target_dir, test_target, timeout_s
             )
 
 

@@ -22,10 +22,6 @@ RUN apt-get install -y ./libegalito-0.1.0.deb \
                        ./libegalito-static-0.1.0.deb \
                        ./egalito-0.1.0.deb
 
-# Bring in icx
-COPY --from=registry.gitlab.com/grammatech/lifter-eval/build:x86_64.ubuntu20.icx /opt/intel/ /opt/intel/
-RUN echo ". /opt/intel/oneapi/setvars.sh" >> /root/.bashrc
-
 ########################################################################
 ## Subject dependencies are required for Libfilter to work
 ## This setup should reflect /compilers/Dockerfile.build
@@ -61,5 +57,12 @@ RUN cd gnutls-3.6.16 && ./configure --with-included-unistring && make && make in
 
 # Install all packages
 RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat /build-packages/*)
+
+# AFL instrumentation requires all the shared library dependencies to be available
+COPY --from=registry.gitlab.com/grammatech/lifter-eval/build:x86_64.ubuntu20.icx /opt/intel/oneapi/compiler/latest/linux/compiler/lib/intel64_lin /opt/intel/oneapi/compiler/latest/linux/compiler/lib/intel64_lin
+COPY --from=registry.gitlab.com/grammatech/lifter-eval/build:x86_64.ubuntu20.icx /opt/intel/oneapi/intelpython/latest/lib /opt/intel/oneapi/intelpython/latest/lib
+RUN    echo "/opt/intel/oneapi/compiler/latest/linux/compiler/lib/intel64_lin" >> /etc/ld.so.conf.d/zzz_lifter_eval.conf \
+    && echo "/opt/intel/oneapi/intelpython/latest/lib"                         >> /etc/ld.so.conf.d/zzz_lifter_eval.conf \
+    && rm /etc/ld.so.cache && ldconfig
 
 CMD ["/bin/bash"]
