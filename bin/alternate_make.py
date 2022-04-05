@@ -155,15 +155,15 @@ class CollectionSpec:
         obfuscations: List[LLVMObfuscation]=None,
         strip_options: List[Strip]=None
         ):
-        self.isas = isas or ISA
-        self.os_list = os_list or OS
-        self.compilers = compilers or Compiler
-        self.pie_options = pie_options or Pie
+        self.isas = isas or list(ISA)
+        self.os_list = os_list or list(OS)
+        self.compilers = compilers or list(Compiler)
+        self.pie_options = pie_options or list(Pie)
         self.optimizations = optimizations or (
-            [] if obfuscations else Optimization)
+            [] if obfuscations else list(Optimization))
         self.obfuscations = obfuscations or (
-            [] if optimizations else LLVMObfuscation)
-        self.strip_options = strip_options or Strip
+            [] if optimizations else list(LLVMObfuscation))
+        self.strip_options = strip_options or list(Strip)
 
 def collect_targets(subjects: List[str], spec: CollectionSpec=None
                    ) -> Tuple[List[Target], List[Target]]:

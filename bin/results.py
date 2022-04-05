@@ -14,7 +14,7 @@ class Colors:
     GREEN = '\033[32m'
     ENDC = '\033[m'
 
-def summary(subjects, target_exts, spec: CollectionSpec):
+def _summary(subjects, target_exts, spec: CollectionSpec, results_dir: str):
     def format_target(isa: ISA, os: OS, target_ext: str):
         return f"{isa.value}.{os.value}{target_ext}"
 
@@ -31,15 +31,16 @@ def summary(subjects, target_exts, spec: CollectionSpec):
             [isa], [os],
             spec.compilers, spec.pie_options, spec.optimizations,
             spec.obfuscations, spec.strip_options)
-        ok, fail = subject_stat(subjects, t, isa_os_spec)
+        ok, fail = subject_stat(subjects, t, isa_os_spec, results_dir)
         rate = len(ok) * 100 / (len(ok) + len(fail))
         add_row(format_target(isa, os, t), f"{rate:.2f}%", len(fail))
 
-def stat(subjects, target_exts, spec: CollectionSpec=None):
+def stat(subjects, target_exts, spec: CollectionSpec=None,
+         results_dir: str=TargetEnv.results_subdir):
     sum_ok, sum_fail = 0, 0
     for s in subjects:
         for t in target_exts:
-            ok, fail = subject_stat([s], t, spec)
+            ok, fail = subject_stat([s], t, spec, results_dir)
             print(f"{s}{t}")
             if ok:
                 print(f"{Colors.GREEN}OK:  "\
@@ -55,9 +56,9 @@ def stat(subjects, target_exts, spec: CollectionSpec=None):
     print(f"success rate: {rate:.2f}%")
     print(f"OK/ERR: {Colors.GREEN}{sum_ok}/{Colors.RED}{sum_fail}{Colors.ENDC}")
 
-def check(t: Target, ext: str):
+def _check(t: Target, ext: str, results_dir: str):
     fname = binary_base(t) + ext
-    path = os.path.join(TargetEnv.results_subdir, fname)
+    path = os.path.join(results_dir, fname)
     return os.path.exists(path) and check_content(path)
 
 def check_content(path):
@@ -68,11 +69,13 @@ def check_content(path):
         exit_code = int(f.read())
     return exit_code == 0
 
-def subject_stat(subjects, target_ext, spec: CollectionSpec=None):
-    ok, fail = [], []
+def subject_stat(subjects, target_ext, spec: CollectionSpec=None,
+                 results_dir: str=TargetEnv.results_subdir):
+    ok: List[Target] = []
+    fail: List[Target] = []
     targets, _ = collect_targets(subjects, spec)
     for t in targets:
-        res = ok if check(t, target_ext) else fail
+        res = ok if _check(t, target_ext, results_dir) else fail
         res.append(t)
     return ok, fail
 
@@ -108,12 +111,12 @@ class Transform:
         self.__dependency = dependency
         self.__can_run = can_run
 
-    def can_run(self, t: Target):
+    def can_run(self, t: Target, results_dir: str):
         dep = self.__dependency
-        return (dep is None or check(t, dep.ext))\
+        return (dep is None or _check(t, dep.ext, results_dir))\
             and (self.__can_run is None or self.__can_run(t))
 
-def csv(subjects, target_ext=None, spec: CollectionSpec=None):
+def _csv(subjects, target_ext, spec: CollectionSpec, results_dir: str):
     add_record = lambda r: sys.stdout.write(",".join(r) + "\n")
     if target_ext:
         transforms = [Transform(t) for t in target_ext]
@@ -124,19 +127,19 @@ def csv(subjects, target_ext=None, spec: CollectionSpec=None):
             + [t.ext for t in transforms]
     add_record(columns)
     for s in subjects:
-        subject_csv(s, transforms, add_record, spec)
+        _subject_csv(s, transforms, add_record, spec, results_dir)
 
-def subject_csv(subject, transforms: List[Transform], add_record,
-                spec: CollectionSpec=None):
+def _subject_csv(subject, transforms: List[Transform], add_record,
+                 spec: CollectionSpec, results_dir: str):
     targets, _ = collect_targets([subject], spec)
     for t in targets:
         record = [t.isa.value, t.os.value, t.subject, t.compiler.value,
                   t.flags.value, t.pie.value, t.strip.value]
         for trans in transforms:
-            if not trans.can_run(t):
+            if not trans.can_run(t, results_dir):
                 status = "-"
             else:
-                status = "OK" if check(t, trans.ext) else "ERR"
+                status = "OK" if _check(t, trans.ext, results_dir) else "ERR"
             record.append(status)
         add_record(record)
 
@@ -145,6 +148,8 @@ def parse_cmd_line(args=None):
     parser.add_argument("--csv", action="store_true", help="generate CSV")
     parser.add_argument("--isa-os-summary", action="store_true",
                         help="summary per ISA/OS")
+    parser.add_argument("--results-dir", default=TargetEnv.results_subdir,
+                        help="look for the results in this directory, default is '%(default)s'")
     add_target_options(parser)                        
     result = parser.parse_args(args)
     if result.isa_os_summary and result.csv:
@@ -220,8 +225,8 @@ if __name__ == "__main__":
         opts.isa, opts.os, opts.compiler, opts.pie,
         opts.optimize, opts.obfuscate, opts.strip)
     if opts.csv:
-        csv(opts.subject, opts.target_ext, spec)
+        _csv(opts.subject, opts.target_ext, spec, opts.results_dir)
     elif opts.isa_os_summary:
-        summary(opts.subject, opts.target_ext, spec)
+        _summary(opts.subject, opts.target_ext, spec, opts.results_dir)
     else:
-        stat(opts.subject, opts.target_ext, spec)
+        stat(opts.subject, opts.target_ext, spec, opts.results_dir)
