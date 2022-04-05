@@ -66,22 +66,29 @@ make -k $(cat compilers/list-targets-16.txt | sed -E 's|(.+).elf|results/\1.ddis
 
 # Results
 
-Ubuntu 20 binaries
-| transform         | rate   | failures | 
-| ---               | ---    | ---      |
-| .S                | 98.66% | 31       |
-| .rewritten        | 87.45% | 290      |
-| .rewritten.errno  | 83.81% | 374      |
-| .att.S            | 98.48% | 35       |
-| .afl              | 89.22% | 249      |
-| .afl.errno        | 72.47% | 636      |
+x64 ubuntu20 binaries
+| transform                               | rate    | failures |
+| ---                                     | ---     | ---      |
+| x86_64.ubuntu20.ddisasm.S               | 98.70%  | 31       |
+| x86_64.ubuntu20.ddisasm.rewritten       | 87.57%  | 296      |
+| x86_64.ubuntu20.ddisasm.rewritten.errno | 84.05%  | 380      |
+| x86_64.ubuntu20.ddisasm.att.S           | 98.53%  | 35       |
+| x86_64.ubuntu20.ddisasm.afl             | 89.29%  | 255      |
+| x86_64.ubuntu20.ddisasm.afl.errno       | 73.13%  | 640      |
 
-Ubuntu 16 binaries
-| transform         | rate   | failures | 
-| ---               | ---    | ---      |
-| .S                | 97.00% | 31       |
-| .rewritten        | 92.07% | 82       |
-| .rewritten.errno  | 89.46% | 109      |
-| .att.S            | 97.20% | 29       |
-| .afl              | 92.75% | 75       |
-| .afl.errno        | 64.80% | 364      |
+x64 ubuntu16 binaries
+| transform                               | rate    | failures |
+| ---                                     | ---     | ---      |
+| x86_64.ubuntu16.ddisasm.S               | 97.00%  | 31       |
+| x86_64.ubuntu16.ddisasm.rewritten       | 92.07%  | 82       |
+| x86_64.ubuntu16.ddisasm.rewritten.errno | 90.62%  | 97       |
+| x86_64.ubuntu16.ddisasm.att.S           | 97.20%  | 29       |
+| x86_64.ubuntu16.ddisasm.afl             | 92.75%  | 75       |
+| x86_64.ubuntu16.ddisasm.afl.errno       | 64.80%  | 364      |
+
+aarch64 ubuntu20 binaries
+| transform                                | rate    | failures |
+| ---                                      | ---     | ---      |
+| aarch64.ubuntu20.ddisasm.S               | 99.02%  | 13       |
+| aarch64.ubuntu20.ddisasm.rewritten       | 14.12%  | 1137     |
+| aarch64.ubuntu20.ddisasm.rewritten.errno | 10.65%  | 1183     |
