@@ -20,8 +20,8 @@ EOF
 
 this_dir=$(realpath $(dirname $0))
 subject_dir=$this_dir/unrealircd
-binary_name=ircd
-binary_path=$subject_dir/src/$binary_name
+binary_name=unrealircd
+binary_path=$subject_dir/inst-path-long-enough-for-patchelf/bin/$binary_name
 
 function compile(){
     target=$1
@@ -41,6 +41,7 @@ function compile(){
     ./Config -quick
     
     make
+    make install
     cd -
 
     cp $binary_path $target

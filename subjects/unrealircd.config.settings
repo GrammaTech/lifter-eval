@@ -1,7 +1,7 @@
 # disable PIE enforcing
 EXTRAPARA=--enable-hardening=no
 
-BASEPATH=$(realpath $(dirname $0))/inst
+BASEPATH=$(realpath $(dirname $0))/inst-path-long-enough-for-patchelf
 BINDIR="$BASEPATH/bin"
 DATADIR="$BASEPATH/data"
 CONFDIR="$BASEPATH/conf"
