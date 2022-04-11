@@ -408,6 +408,10 @@ def should_be_skipped(t: Target):
             "libreoffice" # building fails: "workdir/UnpackedTarball/jfreereport_libloader/common_build.xml:1072: Compile failed"
             ]: # "./gen -s . -t" fails
             return True
+        if t.compiler == Compiler.clang:
+            if t.subject == "monero":
+                # tests/unit_tests/node_server.cpp:408:55: error: non-constant-expression cannot be narrowed from type 'unsigned long long' to 'size_t' (aka 'unsigned int') in initializer list [-Wc++11-narrowing]
+                return True
     elif t.isa == ISA.arm64:
         if t.subject in [
             "snort3", # "libdnet": cannot guess build type
