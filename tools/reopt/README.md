@@ -1,6 +1,7 @@
 # Limitations
 
 - ARM64 is not supported: "Recovery does not support EM_AARCH64 binaries."
+- ARM32 is not supported: "32-bit elf files are not yet supported."
 
 # Environment
 

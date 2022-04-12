@@ -4,9 +4,10 @@
 - Windows binaries are not supported.
 - It seems like egalito does not convey `RUNPATH` into rewritten binaries, this might prevent them from running (observed rfor "vlc" subject).
 
-## ARM64
+## ARM
 
-It seems like egalito supported ARM64 binaries at some point but that was broken around 2018.
+- It seems like egalito supported ARM64 binaries at some point but that was broken around 2018.
+- ARM32: "Exception: file is unsupported"
 
 ## Ubuntu 20 binaries
 

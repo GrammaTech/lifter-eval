@@ -1,7 +1,7 @@
 # Limitations
 
 - Windows binaries (x64) are not supported.
-- arm64 binaries are dependent on IDA.
+- ARM (32 and 64) binaries are dependent on IDA.
 
 # Prepare local environment
 

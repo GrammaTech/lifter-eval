@@ -4,7 +4,8 @@
 - non-stripped binaries only
 - `.so` are not supported (fails with no "main" symbol found)
 - Windows binaries are not supported.
-- Declares arm64 support but fails to process even "hello world", the latest version in https://github.com/HexHive/retrowrite is broken (the latest merge is committed with unresolved conflicts).
+- Claims ARM64 support but fails to process even "hello world", the latest version in https://github.com/HexHive/retrowrite is broken (the latest merge is committed with unresolved conflicts).
+- ARM32 fails: "struct.error: unpack requires a buffer of 8 bytes"
 
 # Building
 
