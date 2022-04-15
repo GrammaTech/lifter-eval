@@ -25,6 +25,7 @@ LIFTER_EVAL_EGALITO_TIMEOUT ?= 4h
 LIFTER_EVAL_LIBFILTER_TIMEOUT ?= 4h
 LIFTER_EVAL_GENERIC_TIMEOUT ?= 4h
 LIFTER_EVAL_REOPT_TIMEOUT ?= 4h
+LIFTER_EVAL_E9PATH_TIMEOUT ?= 15m # expected to be fast
 
 LIFTER_EVAL_DDISASM_OPTIONS ?= # custom ddisasm options, e.g. "-j 16"
 
@@ -136,6 +137,10 @@ results/%.retrowrite.S:
 results/%.uroboros.S:
 	@$(call check_failed_cache,$@)
 	[ -f results/$*.elf ] && (/usr/bin/time -v -o $@.time -- uroboros results/$*.elf $@ || $(call update_failed_cache,$@))
+
+results/%.e9patch.rewritten:
+	@$(call check_failed_cache,$@)
+	$(call with_timeout,$@,e9tool -M 'asm=/non-exinstent-instruction/' -P empty -o $@ results/$*.elf,$(LIFTER_EVAL_E9PATH_TIMEOUT)) || $(call update_failed_cache,$@)
 
 results/%.multiverse.rewritten:
 	@$(call check_failed_cache,$@)
