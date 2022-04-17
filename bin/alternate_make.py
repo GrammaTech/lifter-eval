@@ -579,7 +579,7 @@ def _make_cmd(make_targets: Iterable[MakeTargetT],
 _icx_image_suffix = ".icx"
 
 def _image(target: Target, ext):
-    if ext in [".e9patch.rewritten"]:
+    if ext in [".e9patch.rewritten", ".e9patch.afl"]:
         suffix = "e9patch"
     elif ext in [".egalito.rewritten", ".egalito.afl"]:
         suffix = "egalito"
