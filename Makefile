@@ -20,12 +20,13 @@ OBF_FLAGS := fla sub bcf
 # Optional environment variables, must start with "LIFTER_EVAL_" prefix
 
 # Timeouts
-LIFTER_EVAL_ZIPR_TIMEOUT ?= 4h
-LIFTER_EVAL_EGALITO_TIMEOUT ?= 4h
-LIFTER_EVAL_LIBFILTER_TIMEOUT ?= 4h
-LIFTER_EVAL_GENERIC_TIMEOUT ?= 4h
-LIFTER_EVAL_REOPT_TIMEOUT ?= 4h
 LIFTER_EVAL_E9PATCH_TIMEOUT ?= 15m # expected to be fast
+LIFTER_EVAL_EGALITO_TIMEOUT ?= 4h
+LIFTER_EVAL_GENERIC_TIMEOUT ?= 4h
+LIFTER_EVAL_LIBFILTER_TIMEOUT ?= 4h
+LIFTER_EVAL_REOPT_TIMEOUT ?= 4h
+LIFTER_EVAL_REVNG_TIMEOUT ?= 4h
+LIFTER_EVAL_ZIPR_TIMEOUT ?= 4h
 
 LIFTER_EVAL_DDISASM_OPTIONS ?= # custom ddisasm options, e.g. "-j 16"
 
@@ -168,6 +169,10 @@ results/%.reopt.ll:
 results/%.reopt.rewritten:
 	@$(call check_failed_cache,$@)
 	$(call with_timeout,$@,reopt -o $@ results/$*.elf,$(LIFTER_EVAL_REOPT_TIMEOUT)) || $(call update_failed_cache,$@)
+
+results/%.revng.rewritten:
+	@$(call check_failed_cache,$@)
+	$(call with_timeout,$@,bash -c "set -ex; input=$$(readlink -f results/$*.elf); output=$$(readlink -f $@); cd /orchestra; orc shell -c revng bin/revng translate -o \$$output \$$input",$(LIFTER_EVAL_REVNG_TIMEOUT)) || $(call update_failed_cache,$@)
 
 results/%.mcsema.bc:
 	[ -f results/$*.elf ] && /usr/bin/time -v -o $@.time -- mcsema-lift results/$*.elf $@

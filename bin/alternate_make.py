@@ -583,6 +583,8 @@ def _image(target: Target, ext):
         suffix = "e9patch"
     elif ext in [".egalito.rewritten", ".egalito.afl"]:
         suffix = "egalito"
+    if ext in [".revng.rewritten"]:
+        suffix = "revng"
     elif ext == ".zipr.rewritten":
         suffix = "zipr"
     elif ext == ".zipr.afl":
