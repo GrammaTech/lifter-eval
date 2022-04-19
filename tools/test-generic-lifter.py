@@ -3,6 +3,7 @@ import os
 import sys
 import subprocess
 import argparse
+from threading import Thread
 
 DEFAULT_TIMEOUT_S = 10 * 60
 SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
@@ -73,14 +74,33 @@ def smoke_test_target(docker_image, target_dir, target, timeout_s):
     return make_target(docker_image, [os.path.join(target_dir, target)], timeout_s)
 
 
-def lift_and_test_targets(docker_image, lift_command, target_dir, targets, timeout_s):
+def lift_and_test_target(docker_image, lift_command, target_dir, target, timeout_s):
+    target_out = target.replace(".elf", LIFT_OUTPUT_EXT)
+    if lift_target(docker_image, lift_command, target_dir, target_out, timeout_s):
+        test_target = target.replace(".elf", TEST_OUTPUT_EXT)
+        smoke_test_target(LIFTER_EVAL_DOCKER_IMAGE, target_dir, test_target, timeout_s)
+
+
+def lift_and_test_targets(
+    docker_image, lift_command, target_dir, targets, timeout_s, parallelize
+):
+    threads = []
     for target in targets:
-        target_out = target.replace(".elf", LIFT_OUTPUT_EXT)
-        if lift_target(docker_image, lift_command, target_dir, target_out, timeout_s):
-            test_target = target.replace(".elf", TEST_OUTPUT_EXT)
-            smoke_test_target(
-                LIFTER_EVAL_DOCKER_IMAGE, target_dir, test_target, timeout_s
+        if parallelize:
+            thread = Thread(
+                target=lift_and_test_target,
+                args=(docker_image, lift_command, target_dir, target, timeout_s),
             )
+            thread.start()
+            threads.append(thread)
+        else:
+            lift_and_test_target(
+                docker_image, lift_command, target_dir, target, timeout_s
+            )
+
+    # Make sure all threads finish running before we exit
+    for thread in threads:
+        thread.join()
 
 
 def generate_report(subjects, spec):
@@ -121,6 +141,13 @@ def main():
         help="clean test artifacts before running",
     )
     parser.add_argument(
+        "-p",
+        dest="parallelize",
+        action="store_true",
+        required=False,
+        help="Run subject tests in parallel (lift command must be parallelizable)",
+    )
+    parser.add_argument(
         "--timeout",
         type=int,
         action="store",
@@ -150,6 +177,7 @@ def main():
         args.target_directory,
         targets,
         args.timeout,
+        args.parallelize,
     )
     generate_report(args.subject, results_spec)
     print("Lifter Eval Done!")
