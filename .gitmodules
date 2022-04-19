@@ -131,3 +131,6 @@
 [submodule "artifacts/x86"]
 	path = artifacts/x86
 	url = ../lifter-eval-artifacts/x86
+[submodule "artifacts/arm"]
+	path = artifacts/arm
+	url = ../lifter-eval-artifacts/arm

@@ -19,6 +19,7 @@ class ISA(Enum):
     x64 = "x86_64"
     x86 = "x86"
     arm64 = "aarch64"
+    arm = "arm"
 
 class OS(Enum):
     ubuntu16 = "ubuntu16"
@@ -79,7 +80,7 @@ def add_options_no_target(parser):
 
 def add_target_options(parser):
     add_options_no_target(parser)
-    parser.add_argument("target_ext", nargs="*", type=str,
+    parser.add_argument("target_ext", nargs="+", type=str,
                         help="target extension(s)")
 
 def _parse_args():
@@ -97,10 +98,17 @@ def _parse_args():
     parser.add_argument("--batch", action="store_true", default=False,
                         help="build multiple binaries within the same"
                              " docker container")
+    parser.add_argument(
+        "--ignore-batch-errors", action="store_true", default=False,
+        help="keep going even if a particular target in --batch fails")
     parser.add_argument("--dry-run", action="store_true", default=False,
                         help="only print what is going to be run")
     add_target_options(parser)
-    return parser.parse_args()
+
+    result = parser.parse_args()
+    if result.ignore_batch_errors and not result.batch:
+        parser.error('"--ignore-batch-errors" can be used only with "--batch".')
+    return result
 
 def main():
     opts = _parse_args()
@@ -114,7 +122,8 @@ def main():
         opts.results_volume,
         opts.batch)
     results = Results(opts.dry_run)
-    task_groups = _make_task_groups(env_targets, results)
+    task_groups = _make_task_groups(
+        env_targets, opts.ignore_batch_errors, results)
     if opts.dry_run:
         for g in task_groups:
             for t in g.tasks():
@@ -146,15 +155,15 @@ class CollectionSpec:
         obfuscations: List[LLVMObfuscation]=None,
         strip_options: List[Strip]=None
         ):
-        self.isas = isas or ISA
-        self.os_list = os_list or OS
-        self.compilers = compilers or Compiler
-        self.pie_options = pie_options or Pie
+        self.isas = isas or list(ISA)
+        self.os_list = os_list or list(OS)
+        self.compilers = compilers or list(Compiler)
+        self.pie_options = pie_options or list(Pie)
         self.optimizations = optimizations or (
-            [] if obfuscations else Optimization)
+            [] if obfuscations else list(Optimization))
         self.obfuscations = obfuscations or (
-            [] if optimizations else LLVMObfuscation)
-        self.strip_options = strip_options or Strip
+            [] if optimizations else list(LLVMObfuscation))
+        self.strip_options = strip_options or list(Strip)
 
 def collect_targets(subjects: List[str], spec: CollectionSpec=None
                    ) -> Tuple[List[Target], List[Target]]:
@@ -287,6 +296,7 @@ class Results:
 
 def _make_task_groups(
     env_targets: Iterable[Tuple[TargetEnv,List[MakeTargetT]]],
+    ignore_batch_errors: bool,
     results: Results
     ) -> Iterable[TaskGroup]:
     # Tasks that can be run in parallel with other tasks
@@ -308,7 +318,7 @@ def _make_task_groups(
             group.append((target, ext))
 
         def make_task(make_targets: Iterable[MakeTargetT]):
-            cmd = _make_cmd(make_targets, env)
+            cmd = _make_cmd(make_targets, env, ignore_batch_errors)
             return Task(
                 cmd,
                 lambda ec: results.handle_make_result(make_targets, env, ec))
@@ -392,6 +402,16 @@ def should_be_skipped(t: Target):
                 # linking error
                 return True
 
+    elif t.isa == ISA.arm:
+        if t.subject in [
+            "bind",
+            "libreoffice" # building fails: "workdir/UnpackedTarball/jfreereport_libloader/common_build.xml:1072: Compile failed"
+            ]: # "./gen -s . -t" fails
+            return True
+        if t.compiler == Compiler.clang:
+            if t.subject == "monero":
+                # tests/unit_tests/node_server.cpp:408:55: error: non-constant-expression cannot be narrowed from type 'unsigned long long' to 'size_t' (aka 'unsigned int') in initializer list [-Wc++11-narrowing]
+                return True
     elif t.isa == ISA.arm64:
         if t.subject in [
             "snort3", # "libdnet": cannot guess build type
@@ -537,19 +557,17 @@ def should_be_skipped(t: Target):
 
     return False
 
-def _make_cmd(make_targets: Iterable[MakeTargetT], env: TargetEnv):
-    make_cmd = ["make", "-k"]\
-             + [f"{env.results_subdir}/{binary_base(t)}{ext}"
-                for t, ext in make_targets]
+def _make_cmd(make_targets: Iterable[MakeTargetT],
+              env: TargetEnv,
+              ignore_batch_errors: bool):
+    make_cmd = ["make"]
+    if ignore_batch_errors:
+        make_cmd += ["-k"]
+    make_cmd += [f"{env.results_subdir}/{binary_base(t)}{ext}"
+                 for t, ext in make_targets]
 
-    propagate_timeouts = [
-        "ZIPR_TIMEOUT", "EGALITO_TIMEOUT",
-        "LIBFILTER_TIMEOUT", "GENERIC_TIMEOUT", "REOPT_TIMEOUT"]
-    env_vars = {}
-    for t in propagate_timeouts:
-        v = os.environ.get(t)
-        if v:
-            env_vars[t] = v
+    env_vars = {k: v for k, v in os.environ.items() 
+                        if k.startswith("LIFTER_EVAL_")}
 
     hostname = None
     if any(t.subject == "sendmail" and ext.endswith(".errno")
@@ -561,7 +579,9 @@ def _make_cmd(make_targets: Iterable[MakeTargetT], env: TargetEnv):
 _icx_image_suffix = ".icx"
 
 def _image(target: Target, ext):
-    if ext in [".egalito.rewritten", ".egalito.afl"]:
+    if ext in [".e9patch.rewritten", ".e9patch.afl"]:
+        suffix = "e9patch"
+    elif ext in [".egalito.rewritten", ".egalito.afl"]:
         suffix = "egalito"
     elif ext == ".zipr.rewritten":
         suffix = "zipr"
@@ -612,7 +632,8 @@ def _check_pie_and_isa(target: Target, env: TargetEnv, dry_run: bool):
     isa_substr = match.group(3).decode()
     isa = {"x86-64": ISA.x64,
            "Intel 80386": ISA.x86,
-           "ARM aarch64": ISA.arm64
+           "ARM aarch64": ISA.arm64,
+           "ARM": ISA.arm
           }.get(isa_substr)
     if isa is None:
         raise Exception(f"unknown file's isa format: {isa_substr}")
@@ -620,7 +641,7 @@ def _check_pie_and_isa(target: Target, env: TargetEnv, dry_run: bool):
         raise Exception(f"unexpected resulting isa: {isa.value}")
 
 def _isa_bits(isa: ISA):
-    if isa == ISA.x86:
+    if isa in [ISA.x86, ISA.arm]:
         return 32
     return 64
 

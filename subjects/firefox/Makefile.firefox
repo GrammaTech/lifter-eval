@@ -37,15 +37,15 @@ FIREFOX_ZIPR_DIR = $(FIREFOX_SRC_DIR).zipr
 $(FIREFOX_ZIPR_DIR)/%.so: $(FIREFOX_SRC_DIR)/%.so
 	mkdir -p $(FIREFOX_ZIPR_DIR)
 	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,/opt/ps_zipr/tools/pszr $< $@,$(ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,/opt/ps_zipr/tools/pszr $< $@,$(LIFTER_EVAL_ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
 
 $(FIREFOX_ZIPR_DIR)/$(FIREFOX_IMPL_EXE): $(FIREFOX_SRC_DIR)/$(FIREFOX_IMPL_EXE)
 	mkdir -p $(FIREFOX_ZIPR_DIR)
 	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,/opt/ps_zipr/tools/pszr $< $@,$(ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,/opt/ps_zipr/tools/pszr $< $@,$(LIFTER_EVAL_ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
 
 $(FIREFOX_ZIPR_DIR)/$(FIREFOX_MAIN_EXE): $(FIREFOX_SRC_DIR)/$(FIREFOX_MAIN_EXE)
 	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,/opt/ps_zipr/tools/pszr $< $@,$(ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,/opt/ps_zipr/tools/pszr $< $@,$(LIFTER_EVAL_ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
 
 $(eval $(call make-firefox-target,$(FIREFOX_ZIPR_DIR)))

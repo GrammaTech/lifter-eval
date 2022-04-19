@@ -33,11 +33,11 @@ CHROMIUM_ZIPR_DIR = $(CHROMIUM_SRC_DIR).zipr
 $(CHROMIUM_ZIPR_DIR)/%.so: $(CHROMIUM_SRC_DIR)/%.so
 	mkdir -p $(CHROMIUM_ZIPR_DIR)
 	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,/opt/ps_zipr/tools/pszr $< $@,$(ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,/opt/ps_zipr/tools/pszr $< $@,$(LIFTER_EVAL_ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
 
 $(CHROMIUM_ZIPR_DIR)/$(CHROMIUM_MAIN_EXE): $(CHROMIUM_SRC_DIR)/$(CHROMIUM_MAIN_EXE)
 	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,/opt/ps_zipr/tools/pszr $< $@,$(ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,/opt/ps_zipr/tools/pszr $< $@,$(LIFTER_EVAL_ZIPR_TIMEOUT)) || $(call update_failed_cache,$@)
 
 $(eval $(call make-chrome-target,$(CHROMIUM_ZIPR_DIR)))
 

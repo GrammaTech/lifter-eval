@@ -3,6 +3,7 @@
 - `non-pie` binaries only ("Uroboros doesn't support shared library")
 - AFL binaries can be produced but seem non-working ("No instrumentation detected")
 - Windows binaries are not supported.
+- ARM (both 32 and 64) is not supported: "objdump: can't disassemble for architecture UNKNOWN!"
 
 # Ubuntu 20 binaries
 

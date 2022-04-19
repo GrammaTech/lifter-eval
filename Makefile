@@ -3,7 +3,8 @@
 ISA_X64 = x86_64
 ISA_X32 = x86
 ISA_ARM64 = aarch64
-ISAS := $(ISA_X64) $(ISA_ARM64) $(ISA_X32)
+ISA_ARM32 = arm
+ISAS := $(ISA_X64) $(ISA_ARM64) $(ISA_X32) $(ISA_ARM32)
 
 OS_UBUNTU20 := ubuntu20
 OS_UBUNTU16 := ubuntu16
@@ -12,17 +13,21 @@ OS_LIST := $(OS_UBUNTU20) $(OS_UBUNTU16)
 COMPILERS := clang gcc icx
 OPT_FLAGS := O0 O1 O2 O3 Os Ofast
 EXE_FLAGS := pie nopie static
-STRIPPED := nostrip strip
 
 OBF_FLAGS := fla sub bcf
 
 ########################################################################
+# Optional environment variables, must start with "LIFTER_EVAL_" prefix
+
 # Timeouts
-ZIPR_TIMEOUT ?= 4h
-EGALITO_TIMEOUT ?= 4h
-LIBFILTER_TIMEOUT ?= 4h
-GENERIC_TIMEOUT ?= 4h
-REOPT_TIMEOUT ?= 4h
+LIFTER_EVAL_ZIPR_TIMEOUT ?= 4h
+LIFTER_EVAL_EGALITO_TIMEOUT ?= 4h
+LIFTER_EVAL_LIBFILTER_TIMEOUT ?= 4h
+LIFTER_EVAL_GENERIC_TIMEOUT ?= 4h
+LIFTER_EVAL_REOPT_TIMEOUT ?= 4h
+LIFTER_EVAL_E9PATCH_TIMEOUT ?= 15m # expected to be fast
+
+LIFTER_EVAL_DDISASM_OPTIONS ?= # custom ddisasm options, e.g. "-j 16"
 
 with_timings = /usr/bin/time -v -o $(1).time -- $(2)
 with_timeout = rm -f $(1).timeout; \
@@ -37,20 +42,11 @@ with_timeout = rm -f $(1).timeout; \
 pie_flags = $(shell echo $(1)|grep -q nopie && echo "-fno-pie" ||echo -fpie)
 arch_flag = $(shell echo $(1)|grep -q '$(ISA_X32)$$' && echo "-m32" ||echo "")
 
-# clang/ollvm ->  "-nopie"
-# others -> "-no-pie"
-pie_ld_flags = $(shell (echo $(2) | grep -q nopie && ((echo $(1) | grep -q "clang\|ollvm" && echo "-nopie") \
-                                                                                          || echo "-no-pie") \
-                                                  || echo "-pie"))
-
-opt_or_ollvm_flags = $(shell echo $(1)|sed 's/fla/-mllvm -fla/;s/sub/-mllvm -sub/;s/bcf/-mllvm -bcf -mllvm -bcf_prob=100/;s/O/-O/')
-
-clang_if_ollvm = $(shell echo $(1)|sed 's/ollvm/clang/')
-
 subject_deps_dir = $(shell echo $(1) | sed -E 's/.(gcc|clang|ollvm).*.elf/.gcc-clang.deps/;s/.icx.*.elf/.icx.deps/')
 
-check_isa = case "$(1)" in $(ISA_X64)|$(ISA_X32)) uname -m | grep -q "x86_64" || (echo "please use x86_64 base image to build the binary" >&2 && false);; \
-                           $(ISA_ARM64)) uname -m | grep -q "aarch64" || (echo "please use arm64 base image to build the binary" >&2 && false);; \
+check_isa = case "$(1)" in $(ISA_X64)|$(ISA_X32)) uname -m | grep -q "x86_64" || (echo "please use linux/amd64 base image to build the binary" >&2 && false);; \
+                           $(ISA_ARM64)) uname -m | grep -q "aarch64" || (echo "please use linux/arm64 base image to build the binary" >&2 && false);; \
+                           $(ISA_ARM32)) uname -m | grep -q "armv7l" || (echo "please use linux/arm base image to build the binary" >&2 && false);; \
                            *) echo "unknown isa: $(1)" >&2 && false;; \
             esac
 
@@ -61,58 +57,43 @@ check_os = case "$(1)" in $(OS_UBUNTU20)) grep -q "Ubuntu 20.04" /etc/issue || (
 
 # collect and update dependency .so so they would not point to the build directory
 collect_and_update_dependency = \
-	set -e; so_deps=$$$$(ldd $(2) | grep subjects/$(1)/ | sed -E 's|.*(subjects/$(1)/.*\.so.*)\s+.+|\1|') ; \
-	if test ! -z "$$$$so_deps"; then \
-		so_deps_dir=$$$$(readlink -f $$(call subject_deps_dir,$(2))); \
-		mkdir -p $$$$so_deps_dir; \
-		cp $$$$so_deps $$$$so_deps_dir; \
-		patchelf --set-rpath $$$$so_deps_dir $(2); \
-		for x in $$$$so_deps; \
-			do patchelf --set-rpath $$$$so_deps_dir $$$$so_deps_dir/$$$$(basename $$$$x); \
+	set -e; \
+	subject=$(call subject_name,$(1)); \
+	so_deps=$$(ldd $(1) | grep subjects/$$subject/ | sed -E 's|.*(subjects/'$$subject'/.*\.so.*)\s+.+|\1|') ; \
+	if test ! -z "$$so_deps"; then \
+		so_deps_dir=$$(readlink -f $(call subject_deps_dir,$(1))); \
+		mkdir -p $$so_deps_dir; \
+		cp $$so_deps $$so_deps_dir; \
+		patchelf --set-rpath $$so_deps_dir $(1); \
+		for x in $$so_deps; \
+			do patchelf --set-rpath $$so_deps_dir $$so_deps_dir/$$(basename $$x); \
 		done; \
 	fi
 
-define make-binary-target
-results/$1.$2.%.$3.$4.$5.elf:
-	@$(call check_isa,$1)
-	@$(call check_os,$2)
-	env CC=$(call clang_if_ollvm,$3) \
-        CFLAGS="$(call opt_or_ollvm_flags,$4) $(call pie_flags,$5) $(call arch_flag,$1)" \
-        LDFLAGS="$(call pie_ld_flags,$3,$5) $(call arch_flag,$1)" \
-        ./subjects/$$(call subject_name,$$@).sh compile $$@
-	@$(call collect_and_update_dependency,$$*,$$@)
-endef
+results/%pie.elf: # matches "nopie" as well but won't match strip/nostrip
+	@set -e;\
+	isa=$$(echo $@ | cut -d . -f 1 | sed 's|results/||');\
+	$(call check_isa,$$isa);\
+	os=$$(echo $@ | cut -d . -f 2);\
+	$(call check_os,$$os);\
+	compiler=$$(echo $@ | cut -d . -f 4 | sed 's/ollvm/clang/') ;\
+	opt_flag=$$(echo $@ | cut -d . -f 5 | sed 's/fla/-mllvm -fla/;s/sub/-mllvm -sub/;s/bcf/-mllvm -bcf -mllvm -bcf_prob=100/;s/O/-O/');\
+	pie_flag=$$(echo $@ | cut -d . -f 6);\
+	arch_flag=$$(echo $$isa | grep -q '$(ISA_X32)$$' && echo "-m32" || echo "");\
+	pie_cc_flag=$$(echo $$pie_flag | grep -q nopie && echo "-fno-pie" || echo -fpie);\
+	pie_ld_flag=$$(echo $$pie_flag | grep -q nopie && ((echo $$compiler | grep -q clang && echo "-nopie") \
+                                                                               		    || echo "-no-pie") \
+                                                   || echo "-pie");\
+	env CC=$$compiler\
+		CFLAGS="$$opt_flag $$pie_cc_flag $$arch_flag"\
+		LDFLAGS="$$pie_ld_flag $$arch_flag"\
+		./subjects/$(call subject_name,$@).sh compile $@
+	@$(call collect_and_update_dependency,$@)
 
-$(foreach isa,$(ISAS), \
-	$(foreach os,$(OS_LIST), \
-		$(foreach compiler,$(COMPILERS), \
-			$(foreach opt_flag,$(OPT_FLAGS), \
-				$(foreach exe_flag,$(EXE_FLAGS), \
-					$(eval $(call make-binary-target,$(isa),$(os),$(compiler),$(opt_flag),$(exe_flag))))))))
-
-$(foreach obf_flag,$(OBF_FLAGS), \
-	$(foreach exe_flag,$(EXE_FLAGS), \
-		$(eval $(call make-binary-target,$(ISA_X64),$(OS_UBUNTU20),ollvm,$(obf_flag),$(exe_flag)))))
-
-PRECIOUS_ELF = \
-$(foreach isa,$(ISAS), \
-	$(foreach os,$(OS_LIST), \
-        $(foreach compiler,$(COMPILERS), \
-            $(foreach opt_flag,$(OPT_FLAGS), \
-                $(foreach exe_flag,$(EXE_FLAGS), \
-                    results/$(isa).$(os).%.$(compiler).$(opt_flag).$(exe_flag).elf)))))
-
-PRECIOUS_ELF += \
-$(foreach isa,$(ISAS), \
-	$(foreach os,$(OS_LIST), \
-        $(foreach obf_flag,$(OBF_FLAGS), \
-            $(foreach exe_flag,$(EXE_FLAGS), \
-                results/$(isa).$(os).%.ollvm.$(obf_flag).$(exe_flag).elf))))
-
-%.nostrip.elf: %.elf
+results/%.nostrip.elf: results/%.elf
 	cp $< $@
 
-%.strip.elf: %.elf
+results/%.strip.elf: results/%.elf
 	strip -s $< -o $@
 
 check_prerequisite = test -f $(1) || (echo "required '$(1)' is missing" && false)
@@ -142,12 +123,12 @@ results/%.ddisasm.S:
 	if echo $* | grep -q icx ; then \
 		$(call ddisasm_with_syntax,results/$*.elf,$@,$*,intel) ; \
 	else \
-		ddisasm -j 16 --asm $@ results/$*.elf ; \
+		ddisasm $(LIFTER_EVAL_DDISASM_OPTIONS) --asm $@ results/$*.elf ; \
 	fi" || $(call update_failed_cache,$@);
 
 results/%.ddisasm.asm:
 	@$(call check_failed_cache,$@)
-	/usr/bin/time -v -o $@.time -- ddisasm -j 16 --asm $@ results/$*.exe || $(call update_failed_cache,$@)
+	/usr/bin/time -v -o $@.time -- ddisasm $(LIFTER_EVAL_DDISASM_OPTIONS) --asm $@ results/$*.exe || $(call update_failed_cache,$@)
 
 results/%.retrowrite.S:
 	@$(call check_failed_cache,$@)
@@ -156,6 +137,14 @@ results/%.retrowrite.S:
 results/%.uroboros.S:
 	@$(call check_failed_cache,$@)
 	[ -f results/$*.elf ] && (/usr/bin/time -v -o $@.time -- uroboros results/$*.elf $@ || $(call update_failed_cache,$@))
+
+results/%.e9patch.rewritten:
+	@$(call check_failed_cache,$@)
+	$(call with_timeout,$@,e9tool -M 'asm=/non-exinstent-instruction/' -P empty -o $@ results/$*.elf,$(LIFTER_EVAL_E9PATCH_TIMEOUT)) || $(call update_failed_cache,$@)
+
+results/%.e9patch.afl:
+	@$(call check_failed_cache,$@)
+	$(call with_timeout,$@,e9afl -o $@ results/$*.elf,$(LIFTER_EVAL_E9PATCH_TIMEOUT)) || $(call update_failed_cache,$@)
 
 results/%.multiverse.rewritten:
 	@$(call check_failed_cache,$@)
@@ -174,11 +163,11 @@ results/%.mctoll.ll:
 
 results/%.reopt.ll:
 	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,reopt --export-llvm $@ results/$*.elf,$(REOPT_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,reopt --export-llvm $@ results/$*.elf,$(LIFTER_EVAL_REOPT_TIMEOUT)) || $(call update_failed_cache,$@)
 
 results/%.reopt.rewritten:
 	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,reopt -o $@ results/$*.elf,$(REOPT_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,reopt -o $@ results/$*.elf,$(LIFTER_EVAL_REOPT_TIMEOUT)) || $(call update_failed_cache,$@)
 
 results/%.mcsema.bc:
 	[ -f results/$*.elf ] && /usr/bin/time -v -o $@.time -- mcsema-lift results/$*.elf $@
@@ -191,7 +180,7 @@ results/%.zipr.rewritten:
 			$(call with_timeout,\
 				$@,\
 				bash -c '$(call with_error_ignored,/opt/ps_zipr/tools/pszr results/$*.elf $@,1)',\
-				$(ZIPR_TIMEOUT)),\
+				$(LIFTER_EVAL_ZIPR_TIMEOUT)),\
 			rm -rf peasoup_executable_directory.$*.*))
 
 results/%.zipr.afl:
@@ -201,29 +190,29 @@ results/%.zipr.afl:
 		$(call with_timeout,\
 			$@,\
 			bash /run_zafl.sh $(shell pwd)/results/$*.elf $(shell pwd)/$@,\
-			$(ZIPR_TIMEOUT)))
+			$(LIFTER_EVAL_ZIPR_TIMEOUT)))
 
 results/%.egalito.rewritten:
 	@$(call check_prerequisite,results/$*.elf)
 	@$(call with_failures_cache,\
 		$@,\
-		$(call with_timeout,$@,/egalito/app/etelf -m results/$*.elf $@,$(EGALITO_TIMEOUT)))
+		$(call with_timeout,$@,/egalito/app/etelf -m results/$*.elf $@,$(LIFTER_EVAL_EGALITO_TIMEOUT)))
 
 results/%.egalito.afl:
 	@$(call check_prerequisite,results/$*.elf)
 	@$(call with_failures_cache,\
 		$@,\
-		$(call with_timeout,$@,bash -c "cd /egalito/app && ./etcoverage $(shell pwd)/results/$*.elf $(shell pwd)/$@",$(EGALITO_TIMEOUT)))
+		$(call with_timeout,$@,bash -c "cd /egalito/app && ./etcoverage $(shell pwd)/results/$*.elf $(shell pwd)/$@",$(LIFTER_EVAL_EGALITO_TIMEOUT)))
 
 results/%.libfilter.rewritten:
 	@$(call check_failed_cache,$@)
 	cp results/$*.elf $@.int
-	$(call with_timeout,$@,/libfilter/app/libfilter_main -l _libfilter/$@.lib $@.int,$(LIBFILTER_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,/libfilter/app/libfilter_main -l _libfilter/$@.lib $@.int,$(LIFTER_EVAL_LIBFILTER_TIMEOUT)) || $(call update_failed_cache,$@)
 	mv $@.int $@
 
 results/%.generic.rewritten:
 	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,$(LIFT_COMMAND) results/$*.elf $@,$(GENERIC_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,$(LIFT_COMMAND) results/$*.elf $@,$(LIFTER_EVAL_GENERIC_TIMEOUT)) || $(call update_failed_cache,$@)
 
 dump_errno=($(1) && echo $$? > $(2)) || (echo $$? > $(2) && false)
 
@@ -320,4 +309,4 @@ all:
 real-clean:
 	rm results/*
 
-.PRECIOUS: $(PRECIOUS_ELF) %.strip.elf %.nostrip.elf results/%.errno results/%.multiverse.rewritten.errno results/%.ddisasm.S results/%.ddisasm.att.S results/%.ddisasm.afl results/%.egalito.afl results/%.retrowrite.S results/%.afl results/%.zipr.afl results/%.uroboros.S results/%.uroboros.afl results/%.multiverse.S results/%.multiverse.afl results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten results/%.zipr.rewritten
+.PRECIOUS: results/%pie.elf results/%.strip.elf results/%.nostrip.elf results/%.errno results/%.multiverse.rewritten.errno results/%.ddisasm.S results/%.ddisasm.att.S results/%.ddisasm.afl results/%.egalito.afl results/%.retrowrite.S results/%.afl results/%.zipr.afl results/%.uroboros.S results/%.uroboros.afl results/%.multiverse.S results/%.multiverse.afl results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten results/%.zipr.rewritten

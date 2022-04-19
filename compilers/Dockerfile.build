@@ -30,6 +30,7 @@ RUN add-apt-repository ppa:apandada1/libhandy-1
 
 #Dependencies for "filezilla"
 RUN apt -y update && DEBIAN_FRONTEND=noninteractive apt install -y $(cat /build-packages/filezilla.txt)
+RUN update-ca-certificates -f # trying to resolve "ERROR: cannot verify raw.githubusercontent.com's certificate" for the following "wget" (observed on "linux/arm/v7")
 RUN wget -O - https://www.gnupg.org/ftp/gcrypt/gnutls/v3.6/gnutls-3.6.16.tar.xz | tar -xJ
 RUN cd gnutls-3.6.16 && ./configure --with-included-unistring && make && make install && cd .. && rm -r gnutls-3.6.16
 
@@ -54,4 +55,10 @@ RUN if test ${TARGETPLATFORM} = linux/amd64; then \
         wget -O- https://github.com/wxWidgets/wxWidgets/releases/download/v3.0.5/wxWidgets-3.0.5.tar.bz2 | tar -xj; \
         cd wxWidgets-3.0.5 && ./configure --build=i386-pc-linux-gnu --libdir=/usr/lib/i386-linux-gnu CFLAGS=-m32 CXXFLAGS=-m32 LDFLAGS=-m32 --enable-printfposparam --with-gtk && make && make install && cd .. ; \
         apt install -y libwxgtk3.0-gtk3-dev:i386; \
+    elif test ${TARGETPLATFORM} = linux/arm/v7; then \
+        # CMake 3.16.3 cannot build "anope" while newer packages were not available. Build CMake from source code. \
+        git clone https://github.com/Kitware/CMake.git; \
+        cd CMake; \
+        ./bootstrap && make && make install; \
+        cd .. && rm -r CMake; \
     fi

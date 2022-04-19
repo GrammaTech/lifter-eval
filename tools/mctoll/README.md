@@ -2,6 +2,8 @@
 
 - Requires external function prototypes to be known. That means it will work for "Hello World" with `--include-files="/usr/include/stdio.h"` option but other binaries will require specific headers.
 - Windows binaries are not supported.
+- ARM64 is not supported: https://github.com/microsoft/llvm-mctoll/issues/150
+- ARM32 fails with "Failed to decode instruction"
 
 # Bootstrap
 

@@ -34,7 +34,7 @@ function compile(){
     git clean -dfx
     ./autogen.sh
     CXX=${cpp_compiler[$CC]} CXXFLAGS=$CFLAGS\
-        ./configure
+        ./configure --disable-Werror
     make AM_DEFAULT_VERBOSITY=1
     make check
     cd -
