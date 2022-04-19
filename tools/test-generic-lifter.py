@@ -1,10 +1,8 @@
-from genericpath import exists
 import os
 import sys
-import subprocess
 import argparse
-from threading import Thread
 
+DEFAULT_MAX_CONTAINERS = 1
 DEFAULT_TIMEOUT_S = 10 * 60
 SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
 LIFTER_EVAL_DIR = os.path.abspath(SCRIPT_DIR + "/..")
@@ -17,6 +15,12 @@ from alternate_make import (
     CollectionSpec,
     collect_targets,
     binary_name,
+)
+from parallelize import (
+    ExclusiveTaskGroup,
+    ProcessScheduler,
+    run_groups,
+    Task,
 )
 
 FAIL_COLOR = "\033[91m"
@@ -54,53 +58,48 @@ def compile_target_list(subjects, spec):
     return output
 
 
-def make_target(docker_image, make_args, timeout_s):
+def make_target_cmd(docker_image, make_args, timeout_s):
     lifter_args = DEFAULT_DOCKER_ARGS.copy()
     lifter_args.extend(["--env", f"GENERIC_TIMEOUT={timeout_s}s"])
     lifter_args.extend([docker_image, "make"])
     lifter_args.extend(make_args)
-    return subprocess.call(lifter_args) == 0
+    return lifter_args
 
 
-def lift_target(docker_image, lift_command, target_dir, target, timeout_s):
-    return make_target(
+def lift_target_cmd(docker_image, lift_command, target_dir, target, timeout_s):
+    lift_target = target.replace(".elf", LIFT_OUTPUT_EXT)
+    return make_target_cmd(
         docker_image,
-        ["LIFT_COMMAND=" + lift_command, os.path.join(target_dir, target)],
+        ["LIFT_COMMAND=" + lift_command, os.path.join(target_dir, lift_target)],
         timeout_s,
     )
 
 
-def smoke_test_target(docker_image, target_dir, target, timeout_s):
-    return make_target(docker_image, [os.path.join(target_dir, target)], timeout_s)
-
-
-def lift_and_test_target(docker_image, lift_command, target_dir, target, timeout_s):
-    target_out = target.replace(".elf", LIFT_OUTPUT_EXT)
-    if lift_target(docker_image, lift_command, target_dir, target_out, timeout_s):
-        test_target = target.replace(".elf", TEST_OUTPUT_EXT)
-        smoke_test_target(LIFTER_EVAL_DOCKER_IMAGE, target_dir, test_target, timeout_s)
+def smoke_test_target_cmd(docker_image, target_dir, target, timeout_s):
+    test_target = target.replace(".elf", TEST_OUTPUT_EXT)
+    return make_target_cmd(
+        docker_image, [os.path.join(target_dir, test_target)], timeout_s
+    )
 
 
 def lift_and_test_targets(
-    docker_image, lift_command, target_dir, targets, timeout_s, parallelize
+    docker_image, lift_command, target_dir, targets, timeout_s, max_containers
 ):
-    threads = []
+    scheduler = ProcessScheduler(max_containers)
+    groups = []
+    handle_exit_code = lambda ec: None
     for target in targets:
-        if parallelize:
-            thread = Thread(
-                target=lift_and_test_target,
-                args=(docker_image, lift_command, target_dir, target, timeout_s),
-            )
-            thread.start()
-            threads.append(thread)
-        else:
-            lift_and_test_target(
-                docker_image, lift_command, target_dir, target, timeout_s
-            )
+        lift_task = Task(
+            lift_target_cmd(docker_image, lift_command, target_dir, target, timeout_s),
+            handle_exit_code
+        )
+        test_task = Task(
+            smoke_test_target_cmd(docker_image, target_dir, target, timeout_s),
+            handle_exit_code
+        )
+        groups.append(ExclusiveTaskGroup([lift_task, test_task]))
 
-    # Make sure all threads finish running before we exit
-    for thread in threads:
-        thread.join()
+    run_groups(groups, scheduler)
 
 
 def generate_report(subjects, spec):
@@ -141,19 +140,19 @@ def main():
         help="clean test artifacts before running",
     )
     parser.add_argument(
-        "-p",
-        dest="parallelize",
-        action="store_true",
-        required=False,
-        help="Run subject tests in parallel (lift command must be parallelizable)",
-    )
-    parser.add_argument(
         "--timeout",
         type=int,
         action="store",
         required=False,
         help="Lift timeout in seconds",
         default=DEFAULT_TIMEOUT_S,
+    )
+    parser.add_argument(
+        "--max-containers",
+        type=int,
+        metavar="N",
+        help="run up to N docker containers in parallel",
+        default=DEFAULT_MAX_CONTAINERS,
     )
     add_options_no_target(parser)
 
@@ -177,7 +176,7 @@ def main():
         args.target_directory,
         targets,
         args.timeout,
-        args.parallelize,
+        args.max_containers,
     )
     generate_report(args.subject, results_spec)
     print("Lifter Eval Done!")
