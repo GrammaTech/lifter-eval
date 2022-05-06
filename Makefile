@@ -20,6 +20,7 @@ OBF_FLAGS := fla sub bcf
 # Optional environment variables, must start with "LIFTER_EVAL_" prefix
 
 # Timeouts
+LIFTER_EVAL_DDISASM_TIMEOUT ?= 4h
 LIFTER_EVAL_E9PATCH_TIMEOUT ?= 15m # expected to be fast
 LIFTER_EVAL_EGALITO_TIMEOUT ?= 4h
 LIFTER_EVAL_GENERIC_TIMEOUT ?= 4h
@@ -106,7 +107,7 @@ check_failed_cache = ([ ! -f $(1).failed ] || (echo "skipping previously failed 
 update_failed_cache = (rm -f $(1) && touch $(1).failed && false)
 with_failures_cache = $(call check_failed_cache,$(1)) && (($(2)) || $(call update_failed_cache,$(1)))
 
-ddisasm_with_syntax = ddisasm --ir results/$(3).ddisasm.gtirb $(1) \
+ddisasm_with_syntax = ddisasm $(LIFTER_EVAL_DDISASM_OPTIONS) --ir results/$(3).ddisasm.gtirb $(1) \
 				   && gtirb-pprinter results/$(3).ddisasm.gtirb --syntax $(4) --asm $(2)
 
 smoke_test = timeout 1m $(2) ./subjects/$(call subject_name,$(1)).sh smoke-test $(1)
@@ -117,19 +118,20 @@ check_errno = /usr/bin/test $$(cat $(1)) "==" 0 || (echo "skipping evaluation be
 
 ########################################################################
 # Lift IR
+run_ddisasm = set -e; \
+	if echo $(1) | grep -q icx ; then \
+		$(call ddisasm_with_syntax,results/$(1).elf,$(2),$(1),intel) ; \
+	else \
+		ddisasm $(LIFTER_EVAL_DDISASM_OPTIONS) --asm $(2) results/$(1).elf ; \
+	fi
+
 results/%.ddisasm.S:
 	@$(call check_failed_cache,$@)
-	/usr/bin/time -v -o $@.time -- bash -c "\
-	set -ex; \
-	if echo $* | grep -q icx ; then \
-		$(call ddisasm_with_syntax,results/$*.elf,$@,$*,intel) ; \
-	else \
-		ddisasm $(LIFTER_EVAL_DDISASM_OPTIONS) --asm $@ results/$*.elf ; \
-	fi" || $(call update_failed_cache,$@);
+	$(call with_timeout,$@,bash -c "$(call run_ddisasm,$*,$@)",$(LIFTER_EVAL_DDISASM_TIMEOUT)) || $(call update_failed_cache,$@)
 
 results/%.ddisasm.asm:
 	@$(call check_failed_cache,$@)
-	/usr/bin/time -v -o $@.time -- ddisasm $(LIFTER_EVAL_DDISASM_OPTIONS) --asm $@ results/$*.exe || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,ddisasm $(LIFTER_EVAL_DDISASM_OPTIONS) --asm $@ results/$*.exe,$(LIFTER_EVAL_DDISASM_TIMEOUT)) || $(call update_failed_cache,$@)
 
 results/%.retrowrite.S:
 	@$(call check_failed_cache,$@)
@@ -256,7 +258,7 @@ results/%.rewritten: results/%.bc
 
 results/%.ddisasm.att.S:
 	@$(call check_failed_cache,$@)
-	/usr/bin/time -v -o $@.time -- bash -c "$(call ddisasm_with_syntax,results/$*.elf,$@,$*,att)" || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,bash -c "$(call ddisasm_with_syntax,results/$*.elf,$@,$*,att)",$(LIFTER_EVAL_DDISASM_TIMEOUT)) || $(call update_failed_cache,$@)
 
 results/%.ddisasm.afl:
 	@$(call check_prerequisite,results/$*.ddisasm.att.S)
