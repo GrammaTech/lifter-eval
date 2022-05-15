@@ -7,6 +7,7 @@ subjects = ["lighttpd", "nginx", "redis"]
 tools = [".elf",
          ".ddisasm.rewritten",
          ".egalito.rewritten",
+         ".e9patch.rewritten",
          ".multiverse.rewritten",
          ".reopt.rewritten",
          ".retrowrite.rewritten",
