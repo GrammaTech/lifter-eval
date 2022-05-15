@@ -11,8 +11,8 @@ from parallelize import print_cmd
 
 def _parse_args():
     opts = argparse.ArgumentParser(description="Archive to a tarball")
-    opts.add_argument("--isa", required=True, help=enum_help(ISA), type=ISA)
-    opts.add_argument("--os", required=True, help=enum_help(OS), type=OS)
+    opts.add_argument("--isa", required=True, nargs="+", help=enum_help(ISA), type=ISA)
+    opts.add_argument("--os", required=True, nargs="+", help=enum_help(OS), type=OS)
     opts.add_argument("--from-dir", default="results",
                         help="from directory ('%(default)s')")
     opts.add_argument("--to-dir", default="/u4/TARBALLS/lifter-eval",
@@ -23,43 +23,48 @@ def _parse_args():
              "then archive the original binaries")
     return opts.parse_args()
 
-
 def archive(opts):
+    for isa in opts.isa:
+        for os in opts.os:
+            _archive_isa_os(isa, os, opts)
+
+def _archive_isa_os(isa: ISA, os_: OS, opts):
     if opts.tool:
-        patterns = [f"{opts.isa.value}.{opts.os.value}.*.{opts.tool}.*"]
+        patterns = [f"{isa.value}.{os_.value}.*.{opts.tool}.*"]
     else:
-        patterns = [f"{opts.isa.value}.{opts.os.value}.*.{strip.value}.elf*"
+        patterns = [f"{isa.value}.{os_.value}.*.{strip.value}.elf*"
                     for strip in Strip]
-        patterns += [f"{opts.isa.value}.{opts.os.value}.*.deps"]
+        patterns += [f"{isa.value}.{os_.value}.*.deps"]
         patterns += [f"{d}/**/*" for d in ["chromium.clang.Ostar.pie.nostrip",
                                            "firefox.gcc.Ostar.nopie.nostrip"]]
 
     patterns = [os.path.join(opts.from_dir, p) for p in patterns]
-    archive_path = os.path.join(opts.to_dir, _arch_name(opts, date.today()))
+    archive_path = os.path.join(
+        opts.to_dir, _arch_name(isa, os_, opts.tool, date.today()))
     print(f"archiving to {archive_path}: " + " ".join(patterns))
     files = list(chain(*map(glob.glob, patterns)))
     if len(files) == 0:
         raise Exception(f"cannot find any files to archive")
 
-    _archive_files(opts, files, archive_path)
-    _update_current_link(opts, archive_path)
+    _archive_files(isa, files, archive_path)
+    _update_current_link(isa, os_, opts.tool, archive_path)
 
-def _archive_files(opts, files, archive):
+def _archive_files(isa, files, archive):
     with open(archive, "wb") as tar_xz:
-        with _run_tar(files) as tar, _run_xz(opts.isa, tar.stdout, tar_xz) as xz:
+        with _run_tar(files) as tar, _run_xz(isa, tar.stdout, tar_xz) as xz:
             _wait_for_exit_code(tar, "tar")
             _wait_for_exit_code(xz, "xz")
 
-def _arch_name(opts, timestamp=None):
-    result = f"results.{opts.isa.value}.{opts.os.value}"
-    if opts.tool:
-        result += f".{opts.tool}"
+def _arch_name(isa: ISA, os_: OS, tool, timestamp=None):
+    result = f"results.{isa.value}.{os_.value}"
+    if tool:
+        result += f".{tool}"
     if timestamp:
         result += f".{timestamp}"
     return result + ".tar.xz"
 
-def _update_current_link(opts, archive):
-    link = os.path.join(os.path.dirname(archive), _arch_name(opts))
+def _update_current_link(isa: ISA, os_: OS, tool, archive):
+    link = os.path.join(os.path.dirname(archive), _arch_name(isa, os_, tool))
     if os.path.islink(link):
         print(f"the link already exists, updating it: {link}")
         os.unlink(link)
