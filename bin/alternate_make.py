@@ -311,7 +311,7 @@ def _make_task_groups(
         binary_targets: Dict[str,List[MakeTargetT]] = defaultdict(list)
         other_targets: List[MakeTargetT] = []
         for target, ext in grouped_targets:
-            if is_binary_target(ext):
+            if is_target_exclusive_for_subject(ext):
                 group = binary_targets[target.subject]
             else:
                 group = other_targets
@@ -368,6 +368,9 @@ def binary_name(t: Target):
 
 def is_binary_target(ext: str):
     return ext == BINARY_EXT
+
+def is_target_exclusive_for_subject(ext: str):
+    return is_binary_target(ext) or ext.endswith(".func")
 
 so_subjects = [
     "libreoffice",
@@ -583,7 +586,7 @@ def _image(target: Target, ext):
         suffix = "e9patch"
     elif ext in [".egalito.rewritten", ".egalito.afl"]:
         suffix = "egalito"
-    elif ext in [".revng.rewritten"]:
+    if ext in [".revng.rewritten"]:
         suffix = "revng"
     elif ext == ".zipr.rewritten":
         suffix = "zipr"
