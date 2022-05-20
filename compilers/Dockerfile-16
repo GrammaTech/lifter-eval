@@ -54,9 +54,6 @@ COPY --from=bloaty /usr/local/bin/bloaty /usr/local/bin/bloaty
 # python-is-python3
 RUN update-alternatives --install /usr/bin/python python /usr/bin/python3 10
 
-COPY --from=registry.gitlab.com/metis/lifter-eval/retrowrite /retrowrite /retrowrite
-COPY --from=registry.gitlab.com/metis/lifter-eval/retrowrite /usr/local/lib/python3.8/dist-packages /usr/local/lib/python3.8/dist-packages
-
 ########################################################################
 ## Subject Programs
 
@@ -135,6 +132,9 @@ RUN apt -y update && apt install -y bison
 #  Make possible to evaluate AFL instrumentation in Zipr
 RUN wget http://opensrc.pages.zephyr-software.com/libzafl/libzafl_latest_amd64.deb
 RUN dpkg -i libzafl_latest_amd64.deb
+
+# Run "dyninst" rewritten binaries
+COPY --from=registry.gitlab.com/grammatech/lifter-eval/dyninst /opt/dyninst-env/install/dyninst/lib/libdyninstAPI_RT.so* /lib/x86_64-linux-gnu/
 
 # docker client
 # COPY --from=docker:dind /usr/local/bin/docker /usr/local/bin/

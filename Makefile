@@ -21,6 +21,7 @@ OBF_FLAGS := fla sub bcf
 
 # Timeouts
 LIFTER_EVAL_DDISASM_TIMEOUT ?= 4h
+LIFTER_EVAL_DYNINST_TIMEOUT ?= 4h
 LIFTER_EVAL_E9PATCH_TIMEOUT ?= 15m # expected to be fast
 LIFTER_EVAL_EGALITO_TIMEOUT ?= 4h
 LIFTER_EVAL_GENERIC_TIMEOUT ?= 4h
@@ -140,6 +141,10 @@ results/%.retrowrite.S:
 results/%.uroboros.S:
 	@$(call check_failed_cache,$@)
 	[ -f results/$*.elf ] && (/usr/bin/time -v -o $@.time -- uroboros results/$*.elf $@ || $(call update_failed_cache,$@))
+
+results/%.dyninst.rewritten:
+	@$(call check_failed_cache,$@)
+	$(call with_timeout,$@,/null_rewrite/null_rewrite results/$*.elf $@,$(LIFTER_EVAL_DYNINST_TIMEOUT)) || $(call update_failed_cache,$@)
 
 results/%.e9patch.rewritten:
 	@$(call check_failed_cache,$@)

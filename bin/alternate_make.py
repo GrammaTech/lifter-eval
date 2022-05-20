@@ -582,11 +582,13 @@ def _make_cmd(make_targets: Iterable[MakeTargetT],
 _icx_image_suffix = ".icx"
 
 def _image(target: Target, ext):
-    if ext in [".e9patch.rewritten", ".e9patch.afl"]:
+    if ext in [".dyninst.rewritten"]:
+        suffix = "dyninst"
+    elif ext in [".e9patch.rewritten", ".e9patch.afl"]:
         suffix = "e9patch"
     elif ext in [".egalito.rewritten", ".egalito.afl"]:
         suffix = "egalito"
-    if ext in [".revng.rewritten"]:
+    elif ext in [".revng.rewritten"]:
         suffix = "revng"
     elif ext == ".zipr.rewritten":
         suffix = "zipr"

@@ -63,3 +63,6 @@ RUN dpkg -i libzafl_latest_amd64.deb
 
 RUN echo "/opt/intel/oneapi/intelpython/latest/lib" >> /etc/ld.so.conf.d/zzz_lifter_eval_intel.conf \
     && rm /etc/ld.so.cache && ldconfig
+
+# Run "dyninst" rewritten binaries
+COPY --from=registry.gitlab.com/grammatech/lifter-eval/dyninst /opt/dyninst-env/install/dyninst/lib/libdyninstAPI_RT.so* /lib/x86_64-linux-gnu/
