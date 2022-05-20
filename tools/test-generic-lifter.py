@@ -58,9 +58,11 @@ def compile_target_list(subjects, spec):
     return output
 
 
-def make_target_cmd(docker_image, make_args, timeout_s):
+def make_target_cmd(docker_image, make_args, timeout_s, hostname=None):
     lifter_args = DEFAULT_DOCKER_ARGS.copy()
     lifter_args.extend(["--env", f"GENERIC_TIMEOUT={timeout_s}s"])
+    if hostname:
+        lifter_args.extend(["--hostname", hostname])
     lifter_args.extend([docker_image, "make"])
     lifter_args.extend(make_args)
     return lifter_args
@@ -77,8 +79,11 @@ def lift_target_cmd(docker_image, lift_command, target_dir, target, timeout_s):
 
 def smoke_test_target_cmd(docker_image, target_dir, target, timeout_s):
     test_target = target.replace(".elf", TEST_OUTPUT_EXT)
+    hostname = None
+    if "sendmail" in target:
+        hostname = "test.com"
     return make_target_cmd(
-        docker_image, [os.path.join(target_dir, test_target)], timeout_s
+        docker_image, [os.path.join(target_dir, test_target)], timeout_s, hostname
     )
 
 
@@ -91,11 +96,11 @@ def lift_and_test_targets(
     for target in targets:
         lift_task = Task(
             lift_target_cmd(docker_image, lift_command, target_dir, target, timeout_s),
-            handle_exit_code
+            handle_exit_code,
         )
         test_task = Task(
             smoke_test_target_cmd(docker_image, target_dir, target, timeout_s),
-            handle_exit_code
+            handle_exit_code,
         )
         groups.append(ExclusiveTaskGroup([lift_task, test_task]))
 
