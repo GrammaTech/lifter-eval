@@ -61,6 +61,3 @@ RUN add-apt-repository ppa:apandada1/libhandy-1
 
 # Install all packages
 RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat /build-packages/* | grep -v clang)
-
-# Run "dyninst" rewritten binaries
-COPY --from=registry.gitlab.com/grammatech/lifter-eval/dyninst /opt/dyninst-env/install/dyninst/lib/libdyninstAPI_RT.so* /lib/x86_64-linux-gnu/

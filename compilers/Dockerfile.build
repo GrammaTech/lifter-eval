@@ -44,6 +44,7 @@ RUN cd AFLplusplus && make && make install
 
 # Run "dyninst" rewritten binaries
 COPY --from=registry.gitlab.com/grammatech/lifter-eval/dyninst /opt/dyninst-env/install/dyninst/lib/libdyninstAPI_RT.so* /lib/x86_64-linux-gnu/
+COPY --from=registry.gitlab.com/grammatech/lifter-eval/dyninst /opt/dyninst-env/install/dyninst/lib/libdyninstAPI_RT_m32.so* /lib/i386-linux-gnu/
 
 ARG TARGETPLATFORM
 RUN if test ${TARGETPLATFORM} = linux/amd64; then \
