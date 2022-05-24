@@ -32,8 +32,10 @@ def _summary(subjects, target_exts, spec: CollectionSpec, results_dir: str):
             spec.compilers, spec.pie_options, spec.optimizations,
             spec.obfuscations, spec.strip_options)
         ok, fail = subject_stat(subjects, t, isa_os_spec, results_dir)
-        rate = len(ok) * 100 / (len(ok) + len(fail))
-        add_row(format_target(isa, os, t), f"{rate:.2f}%", len(fail))
+        n = len(ok) + len(fail)
+        rate = len(ok) * 100 / n if n else None
+        rate_str = f"{rate:.2f}%" if rate is not None else "[no results]"
+        add_row(format_target(isa, os, t), rate_str, len(fail))
 
 def stat(subjects, target_exts, spec: CollectionSpec=None,
          results_dir: str=TargetEnv.results_subdir):
