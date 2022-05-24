@@ -1,5 +1,9 @@
+# Limitations
+- x86 (32- and 64-bits) only
+- x86 "pie" binaries can be rewritten but most of them fail the smoke-test (only 6 binaries pass)
+
 # Source code
-- "null_rewrite" is a tool based on "dyninst" that just loads a binary and writes it back.
+- "null_rewrite" is a tool created specifically for this evaluation, it is based on "dyninst" and just loads a binary and writes it back.
 - "docker/Dockerfile" is a slightly modified version of "https://github.com/dyninst/dyninst.git", it builds "dyninst" itself + "null_rewrite"
 
 # Build docker image
@@ -16,3 +20,5 @@ docker build -f tools/dyninst/docker/Dockerfile -t registry.gitlab.com/grammatec
 | x86_64.ubuntu20.dyninst.rewritten.errno | 72.75%  | 649      |
 | x86_64.ubuntu16.dyninst.rewritten       | 99.61%  | 4        |
 | x86_64.ubuntu16.dyninst.rewritten.errno | 86.17%  | 143      |
+| x86.ubuntu20.dyninst.rewritten          | 95.89%  | 52       |
+| x86.ubuntu20.dyninst.rewritten.errno    | 44.15%  | 706      |
