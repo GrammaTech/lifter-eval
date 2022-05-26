@@ -146,6 +146,14 @@ results/%.dyninst.rewritten:
 	@$(call check_failed_cache,$@)
 	$(call with_timeout,$@,/null_rewrite/null_rewrite results/$*.elf $@,$(LIFTER_EVAL_DYNINST_TIMEOUT)) || $(call update_failed_cache,$@)
 
+results/%.dyninst.afl:
+	@$(call check_failed_cache,$@)
+	$(call with_timeout,$@,/opt/dyninst-env/afl-dyninst/afl-dyninst -i results/$*.elf -o $@,$(LIFTER_EVAL_DYNINST_TIMEOUT)) || $(call update_failed_cache,$@)
+
+results/%.dyninst.afl.errno:
+	@$(call check_prerequisite,results/$*.dyninst.afl)
+	$(call afl_fuzz_smoke,results/$*.dyninst.afl,$@,AFL_SKIP_BIN_CHECK=1)
+
 results/%.e9patch.rewritten:
 	@$(call check_failed_cache,$@)
 	$(call with_timeout,$@,e9tool -M 'asm=/non-exinstent-instruction/' -P empty -o $@ results/$*.elf,$(LIFTER_EVAL_E9PATCH_TIMEOUT)) || $(call update_failed_cache,$@)

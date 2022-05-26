@@ -65,4 +65,6 @@ RUN echo "/opt/intel/oneapi/intelpython/latest/lib" >> /etc/ld.so.conf.d/zzz_lif
     && rm /etc/ld.so.cache && ldconfig
 
 # Run "dyninst" rewritten binaries
-COPY --from=registry.gitlab.com/grammatech/lifter-eval/dyninst /opt/dyninst-env/install/dyninst/lib/libdyninstAPI_RT.so* /lib/x86_64-linux-gnu/
+COPY --from=registry.gitlab.com/grammatech/lifter-eval/dyninst /opt/dyninst-env/install /opt/dyninst-env/install
+RUN cp -a /opt/dyninst-env/install/dyninst/lib/libdyninstAPI_RT.so* /lib/x86_64-linux-gnu/
+COPY --from=registry.gitlab.com/grammatech/lifter-eval/dyninst /opt/dyninst-env/afl-dyninst/libAflDyninst.so /lib/x86_64-linux-gnu/

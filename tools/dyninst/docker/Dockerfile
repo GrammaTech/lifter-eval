@@ -129,5 +129,12 @@ RUN cd /null_rewrite && cmake -DDyninst_DIR=/opt/dyninst-env/install/dyninst/lib
 
 # Make it ready for evaluation
 RUN apt update -y && apt install -y time
-ENV DYNINSTAPI_RT_LIB=/opt/dyninst-env/install/dyninst/lib/libdyninstAPI_RT.so
-ENV LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/opt/dyninst-env/install/dyninst/lib:/opt/dyninst-env/install/dyninst/lib
+ENV DYNINSTAPI_RT_LIB=libdyninstAPI_RT.so
+RUN cp -a /opt/dyninst-env/install/dyninst/lib/libdyninstAPI*.so* /lib/x86_64-linux-gnu/
+
+# AFL instrumentation
+RUN apt install -y libiberty-dev
+RUN git clone https://github.com/mirrorer/afl
+RUN git clone https://github.com/talos-vulndev/afl-dyninst.git
+COPY ./docker/afl-dyninst.patch /opt/dyninst-env/afl-dyninst/
+RUN cd afl-dyninst && git apply afl-dyninst.patch && make && make install
