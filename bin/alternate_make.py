@@ -203,15 +203,12 @@ class TargetEnv:
                  image: str,
                  build_volume: Optional[str]=None,
                  results_volume: Optional[str]=None):
-        volumes = {build_volume or os.getcwd(): self.root_dir}
-        if results_volume is None and build_volume:
-            results_volume = f"{os.getcwd()}/{self.results_subdir}"
-        if results_volume:
-            results_dir = f"{self.root_dir}/{self.results_subdir}"
-            volumes[results_volume] = results_dir
-
-        self.__volumes = volumes
+        self.__build_volume = build_volume
+        self.__results_volume = results_volume
         self.__image = image
+
+    def build_volume(self):
+        return self.__build_volume
 
     def make_cmd(self, cmd, env=None, hostname=None):
         return self.__docker_run_cmd(cmd, env, hostname)
@@ -227,8 +224,18 @@ class TargetEnv:
                     ["-e", f"{k}={v}"] for k, v in env.items())))
         if hostname:
             result += ["--hostname", hostname]
+
+        volumes = {self.__build_volume or os.getcwd(): self.root_dir}
+        if self.__results_volume is None and self.__build_volume:
+            results_volume = f"{os.getcwd()}/{self.results_subdir}"
+        else:
+            results_volume = self.__results_volume
+        if results_volume:
+            results_dir = f"{self.root_dir}/{self.results_subdir}"
+            volumes[results_volume] = results_dir
         result.extend(itertools.chain(*(
-                ["-v", f"{k}:{v}"] for k, v in self.__volumes.items())))
+                ["-v", f"{k}:{v}"] for k, v in volumes.items())))
+
         result += [self.__image] + cmd
         return result
 
@@ -307,12 +314,12 @@ def _make_task_groups(
     exclusive_groups = defaultdict(list)
 
     for env, grouped_targets in env_targets:
-        # split .elf targets and group them by subject
-        binary_targets: Dict[str,List[MakeTargetT]] = defaultdict(list)
+        # split .elf/.func targets and group them by subject/sandbox
+        exclusive_targets: Dict[str,List[MakeTargetT]] = defaultdict(list)
         other_targets: List[MakeTargetT] = []
         for target, ext in grouped_targets:
-            if is_target_exclusive_for_subject(ext):
-                group = binary_targets[target.subject]
+            if is_target_exclusive_for_subject_sandbox(ext):
+                group = exclusive_targets[_exclusive_target_tag(target, env)]
             else:
                 group = other_targets
             group.append((target, ext))
@@ -325,12 +332,19 @@ def _make_task_groups(
 
         if other_targets:
             independent_tasks.append(make_task(other_targets))
-        for subject, subject_targets in binary_targets.items():
-            exclusive_groups[subject].append(make_task(subject_targets))
+        for tag, subject_targets in exclusive_targets.items():
+            exclusive_groups[tag].append(make_task(subject_targets))
 
     result: List[TaskGroup] = []
     result += [ExclusiveTaskGroup(tasks) for tasks in exclusive_groups.values()]
     result.append(TaskGroup(independent_tasks))
+    return result
+
+def _exclusive_target_tag(t: Target, env: TargetEnv):
+    result = t.subject
+    bv = env.build_volume()
+    if bv:
+        result += f".{bv}"
     return result
 
 def _group_targets_by_image(
@@ -369,7 +383,7 @@ def binary_name(t: Target):
 def is_binary_target(ext: str):
     return ext == BINARY_EXT
 
-def is_target_exclusive_for_subject(ext: str):
+def is_target_exclusive_for_subject_sandbox(ext: str):
     return is_binary_target(ext) or ext.endswith(".func")
 
 so_subjects = [
