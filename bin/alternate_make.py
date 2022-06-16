@@ -8,6 +8,7 @@ import os
 import re
 import shlex
 import subprocess
+import tempfile
 from typing import Dict, Iterable, Iterator, List, Optional, Sequence, Tuple, Type, Union
 
 from parallelize import (
@@ -116,6 +117,8 @@ def main():
         opts.isa, opts.os, opts.compiler, opts.pie,
         opts.optimize, opts.obfuscate, opts.strip)
     targets, skipped = collect_targets(opts.subject, spec)
+    if opts.sandbox_volume:
+        prepare_sandbox_volumes(targets, opts.max_containers, opts.dry_run)
     env_targets = group_targets_by_env(targets,
         opts.target_ext,
         opts.sandbox_volume,
@@ -210,6 +213,9 @@ class TargetEnv:
     def build_volume(self):
         return self.__build_volume
 
+    def results_dir(self):
+        return f"{self.root_dir}/{self.results_subdir}"
+
     def make_cmd(self, cmd, env=None, hostname=None):
         return self.__docker_run_cmd(cmd, env, hostname)
 
@@ -231,7 +237,7 @@ class TargetEnv:
         else:
             results_volume = self.__results_volume
         if results_volume:
-            results_dir = f"{self.root_dir}/{self.results_subdir}"
+            results_dir = self.results_dir()
             volumes[results_volume] = results_dir
         result.extend(itertools.chain(*(
                 ["-v", f"{k}:{v}"] for k, v in volumes.items())))
@@ -244,6 +250,29 @@ def _sandbox_volume(isa: ISA, os: OS):
 
 MakeTargetT = Tuple[Target,str]
 
+def prepare_sandbox_volumes(
+        targets: Sequence[Target], max_containers: int, dry_run: bool):
+    unique_isa_os = set((t.isa, t.os) for t in targets)
+    results = Results(dry_run)
+    tasks: List[Task] = []
+    for isa_os in unique_isa_os:
+        tasks.extend(prepare_volume(*isa_os, dry_run, results))
+
+    if dry_run:
+        for t in tasks:
+            print_cmd(t.cmd)
+    else:
+        run_groups([TaskGroup(tasks)], ProcessScheduler(max_containers))
+
+    if results.failed:
+        raise Exception("there were errors while preparing sandbox volumes")
+
+FUNC_TESTS = {
+    "lighttpd": ["lighttpd1.4"],
+    "nginx": ["nginx", "nginx-tests"],
+    "redis": "redis"   
+}
+
 def group_targets_by_env(
     targets: Sequence[Target],
     target_ext: List[str],
@@ -255,7 +284,7 @@ def group_targets_by_env(
     could be made with one `make` call
     """
     if not batch:
-        return ((TargetEnv(_image(t, ext),
+        return ((TargetEnv(_image(*_target_image_traits(t, ext)),
                            _sandbox_volume(t.isa, t.os) if sandbox_volume
                                                         else None,
                            results_volume),
@@ -352,7 +381,8 @@ def _group_targets_by_image(
     group_by_image = defaultdict(list)
     for t in targets:
         for ext in exts:
-            group_by_image[_image(t, ext)].append((t, ext))
+            image = _image(*_target_image_traits(t, ext))
+            group_by_image[image].append((t, ext))
 
     return group_by_image.items()
 
@@ -576,7 +606,7 @@ def should_be_skipped(t: Target):
 
 def _make_cmd(make_targets: Iterable[MakeTargetT],
               env: TargetEnv,
-              ignore_batch_errors: bool):
+              ignore_batch_errors: bool=False):
     make_cmd = ["make"]
     if ignore_batch_errors:
         make_cmd += ["-k"]
@@ -595,7 +625,11 @@ def _make_cmd(make_targets: Iterable[MakeTargetT],
 
 _icx_image_suffix = ".icx"
 
-def _image(target: Target, ext):
+def _target_image_traits(t: Target, ext: str):
+    return t.isa, t.os, t.compiler, t.flags, ext
+
+def _image(isa: ISA, os: OS, compiler: Compiler,
+           flags: Union[Optimization, LLVMObfuscation], ext: str):
     if ext in [".dyninst.rewritten", ".dyninst.afl"]:
         suffix = "dyninst"
     elif ext in [".e9patch.rewritten", ".e9patch.afl"]:
@@ -611,14 +645,14 @@ def _image(target: Target, ext):
     elif ext in [".ddisasm.S", ".ddisasm.att.S"]:
         suffix = ""
     else:
-        isa_tag = target.isa.value
-        if target.isa == ISA.x86:
+        isa_tag = isa.value
+        if isa == ISA.x86:
             # for x86 use the samae image as for x64
             isa_tag = ISA.x64.value
-        suffix = f"build:{isa_tag}.{target.os.value}"
-        if target.compiler == Compiler.icx:
+        suffix = f"build:{isa_tag}.{os.value}"
+        if compiler == Compiler.icx:
             suffix += _icx_image_suffix
-        elif is_binary_target(ext) and target.flags in LLVMObfuscation:
+        elif is_binary_target(ext) and flags in LLVMObfuscation:
             suffix += ".ollvm"
     result = "registry.gitlab.com/grammatech/lifter-eval"
     if suffix:
@@ -668,6 +702,63 @@ def _isa_bits(isa: ISA):
 
 def as_bash_args(cmds):
     return ["bash", "-x", "-c", " && ".join(cmds)]
+
+def prepare_volume(isa: ISA, os: OS, dry_run: bool, results: Results):
+    tasks: List[Task] = []
+    
+    name = _sandbox_volume(isa, os)
+    cmd = ["docker", "volume", "ls", "--filter", f"name={name}"]
+    print_cmd(cmd)
+    output = subprocess.check_output(cmd, text=True)
+    if name in output:
+        print(f"using existing sandbox volume: {name}")
+        return tasks
+    
+    image = _image(isa, os, Compiler.gcc, Optimization._0, BINARY_EXT)
+    create_sandbox_volume(name, image, dry_run)
+    
+    env = TargetEnv(image, name, results_volume=tempfile.mkdtemp())
+    for subject in FUNC_TESTS.keys():
+        spec = CollectionSpec([isa], [os], strip_options=[Strip.nostrip])
+        targets, _ = collect_targets([subject], spec)
+        any_subject_target = targets[0]
+        make_targets = [(any_subject_target, BINARY_EXT)]
+        cmd = _make_cmd(make_targets, env)
+        tasks.append(Task(
+            cmd,
+            lambda ec: results.handle_make_result(make_targets, env, ec)))
+    return tasks
+
+def create_sandbox_volume(volume: str, image: str, dry_run: bool):
+    print(f"creating sandbox volume: {volume}")
+
+    # clone current repo into volume
+    env = TargetEnv(image, results_volume=volume)
+    clone_cmd = env.make_cmd(
+        ["git", "clone", "--single-branch", "--depth", "1",
+         "--no-checkout", f"file://{env.root_dir}", env.results_dir()])
+    print_cmd(clone_cmd)
+    if not dry_run:
+        subprocess.check_call(clone_cmd)
+
+    # update submodules 
+    submodules = [f"subjects/{m}" for m in [
+                            "lighttpd1.4", "nginx", "nginx-tests", "redis"]]
+    submodules_cmd = ["git", "submodule", "update", "--init", *submodules]                            
+
+    # LFS can be fetched from the remotr only
+    cmds = [
+        ["git", "lfs", "fetch", "https://gitlab.com/GrammaTech/lifter-eval.git"],
+        ["git", "checkout"],
+        submodules_cmd,
+    ]
+    env = TargetEnv(image, volume)
+    for cmd in cmds:    
+        env_cmd = env.make_cmd(cmd)
+        print_cmd(env_cmd)
+        if not dry_run:
+            subprocess.check_call(env_cmd)
+
 
 if __name__ == "__main__":
     main()
