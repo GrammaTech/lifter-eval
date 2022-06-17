@@ -258,11 +258,10 @@ def _run_tasks(tasks, opts):
     else:
         run_tasks(tasks, ProcessScheduler(opts.max_containers))
 
-FUNC_TESTS = {
-    "lighttpd": ["lighttpd1.4"],
-    "nginx": ["nginx", "nginx-tests"],
-    "redis": "redis"   
-}
+def _subject_git_submodules(subject: str):
+    special_cases = {"nginx": ["nginx", "nginx-tests"],
+                     "poppler": ["poppler", "poppler_test"]}
+    return special_cases.get(subject, [subject])
 
 def group_targets_by_env(
     targets: Sequence[Target],
@@ -407,11 +406,16 @@ def is_binary_target(ext: str):
 def is_target_exclusive_for_subject_sandbox(ext: str):
     return is_binary_target(ext) or ext.endswith(".func")
 
-so_subjects = [
+SO_SUBJECTS = [
     "libreoffice",
     "libzmq",
     "poppler",
 ]
+
+# These subjects require a prebuilt sandbox for evaluation
+SANDBOX_SUBJECTS = [
+    "lighttpd", "nginx", "redis", # functional tests
+    ] + SO_SUBJECTS
 
 def should_be_skipped(t: Target):
     if t.os == OS.ubuntu16:
@@ -483,7 +487,7 @@ def should_be_skipped(t: Target):
             if t.compiler == Compiler.gcc and t.flags in [Optimization._0, Optimization.s]:
                 return True
     if t.pie != Pie.pie:
-        if t.subject in so_subjects + [
+        if t.subject in SO_SUBJECTS + [
             "gnome-calculator",
             "lighttpd",
             "memcached",
@@ -709,14 +713,17 @@ def _prepare_volume(isa: ISA, os: OS):
     volume_tasks = create_sandbox_volume(name, image)
     tasks.extend(volume_tasks)
     
+    # Build one binary for each subject.
+    # Use a temporary directory to avoid touching the reference binaries
     env = TargetEnv(image, name, results_volume=tempfile.mkdtemp())
-    for subject in FUNC_TESTS.keys():
+    for subject in SANDBOX_SUBJECTS:
         spec = CollectionSpec([isa], [os], strip_options=[Strip.nostrip])
         targets, _ = collect_targets([subject], spec)
-        any_subject_target = targets[0]
-        make_targets = [(any_subject_target, BINARY_EXT)]
-        cmd = _make_cmd(make_targets, env)
-        tasks.append(Task(cmd, dependencies=volume_tasks))
+        if targets:
+            any_target = targets[0]
+            make_targets = [(any_target, BINARY_EXT)]
+            cmd = _make_cmd(make_targets, env)
+            tasks.append(Task(cmd, dependencies=volume_tasks))
     return tasks
 
 def create_sandbox_volume(volume: str, image: str):
@@ -729,9 +736,10 @@ def create_sandbox_volume(volume: str, image: str):
     ]
 
     # update submodules 
-    submodules = [f"subjects/{m}" for m in [
-                            "lighttpd1.4", "nginx", "nginx-tests", "redis"]]
-    submodules_cmd = ["git", "submodule", "update", "--init", *submodules]                            
+    submodules = itertools.chain(*[
+        _subject_git_submodules(s) for s in SANDBOX_SUBJECTS])
+    submodules_cmd = ["git", "submodule", "update", "--init"]\
+                   + [f"subjects/{s}" for s in  submodules]
 
     # LFS can be fetched from the remote only
     checkout_commands = [

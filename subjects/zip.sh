@@ -19,7 +19,7 @@ EOF
 }
 
 this_dir=$(realpath $(dirname $0))
-subject_dir=$this_dir/zip30
+subject_dir=$this_dir/zip
 binary_name=zip
 binary_path=$subject_dir/$binary_name
 
@@ -35,7 +35,7 @@ function compile(){
     # Unfortunately, the configuration and build scripts contain hard-coded info about a compiler and build flag. So we need to use modified versions of the scripts
     # This folder contains modified scripts that are used by the zip.sh script to build the target program with selected compiler.
     git checkout -- .
-    git apply --directory=subjects/zip30 $this_dir/zip.patch
+    git apply --directory=subjects/zip $this_dir/zip.patch
 
     make -f unix/Makefile generic
     cd -

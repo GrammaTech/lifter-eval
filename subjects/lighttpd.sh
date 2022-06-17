@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Control script for lightpd1.4.
+# Control script for lightpd.
 #
 set -ex
 
@@ -19,7 +19,7 @@ EOF
 }
 
 this_dir=$(realpath $(dirname $0))
-subject_dir=$this_dir/lighttpd1.4
+subject_dir=$this_dir/lighttpd
 binary_name=lighttpd
 binary_path=$subject_dir/src/$binary_name
 
