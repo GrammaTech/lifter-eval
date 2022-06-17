@@ -9,12 +9,11 @@ import re
 import shlex
 import subprocess
 import tempfile
-from typing import Dict, Iterable, Iterator, List, Optional, Sequence, Tuple, Type, Union
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Type, Union
 
 from parallelize import (
-    ExclusiveTaskGroup, ProcessScheduler,
-    print_cmd, run_groups,
-    Task, TaskGroup)
+    Mutex, ProcessScheduler, Task, TaskState,
+    print_cmd, run_tasks, serial_tasks_from_commands)
 
 class ISA(Enum):
     x64 = "x86_64"
@@ -118,22 +117,15 @@ def main():
         opts.optimize, opts.obfuscate, opts.strip)
     targets, skipped = collect_targets(opts.subject, spec)
     if opts.sandbox_volume:
-        prepare_sandbox_volumes(targets, opts.max_containers, opts.dry_run)
+        _prepare_sandbox_volumes(targets, opts)
     env_targets = group_targets_by_env(targets,
         opts.target_ext,
         opts.sandbox_volume,
         opts.results_volume,
         opts.batch)
     results = Results(opts.dry_run)
-    task_groups = _make_task_groups(
-        env_targets, opts.ignore_batch_errors, results)
-    if opts.dry_run:
-        for g in task_groups:
-            for t in g.tasks():
-                print_cmd(t.cmd)
-                t.handle_exit_code(0)
-    else:
-        run_groups(task_groups, ProcessScheduler(opts.max_containers))
+    tasks = _make_tasks(env_targets, opts.ignore_batch_errors, results)
+    _run_tasks(tasks, opts)
     dump_stat(results.ok, skipped, results.failed)
 
 repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -250,22 +242,21 @@ def _sandbox_volume(isa: ISA, os: OS):
 
 MakeTargetT = Tuple[Target,str]
 
-def prepare_sandbox_volumes(
-        targets: Sequence[Target], max_containers: int, dry_run: bool):
+def _prepare_sandbox_volumes(targets: Sequence[Target], opts):
     unique_isa_os = set((t.isa, t.os) for t in targets)
-    results = Results(dry_run)
-    tasks: List[Task] = []
-    for isa_os in unique_isa_os:
-        tasks.extend(prepare_volume(*isa_os, dry_run, results))
+    tasks = list(itertools.chain(*[
+        _prepare_volume(*isa_os) for isa_os in unique_isa_os
+        ]))
+    _run_tasks(tasks, opts)
+    if any(t.state() == TaskState.FAILED for t in tasks):
+        raise Exception("there were errors while preparing sandbox volumes")
 
-    if dry_run:
+def _run_tasks(tasks, opts):
+    if opts.dry_run:
         for t in tasks:
             print_cmd(t.cmd)
     else:
-        run_groups([TaskGroup(tasks)], ProcessScheduler(max_containers))
-
-    if results.failed:
-        raise Exception("there were errors while preparing sandbox volumes")
+        run_tasks(tasks, ProcessScheduler(opts.max_containers))
 
 FUNC_TESTS = {
     "lighttpd": ["lighttpd1.4"],
@@ -330,17 +321,17 @@ class Results:
             self.ok.extend(make_targets)
             print("OK!")
 
-def _make_task_groups(
+def _make_tasks(
     env_targets: Iterable[Tuple[TargetEnv,List[MakeTargetT]]],
     ignore_batch_errors: bool,
     results: Results
-    ) -> Iterable[TaskGroup]:
+    ) -> Iterable[Task]:
     # Tasks that can be run in parallel with other tasks
-    independent_tasks = []
+    result: List[Task] = []
 
     # Group targets by a subject - the same subject targets (.elf)
     # cannot be built in parallel with different options in the same sandbox
-    exclusive_groups = defaultdict(list)
+    exclusive_groups: Dict[str, Mutex] = defaultdict(Mutex)
 
     for env, grouped_targets in env_targets:
         # split .elf/.func targets and group them by subject/sandbox
@@ -353,20 +344,20 @@ def _make_task_groups(
                 group = other_targets
             group.append((target, ext))
 
-        def make_task(make_targets: Iterable[MakeTargetT]):
+        def make_task(make_targets: Iterable[MakeTargetT], mutex: Optional[Mutex]=None):
             cmd = _make_cmd(make_targets, env, ignore_batch_errors)
             return Task(
                 cmd,
-                lambda ec: results.handle_make_result(make_targets, env, ec))
+                lambda ec: results.handle_make_result(make_targets, env, ec),
+                mutex=mutex
+                )
 
         if other_targets:
-            independent_tasks.append(make_task(other_targets))
+            result.append(make_task(other_targets))
         for tag, subject_targets in exclusive_targets.items():
-            exclusive_groups[tag].append(make_task(subject_targets))
+            mutex = exclusive_groups[tag]
+            result.append(make_task(subject_targets, mutex))
 
-    result: List[TaskGroup] = []
-    result += [ExclusiveTaskGroup(tasks) for tasks in exclusive_groups.values()]
-    result.append(TaskGroup(independent_tasks))
     return result
 
 def _exclusive_target_tag(t: Target, env: TargetEnv):
@@ -703,7 +694,7 @@ def _isa_bits(isa: ISA):
 def as_bash_args(cmds):
     return ["bash", "-x", "-c", " && ".join(cmds)]
 
-def prepare_volume(isa: ISA, os: OS, dry_run: bool, results: Results):
+def _prepare_volume(isa: ISA, os: OS):
     tasks: List[Task] = []
     
     name = _sandbox_volume(isa, os)
@@ -715,7 +706,8 @@ def prepare_volume(isa: ISA, os: OS, dry_run: bool, results: Results):
         return tasks
     
     image = _image(isa, os, Compiler.gcc, Optimization._0, BINARY_EXT)
-    create_sandbox_volume(name, image, dry_run)
+    volume_tasks = create_sandbox_volume(name, image)
+    tasks.extend(volume_tasks)
     
     env = TargetEnv(image, name, results_volume=tempfile.mkdtemp())
     for subject in FUNC_TESTS.keys():
@@ -724,41 +716,33 @@ def prepare_volume(isa: ISA, os: OS, dry_run: bool, results: Results):
         any_subject_target = targets[0]
         make_targets = [(any_subject_target, BINARY_EXT)]
         cmd = _make_cmd(make_targets, env)
-        tasks.append(Task(
-            cmd,
-            lambda ec: results.handle_make_result(make_targets, env, ec)))
+        tasks.append(Task(cmd, dependencies=volume_tasks))
     return tasks
 
-def create_sandbox_volume(volume: str, image: str, dry_run: bool):
-    print(f"creating sandbox volume: {volume}")
-
+def create_sandbox_volume(volume: str, image: str):
     # clone current repo into volume
     env = TargetEnv(image, results_volume=volume)
-    clone_cmd = env.make_cmd(
-        ["git", "clone", "--single-branch", "--depth", "1",
-         "--no-checkout", f"file://{env.root_dir}", env.results_dir()])
-    print_cmd(clone_cmd)
-    if not dry_run:
-        subprocess.check_call(clone_cmd)
+    cmds = [
+        env.make_cmd(
+            ["git", "clone", "--single-branch", "--depth", "1",
+             "--no-checkout", f"file://{env.root_dir}", env.results_dir()])
+    ]
 
     # update submodules 
     submodules = [f"subjects/{m}" for m in [
                             "lighttpd1.4", "nginx", "nginx-tests", "redis"]]
     submodules_cmd = ["git", "submodule", "update", "--init", *submodules]                            
 
-    # LFS can be fetched from the remotr only
-    cmds = [
+    # LFS can be fetched from the remote only
+    checkout_commands = [
         ["git", "lfs", "fetch", "https://gitlab.com/GrammaTech/lifter-eval.git"],
         ["git", "checkout"],
-        submodules_cmd,
     ]
     env = TargetEnv(image, volume)
-    for cmd in cmds:    
-        env_cmd = env.make_cmd(cmd)
-        print_cmd(env_cmd)
-        if not dry_run:
-            subprocess.check_call(env_cmd)
+    cmds.extend(env.make_cmd(cmd) for cmd in checkout_commands + [submodules_cmd])
 
+    return serial_tasks_from_commands(
+        cmds, description=f"creating sandbox volume: {volume}")
 
 if __name__ == "__main__":
     main()

@@ -5,51 +5,80 @@ from unittest.mock import Mock
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from parallelize import (
-    ExclusiveTaskGroup, ProcessScheduler, run_groups, Task, TaskGroup)
+    Mutex, ProcessScheduler,
+    run_tasks, serial_tasks_from_commands, Task, TaskGroup, TaskState)
 
-class TestExclusiveTaskGroup:
+class TestTaskGroup:
     def test_empty(self):
-        empty = ExclusiveTaskGroup([])
+        empty = TaskGroup([])
         assert empty.empty()
 
     def test_non_empty(self):
-        handle_exit_code = Mock()
-        non_empty = ExclusiveTaskGroup([Task(["process"], handle_exit_code)])
+        non_empty = TaskGroup([Task(["process"])])
         assert not non_empty.empty()
 
     def test_empty_after_popping_single_task(self):
-        handle_exit_code = Mock()
-        g = ExclusiveTaskGroup([Task(["process"], handle_exit_code)])
+        g = TaskGroup([Task(["process"])])
         task = g.pop_next()
         assert task
         assert g.empty()
 
-    def test_next_task_available_only_after_first_one_is_done(self):
-        first_exit_code = Mock()
-        next_exit_code = Mock()
-        g = ExclusiveTaskGroup([Task(["process1"], first_exit_code),
-                                Task(["process2"], next_exit_code)])
+    def test_two_parallel_tasks(self):
+        g = TaskGroup([Task(["process1"]),
+                       Task(["process2"])])
+        first_task = g.pop_next()
+        assert first_task
+        second_task = g.pop_next()
+        assert second_task
+        assert g.empty()
+
+    def test_next_exclusive_task_is_available_only_after_first_one_is_done(self):
+        mutex = Mutex()
+        g = TaskGroup([Task(["process1"], mutex=mutex),
+                       Task(["process2"], mutex=mutex)])
         first_task = g.pop_next()
         assert first_task
         next_task = g.pop_next()
         assert next_task is None
         assert not g.empty()
         
-        expected_exit_code = 123
-        first_task.handle_exit_code(expected_exit_code)
-        first_exit_code.assert_called_once_with(expected_exit_code)
+        first_task.done(exit_code=0)
         next_task = g.pop_next()
         assert next_task
         assert g.empty()
 
-class TestRunExclusiveGroups:
-    def test_same_group_tasks_do_not_run_in_parallel(self):
+    def test_next_dependent_task_is_available_only_after_dependency_is_done(self):
+        dependency = Task(["process1"])
+        dependant = Task(["process2"], dependencies=[dependency])
+        g = TaskGroup([dependency, dependant])
+        assert g.pop_next() == dependency
+        assert not g.empty()
+        assert g.pop_next() is None
+        assert not g.empty()
+        
+        dependency.done(exit_code=0)
+        assert g.pop_next() == dependant
+        assert g.empty()
+
+    def test_dependent_task_fails_if_dependency_failed(self):
+        dependency = Task(["process1"])
+        dependant = Task(["process2"], dependencies=[dependency])
+        g = TaskGroup([dependency, dependant])
+        assert g.pop_next() == dependency
+        dependency.done(exit_code=1)
+        assert dependency.state() == TaskState.FAILED
+        assert g.pop_next() is None
+        assert g.empty()
+        assert dependant.state() == TaskState.FAILED
+
+class TestRunTasks:
+    def test_serial_tasks_do_not_run_in_parallel(self):
         scheduler = ProcessScheduler(3)
         handle_exit_code = Mock()
-        task = Task(_one_second_cmd(), handle_exit_code)
-        groups = [ExclusiveTaskGroup([task, task, task])]
+        tasks = serial_tasks_from_commands([_one_second_cmd()] * 3,
+                                           handle_exit_code=handle_exit_code)
         start = time.time()
-        run_groups(groups, scheduler)
+        run_tasks(tasks, scheduler)
         
         # all three 1-second tasks should be run sequentially and take 3 seconds
         stop = time.time()
@@ -58,13 +87,12 @@ class TestRunExclusiveGroups:
         handle_exit_code.assert_called_with(0)
         assert handle_exit_code.call_count == 3
 
-    def test_different_group_tasks_run_in_parallel(self):
+    def test_tasks_run_in_parallel(self):
         scheduler = ProcessScheduler(3)
         handle_exit_code = Mock()
-        task = Task(_one_second_cmd(), handle_exit_code)
-        groups = [ExclusiveTaskGroup([t]) for t in [task, task, task]]
+        tasks = [Task(cmd, handle_exit_code) for cmd in [_one_second_cmd()] * 3]
         start = time.time()
-        run_groups(groups, scheduler)
+        run_tasks(tasks, scheduler)
         
         # all three 1-second tasks should be run in parallel 
         # and take about 1 second to finish
@@ -74,16 +102,16 @@ class TestRunExclusiveGroups:
         handle_exit_code.assert_called_with(0)
         assert handle_exit_code.call_count == 3
 
-    def test_exclusive_and_non_exclusive_group_mixed(self):
+    def test_exclusive_and_non_exclusive_tasks_mixed(self):
         scheduler = ProcessScheduler(3)
         handle_exit_code = Mock()
-        task = Task(_one_second_cmd(), handle_exit_code)
-        two_tasks = [task, task]
-        exclusive_group = ExclusiveTaskGroup(two_tasks)
-        four_tasks = two_tasks + two_tasks
-        non_exclusive_group = TaskGroup(four_tasks)
+        mutex = Mutex()
+        exclusive_tasks = [Task(cmd, handle_exit_code, mutex=mutex) 
+                            for cmd in [_one_second_cmd()] * 2]
+        parallel_tasks = [Task(cmd, handle_exit_code) 
+                            for cmd in [_one_second_cmd()] * 4]
         start = time.time()
-        run_groups([exclusive_group, non_exclusive_group], scheduler)
+        run_tasks(exclusive_tasks + parallel_tasks, scheduler)
         
         # while 2 exclusive tasks should take at least 2 seconds 
         # to run sequentially, other 4 tasks should take at least 2 seconds

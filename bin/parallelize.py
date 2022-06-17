@@ -1,23 +1,88 @@
-from dataclasses import dataclass
+from enum import Enum
 import shlex
 import subprocess
 import sys
 import tempfile
-from typing import IO, Any, Callable, Iterable, List, Optional, Tuple, cast
+from typing import (
+    IO, Any, Callable, Iterable, List, Optional, Sequence, Tuple, cast)
 import shutil
 
-def print_cmd(cmd):
-    print(" ".join(map(shlex.quote, cmd)), flush=True)
+def format_cmd(cmd):
+    return " ".join(map(shlex.quote, cmd))
 
-@dataclass
+def print_cmd(cmd):
+    print(format_cmd(cmd), flush=True)
+
+class Mutex:
+    def __init__(self):
+        self.__locked = False
+    
+    def try_lock(self):
+        if self.__locked:
+            return False
+        self.__locked = True
+        return True
+
+    def release(self):
+        assert self.__locked
+        self.__locked = False
+
+class TaskState(Enum):
+    PENDING = 0
+    EXECUTING = 1
+    FAILED = 2
+    SUCCEEDED = 3
+
 class Task:
-    cmd: List[str]
-    handle_exit_code: Callable[[int], None]
+    def __init__(self,
+                 cmd: Sequence[str],
+                 handle_exit_code: Optional[Callable[[int], None]]=None,
+                 mutex: Optional[Mutex]=None,
+                 dependencies: List["Task"]=None,
+                 description: Optional[str]=None
+                 ):
+        self.cmd = cmd
+        self.__handle_exit_code = handle_exit_code
+        self.__mutex = mutex
+        self.__dependencies = dependencies or []
+        self.description = description
+        self.__state = TaskState.PENDING
+
+    def state(self):
+        return self.__state
+
+    def try_execute(self):
+        if self.__state != TaskState.PENDING:
+            return
+        for d in self.__dependencies:
+            if d.__state in [TaskState.PENDING, TaskState.EXECUTING]:
+                return
+            if d.__state == TaskState.FAILED:
+                self.__state = TaskState.FAILED
+                return
+        if self.__mutex and not self.__mutex.try_lock():
+            return
+        
+        self.__state = TaskState.EXECUTING
+
+    def done(self, exit_code: int):
+        assert self.__state == TaskState.EXECUTING
+        
+        if self.__mutex:
+            self.__mutex.release()
+        
+        if exit_code == 0:
+            self.__state = TaskState.SUCCEEDED
+        else:
+            self.__state = TaskState.FAILED
+        
+        if self.__handle_exit_code:
+            self.__handle_exit_code(exit_code)
 
 class ProcessScheduler:
     def __init__(self, max):
         self.__max = max
-        self.__processes: List[Tuple[subprocess.Popen,Any,Callable[[int]]]] = []
+        self.__processes: List[Tuple[subprocess.Popen,Any,Task]] = []
         self.__stdout_captured = False
 
     def add(self, task: Task):
@@ -27,13 +92,16 @@ class ProcessScheduler:
         stdout = None
         if self.__stdout_captured:
             stdout = tempfile.TemporaryFile()
-        print_cmd(task.cmd)
+        if task.description:
+            print(task.description)
+        print(f"starting: " + format_cmd(task.cmd), flush=True)
         proc = subprocess.Popen(
             task.cmd, stdin=subprocess.PIPE, stdout=stdout, stderr=stdout)
+        _log_process(proc.pid, "started")
         cast(IO[bytes], proc.stdin).close()
         if stdout is None:
             self.__stdout_captured = True
-        self.__processes.append((proc, stdout, task.handle_exit_code))
+        self.__processes.append((proc, stdout, task))
 
     def wait(self):
         while len(self.__processes):
@@ -43,7 +111,7 @@ class ProcessScheduler:
         while True:
             i = 0
             while i < len(self.__processes):
-                p, stdout, handler = self.__processes[i]
+                p, stdout, task = self.__processes[i]
                 exit_code = p.poll()
                 if exit_code is None and i == len(self.__processes) - 1:
                     # wait a little bit avoiding CPU consumption
@@ -60,8 +128,12 @@ class ProcessScheduler:
                         self.__stdout_captured = False
                     else:
                         _move_to_stdout(stdout)
-                    handler(exit_code)
+                    _log_process(p.pid, f"exited with {exit_code}")
+                    task.done(exit_code)
                     return
+
+def _log_process(pid: int, description: str):
+    print(f"PID #{pid}: " + description, flush=True)
 
 def _move_to_stdout(fo):
     try:
@@ -82,45 +154,42 @@ class TaskGroup:
         return len(self.__tasks) == 0
 
     def pop_next(self) -> Optional[Task]:
-        assert not self.empty()
-        return self.__tasks.pop(0)
-
-class ExclusiveTaskGroup(TaskGroup):
-    def __init__(self, tasks: Iterable[Task]):
-        super().__init__(tasks)
-        self.__exclusive = False
-
-    def pop_next(self) -> Optional[Task]:
-        if self.__exclusive:
-            return None
-
-        task = cast(Task, super().pop_next())
-        
-        def handle_exit_code(exit_code: int):
-            self.__exclusive = False
-            task.handle_exit_code(exit_code)
-
-        self.__exclusive = True
-        return Task(task.cmd, handle_exit_code)
-
-def run_groups(groups_iter: Iterable[TaskGroup], scheduler: ProcessScheduler):
-    groups = list(filter(lambda g: not g.empty(), groups_iter))
-    
-    while groups:
-        new_task_scheduled = False
         i = 0
-        while i < len(groups):
-            tasks = groups[i]
-            task = tasks.pop_next()
-            if task:
-                scheduler.add(task)
-                new_task_scheduled = True
-            
-            if tasks.empty():
-                del groups[i]
+        while i < len(self.__tasks):
+            t = self.__tasks[i]
+            t.try_execute()
+            if t.state() != TaskState.PENDING:
+                del self.__tasks[i]
+                if t.state() == TaskState.EXECUTING:
+                    return t
             else:
                 i += 1
-        
-        if not new_task_scheduled:
+        return None
+
+def serial_tasks_from_commands(
+    cmds: Iterable[Sequence[str]],
+    handle_exit_code: Optional[Callable[[int], None]]=None,
+    description: Optional[str]=None):
+    result = []
+    dependency: Optional[Task] = None
+    for cmd in cmds:
+        dependencies: List[Task] = [dependency] if dependency else []
+        description = description if dependency is None else None
+        task = Task(
+            cmd,
+            handle_exit_code=handle_exit_code,
+            dependencies=dependencies,
+            description=description)
+        result.append(task)
+        dependency = task
+    return result
+
+def run_tasks(tasks: Iterable[Task], scheduler: ProcessScheduler):
+    g = TaskGroup(tasks)
+    while not g.empty():
+        task = g.pop_next()
+        if task:
+            scheduler.add(task)
+        else:
             scheduler.wait_for_any_process()
     scheduler.wait()

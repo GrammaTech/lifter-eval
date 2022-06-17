@@ -16,12 +16,7 @@ from alternate_make import (
     collect_targets,
     binary_name,
 )
-from parallelize import (
-    ExclusiveTaskGroup,
-    ProcessScheduler,
-    run_groups,
-    Task,
-)
+from parallelize import ProcessScheduler, run_tasks, serial_tasks_from_commands
 
 FAIL_COLOR = "\033[91m"
 DEFAULT_COLOR = "\033[0m"
@@ -91,20 +86,15 @@ def lift_and_test_targets(
     docker_image, lift_command, target_dir, targets, timeout_s, max_containers
 ):
     scheduler = ProcessScheduler(max_containers)
-    groups = []
-    handle_exit_code = lambda ec: None
+    tasks = []
     for target in targets:
-        lift_task = Task(
-            lift_target_cmd(docker_image, lift_command, target_dir, target, timeout_s),
-            handle_exit_code,
-        )
-        test_task = Task(
-            smoke_test_target_cmd(docker_image, target_dir, target, timeout_s),
-            handle_exit_code,
-        )
-        groups.append(ExclusiveTaskGroup([lift_task, test_task]))
+        lift_task = lift_target_cmd(
+            docker_image, lift_command, target_dir, target, timeout_s)
+        test_task = smoke_test_target_cmd(
+            docker_image, target_dir, target, timeout_s)
+        tasks.extend(serial_tasks_from_commands([lift_task, test_task]))
 
-    run_groups(groups, scheduler)
+    run_tasks(tasks, scheduler)
 
 
 def generate_report(subjects, spec):
