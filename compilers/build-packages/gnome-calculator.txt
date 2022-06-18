@@ -7,5 +7,3 @@ libsoup-gnome2.4-dev
 meson valac
 libmpc-dev
 libgtksourceview-4-dev
-libhandy-1-0
-libhandy-1-dev

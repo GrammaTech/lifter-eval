@@ -1,4 +1,8 @@
-pkg-config:i386
 gcc-multilib
 g++-multilib
+clang-12
+git
+git-lfs
+wget
+pkg-config:i386
 libncurses-dev:i386

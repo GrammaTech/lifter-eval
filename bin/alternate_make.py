@@ -641,9 +641,6 @@ def _image(isa: ISA, os: OS, compiler: Compiler,
         suffix = ""
     else:
         isa_tag = isa.value
-        if isa == ISA.x86:
-            # for x86 use the samae image as for x64
-            isa_tag = ISA.x64.value
         suffix = f"build:{isa_tag}.{os.value}"
         if compiler == Compiler.icx:
             suffix += _icx_image_suffix

@@ -1,0 +1,45 @@
+# To build image for different ISAs:
+# docker buildx build --progress plain --platform linux/amd64 -f compilers/Dockerfile.build.x86 -t registry.gitlab.com/grammatech/lifter-eval/build:x86.ubuntu20 compilers
+
+FROM ubuntu:20.04
+
+# Pull in package lists
+COPY /build-packages.x86/ /build-packages/
+RUN dpkg --add-architecture i386
+
+# Install apt packages
+RUN ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime
+RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat /build-packages/common-packages.txt)
+
+# clang-12 -> clang
+RUN update-alternatives --install /usr/bin/clang   clang   /usr/bin/clang-12 100 && \
+    update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-12 100
+
+# Install all packages
+RUN apt update -y && DEBIAN_FRONTEND=noninteractive apt install -y $(cat $(find /build-packages -type f))
+
+########################################################################
+## Subject Programs
+
+#Dependencies for "filezilla"
+RUN wget -O- https://www.gnupg.org/ftp/gcrypt/gnutls/v3.6/gnutls-3.6.16.tar.xz | tar -xJ \
+    && cd gnutls-3.6.16 \
+    && ./configure --with-included-unistring \
+                   --build=i386-pc-linux-gnu --libdir=/usr/lib/i386-linux-gnu CFLAGS=-m32 CXXFLAGS=-m32 LDFLAGS=-m32 \
+    && make && make install \
+    && cd .. && rm -r gnutls-3.6.16
+RUN wget -O- https://github.com/wxWidgets/wxWidgets/releases/download/v3.0.5/wxWidgets-3.0.5.tar.bz2 | tar -xj \
+    && cd wxWidgets-3.0.5 \
+    && ./configure --build=i386-pc-linux-gnu --libdir=/usr/lib/i386-linux-gnu CFLAGS=-m32 CXXFLAGS=-m32 LDFLAGS=-m32 --enable-printfposparam --with-gtk \
+    && make && make install \
+    && cd .. && rm -r wxWidgets-3.0.5
+RUN apt update -y && apt install -y libwxgtk3.0-gtk3-dev:i386
+
+# Install latest AFL
+RUN apt update -y && apt install -y gcc-9-plugin-dev
+RUN git clone https://github.com/AFLplusplus/AFLplusplus.git
+RUN cd AFLplusplus && make && make install
+
+# Run "dyninst" rewritten binaries
+COPY --from=registry.gitlab.com/grammatech/lifter-eval/dyninst /opt/dyninst-env/install /opt/dyninst-env/install
+RUN cp -a /opt/dyninst-env/install/dyninst/lib/libdyninstAPI_RT_m32.so* /lib/i386-linux-gnu/
