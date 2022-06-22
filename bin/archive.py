@@ -35,8 +35,10 @@ def _archive_isa_os(isa: ISA, os_: OS, opts):
         patterns = [f"{isa.value}.{os_.value}.*.{strip.value}.elf*"
                     for strip in Strip]
         patterns += [f"{isa.value}.{os_.value}.*.deps"]
-        patterns += [f"{d}/**/*" for d in ["chromium.clang.Ostar.pie.nostrip",
-                                           "firefox.gcc.Ostar.nopie.nostrip"]]
+        if isa == ISA.x64 and os == OS.ubuntu20:
+            patterns += [f"{d}/**/*" for d in [
+                "chromium.clang.Ostar.pie.nostrip",
+                "firefox.gcc.Ostar.nopie.nostrip"]]
 
     patterns = [os.path.join(opts.from_dir, p) for p in patterns]
     archive_path = os.path.join(
