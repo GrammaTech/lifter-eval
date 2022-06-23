@@ -17,13 +17,15 @@ docker build -f tools/dyninst/docker/Dockerfile -t registry.gitlab.com/grammatec
 
 | transform                               | rate    | failures |
 | ---                                     | ---     | ---      |
-| x86_64.ubuntu20.dyninst.rewritten       | 99.16%  | 20       |
-| x86_64.ubuntu20.dyninst.rewritten.errno | 72.75%  | 649      |
-| x86_64.ubuntu16.dyninst.rewritten       | 99.61%  | 4        |
-| x86_64.ubuntu16.dyninst.rewritten.errno | 86.17%  | 143      |
-| x86_64.ubuntu16.dyninst.afl             | 95.07%  | 51       |
-| x86_64.ubuntu16.dyninst.afl.errno       | 72.05%  | 289      |
-| x86_64.ubuntu20.dyninst.afl             | 45.97%  | 1287     |
-| x86_64.ubuntu20.dyninst.afl.errno       | 30.23%  | 1662     |
-| x86.ubuntu20.dyninst.rewritten          | 95.89%  | 52       |
-| x86.ubuntu20.dyninst.rewritten.errno    | 44.15%  | 706      |
+| x86_64.ubuntu20.dyninst.rewritten       | 99.75%  | 6        |
+| x86_64.ubuntu20.dyninst.rewritten.errno | 75.02%  | 595      |
+| x86_64.ubuntu20.dyninst.afl             | 47.44%  | 1252     |
+| x86_64.ubuntu20.dyninst.afl.errno       | 31.36%  | 1635     |
+| x86_64.ubuntu16.dyninst.rewritten       | 100.00% | 0        |
+| x86_64.ubuntu16.dyninst.rewritten.errno | 88.88%  | 115      |
+| x86_64.ubuntu16.dyninst.afl             | 97.29%  | 28       |
+| x86_64.ubuntu16.dyninst.afl.errno       | 73.69%  | 272      |
+| x86.ubuntu20.dyninst.rewritten          | 96.04%  | 50       |
+| x86.ubuntu20.dyninst.rewritten.errno    | 44.30%  | 704      |
+| x86.ubuntu20.dyninst.afl                | 0.00%   | 1264     |
+| x86.ubuntu20.dyninst.afl.errno          | 0.00%   | 1264     |
