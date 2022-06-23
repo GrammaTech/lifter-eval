@@ -3,7 +3,7 @@ import argparse
 import itertools
 import os
 import sys
-from typing import List
+from typing import Any, List, Sequence, Set, Tuple
 
 from alternate_make import (
     add_target_options, binary_base, collect_targets, CollectionSpec,
@@ -24,6 +24,7 @@ def _summary(subjects, target_exts, spec: CollectionSpec, results_dir: str):
     def add_row(transform, rate, fail):
         print(f"| {str.ljust(transform, padding)} | {rate:<{7}} | {fail:<{9}}|")
 
+    skipped = []
     add_row("transform", "rate", "failures")
     add_row("---", "---", "---")
     for isa, os, t in isa_os_targets:
@@ -33,9 +34,14 @@ def _summary(subjects, target_exts, spec: CollectionSpec, results_dir: str):
             spec.obfuscations, spec.strip_options)
         ok, fail = subject_stat(subjects, t, isa_os_spec, results_dir)
         n = len(ok) + len(fail)
-        rate = len(ok) * 100 / n if n else None
-        rate_str = f"{rate:.2f}%" if rate is not None else "[no results]"
-        add_row(format_target(isa, os, t), rate_str, len(fail))
+        if n == 0:
+            skipped.append((isa.value, os.value, t))
+        else:
+            rate = len(ok) * 100 / n
+            rate_str = f"{rate:.2f}%"
+            add_row(format_target(isa, os, t), rate_str, len(fail))        
+    if skipped:
+        print("no results for: " + _agg(skipped))
 
 def stat(subjects, target_exts, spec: CollectionSpec=None,
          results_dir: str=TargetEnv.results_subdir):
@@ -46,10 +52,10 @@ def stat(subjects, target_exts, spec: CollectionSpec=None,
             print(f"{s}{t}")
             if ok:
                 print(f"{Colors.GREEN}OK:  "\
-                      f"{len(ok):<{2}} {agg(ok)}{Colors.ENDC}")
+                      f"{len(ok):<{2}} {agg_targets(ok)}{Colors.ENDC}")
             if fail:
                 print(f"{Colors.RED}ERR: "\
-                      f"{len(fail):<{2}} {agg(fail)}{Colors.ENDC}")
+                      f"{len(fail):<{2}} {agg_targets(fail)}{Colors.ENDC}")
             sum_ok += len(ok)
             sum_fail += len(fail)
             print()
@@ -81,31 +87,31 @@ def subject_stat(subjects, target_ext, spec: CollectionSpec=None,
         res.append(t)
     return ok, fail
 
-def agg(targets: List[Target]):
-    if len(targets) == 0:
+def agg_targets(targets: List[Target]):
+    return _agg(list((t.isa.value,
+                      t.os.value,
+                      t.compiler.value,
+                      t.flags.value,
+                      t.pie.value,
+                      t.strip.value) for t in targets))
+
+def _agg(tuples: Sequence[Tuple[Any, ...]]):
+    if len(tuples) == 0:
         return "-"
 
-    isas = set()
-    os_set = set()
-    compiler = set()
-    flags = set()
-    pie = set()
-    strip = set()
-    for t in targets:
-        isas.add(t.isa.value)
-        os_set.add(t.os.value)
-        compiler.add(t.compiler.value)
-        flags.add(t.flags.value)
-        pie.add(t.pie.value)
-        strip.add(t.strip.value)
+    n = len(tuples[0])
+    result: List[Set] = [set() for _ in range(n)]
+    for t in tuples:
+        assert len(t) == n
+        for i, x in enumerate(t):
+            result[i].add(x)
 
-    def sort(s):
-        result = list(s)
-        result.sort()
-        return result
+    return ".".join(map(_format_agg, result))
 
-    return ".".join(["{" + ",".join(sort(x)) + "}"
-                     for x in [isas, os_set, compiler, flags, pie, strip]])
+def _format_agg(l: Set[Any]):
+    if len(l) == 1:
+        return str(next(iter(l)))
+    return "{" + ",".join(sorted(l)) + "}"
 
 class Transform:
     def __init__(self, ext, dependency: "Transform"=None, can_run=None):
