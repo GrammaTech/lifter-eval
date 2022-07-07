@@ -15,10 +15,10 @@ bin/alternate_make.py --isa x86_64 --os ubuntu20 -- .e9patch.rewritten .e9patch.
 | transform                               | rate    | failures |
 | ---                                     | ---     | ---      |
 | x86_64.ubuntu20.e9patch.rewritten       | 100.00% | 0        |
-| x86_64.ubuntu20.e9patch.rewritten.errno | 74.39%  | 610      |
+| x86_64.ubuntu20.e9patch.rewritten.errno | 76.83%  | 552      |
 | x86_64.ubuntu20.e9patch.afl             | 100.00% | 0        |
-| x86_64.ubuntu20.e9patch.afl.errno       | 34.47%  | 1561     |
+| x86_64.ubuntu20.e9patch.afl.errno       | 34.59%  | 1558     |
 | x86_64.ubuntu16.e9patch.rewritten       | 100.00% | 0        |
 | x86_64.ubuntu16.e9patch.rewritten.errno | 88.97%  | 114      |
 | x86_64.ubuntu16.e9patch.afl             | 100.00% | 0        |
-| x86_64.ubuntu16.e9patch.afl.errno       | 40.33%  | 617      |
+| x86_64.ubuntu16.e9patch.afl.errno       | 40.81%  | 612      |
