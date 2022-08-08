@@ -132,7 +132,7 @@ class TestRunTasks:
         # to run sequentially, other 4 tasks should take at least 2 seconds
         # to run in parallel using 2 processes left
         stop = time.time()
-        assert stop - start < 2.5
+        assert stop - start < 2.7
         assert stop - start >= 2
         handle_exit_code.assert_called_with(0)
         assert handle_exit_code.call_count == 6
