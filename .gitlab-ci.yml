@@ -1,9 +1,22 @@
 variables:
   GIT_LFS_SKIP_SMUDGE: "1"
 
-image: grammatech/pandoc-ci
+stages:
+  - test
+  - deploy
+
+pytest_module:
+  stage: test
+  needs: []
+  image: ${CI_REGISTRY_IMAGE}/build
+  script:
+    - pip install pytest
+    - pytest bin/test/
 
 pages:
+  stage: deploy
+  needs: []
+  image: grammatech/pandoc-ci
   script:
     - mkdir public
     - cd pub
@@ -16,13 +29,3 @@ pages:
       - public
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-
-stages:
-  - test
-
-pytest_module:
-  stage: test
-  image: ${CI_REGISTRY_IMAGE}/build
-  script:
-    - pip install pytest
-    - pytest bin/test/
