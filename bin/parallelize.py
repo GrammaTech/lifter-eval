@@ -16,7 +16,7 @@ def print_cmd(cmd):
 class Mutex:
     def __init__(self):
         self.__locked = False
-    
+
     def try_lock(self):
         if self.__locked:
             return False
@@ -62,20 +62,20 @@ class Task:
                 return
         if self.__mutex and not self.__mutex.try_lock():
             return
-        
+
         self.__state = TaskState.EXECUTING
 
     def done(self, exit_code: int):
         assert self.__state == TaskState.EXECUTING
-        
+
         if self.__mutex:
             self.__mutex.release()
-        
+
         if exit_code == 0:
             self.__state = TaskState.SUCCEEDED
         else:
             self.__state = TaskState.FAILED
-        
+
         if self.__handle_exit_code:
             self.__handle_exit_code(exit_code)
 
@@ -108,6 +108,8 @@ class ProcessScheduler:
             self.wait_for_any_process()
 
     def wait_for_any_process(self):
+        if not self.__processes:
+            return
         while True:
             i = 0
             while i < len(self.__processes):
@@ -119,7 +121,7 @@ class ProcessScheduler:
                         exit_code = p.wait(0.1)
                     except subprocess.TimeoutExpired:
                         pass
-                 
+
                 if exit_code is None:
                     i += 1
                 else:
@@ -149,7 +151,7 @@ class TaskGroup:
 
     def tasks(self):
         return self.__tasks
-    
+
     def empty(self):
         return len(self.__tasks) == 0
 

@@ -16,3 +16,13 @@ pages:
       - public
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages:
+  - test
+
+pytest_module:
+  stage: test
+  image: ${CI_REGISTRY_IMAGE}/build
+  script:
+    - pip install pytest
+    - pytest bin/test/

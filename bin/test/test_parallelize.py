@@ -41,7 +41,7 @@ class TestTaskGroup:
         next_task = g.pop_next()
         assert next_task is None
         assert not g.empty()
-        
+
         first_task.done(exit_code=0)
         next_task = g.pop_next()
         assert next_task
@@ -55,7 +55,7 @@ class TestTaskGroup:
         assert not g.empty()
         assert g.pop_next() is None
         assert not g.empty()
-        
+
         dependency.done(exit_code=0)
         assert g.pop_next() == dependant
         assert g.empty()
@@ -72,6 +72,21 @@ class TestTaskGroup:
         assert dependant.state() == TaskState.FAILED
 
 class TestRunTasks:
+    def test_serial_failure_does_not_run(self):
+        scheduler = ProcessScheduler(3)
+        handle_exit_code = Mock()
+        tasks = serial_tasks_from_commands([_one_second_cmd(1), _one_second_cmd(0)],
+                                           handle_exit_code=handle_exit_code)
+        start = time.time()
+        run_tasks(tasks, scheduler)
+
+        # Only the first 1-second task should be run
+        stop = time.time()
+        assert stop - start < 1.7
+        assert stop - start >= 1
+        handle_exit_code.assert_called_with(1)
+        assert handle_exit_code.call_count == 1
+
     def test_serial_tasks_do_not_run_in_parallel(self):
         scheduler = ProcessScheduler(3)
         handle_exit_code = Mock()
@@ -79,7 +94,7 @@ class TestRunTasks:
                                            handle_exit_code=handle_exit_code)
         start = time.time()
         run_tasks(tasks, scheduler)
-        
+
         # all three 1-second tasks should be run sequentially and take 3 seconds
         stop = time.time()
         assert stop - start < 3.7
@@ -93,8 +108,8 @@ class TestRunTasks:
         tasks = [Task(cmd, handle_exit_code) for cmd in [_one_second_cmd()] * 3]
         start = time.time()
         run_tasks(tasks, scheduler)
-        
-        # all three 1-second tasks should be run in parallel 
+
+        # all three 1-second tasks should be run in parallel
         # and take about 1 second to finish
         stop = time.time()
         assert stop - start < 1.5
@@ -106,19 +121,19 @@ class TestRunTasks:
         scheduler = ProcessScheduler(3)
         handle_exit_code = Mock()
         mutex = Mutex()
-        exclusive_tasks = [Task(cmd, handle_exit_code, mutex=mutex) 
+        exclusive_tasks = [Task(cmd, handle_exit_code, mutex=mutex)
                             for cmd in [_one_second_cmd()] * 2]
-        parallel_tasks = [Task(cmd, handle_exit_code) 
+        parallel_tasks = [Task(cmd, handle_exit_code)
                             for cmd in [_one_second_cmd()] * 4]
         start = time.time()
         run_tasks(exclusive_tasks + parallel_tasks, scheduler)
-        
-        # while 2 exclusive tasks should take at least 2 seconds 
+
+        # while 2 exclusive tasks should take at least 2 seconds
         # to run sequentially, other 4 tasks should take at least 2 seconds
         # to run in parallel using 2 processes left
         stop = time.time()
         assert stop - start < 2.5
-        assert stop - start >= 2 
+        assert stop - start >= 2
         handle_exit_code.assert_called_with(0)
         assert handle_exit_code.call_count == 6
 
@@ -129,11 +144,13 @@ def test():
             assert exit_code == expected_exit_code
             exit_codes.append(exit_code)
         return check
-        
+
     scheduler = ProcessScheduler(3)
     proc_num = 10
     for i in range(proc_num):
-        scheduler.add(Task(_one_second_cmd(i), check_exit_code(i)))
+        tst_task = Task(_one_second_cmd(i), check_exit_code(i))
+        tst_task.try_execute()
+        scheduler.add(tst_task)
     scheduler.wait()
     assert len(exit_codes) == proc_num
 
@@ -143,6 +160,6 @@ def _one_second_cmd(exit_code: int=0):
 if __name__ == "__main__":
     code = int(sys.argv[1])
     print(f"{code}: stdout", flush=True)
-    print(f"{code}: stderr", flush=True, file=sys.stderr)    
+    print(f"{code}: stderr", flush=True, file=sys.stderr)
     time.sleep(1)
     sys.exit(code)
