@@ -5,7 +5,7 @@ from unittest.mock import Mock
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from parallelize import (
-    Mutex, ProcessScheduler,
+    Mutex, Process, ProcessScheduler,
     run_tasks, serial_tasks_from_commands, Task, TaskGroup, TaskState)
 
 class TestTaskGroup:
@@ -36,36 +36,38 @@ class TestTaskGroup:
         mutex = Mutex()
         g = TaskGroup([Task(["process1"], mutex=mutex),
                        Task(["process2"], mutex=mutex)])
-        first_task = g.pop_next()
-        assert first_task
-        next_task = g.pop_next()
-        assert next_task is None
+        first_process = g.pop_next()
+        assert first_process
+        next_process = g.pop_next()
+        assert next_process is None
         assert not g.empty()
 
-        first_task.done(exit_code=0)
-        next_task = g.pop_next()
-        assert next_task
+        first_process.handle_exit_code(exit_code=0)
+        next_process = g.pop_next()
+        assert next_process
         assert g.empty()
 
     def test_next_dependent_task_is_available_only_after_dependency_is_done(self):
         dependency = Task(["process1"])
         dependant = Task(["process2"], dependencies=[dependency])
         g = TaskGroup([dependency, dependant])
-        assert g.pop_next() == dependency
+        dependency_process = g.pop_next()
+        assert dependency_process.cmd == ["process1"]
         assert not g.empty()
         assert g.pop_next() is None
         assert not g.empty()
 
-        dependency.done(exit_code=0)
-        assert g.pop_next() == dependant
+        dependency_process.handle_exit_code(exit_code=0)
+        assert g.pop_next().cmd == ["process2"]
         assert g.empty()
 
     def test_dependent_task_fails_if_dependency_failed(self):
         dependency = Task(["process1"])
         dependant = Task(["process2"], dependencies=[dependency])
         g = TaskGroup([dependency, dependant])
-        assert g.pop_next() == dependency
-        dependency.done(exit_code=1)
+        dependency_process = g.pop_next()
+        dependency_process.cmd == ["process1"]
+        dependency_process.handle_exit_code(exit_code=1)
         assert dependency.state() == TaskState.FAILED
         assert g.pop_next() is None
         assert g.empty()
@@ -148,9 +150,7 @@ def test():
     scheduler = ProcessScheduler(3)
     proc_num = 10
     for i in range(proc_num):
-        tst_task = Task(_one_second_cmd(i), check_exit_code(i))
-        tst_task.try_execute()
-        scheduler.add(tst_task)
+        scheduler.add(Process(_one_second_cmd(i), check_exit_code(i)))
     scheduler.wait()
     assert len(exit_codes) == proc_num
 
