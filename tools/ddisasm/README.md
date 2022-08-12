@@ -89,6 +89,6 @@ x64 ubuntu16 binaries
 aarch64 ubuntu20 binaries
 | transform                                | rate    | failures |
 | ---                                      | ---     | ---      |
-| aarch64.ubuntu20.ddisasm.S               | 99.02%  | 13       |
-| aarch64.ubuntu20.ddisasm.rewritten       | 14.12%  | 1137     |
-| aarch64.ubuntu20.ddisasm.rewritten.errno | 10.65%  | 1183     |
+| aarch64.ubuntu20.ddisasm.S               | 100.00% | 0        |
+| aarch64.ubuntu20.ddisasm.rewritten       | 38.29%  | 817      |
+| aarch64.ubuntu20.ddisasm.rewritten.errno | 36.48%  | 841      |
