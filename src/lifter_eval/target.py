@@ -307,7 +307,7 @@ def _should_be_skipped(t: Target):
 
     if t.compiler == Compiler.go:
         if t.flags not in [Optimization._0]:
-            return True        
+            return True
         if t.os == OS.ubuntu16:
             return True
         if t.isa in [ISA.arm64, ISA.arm]:
@@ -319,6 +319,17 @@ def _should_be_skipped(t: Target):
             "nsq",
             "osv-scanner",
         ]:
+            return True
+
+    if t.compiler == Compiler.gfortran:
+        if t.subject not in ['alscal', 'dijkstra', 'dijkstra_openmp',
+                            'f77_to_f90', 'satisfy', 'satisfy_openmp', 'wordsnake']:
+            return True
+
+        if t.pie == Pie.nopie:
+            return True
+
+        if t.isa != ISA.x64:
             return True
 
     if t.flags == Optimization.fast and t.subject in [
@@ -422,9 +433,9 @@ def _image(target: Target, ext: str):
     elif ext in [".egalito.rewritten", ".egalito.afl"]:
         suffix = "egalito"
     elif ext in [".retrowrite.rewritten", ".retrowrite.afl"]:
-        suffix = ""        
+        suffix = ""
     elif ext in [".mctoll.rewritten", ".mctoll.afl"]:
-        suffix = ""        
+        suffix = ""
     elif ext in [".revng.rewritten"]:
         suffix = "revng"
     elif ext == ".zipr.rewritten":

@@ -30,4 +30,5 @@ dump_targets(
 dump_targets(
     "list-targets-x86.txt", ISA.x86, OS.ubuntu20, [Compiler.gcc, Compiler.clang]
 )
+dump_targets("list-targets-gfortran.txt", ISA.x64, OS.ubuntu20, [Compiler.gfortran])
 print("OK!")

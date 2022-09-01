@@ -17,6 +17,7 @@ RUN update-alternatives --install /usr/bin/clang   clang   /usr/bin/clang-12 100
 
 # Install all packages
 RUN apt update -y && DEBIAN_FRONTEND=noninteractive apt install -y $(cat $(find /build-packages -type f))
+RUN apt install -y gfortran
 
 ########################################################################
 ## Subject Programs

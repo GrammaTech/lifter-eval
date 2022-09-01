@@ -27,7 +27,7 @@ class Compiler(Enum):
     ghc = "ghc"
     ocaml = "ocaml"
     go = "go"
-
+    gfortran = "gfortran"
 
 class Optimization(Enum):
     _0 = "O0"
