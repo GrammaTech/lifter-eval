@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 import argparse
 from datetime import date
+from enum import Enum
 import glob
 from itertools import chain
 import os
 from subprocess import PIPE, Popen
+from typing import Type
 
 from alternate_make import enum_help, ISA, OS, Strip
 from parallelize import print_cmd
 
+def _enum_option_kw(type: Type[Enum]):
+    return dict(default=type, nargs="*", help=enum_help(type), type=type)
+
 def _parse_args():
     opts = argparse.ArgumentParser(description="Archive to a tarball")
-    opts.add_argument("--isa", required=True, nargs="+", help=enum_help(ISA), type=ISA)
-    opts.add_argument("--os", required=True, nargs="+", help=enum_help(OS), type=OS)
+    opts.add_argument("--isa", **_enum_option_kw(ISA))
+    opts.add_argument("--os", **_enum_option_kw(OS))
     opts.add_argument("--from-dir", default="results",
                         help="from directory ('%(default)s')")
     opts.add_argument("--to-dir", default="/u4/TARBALLS/lifter-eval",
@@ -70,7 +75,7 @@ def _update_current_link(isa: ISA, os_: OS, tool, archive):
     if os.path.islink(link):
         print(f"the link already exists, updating it: {link}")
         os.unlink(link)
-    
+
     print(f"link {archive} -> {link}")
     os.symlink(os.path.basename(archive), link)
 
