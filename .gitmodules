@@ -134,3 +134,6 @@
 [submodule "artifacts/arm"]
 	path = artifacts/arm
 	url = ../lifter-eval-artifacts/arm
+[submodule "artifacts/x86_64_rw/revng"]
+	path = artifacts/x86_64_rw/revng
+	url = ../lifter-eval-artifacts/x86_64-rw/revng
