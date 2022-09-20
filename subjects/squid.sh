@@ -71,5 +71,6 @@ case $1 in
     binaries) binaries;;
     evaluate) evaluate $2;;
     smoke-test) smoke-test $2;;
+    afl-args) echo $2;;
     *) help;;
 esac
