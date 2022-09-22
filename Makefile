@@ -42,8 +42,7 @@ with_timeout = rm -f $(1).timeout; \
 
 ########################################################################
 # Build binaries
-pie_flags = $(shell echo $(1)|grep -q nopie && echo "-fno-pie" ||echo -fpie)
-arch_flag = $(shell echo $(1)|grep -q '$(ISA_X32)$$' && echo "-m32" ||echo "")
+arch_flag = $(shell echo $(1)|grep -q 'results/$(ISA_X32)\.' && echo "-m32" ||echo "")
 
 subject_deps_dir = $(shell echo $(1) | sed -E 's/.(gcc|clang|ollvm).*.elf/.gcc-clang.deps/;s/.icx.*.elf/.icx.deps/')
 
@@ -258,7 +257,7 @@ pie = $(shell file $(1)|grep -q "LSB executable" && echo -no-pie)
 
 results/%.rewritten: results/%.S
 	@$(call check_failed_cache,$@)
-	[ -f $< ] && (gcc $< $(call libs,$(call base,$<)) $(call pie,$(call base,$<)) -o $@ || $(call update_failed_cache,$@))
+	[ -f $< ] && (gcc $< $(call arch_flag,$<) $(call libs,$(call base,$<)) $(call pie,$(call base,$<)) -o $@ || $(call update_failed_cache,$@))
 	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
 
 results/%.rewritten: results/%.ll
