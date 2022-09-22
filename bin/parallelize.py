@@ -75,6 +75,9 @@ class Task:
         self.__state = TaskState.EXECUTING
         return self.__process
 
+    def dry_run(self):
+        print_cmd(self.__process.cmd)
+
     def __done(self, handle_exit_code, exit_code: int):
         assert self.__state == TaskState.EXECUTING
 

@@ -251,10 +251,10 @@ def _prepare_sandbox_volumes(targets: Sequence[Target], opts):
     if any(t.state() == TaskState.FAILED for t in tasks):
         raise Exception("there were errors while preparing sandbox volumes")
 
-def _run_tasks(tasks, opts):
+def _run_tasks(tasks: Sequence[Task], opts):
     if opts.dry_run:
         for t in tasks:
-            print_cmd(t.cmd)
+            t.dry_run()
     else:
         run_tasks(tasks, ProcessScheduler(opts.max_containers))
 
