@@ -122,7 +122,7 @@ class ProcessScheduler:
 
     def wait_for_any_process(self):
         assert self.__processes
-        
+
         while True:
             i = 0
             while i < len(self.__processes):

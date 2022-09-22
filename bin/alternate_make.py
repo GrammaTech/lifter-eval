@@ -608,7 +608,7 @@ def _make_cmd(make_targets: Iterable[MakeTargetT],
     make_cmd += [f"{env.results_subdir}/{binary_base(t)}{ext}"
                  for t, ext in make_targets]
 
-    env_vars = {k: v for k, v in os.environ.items() 
+    env_vars = {k: v for k, v in os.environ.items()
                         if k.startswith("LIFTER_EVAL_")}
 
     hostname = None
@@ -697,7 +697,7 @@ def as_bash_args(cmds):
 
 def _prepare_volume(isa: ISA, os: OS):
     tasks: List[Task] = []
-    
+
     name = _sandbox_volume(isa, os)
     cmd = ["docker", "volume", "ls", "--filter", f"name={name}"]
     print_cmd(cmd)
@@ -705,11 +705,11 @@ def _prepare_volume(isa: ISA, os: OS):
     if name in output:
         print(f"using existing sandbox volume: {name}")
         return tasks
-    
+
     image = _image(isa, os, Compiler.gcc, Optimization._0, BINARY_EXT)
     volume_tasks = create_sandbox_volume(name, image)
     tasks.extend(volume_tasks)
-    
+
     # Build one binary for each subject.
     # Use a temporary directory to avoid touching the reference binaries
     env = TargetEnv(image, name, results_volume=tempfile.mkdtemp())
@@ -732,7 +732,7 @@ def create_sandbox_volume(volume: str, image: str):
              "--no-checkout", f"file://{env.root_dir}", env.results_dir()])
     ]
 
-    # update submodules 
+    # update submodules
     submodules = itertools.chain(*[
         _subject_git_submodules(s) for s in SANDBOX_SUBJECTS])
     submodules_cmd = ["git", "submodule", "update", "--init"]\
