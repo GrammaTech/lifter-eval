@@ -278,7 +278,7 @@ results/%.ddisasm.afl:
 		$@,\
 		$(call with_timings,\
 			$@,\
-			compilers/afl-as/afl-ins-as.sh results/$*.ddisasm.att.S $@ $(call libs,$(call base,$@)) $(call pie,$(call base,$@))))
+			compilers/afl-as/afl-ins-as.sh results/$*.ddisasm.att.S $@ $(call arch_flag,$@) $(call libs,$(call base,$@)) $(call pie,$(call base,$@))))
 
 results/%.afl: results/%.S
 	@$(call check_failed_cache,$@)

@@ -6,3 +6,4 @@ git-lfs
 wget
 pkg-config:i386
 libncurses-dev:i386
+time
