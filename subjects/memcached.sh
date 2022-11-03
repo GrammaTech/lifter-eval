@@ -31,10 +31,12 @@ function compile(){
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
     cd $subject_dir
+    git checkout -- .
+    git apply $this_dir/memcached.patch
     git clean -dfx
     ./autogen.sh
     ./configure --prefix=/usr/local/memcached
-    make 
+    make
     make install
     cd -
     cp $binary_path $target
@@ -49,8 +51,10 @@ function smoke-test(){
 }
 
 function evaluate(){
+    local target=$1
+    cp $target $binary_path
     cd $subject_dir
-    make test
+    prove t/
     cd -
 }
 
