@@ -103,6 +103,8 @@ def _parse_args():
         help="keep going even if a particular target in --batch fails")
     parser.add_argument("--dry-run", action="store_true", default=False,
                         help="only print what is going to be run")
+    parser.add_argument("--always-make", action="store_true", default=False,
+                        help="tell make to disregard timestamps and make the specified target")
     add_target_options(parser)
 
     result = parser.parse_args()
@@ -124,7 +126,7 @@ def main():
         opts.results_volume,
         opts.batch)
     results = Results(opts.dry_run)
-    tasks = _make_tasks(env_targets, opts.ignore_batch_errors, results)
+    tasks = _make_tasks(env_targets, opts.ignore_batch_errors, opts.always_make, results)
     _run_tasks(tasks, opts)
     dump_stat(results.ok, skipped, results.failed)
 
@@ -323,6 +325,7 @@ class Results:
 def _make_tasks(
     env_targets: Iterable[Tuple[TargetEnv,List[MakeTargetT]]],
     ignore_batch_errors: bool,
+    always_make: bool,
     results: Results
     ) -> Iterable[Task]:
     # Tasks that can be run in parallel with other tasks
@@ -344,7 +347,7 @@ def _make_tasks(
             group.append((target, ext))
 
         def make_task(make_targets: Iterable[MakeTargetT], mutex: Optional[Mutex]=None):
-            cmd = _make_cmd(make_targets, env, ignore_batch_errors)
+            cmd = _make_cmd(make_targets, env, ignore_batch_errors, always_make)
             return Task(
                 cmd,
                 lambda ec: results.handle_make_result(make_targets, env, ec),
@@ -601,10 +604,14 @@ def should_be_skipped(t: Target):
 
 def _make_cmd(make_targets: Iterable[MakeTargetT],
               env: TargetEnv,
-              ignore_batch_errors: bool=False):
+              ignore_batch_errors: bool=False,
+              always_make: bool=False
+              ):
     make_cmd = ["make"]
     if ignore_batch_errors:
         make_cmd += ["-k"]
+    if always_make:
+        make_cmd += ["--always-make"]
     make_cmd += [f"{env.results_subdir}/{binary_base(t)}{ext}"
                  for t, ext in make_targets]
 
