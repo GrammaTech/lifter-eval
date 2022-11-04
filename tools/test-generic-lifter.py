@@ -33,6 +33,15 @@ DEFAULT_DOCKER_ARGS = [
     "-w",
     LIFTER_EVAL_ROOT,
 ]
+HOST_DOCKER_ARGS = [
+    "docker",
+    "run",
+    "--rm",
+    "-w",
+    LIFTER_EVAL_ROOT,
+    "-v",
+    LIFTER_EVAL_DIR + ":" + LIFTER_EVAL_ROOT,
+]
 LIFTER_EVAL_DOCKER_IMAGE = "registry.gitlab.com/grammatech/lifter-eval/build"
 LIFT_OUTPUT_EXT = ".generic.rewritten"
 FAIL_RECORD_EXT = ".failed"
@@ -55,6 +64,22 @@ def compile_target_list(subjects, spec):
     return output
 
 
+def make_host_target_cmd(docker_image, make_args, timeout_s, hostname):
+    lifter_args = HOST_DOCKER_ARGS.copy()
+    lifter_args.extend(
+        [
+            "--env",
+            f"GENERIC_TIMEOUT={timeout_s}s",
+            "--hostname",
+            hostname,
+            docker_image,
+            "make",
+        ]
+    )
+    lifter_args.extend(make_args)
+    return lifter_args
+
+
 def make_target_cmd(make_args, timeout_s):
     lifter_args = DEFAULT_DOCKER_ARGS.copy()
     lifter_args.extend(
@@ -69,7 +94,7 @@ def make_target_cmd(make_args, timeout_s):
     return lifter_args
 
 
-def start_docker(docker_image, hostname=None):
+def start_docker(docker_image):
     lifter_args = [
         "docker",
         "run",
@@ -80,8 +105,6 @@ def start_docker(docker_image, hostname=None):
         "--name",
         DOCKER_IMAGE_NAME,
     ]
-    if hostname:
-        lifter_args.extend(["--hostname", hostname])
     lifter_args.append(docker_image)
     subprocess.check_call(lifter_args)
 
@@ -104,17 +127,23 @@ def lift_target_cmd(lift_command, target_dir, target, timeout_s):
     )
 
 
-def smoke_test_target_cmd(target_dir, target, timeout_s):
+def smoke_test_target_cmd(docker_image, target_dir, target, timeout_s):
     test_target = target.replace(".elf", TEST_OUTPUT_EXT)
+    if "sendmail" in target:
+        return make_host_target_cmd(
+            docker_image, [os.path.join(target_dir, test_target)], timeout_s, "test.com"
+        )
     return make_target_cmd([os.path.join(target_dir, test_target)], timeout_s)
 
 
-def lift_and_test_targets(lift_command, target_dir, targets, timeout_s, max_containers):
+def lift_and_test_targets(
+    docker_image, lift_command, target_dir, targets, timeout_s, max_containers
+):
     scheduler = ProcessScheduler(max_containers)
     tasks = []
     for target in targets:
         lift_task = lift_target_cmd(lift_command, target_dir, target, timeout_s)
-        test_task = smoke_test_target_cmd(target_dir, target, timeout_s)
+        test_task = smoke_test_target_cmd(docker_image, target_dir, target, timeout_s)
         tasks.extend(serial_tasks_from_commands([lift_task, test_task]))
 
     run_tasks(tasks, scheduler)
@@ -185,11 +214,12 @@ def main():
         args.strip,
     )
 
-    start_docker(args.docker_image, "test.con")
+    start_docker(args.docker_image)
     if args.clean:
         clean_test_artifacts(args.target_directory)
     targets = compile_target_list(args.subject, results_spec)
     lift_and_test_targets(
+        args.docker_image,
         args.lift_command,
         args.target_directory,
         targets,
