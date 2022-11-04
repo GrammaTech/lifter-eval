@@ -154,6 +154,12 @@ def _parse_args():
         default=False,
         help="tell make to disregard timestamps and make the specified target",
     )
+    parser.add_argument(
+        "--single-target",
+        action="store_true",
+        default=False,
+        help="make only one target per subject in a sandbox (useful for initializing sandbox volumes)",
+    )
     add_target_options(parser)
 
     result = parser.parse_args()
@@ -174,6 +180,11 @@ def main():
         opts.strip,
     )
     targets, skipped = collect_targets(opts.subject, spec)
+    if opts.single_target:
+        targets = _single_subject_target_per_sandbox(
+            targets, opts.sandbox_volume, skipped
+        )
+
     if opts.sandbox_volume:
         _prepare_sandbox_volumes(targets, opts)
     env_targets = group_targets_by_env(
@@ -323,8 +334,23 @@ def _sandbox_volume(isa: ISA, os: OS):
 MakeTargetT = Tuple[Target, str]
 
 
+def _single_subject_target_per_sandbox(
+    targets: Sequence[Target], sandbox_volume: bool, skipped: List[Target]
+) -> List[Target]:
+    result = []
+    unique = set()
+    for t in targets:
+        key = (_sandbox_volume(t.isa, t.os), t.subject) if sandbox_volume else t.subject
+        if key in unique:
+            skipped.append(t)
+        else:
+            unique.add(key)
+            result.append(t)
+    return result
+
+
 def _prepare_sandbox_volumes(targets: Sequence[Target], opts):
-    unique_isa_os = set((t.isa, t.os) for t in targets)
+    unique_isa_os = set([(t.isa, t.os) for t in targets])
     tasks = list(
         itertools.chain(*[_prepare_volume(*isa_os) for isa_os in unique_isa_os])
     )
