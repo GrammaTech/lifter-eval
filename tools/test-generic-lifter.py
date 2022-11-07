@@ -58,7 +58,7 @@ def make_target_cmd(docker_name, make_args, timeout_s):
     lifter_args.extend(
         [
             "--env",
-            f"GENERIC_TIMEOUT={timeout_s}s",
+            f"LIFTER_EVAL_GENERIC_TIMEOUT={timeout_s}s",
             docker_name,
             "make",
         ]
