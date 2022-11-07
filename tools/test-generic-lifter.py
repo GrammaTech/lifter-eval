@@ -38,8 +38,6 @@ LIFT_OUTPUT_EXT = ".generic.rewritten"
 FAIL_RECORD_EXT = ".failed"
 TEST_OUTPUT_EXT = LIFT_OUTPUT_EXT + ".errno"
 
-docker_is_running = False
-
 
 def clean_test_artifacts(target_dir):
     for file in os.listdir(target_dir):
@@ -69,6 +67,19 @@ def make_target_cmd(docker_name, make_args, timeout_s):
     return lifter_args
 
 
+def stop_docker_container(container_name):
+    try:
+        subprocess.check_call(["docker", "stop", container_name])
+        subprocess.check_call(["docker", "rm", container_name])
+    except:
+        print(f"Warning: Failed to kill docker container {container_name}")
+
+
+def stop_docker():
+    stop_docker_container(DOCKER_IMAGE_NAME)
+    stop_docker_container(DOCKER_HOST_NAME)
+
+
 def start_docker_container(docker_image, container_name, hostname):
     lifter_args = [
         "docker",
@@ -87,22 +98,10 @@ def start_docker_container(docker_image, container_name, hostname):
 
 
 def start_docker(docker_image):
+    # Make sure we aren't already running these docker containers
+    stop_docker()
     start_docker_container(docker_image, DOCKER_IMAGE_NAME, None)
     start_docker_container(docker_image, DOCKER_HOST_NAME, "test.com")
-    global docker_is_running
-    docker_is_running = True
-
-
-def stop_docker_container(container_name):
-    subprocess.check_call(["docker", "stop", container_name])
-    subprocess.check_call(["docker", "rm", container_name])
-
-
-def stop_docker():
-    stop_docker_container(DOCKER_IMAGE_NAME)
-    stop_docker_container(DOCKER_HOST_NAME)
-    global docker_is_running
-    docker_is_running = False
 
 
 def lift_target_cmd(lift_command, target_dir, target, timeout_s):
@@ -217,8 +216,7 @@ def main():
 try:
     main()
 except Exception as ex:
-    if docker_is_running:
-        stop_docker()
+    stop_docker()
     print(
         "%slifter test failed with exception: %s%s"
         % (FAIL_COLOR, str(ex), DEFAULT_COLOR)
