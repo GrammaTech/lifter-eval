@@ -6,3 +6,4 @@ libboost-test-dev
 libboost-thread-dev
 libboost-iostreams-dev
 libevent-dev
+python3-zmq
