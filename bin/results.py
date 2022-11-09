@@ -110,7 +110,7 @@ def subject_stat(
     target_ext,
     spec: CollectionSpec = None,
     results_dir: str = TargetEnv.results_subdir,
-):
+) -> Tuple[List[Target], List[Target]]:
     ok: List[Target] = []
     fail: List[Target] = []
     targets, _ = collect_targets(subjects, spec)
