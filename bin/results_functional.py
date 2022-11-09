@@ -6,9 +6,9 @@ from alternate_make import enum_help
 SUBJECTS = ["bitcoin", "lighttpd", "memcached", "nginx", "redis"]
 
 LIFTERS = [
-    ".elf.func",
-    ".ddisasm.rewritten.func",
-    ".egalito.rewritten.func",
+    ("original", ".elf.func"),
+    ("ddisasm", ".ddisasm.rewritten.func"),
+    ("egalito", ".egalito.rewritten.func"),
 ]
 
 ISAS = [ISA.x64]
@@ -18,13 +18,13 @@ spec = CollectionSpec(isas=ISAS)
 
 def format_rate(ok, fail):
     total = len(ok) + len(fail)
-    return f"{len(ok) * 100 / total:6.2f}%" if total else "-"
+    return f"{len(ok)}/{total}" if total else "-"
 
 
 def print_row(subject, rates):
     row = f"| {subject:<10} |"
     for i, r in enumerate(rates):
-        padding = " " * max(max(len(LIFTERS[i]), 7) - len(r), 0)
+        padding = " " * max(max(len(LIFTERS[i][0]), 7) - len(r), 0)
         row += " " + r + padding + " |"
     print(row)
 
@@ -35,10 +35,10 @@ def main():
     print(f"- OS: {enum_help(OS)}")
     print(f"- Compiler: {enum_help(Compiler)}")
     print()
-    print_row("subject", LIFTERS)
+    print_row("subject", [title for title, _ in LIFTERS])
     print_row("---", ["---"] * len(LIFTERS))
     for s in SUBJECTS:
-        stats = (subject_stat([s], l, spec) for l in LIFTERS)
+        stats = (subject_stat([s], transform, spec) for _, transform in LIFTERS)
         print_row(f"{s}", (format_rate(*s) for s in stats))
 
 
