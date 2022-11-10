@@ -106,7 +106,7 @@ RUN apt install -y intltool libgtk2.0-dev libsasl2-dev libxml2-dev
 RUN apt install -y libblocksruntime-dev libedit-dev
 
 #Packages for "mosh"
-RUN apt install -y libprotobuf-dev protobuf-compiler libncurses5-dev
+RUN apt install -y libprotobuf-dev protobuf-compiler libncurses5-dev tmux
 
 #Packages for "sipwitch"
 RUN apt -y update && apt install -y libucommon-dev

@@ -48,7 +48,7 @@ function compile(){
         PROTOC=/usr/bin/protoc
     fi
 
-    cd $subject_dir    
+    cd $subject_dir
     git clean -dfx
     ./autogen.sh
     CXX=${cpp_compiler[$CC]} CXXFLAGS=$CFLAGS PROTOC=$PROTOC\
@@ -69,8 +69,17 @@ function smoke-test(){
 }
 
 function evaluate(){
-    echo "no functional tests exist for the program"
-    return 1
+    local target=$1
+    local tested_binary=$subject_dir/src/frontend/$binary_name
+    cp $target $tested_binary
+    cd $subject_dir
+    make check
+    cd -
+
+    if ! diff -q $target $tested_binary; then
+        echo "the target has been modified (rebuilt?) while running the test suite"
+        return 1
+    fi
 }
 
 function smoke-args(){
