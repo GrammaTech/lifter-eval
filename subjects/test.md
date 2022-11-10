@@ -4,6 +4,7 @@
 - bitcoin
 - lighttpd
 - memcached
+- monero
 - nginx
 - redis
 
@@ -17,7 +18,6 @@
 - leafnode: no functional tests, very old
 - libreoffice: we are using only one binary/library - "libsofficeapp.so". It is not obvious if "make subsequentcheck" can be used to test the rewritten binary. https://wiki.documentfoundation.org/QA/Testing/Subsequenttests.
 - libzmq: is a library. Has a test suite, it is not obvious if it runs against (rewritten) dynamic library.
-- monero: nontrivial setup but seems plausible.
 - mosh: nontrivial setup but seems plausible.
 - mysql: fails at 15% at `clone.remote_dml_replace`. Other than that looks promising. `cd mysql/mysql-test && MTR_BINDIR=../build ./mysql-test-run.pl`. See https://dev.mysql.com/doc/dev/mysql-server/latest/PAGE_RUNNING_TESTCASES.html
 - openssh: "make tests" does not work for some compiler options, other than that looks plausible.
@@ -39,4 +39,4 @@
 - vlc: has unit tests and a very limited test for the final binary ("test/run_vlc.sh").
 - zip: external test suite: https://github.com/pirat89/zip-tests, seems plausible.
 
-Promising: libreoffice, libzmq, monero, mosh, mysql, openssh, poppler, proftpd, snort3, unrealrcd, vim, zip.
+Promising: libreoffice, libzmq, mosh, mysql, openssh, poppler, proftpd, snort3, unrealrcd, vim, zip.

@@ -121,7 +121,7 @@ RUN cd libeXosip2-4.1.0 && ./autogen.sh && ./configure --enable-openssl=no && ma
 RUN apt -y update && apt install -y liblz4-dev liblzo2-dev libpam0g-dev
 
 #Packages for "monero"
-RUN apt -y update && apt install -y libboost-locale-dev libsodium-dev libunbound-dev libzmq3-dev
+RUN apt -y update && apt install -y libboost-locale-dev libsodium-dev libunbound-dev libzmq3-dev python3-monotonic python3-psutil python3-requests
 
 #Packages for "snort"
 RUN apt -y update && apt install -y flex libhwloc-dev libluajit-5.1-dev libpcap-dev

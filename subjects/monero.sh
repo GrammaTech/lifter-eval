@@ -30,7 +30,7 @@ function compile(){
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
-    cd $subject_dir    
+    cd $subject_dir
     git checkout -- .
     git apply $this_dir/monero.patch
     git clean -dfx
@@ -50,8 +50,11 @@ function smoke-test(){
 }
 
 function evaluate(){
-    echo "no functional tests exist for the program"
-    return 1
+    local target=$1
+    cp $target $binary_path
+    cd $subject_dir
+    python3 tests/functional_tests/functional_tests_rpc.py /usr/bin/python3 tests/functional_tests build/release all
+    cd -
 }
 
 function smoke-args(){
