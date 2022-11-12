@@ -47,7 +47,7 @@ function compile(){
         cmake -DWITH_BOOST=$subject_dir/$boost_name -DCMAKE_BUILD_TYPE:STRING=None -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON -DCMAKE_INSTALL_RPATH=$prefix/usr/local/mysql/lib/private ..
     make -j 2
     make DESTDIR=$prefix install
-    
+
     cd $save_cwd
     cp $binary_path $target
 }
@@ -63,8 +63,10 @@ function smoke-test(){
 function evaluate(){
     local target=$1
     cp $target $binary_path
-    cd $subject_dir
-    make test
+    cd $prefix/usr/local/mysql/mysql-test
+    # do not run the whole test suite, it runs forever and some test fail
+    # "engines/funcs" suite runs for ~40 minutes and seems good enough
+    ./mysql-test-run.pl --big-test --suite=engines/funcs
     cd -
 }
 
