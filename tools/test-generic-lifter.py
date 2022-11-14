@@ -137,7 +137,7 @@ def generate_report(subjects, spec):
     results.stat(subjects, [LIFT_OUTPUT_EXT, TEST_OUTPUT_EXT], spec)
 
 
-def main():
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Test a generic lifter against a list of subject binaries"
     )
@@ -186,37 +186,33 @@ def main():
         default=DEFAULT_MAX_CONTAINERS,
     )
     add_options_no_target(parser)
-
     args = parser.parse_args()
-    results_spec = CollectionSpec(
-        args.isa,
-        args.os,
-        args.compiler,
-        args.pie,
-        args.optimize,
-        args.obfuscate,
-        args.strip,
-    )
-
     start_docker(args.docker_image)
-    if args.clean:
-        clean_test_artifacts(args.target_directory)
-    targets = compile_target_list(args.subject, results_spec)
-    lift_and_test_targets(
-        args.lift_command,
-        args.target_directory,
-        targets,
-        args.timeout,
-        args.max_containers,
-    )
-    generate_report(args.subject, results_spec)
-    print("Lifter Eval Done!")
-
-
-if __name__ == "__main__":
     ret_val = 0
     try:
-        main()
+        results_spec = CollectionSpec(
+            args.isa,
+            args.os,
+            args.compiler,
+            args.pie,
+            args.optimize,
+            args.obfuscate,
+            args.strip,
+        )
+
+        if args.clean:
+            clean_test_artifacts(args.target_directory)
+
+        targets = compile_target_list(args.subject, results_spec)
+        lift_and_test_targets(
+            args.lift_command,
+            args.target_directory,
+            targets,
+            args.timeout,
+            args.max_containers,
+        )
+        generate_report(args.subject, results_spec)
+        print("Lifter Eval Done!")
     except Exception as ex:
         print(
             "%slifter test failed with exception: %s%s"
