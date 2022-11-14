@@ -69,8 +69,7 @@ def make_target_cmd(docker_name, make_args, timeout_s):
 
 def stop_docker_container(container_name):
     try:
-        subprocess.check_call(["docker", "stop", container_name])
-        subprocess.check_call(["docker", "rm", container_name])
+        subprocess.check_call(["docker", "rm", "-f", container_name])
     except:
         print(f"Warning: Failed to kill docker container {container_name}")
 
@@ -209,16 +208,19 @@ def main():
         args.max_containers,
     )
     generate_report(args.subject, results_spec)
-    stop_docker()
     print("Lifter Eval Done!")
 
 
-try:
-    main()
-except Exception as ex:
-    stop_docker()
-    print(
-        "%slifter test failed with exception: %s%s"
-        % (FAIL_COLOR, str(ex), DEFAULT_COLOR)
-    )
-    exit(1)
+if __name__ == "__main__":
+    ret_val = 0
+    try:
+        main()
+    except Exception as ex:
+        print(
+            "%slifter test failed with exception: %s%s"
+            % (FAIL_COLOR, str(ex), DEFAULT_COLOR)
+        )
+        ret_val = 1
+    finally:
+        stop_docker()
+        exit(ret_val)
