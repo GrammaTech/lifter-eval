@@ -3,7 +3,16 @@ from alternate_make import CollectionSpec, Compiler, ISA, OS
 from results import subject_stat
 from alternate_make import enum_help
 
-SUBJECTS = ["bitcoin", "lighttpd", "memcached", "nginx", "redis"]
+SUBJECTS = [
+    "bitcoin",
+    "lighttpd",
+    "memcached",
+    "monero",
+    "mosh",
+    "mysql",
+    "nginx",
+    "redis",
+]
 
 LIFTERS = [
     ("original", ".elf.func"),
