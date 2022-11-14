@@ -25,8 +25,8 @@ DEFAULT_COLOR = "\033[0m"
 LIFTER_EVAL_ROOT = "/lifter-eval"
 DEFAULT_TARGET_DIR = "results"
 SUBJECT_DIR = "subjects"
-DOCKER_IMAGE_NAME = "generic-lifter-image"
-DOCKER_HOST_NAME = "docker-generic-lifter-image"
+DOCKER_CONTAINER_NAME = "generic-lifter-container"
+DOCKER_HOST_CONTAINER_NAME = "generic-lifter-container-host"
 DEFAULT_DOCKER_ARGS = [
     "docker",
     "exec",
@@ -75,8 +75,8 @@ def stop_docker_container(container_name):
 
 
 def stop_docker():
-    stop_docker_container(DOCKER_IMAGE_NAME)
-    stop_docker_container(DOCKER_HOST_NAME)
+    stop_docker_container(DOCKER_CONTAINER_NAME)
+    stop_docker_container(DOCKER_HOST_CONTAINER_NAME)
 
 
 def start_docker_container(docker_image, container_name, hostname):
@@ -99,14 +99,14 @@ def start_docker_container(docker_image, container_name, hostname):
 def start_docker(docker_image):
     # Make sure we aren't already running these docker containers
     stop_docker()
-    start_docker_container(docker_image, DOCKER_IMAGE_NAME, None)
-    start_docker_container(docker_image, DOCKER_HOST_NAME, "test.com")
+    start_docker_container(docker_image, DOCKER_CONTAINER_NAME, None)
+    start_docker_container(docker_image, DOCKER_HOST_CONTAINER_NAME, "test.com")
 
 
 def lift_target_cmd(lift_command, target_dir, target, timeout_s):
     lift_target = target.replace(".elf", LIFT_OUTPUT_EXT)
     return make_target_cmd(
-        DOCKER_IMAGE_NAME,
+        DOCKER_CONTAINER_NAME,
         ["LIFT_COMMAND=" + lift_command, os.path.join(target_dir, lift_target)],
         timeout_s,
     )
@@ -114,7 +114,9 @@ def lift_target_cmd(lift_command, target_dir, target, timeout_s):
 
 def smoke_test_target_cmd(target_dir, target, timeout_s):
     test_target = target.replace(".elf", TEST_OUTPUT_EXT)
-    docker_name = DOCKER_HOST_NAME if "sendmail" in target else DOCKER_IMAGE_NAME
+    docker_name = (
+        DOCKER_HOST_CONTAINER_NAME if "sendmail" in target else DOCKER_CONTAINER_NAME
+    )
     return make_target_cmd(
         docker_name, [os.path.join(target_dir, test_target)], timeout_s
     )
