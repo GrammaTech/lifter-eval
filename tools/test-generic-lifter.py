@@ -86,11 +86,11 @@ def start_docker_container(docker_image, container_name, hostname):
         "-dt",
         "-v",
         LIFTER_EVAL_DIR + ":" + LIFTER_EVAL_ROOT,
-        "--network=host",
         "--name",
         container_name,
     ]
     if hostname:
+        lifter_args.extend(["--network=host"])
         lifter_args.extend(["--hostname", hostname])
     lifter_args.append(docker_image)
     subprocess.check_call(lifter_args)
@@ -221,4 +221,4 @@ if __name__ == "__main__":
         ret_val = 1
     finally:
         stop_docker()
-        exit(ret_val)
+    exit(ret_val)
