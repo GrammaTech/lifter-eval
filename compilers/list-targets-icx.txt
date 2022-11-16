@@ -276,6 +276,16 @@ x86_64.ubuntu20.openssh.icx.O3.pie.strip.elf
 x86_64.ubuntu20.openssh.icx.O3.pie.nostrip.elf
 x86_64.ubuntu20.openssh.icx.Os.pie.strip.elf
 x86_64.ubuntu20.openssh.icx.Os.pie.nostrip.elf
+x86_64.ubuntu20.openssh.icx.O0.nopie.strip.elf
+x86_64.ubuntu20.openssh.icx.O0.nopie.nostrip.elf
+x86_64.ubuntu20.openssh.icx.O1.nopie.strip.elf
+x86_64.ubuntu20.openssh.icx.O1.nopie.nostrip.elf
+x86_64.ubuntu20.openssh.icx.O2.nopie.strip.elf
+x86_64.ubuntu20.openssh.icx.O2.nopie.nostrip.elf
+x86_64.ubuntu20.openssh.icx.O3.nopie.strip.elf
+x86_64.ubuntu20.openssh.icx.O3.nopie.nostrip.elf
+x86_64.ubuntu20.openssh.icx.Os.nopie.strip.elf
+x86_64.ubuntu20.openssh.icx.Os.nopie.nostrip.elf
 x86_64.ubuntu20.openvpn.icx.O0.pie.strip.elf
 x86_64.ubuntu20.openvpn.icx.O0.pie.nostrip.elf
 x86_64.ubuntu20.openvpn.icx.O1.pie.strip.elf

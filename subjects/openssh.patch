@@ -1,0 +1,15 @@
+diff --git a/configure.ac b/configure.ac
+index e728e323..d4e5c7a2 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -5498,8 +5498,8 @@ CFLAGS="${CFLAGS} ${CFLAGS_AFTER}"
+ LDFLAGS="${LDFLAGS} ${LDFLAGS_AFTER}"
+ 
+ # Make a copy of CFLAGS/LDFLAGS without PIE options.
+-LDFLAGS_NOPIE=`echo "$LDFLAGS" | sed 's/ -pie//'`
+-CFLAGS_NOPIE=`echo "$CFLAGS" | sed 's/ -fPIE//'`
++LDFLAGS_NOPIE=`echo "$LDFLAGS" | sed 's/^-pie//' | sed 's/ -pie//g' | sed 's/-no-pie//g'`
++CFLAGS_NOPIE=`echo "$CFLAGS" | sed 's/^-fPIE//' | sed 's/ -fPIE//g'`
+ AC_SUBST([LDFLAGS_NOPIE])
+ AC_SUBST([CFLAGS_NOPIE])
+ 

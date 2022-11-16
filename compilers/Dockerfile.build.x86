@@ -35,6 +35,9 @@ RUN wget -O- https://github.com/wxWidgets/wxWidgets/releases/download/v3.0.5/wxW
     && cd .. && rm -r wxWidgets-3.0.5
 RUN apt update -y && apt install -y libwxgtk3.0-gtk3-dev:i386
 
+# support `openssh` functional tests
+RUN useradd sshd && mkdir /var/empty
+
 # Install latest AFL
 RUN apt update -y && apt install -y gcc-9-plugin-dev
 RUN git clone https://github.com/AFLplusplus/AFLplusplus.git

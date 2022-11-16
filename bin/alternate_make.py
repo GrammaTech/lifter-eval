@@ -634,7 +634,6 @@ def should_be_skipped(t: Target):
             "gnome-calculator",
             "lighttpd",
             "memcached",
-            "openssh",
             "redis",
         ]:
             return True

@@ -31,6 +31,9 @@ RUN echo ". /opt/intel/oneapi/setvars.sh" >> /root/.bashrc
 ########################################################################
 ## Subject Programs
 
+# support `openssh` functional tests
+RUN useradd sshd && mkdir /var/empty
+
 #Dependencies for postfix
 RUN cp /etc/apt/sources.list /etc/apt/sources.list~
 RUN sed -Ei 's/^# deb-src /deb-src /' /etc/apt/sources.list

@@ -29,12 +29,22 @@ function compile(){
     CC=${CC:?Please specify the compiler with CC}
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
+    confgure_options=
+    if [[ $LDFLAGS =~ "-no-pie" || $LDFLAGS =~ "-nopie" ]]; then
+        confgure_options="$confgure_options --without-pie"
+    else
+        confgure_options="$confgure_options --with-pie"
+    fi
+
     cd $subject_dir
+    git checkout -- .
+    git apply $this_dir/openssh.patch
     git clean -dfx
-    autoreconf
-    ./configure
-    # make uses $CC and $CFLAGS to select compiler and set flag when building the programs
+    autoreconf -i -v -f
+    ./configure $confgure_options
+    # $CC, $CFLAGS, $LDFLAGS are used to select compiler and set flag when building the programs
     make
+    make regress-binaries # required for `evaluate()``
     cd -
     cp $binary_path $target
 }
@@ -70,8 +80,13 @@ function evaluate(){
     local target=$1
     cp $target $binary_path
     cd $subject_dir
-    make tests 
+    make interop-tests t-exec
     cd -
+
+    if ! diff -q $target $binary_path; then
+        echo "the target has been modified (rebuilt?) while running the test suite"
+        return 1
+    fi
 }
 
 function smoke-args(){
