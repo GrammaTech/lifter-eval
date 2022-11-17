@@ -54,6 +54,11 @@ function evaluate(){
     cd $subject_dir
     make check
     cd -
+
+    if ! diff -q $target $binary_path; then
+        echo "the target has been modified (rebuilt?) while running the test suite"
+        return 1
+    fi
 }
 
 function smoke-args(){
