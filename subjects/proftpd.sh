@@ -30,6 +30,8 @@ function compile(){
     CFLAGS=${CFLAGS:?Please specify the compiler with CFLAGS}
 
     cd $subject_dir
+    git checkout -- .
+    git apply $this_dir/proftpd.patch
     git clean -dfx
     ./configure
     make
@@ -47,8 +49,11 @@ function smoke-test(){
 }
 
 function evaluate(){
-    echo "no functional tests exist for the program"
-    return 1
+    local target=$1
+    cp $target $binary_path
+    cd $subject_dir/tests
+    cat $this_dir/proftpd_tests.txt | xargs perl tests.pl
+    cd -
 }
 
 function smoke-args(){
