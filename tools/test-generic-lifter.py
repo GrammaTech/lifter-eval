@@ -27,11 +27,21 @@ DEFAULT_TARGET_DIR = "results"
 SUBJECT_DIR = "subjects"
 DOCKER_CONTAINER_NAME = "generic-lifter-container"
 DOCKER_HOST_CONTAINER_NAME = "generic-lifter-container-host"
+TEST_HOST_URL = "test.com"
 DEFAULT_DOCKER_ARGS = [
     "docker",
     "exec",
     "-w",
     LIFTER_EVAL_ROOT,
+]
+UNIQUE_DOCKER_ARGS = [
+    "docker",
+    "run",
+    "--rm",
+    "-w",
+    LIFTER_EVAL_ROOT,
+    "-v",
+    LIFTER_EVAL_DIR + ":" + LIFTER_EVAL_ROOT,
 ]
 LIFTER_EVAL_DOCKER_IMAGE = "registry.gitlab.com/grammatech/lifter-eval/build"
 LIFT_OUTPUT_EXT = ".generic.rewritten"
@@ -53,7 +63,7 @@ def compile_target_list(subjects, spec):
     return output
 
 
-def make_target_cmd(docker_name, make_args, timeout_s):
+def make_shared_target_cmd(docker_name, make_args, timeout_s):
     lifter_args = DEFAULT_DOCKER_ARGS.copy()
     lifter_args.extend(
         [
@@ -63,6 +73,16 @@ def make_target_cmd(docker_name, make_args, timeout_s):
             "make",
         ]
     )
+    lifter_args.extend(make_args)
+    return lifter_args
+
+
+def make_unique_target_cmd(docker_image, make_args, timeout_s, hostname=None):
+    lifter_args = UNIQUE_DOCKER_ARGS.copy()
+    lifter_args.extend(["--env", f"GENERIC_TIMEOUT={timeout_s}s"])
+    if hostname:
+        lifter_args.extend(["--hostname", hostname])
+    lifter_args.extend([docker_image, "make"])
     lifter_args.extend(make_args)
     return lifter_args
 
@@ -100,34 +120,55 @@ def start_docker(docker_image):
     # Make sure we aren't already running these docker containers
     stop_docker()
     start_docker_container(docker_image, DOCKER_CONTAINER_NAME, None)
-    start_docker_container(docker_image, DOCKER_HOST_CONTAINER_NAME, "test.com")
+    start_docker_container(docker_image, DOCKER_HOST_CONTAINER_NAME, TEST_HOST_URL)
 
 
-def lift_target_cmd(lift_command, target_dir, target, timeout_s):
+def lift_target_cmd(
+    lift_command, target_dir, target, timeout_s, unique_containers, docker_image
+):
     lift_target = target.replace(".elf", LIFT_OUTPUT_EXT)
-    return make_target_cmd(
+    make_args = ["LIFT_COMMAND=" + lift_command, os.path.join(target_dir, lift_target)]
+    if unique_containers:
+        return make_unique_target_cmd(docker_image, make_args, timeout_s)
+    return make_shared_target_cmd(
         DOCKER_CONTAINER_NAME,
-        ["LIFT_COMMAND=" + lift_command, os.path.join(target_dir, lift_target)],
+        make_args,
         timeout_s,
     )
 
 
-def smoke_test_target_cmd(target_dir, target, timeout_s):
+def smoke_test_target_cmd(
+    target_dir, target, timeout_s, unique_containers, docker_image
+):
     test_target = target.replace(".elf", TEST_OUTPUT_EXT)
-    docker_name = (
-        DOCKER_HOST_CONTAINER_NAME if "sendmail" in target else DOCKER_CONTAINER_NAME
-    )
-    return make_target_cmd(
-        docker_name, [os.path.join(target_dir, test_target)], timeout_s
-    )
+    make_args = [os.path.join(target_dir, test_target)]
+    host_required = "sendmail" in target
+    if unique_containers:
+        hostname = TEST_HOST_URL if host_required else None
+        return make_unique_target_cmd(docker_image, make_args, timeout_s, hostname)
+
+    docker_name = DOCKER_HOST_CONTAINER_NAME if host_required else DOCKER_CONTAINER_NAME
+    return make_shared_target_cmd(docker_name, make_args, timeout_s)
 
 
-def lift_and_test_targets(lift_command, target_dir, targets, timeout_s, max_containers):
+def lift_and_test_targets(
+    lift_command,
+    target_dir,
+    targets,
+    timeout_s,
+    max_containers,
+    unique_containers,
+    docker_image,
+):
     scheduler = ProcessScheduler(max_containers)
     tasks = []
     for target in targets:
-        lift_task = lift_target_cmd(lift_command, target_dir, target, timeout_s)
-        test_task = smoke_test_target_cmd(target_dir, target, timeout_s)
+        lift_task = lift_target_cmd(
+            lift_command, target_dir, target, timeout_s, unique_containers, docker_image
+        )
+        test_task = smoke_test_target_cmd(
+            target_dir, target, timeout_s, unique_containers, docker_image
+        )
         tasks.extend(serial_tasks_from_commands([lift_task, test_task]))
 
     run_tasks(tasks, scheduler)
@@ -185,9 +226,15 @@ if __name__ == "__main__":
         help="run up to N docker containers in parallel",
         default=DEFAULT_MAX_CONTAINERS,
     )
+    parser.add_argument(
+        "--unique-containers",
+        action="store_true",
+        help="use a unique docker container for each test process",
+    )
     add_options_no_target(parser)
     args = parser.parse_args()
-    start_docker(args.docker_image)
+    if not args.unique_containers:
+        start_docker(args.docker_image)
     ret_val = 0
     try:
         results_spec = CollectionSpec(
@@ -210,6 +257,8 @@ if __name__ == "__main__":
             targets,
             args.timeout,
             args.max_containers,
+            args.unique_containers,
+            args.docker_image,
         )
         generate_report(args.subject, results_spec)
         print("Lifter Eval Done!")
@@ -220,5 +269,6 @@ if __name__ == "__main__":
         )
         ret_val = 1
     finally:
-        stop_docker()
+        if not args.unique_containers:
+            stop_docker()
     exit(ret_val)
