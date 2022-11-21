@@ -30,6 +30,8 @@ LIFTER_EVAL_REOPT_TIMEOUT ?= 4h
 LIFTER_EVAL_REVNG_TIMEOUT ?= 4h
 LIFTER_EVAL_ZIPR_TIMEOUT ?= 4h
 
+LIFTER_EVAL_FUNC_TIMEOUT ?= 1h
+
 LIFTER_EVAL_DDISASM_OPTIONS ?= # custom ddisasm options, e.g. "-j 16"
 
 with_timings = /usr/bin/time -v -o $(1).time -- $(2)
@@ -112,7 +114,7 @@ ddisasm_with_syntax = ddisasm $(LIFTER_EVAL_DDISASM_OPTIONS) --ir results/$(3).d
 
 smoke_test = timeout 1m $(2) ./subjects/$(call subject_name,$(1)).sh smoke-test $(1)
 
-evaluate = $(call with_timeout,$(2),$(3) ./subjects/$(call subject_name,$(1)).sh evaluate $(1),1h)
+evaluate = $(call with_timeout,$(2),$(3) ./subjects/$(call subject_name,$(1)).sh evaluate $(1),$(LIFTER_EVAL_FUNC_TIMEOUT))
 
 check_errno = /usr/bin/test $$(cat $(1)) "==" 0 || (echo "skipping evaluation because non-zero '$(1)' is present" && false)
 
