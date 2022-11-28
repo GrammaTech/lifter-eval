@@ -11,6 +11,7 @@ SUBJECTS = [
     "mosh",
     "mysql",
     "nginx",
+    "openssh",
     "redis",
 ]
 
