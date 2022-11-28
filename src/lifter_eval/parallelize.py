@@ -38,18 +38,21 @@ class TaskState(Enum):
 @dataclass
 class Process:
     cmd: Sequence[str]
+    input: Optional[bytes]=None
     handle_exit_code: Optional[Callable[[int], None]]=None
     description: Optional[str]=None
 
 class Task:
     def __init__(self,
                  cmd: Sequence[str],
+                 input: Optional[bytes]=None,
                  handle_exit_code: Optional[Callable[[int], None]]=None,
                  mutex: Optional[Mutex]=None,
                  dependencies: List["Task"]=None,
                  description: Optional[str]=None
                  ):
         self.__process = Process(cmd,
+                                 input,
                                  partial(self.__done, handle_exit_code),
                                  description,
                                  )
@@ -76,7 +79,11 @@ class Task:
         return self.__process
 
     def dry_run(self):
-        print_cmd(self.__process.cmd)
+        input = self.__process.input
+        if input is None:
+            print_cmd(self.__process.cmd)
+        else:
+            print(format_cmd(self.__process.cmd) + ' <<< "' + input.decode() + '"', flush=True)
 
     def __done(self, handle_exit_code, exit_code: int):
         assert self.__state == TaskState.EXECUTING
@@ -93,7 +100,7 @@ class Task:
             handle_exit_code(exit_code)
 
 class ProcessScheduler:
-    def __init__(self, max):
+    def __init__(self, max=1):
         self.__max = max
         self.__processes: List[Tuple[subprocess.Popen,Any,Process]] = []
         self.__stdout_captured = False
@@ -111,6 +118,8 @@ class ProcessScheduler:
         proc = subprocess.Popen(
             process.cmd, stdin=subprocess.PIPE, stdout=stdout, stderr=stdout)
         _log_process(proc.pid, "started")
+        if process.input:
+            proc.stdin.write(process.input)
         cast(IO[bytes], proc.stdin).close()
         if stdout is None:
             self.__stdout_captured = True
@@ -200,7 +209,7 @@ def serial_tasks_from_commands(
         dependency = task
     return result
 
-def run_tasks(tasks: Iterable[Task], scheduler: ProcessScheduler):
+def run_tasks(tasks: Iterable[Task], scheduler: ProcessScheduler = ProcessScheduler()):
     g = TaskGroup(tasks)
     while True:
         process = g.pop_next()

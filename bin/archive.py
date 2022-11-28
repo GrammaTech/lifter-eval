@@ -5,11 +5,15 @@ from enum import Enum
 import glob
 from itertools import chain
 import os
+from pathlib import Path
 from subprocess import PIPE, Popen
+import sys
 from typing import Type
 
-from alternate_make import enum_help, ISA, OS, Strip
-from parallelize import print_cmd
+sys.path.append(str(Path(__file__).absolute().parent.parent / "src"))
+from lifter_eval.cli import enum_help
+from lifter_eval.target import ISA, OS, Strip
+from lifter_eval.parallelize import print_cmd
 
 def _enum_option_kw(type: Type[Enum]):
     return dict(default=type, nargs="*", help=enum_help(type), type=type)

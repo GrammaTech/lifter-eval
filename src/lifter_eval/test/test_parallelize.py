@@ -1,10 +1,8 @@
-import os
 import sys
 import time
 from unittest.mock import Mock
 
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from parallelize import (
+from lifter_eval.parallelize import (
     Mutex, Process, ProcessScheduler,
     run_tasks, serial_tasks_from_commands, Task, TaskGroup, TaskState)
 
@@ -98,16 +96,16 @@ class TestRunTasks:
         run_tasks(tasks, scheduler)
 
         # all three 1-second tasks should be run sequentially and take 3 seconds
-        stop = time.time()
-        assert stop - start < 3.7
-        assert stop - start >= 3
+        elapsed = time.time() - start
+        assert elapsed < 3.7
+        assert elapsed >= 3
         handle_exit_code.assert_called_with(0)
         assert handle_exit_code.call_count == 3
 
     def test_tasks_run_in_parallel(self):
         scheduler = ProcessScheduler(3)
         handle_exit_code = Mock()
-        tasks = [Task(cmd, handle_exit_code) for cmd in [_one_second_cmd()] * 3]
+        tasks = [Task(cmd, handle_exit_code=handle_exit_code) for cmd in [_one_second_cmd()] * 3]
         start = time.time()
         run_tasks(tasks, scheduler)
 
@@ -123,9 +121,9 @@ class TestRunTasks:
         scheduler = ProcessScheduler(3)
         handle_exit_code = Mock()
         mutex = Mutex()
-        exclusive_tasks = [Task(cmd, handle_exit_code, mutex=mutex)
+        exclusive_tasks = [Task(cmd, handle_exit_code=handle_exit_code, mutex=mutex)
                             for cmd in [_one_second_cmd()] * 2]
-        parallel_tasks = [Task(cmd, handle_exit_code)
+        parallel_tasks = [Task(cmd, handle_exit_code=handle_exit_code)
                             for cmd in [_one_second_cmd()] * 4]
         start = time.time()
         run_tasks(exclusive_tasks + parallel_tasks, scheduler)
@@ -133,9 +131,9 @@ class TestRunTasks:
         # while 2 exclusive tasks should take at least 2 seconds
         # to run sequentially, other 4 tasks should take at least 2 seconds
         # to run in parallel using 2 processes left
-        stop = time.time()
-        assert stop - start < 2.7
-        assert stop - start >= 2
+        elapsed = time.time() - start
+        assert elapsed < 2.7
+        assert elapsed >= 2
         handle_exit_code.assert_called_with(0)
         assert handle_exit_code.call_count == 6
 
@@ -150,7 +148,7 @@ def test():
     scheduler = ProcessScheduler(3)
     proc_num = 10
     for i in range(proc_num):
-        scheduler.add(Process(_one_second_cmd(i), check_exit_code(i)))
+        scheduler.add(Process(_one_second_cmd(i), handle_exit_code=check_exit_code(i)))
     scheduler.wait()
     assert len(exit_codes) == proc_num
 

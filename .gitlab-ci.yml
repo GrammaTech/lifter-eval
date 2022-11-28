@@ -8,10 +8,10 @@ stages:
 pytest_module:
   stage: test
   needs: []
-  image: ${CI_REGISTRY_IMAGE}/build
+  image: ${CI_REGISTRY_IMAGE}/build:x86_64.ubuntu20
   script:
     - pip install pytest
-    - pytest bin/test/
+    - PYTHONPATH=src pytest src/lifter_eval/test
 
 pages:
   stage: deploy

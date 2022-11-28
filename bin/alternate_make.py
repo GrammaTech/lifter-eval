@@ -1,18 +1,43 @@
 #!/usr/bin/env python3
 import argparse
 from collections import defaultdict
-from dataclasses import dataclass
-from enum import Enum
 from functools import partial
 import itertools
 import os
+from pathlib import Path
 import re
-import shlex
 import subprocess
+import sys
 import tempfile
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Type, Union
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Union
 
-from parallelize import (
+sys.path.append(str(Path(__file__).absolute().parent.parent / "src"))
+from lifter_eval.cli import add_volume_options, enum_help
+from lifter_eval.target import (
+    BINARY_EXT,
+    ICX_IMAGE_SUFFIX,
+    ISA,
+    OS,
+    REPO_ROOT,
+    Compiler,
+    DockerImage,
+    LLVMObfuscation,
+    MakeTargetT,
+    Optimization,
+    Pie,
+    Strip,
+    Target,
+    TargetEnv,
+    Traits,
+    binary_base,
+    binary_name,
+    generic_build_image,
+    group_targets_by_env,
+    is_binary_target,
+    sandbox_volume,
+)
+
+from lifter_eval.parallelize import (
     Mutex,
     ProcessScheduler,
     Task,
@@ -21,60 +46,6 @@ from parallelize import (
     run_tasks,
     serial_tasks_from_commands,
 )
-
-
-class ISA(Enum):
-    x64 = "x86_64"
-    x86 = "x86"
-    arm64 = "aarch64"
-    arm = "arm"
-
-
-class OS(Enum):
-    ubuntu16 = "ubuntu16"
-    ubuntu20 = "ubuntu20"
-
-
-class Pie(Enum):
-    pie = "pie"
-    nopie = "nopie"
-
-
-class Compiler(Enum):
-    gcc = "gcc"
-    clang = "clang"
-    icx = "icx"
-
-
-class Optimization(Enum):
-    _0 = "O0"
-    _1 = "O1"
-    _2 = "O2"
-    _3 = "O3"
-    s = "Os"
-    fast = "Ofast"
-
-
-class LLVMObfuscation(Enum):
-    fla = "fla"
-    sub = "sub"
-    bcf = "bcf"
-
-
-class Strip(Enum):
-    strip = "strip"
-    nostrip = "nostrip"
-
-
-@dataclass
-class Target:
-    isa: ISA
-    os: OS
-    subject: str
-    compiler: Compiler
-    pie: Pie
-    flags: Union[Optimization, LLVMObfuscation]
-    strip: Strip
 
 
 def add_options_no_target(parser):
@@ -114,16 +85,7 @@ def add_target_options(parser):
 
 def _parse_args():
     parser = argparse.ArgumentParser(description="Run make")
-    parser.add_argument(
-        "--sandbox-volume",
-        action="store_true",
-        help="use a separate docker volume as a sandbox for each ISA/OS"
-        f" ('{_sandbox_volume(ISA.x64, OS.ubuntu20)}')"
-        " otherwise use the current directory",
-    )
-    parser.add_argument(
-        "--results-volume", help="use a separate docker volume for the results"
-    )
+    add_volume_options(parser)
     parser.add_argument(
         "--max-containers",
         type=int,
@@ -196,7 +158,6 @@ def main():
         targets,
         opts.target_ext,
         opts.sandbox_volume,
-        opts.results_volume,
         opts.batch,
         opts.image,
     )
@@ -208,12 +169,12 @@ def main():
     dump_stat(results.ok, skipped, results.failed)
 
 
-repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SUBJECTS_DIR = REPO_ROOT / "subjects"
 
 
 def all_subjects():
     result = []
-    for f in os.listdir(os.path.join(repo_root, "subjects")):
+    for f in os.listdir(SUBJECTS_DIR):
         name, ext = os.path.splitext(f)
         if ext == ".sh":
             result.append(name)
@@ -252,15 +213,15 @@ def collect_targets(
     skipped: List[Target] = []
     spec = spec or CollectionSpec()
     for args in itertools.product(
+        subjects,
         spec.isas,
         spec.os_list,
-        subjects,
         spec.compilers,
         spec.pie_options,
         itertools.chain(spec.optimizations, spec.obfuscations),
         spec.strip_options,
     ):
-        t = Target(*args)
+        t = Target(args[0], Traits(*args[1 : -1]), args[-1])
         if (
             t.isa == ISA.x64 or (t.os == OS.ubuntu20 and t.compiler != Compiler.icx)
         ) and (
@@ -280,77 +241,13 @@ def collect_targets(
     return targets, skipped
 
 
-def enum_help(e: Type[Enum]):
-    return "{%s}" % ",".join(v.value for v in e)
-
-
-class TargetEnv:
-    root_dir = "/lifter-eval"
-    results_subdir = "results"
-
-    def __init__(
-        self,
-        image: str,
-        build_volume: Optional[str] = None,
-        results_volume: Optional[str] = None,
-    ):
-        self.__build_volume = build_volume
-        self.__results_volume = results_volume
-        self.__image = image
-
-    def build_volume(self):
-        return self.__build_volume
-
-    def results_dir(self):
-        return f"{self.root_dir}/{self.results_subdir}"
-
-    def make_cmd(self, cmd, env=None, hostname=None):
-        return self.__docker_run_cmd(cmd, env, hostname)
-
-    def __docker_run_cmd(self, cmd, env=None, hostname=None):
-        if self.__image.endswith(_icx_image_suffix):
-            cmd = as_bash_args(
-                [". /opt/intel/oneapi/setvars.sh", " ".join(map(shlex.quote, cmd))]
-            )
-
-        result = ["docker", "run", "--rm", "-w", self.root_dir]
-        if env:
-            result.extend(
-                itertools.chain(*(["-e", f"{k}={v}"] for k, v in env.items()))
-            )
-        if hostname:
-            result += ["--hostname", hostname]
-
-        volumes = {self.__build_volume or os.getcwd(): self.root_dir}
-        if self.__results_volume is None and self.__build_volume:
-            results_volume = f"{os.getcwd()}/{self.results_subdir}"
-        else:
-            results_volume = self.__results_volume
-        if results_volume:
-            results_dir = self.results_dir()
-            volumes[results_volume] = results_dir
-        result.extend(
-            itertools.chain(*(["-v", f"{k}:{v}"] for k, v in volumes.items()))
-        )
-
-        result += [self.__image] + cmd
-        return result
-
-
-def _sandbox_volume(isa: ISA, os: OS):
-    return f"sandbox.{isa.value}.{os.value}"
-
-
-MakeTargetT = Tuple[Target, str]
-
-
 def _single_subject_target_per_sandbox(
-    targets: Sequence[Target], sandbox_volume: bool, skipped: List[Target]
+    targets: Sequence[Target], use_sandbox_volume: bool, skipped: List[Target]
 ) -> List[Target]:
     result = []
     unique = set()
     for t in targets:
-        key = (_sandbox_volume(t.isa, t.os), t.subject) if sandbox_volume else t.subject
+        key = (sandbox_volume(t.isa, t.os), t.subject) if use_sandbox_volume else t.subject
         if key in unique:
             skipped.append(t)
         else:
@@ -362,7 +259,9 @@ def _single_subject_target_per_sandbox(
 def _prepare_sandbox_volumes(targets: Sequence[Target], opts):
     unique_isa_os = set([(t.isa, t.os) for t in targets])
     tasks = list(
-        itertools.chain(*[_prepare_volume(*isa_os, opts.image) for isa_os in unique_isa_os])
+        itertools.chain(
+            *[_prepare_volume(*isa_os, opts.image) for isa_os in unique_isa_os]
+        )
     )
     _run_tasks(tasks, opts)
     if any(t.state() == TaskState.FAILED for t in tasks):
@@ -383,53 +282,6 @@ def _subject_git_submodules(subject: str):
         "poppler": ["poppler", "poppler_test"],
     }
     return special_cases.get(subject, [subject])
-
-
-def group_targets_by_env(
-    targets: Sequence[Target],
-    target_ext: List[str],
-    sandbox_volume: bool = False,
-    results_volume: Optional[str] = None,
-    batch: bool = False,
-    image: Optional[str] = None
-) -> Iterable[Tuple[TargetEnv, List[MakeTargetT]]]:
-    """Group targets by docker image and (maybe) sandbox volume so they
-    could be made with one `make` call
-    """
-    if not batch:
-        return (
-            (
-                TargetEnv(
-                    image or _image(*_target_image_traits(t, ext)),
-                    _sandbox_volume(t.isa, t.os) if sandbox_volume else None,
-                    results_volume,
-                ),
-                [(t, ext)],
-            )
-            for ext in target_ext
-            for t in targets
-        )
-
-    if image:
-        targets_by_image = [(image, itertools.product(targets, target_ext))]
-    else:
-        targets_by_image = _group_targets_by_image(targets, target_ext)
-    if not sandbox_volume:
-        return (
-            (TargetEnv(image, None, results_volume), targets)
-            for image, targets in targets_by_image
-        )
-
-    result: List[Tuple[TargetEnv, List[MakeTargetT]]] = []
-    for image, make_targets in targets_by_image:
-        target_volumes = defaultdict(list)
-        for t, ext in make_targets:
-            target_volumes[_sandbox_volume(t.isa, t.os)].append((t, ext))
-        result.extend(
-            (TargetEnv(image, sandbox_volume_name, results_volume), targets)
-            for sandbox_volume_name, targets in target_volumes.items()
-        )
-    return result
 
 
 class Results:
@@ -486,7 +338,7 @@ def _make_tasks(
             cmd = _make_cmd(make_targets, env, ignore_batch_errors, always_make)
             return Task(
                 cmd,
-                partial(results.handle_make_result, make_targets, env),
+                handle_exit_code=partial(results.handle_make_result, make_targets, env),
                 mutex=mutex,
             )
 
@@ -507,16 +359,6 @@ def _exclusive_target_tag(t: Target, env: TargetEnv):
     return result
 
 
-def _group_targets_by_image(targets, exts) -> Iterable[Tuple[str, List[MakeTargetT]]]:
-    group_by_image = defaultdict(list)
-    for t in targets:
-        for ext in exts:
-            image = _image(*_target_image_traits(t, ext))
-            group_by_image[image].append((t, ext))
-
-    return group_by_image.items()
-
-
 def _format_grouped_targets(grouped_targets):
     return "\n".join([binary_base(t) + ext for t, ext in grouped_targets])
 
@@ -530,26 +372,6 @@ def dump_stat(ok, skipped, failed):
         print("failed targets:\n" + _format_grouped_targets(failed))
     else:
         print("All subjects are OK!")
-
-
-def binary_base(t: Target):
-    compiler = "ollvm" if t.flags in LLVMObfuscation else t.compiler.value
-    return (
-        f"{t.isa.value}.{t.os.value}"
-        f".{t.subject}.{compiler}.{t.flags.value}.{t.pie.value}"
-        f".{t.strip.value}"
-    )
-
-
-BINARY_EXT = ".elf"
-
-
-def binary_name(t: Target):
-    return binary_base(t) + BINARY_EXT
-
-
-def is_binary_target(ext: str):
-    return ext == BINARY_EXT
 
 
 def is_target_exclusive_for_subject_sandbox(ext: str):
@@ -787,47 +609,6 @@ def _make_cmd(
     return env.make_cmd(make_cmd, env=env_vars, hostname=hostname)
 
 
-_icx_image_suffix = ".icx"
-
-
-def _target_image_traits(t: Target, ext: str):
-    return t.isa, t.os, t.compiler, t.flags, ext
-
-
-def _image(
-    isa: ISA,
-    os: OS,
-    compiler: Compiler,
-    flags: Union[Optimization, LLVMObfuscation],
-    ext: str,
-):
-    if ext in [".dyninst.rewritten", ".dyninst.afl"]:
-        suffix = "dyninst"
-    elif ext in [".e9patch.rewritten", ".e9patch.afl"]:
-        suffix = "e9patch"
-    elif ext in [".egalito.rewritten", ".egalito.afl"]:
-        suffix = "egalito"
-    elif ext in [".revng.rewritten"]:
-        suffix = "revng"
-    elif ext == ".zipr.rewritten":
-        suffix = "zipr"
-    elif ext == ".zipr.afl":
-        suffix = "zafl"
-    elif ext in [".ddisasm.S", ".ddisasm.att.S"]:
-        suffix = ""
-    else:
-        isa_tag = isa.value
-        suffix = f"build:{isa_tag}.{os.value}"
-        if compiler == Compiler.icx:
-            suffix += _icx_image_suffix
-        elif is_binary_target(ext) and flags in LLVMObfuscation:
-            suffix += ".ollvm"
-    result = "registry.gitlab.com/grammatech/lifter-eval"
-    if suffix:
-        result += "/" + suffix
-    return result
-
-
 def _check_pie_and_isa(target: Target, env: TargetEnv, dry_run: bool):
     print(f"checking the resulting binary...")
 
@@ -872,14 +653,10 @@ def _isa_bits(isa: ISA):
     return 64
 
 
-def as_bash_args(cmds):
-    return ["bash", "-x", "-c", " && ".join(cmds)]
-
-
 def _prepare_volume(isa: ISA, os: OS, image: Optional[str]):
     tasks: List[Task] = []
 
-    name = _sandbox_volume(isa, os)
+    name = sandbox_volume(isa, os)
     cmd = ["docker", "volume", "ls", "--filter", f"name={name}"]
     print_cmd(cmd)
     output = subprocess.check_output(cmd, text=True)
@@ -887,13 +664,14 @@ def _prepare_volume(isa: ISA, os: OS, image: Optional[str]):
         print(f"using existing sandbox volume: {name}")
         return tasks
 
-    image = image or _image(isa, os, Compiler.gcc, Optimization._0, BINARY_EXT)
+    image = image or generic_build_image(
+        isa, os, Compiler.gcc, Optimization._0, BINARY_EXT
+    )
     volume_tasks = create_sandbox_volume(name, image)
     tasks.extend(volume_tasks)
 
     # Build one binary for each subject.
-    # Use a temporary directory to avoid touching the reference binaries
-    env = TargetEnv(image, name, results_volume=tempfile.mkdtemp())
+    env = TargetEnv(image, name)
     for subject in SANDBOX_SUBJECTS:
         spec = CollectionSpec([isa], [os], strip_options=[Strip.nostrip])
         targets, _ = collect_targets([subject], spec)
@@ -906,8 +684,10 @@ def _prepare_volume(isa: ISA, os: OS, image: Optional[str]):
 
 
 def create_sandbox_volume(volume: str, image: str):
+    REMOTE_REPO = "https://gitlab.com/GrammaTech/lifter-eval.git"
+
     # clone current repo into volume
-    env = TargetEnv(image, results_volume=volume)
+    env = TargetEnv(image, volume)
     cmds = [
         env.make_cmd(
             [
@@ -917,8 +697,8 @@ def create_sandbox_volume(volume: str, image: str):
                 "--depth",
                 "1",
                 "--no-checkout",
-                f"file://{env.root_dir}",
-                env.results_dir(),
+                REMOTE_REPO,
+                env.root_dir,
             ]
         )
     ]
@@ -933,7 +713,7 @@ def create_sandbox_volume(volume: str, image: str):
 
     # LFS can be fetched from the remote only
     checkout_commands = [
-        ["git", "lfs", "fetch", "https://gitlab.com/GrammaTech/lifter-eval.git"],
+        ["git", "lfs", "fetch", REMOTE_REPO],
         ["git", "checkout"],
     ]
     env = TargetEnv(image, volume)
