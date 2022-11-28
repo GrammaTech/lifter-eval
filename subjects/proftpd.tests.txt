@@ -84,7 +84,5 @@ t/signals/term.t
 t/signals/segv.t
 t/signals/abrt.t
 t/telnet.t
-t/utils/ftpcount.t
-t/utils/ftpwho.t
 t/modules/mod_cap.t
 t/modules/mod_facts.t

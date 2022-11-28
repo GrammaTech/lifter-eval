@@ -160,6 +160,10 @@ def _parse_args():
         default=False,
         help="make only one target per subject in a sandbox (useful for initializing sandbox volumes)",
     )
+    parser.add_argument(
+        "--image",
+        help="use this custom docker image for all actions",
+    )
     add_target_options(parser)
 
     result = parser.parse_args()
@@ -188,7 +192,12 @@ def main():
     if opts.sandbox_volume:
         _prepare_sandbox_volumes(targets, opts)
     env_targets = group_targets_by_env(
-        targets, opts.target_ext, opts.sandbox_volume, opts.results_volume, opts.batch
+        targets,
+        opts.target_ext,
+        opts.sandbox_volume,
+        opts.results_volume,
+        opts.batch,
+        opts.image,
     )
     results = Results(opts.dry_run)
     tasks = _make_tasks(
@@ -352,7 +361,7 @@ def _single_subject_target_per_sandbox(
 def _prepare_sandbox_volumes(targets: Sequence[Target], opts):
     unique_isa_os = set([(t.isa, t.os) for t in targets])
     tasks = list(
-        itertools.chain(*[_prepare_volume(*isa_os) for isa_os in unique_isa_os])
+        itertools.chain(*[_prepare_volume(*isa_os, opts.image) for isa_os in unique_isa_os])
     )
     _run_tasks(tasks, opts)
     if any(t.state() == TaskState.FAILED for t in tasks):
@@ -381,6 +390,7 @@ def group_targets_by_env(
     sandbox_volume: bool = False,
     results_volume: Optional[str] = None,
     batch: bool = False,
+    image: Optional[str] = None
 ) -> Iterable[Tuple[TargetEnv, List[MakeTargetT]]]:
     """Group targets by docker image and (maybe) sandbox volume so they
     could be made with one `make` call
@@ -389,7 +399,7 @@ def group_targets_by_env(
         return (
             (
                 TargetEnv(
-                    _image(*_target_image_traits(t, ext)),
+                    image or _image(*_target_image_traits(t, ext)),
                     _sandbox_volume(t.isa, t.os) if sandbox_volume else None,
                     results_volume,
                 ),
@@ -399,7 +409,10 @@ def group_targets_by_env(
             for t in targets
         )
 
-    targets_by_image = _group_targets_by_image(targets, target_ext)
+    if image:
+        targets_by_image = [(image, itertools.product(targets, target_ext))]
+    else:
+        targets_by_image = _group_targets_by_image(targets, target_ext)
     if not sandbox_volume:
         return (
             (TargetEnv(image, None, results_volume), targets)
@@ -862,7 +875,7 @@ def as_bash_args(cmds):
     return ["bash", "-x", "-c", " && ".join(cmds)]
 
 
-def _prepare_volume(isa: ISA, os: OS):
+def _prepare_volume(isa: ISA, os: OS, image: Optional[str]):
     tasks: List[Task] = []
 
     name = _sandbox_volume(isa, os)
@@ -873,7 +886,7 @@ def _prepare_volume(isa: ISA, os: OS):
         print(f"using existing sandbox volume: {name}")
         return tasks
 
-    image = _image(isa, os, Compiler.gcc, Optimization._0, BINARY_EXT)
+    image = image or _image(isa, os, Compiler.gcc, Optimization._0, BINARY_EXT)
     volume_tasks = create_sandbox_volume(name, image)
     tasks.extend(volume_tasks)
 
