@@ -52,7 +52,7 @@ function evaluate(){
     local target=$1
     cp $target $binary_path
     cd $subject_dir/tests
-    cat $this_dir/proftpd_tests.txt | xargs perl tests.pl
+    perl tests.pl $(cat $this_dir/proftpd_tests.txt)
     cd -
 }
 
