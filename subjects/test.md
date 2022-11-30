@@ -9,6 +9,7 @@
 - mysql
 - nginx
 - openssh
+- proftpd
 - redis
 
 ## Assessment
@@ -26,7 +27,6 @@
 - pks: no functional tests, very old
 - poppler: is a library. Has a test suite, it is not obvious if it runs against (rewritten) dynamic library.
 - postfix: only one binary is used, no functional tests for that binary.
-- proftpd: has a test suite, seems plausible: "make check".
 - qmail: no functional tests, very old
 - samba: has an extensive long-running test suite, has failures. It is not obvious if it runs against the rewritten binary. `waf configure  --enable-selftest &&  waf test`.
 - sendmail: no functional tests.
@@ -39,4 +39,4 @@
 - vlc: has unit tests and a very limited test for the final binary ("test/run_vlc.sh").
 - zip: external test suite: https://github.com/pirat89/zip-tests, seems plausible.
 
-Promising: libreoffice, libzmq, poppler, proftpd, snort3, unrealrcd, vim, zip.
+Promising: libreoffice, libzmq, poppler, snort3, unrealrcd, vim, zip.
