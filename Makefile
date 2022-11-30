@@ -313,8 +313,8 @@ results/%.func: results/% results/%.errno
 	@$(call check_errno,$(word 2,$^))
 	$(call dump_errno,$(call evaluate,$<,$@),$@)
 
-results/%.errno: results/%
-	$(call dump_errno,$(call smoke_test,$<),$@)
+results/%.errno:
+	$(call dump_errno,$(call smoke_test, $(shell echo $@ | sed 's/\.errno//')),$@)
 
 ########################################################################
 # Default rule. Without it the default will be the next one - `real-clean`.

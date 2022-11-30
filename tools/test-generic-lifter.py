@@ -77,8 +77,10 @@ def make_shared_target_cmd(docker_name, make_args, timeout_s):
     return lifter_args
 
 
-def make_unique_target_cmd(docker_image, make_args, timeout_s, hostname=None):
+def make_unique_target_cmd(docker_image, make_args, timeout_s, additional_volume, hostname=None):
     lifter_args = UNIQUE_DOCKER_ARGS.copy()
+    if additional_volume:
+        lifter_args.extend(["-v", additional_volume])
     lifter_args.extend(["--env", f"GENERIC_TIMEOUT={timeout_s}s"])
     if hostname:
         lifter_args.extend(["--hostname", hostname])
@@ -99,7 +101,7 @@ def stop_docker():
     stop_docker_container(DOCKER_HOST_CONTAINER_NAME)
 
 
-def start_docker_container(docker_image, container_name, hostname):
+def start_docker_container(docker_image, container_name, hostname, additional_volume):
     lifter_args = [
         "docker",
         "run",
@@ -112,24 +114,26 @@ def start_docker_container(docker_image, container_name, hostname):
     if hostname:
         lifter_args.extend(["--network=host"])
         lifter_args.extend(["--hostname", hostname])
+    if additional_volume:
+        lifter_args.extend(["-v", additional_volume])
     lifter_args.append(docker_image)
     subprocess.check_call(lifter_args)
 
 
-def start_docker(docker_image):
+def start_docker(docker_image, additional_volume):
     # Make sure we aren't already running these docker containers
     stop_docker()
-    start_docker_container(docker_image, DOCKER_CONTAINER_NAME, None)
-    start_docker_container(docker_image, DOCKER_HOST_CONTAINER_NAME, TEST_HOST_URL)
+    start_docker_container(docker_image, DOCKER_CONTAINER_NAME, None, additional_volume)
+    start_docker_container(docker_image, DOCKER_HOST_CONTAINER_NAME, TEST_HOST_URL, additional_volume)
 
 
 def lift_target_cmd(
-    lift_command, target_dir, target, timeout_s, unique_containers, docker_image
+    lift_command, target_dir, target, timeout_s, unique_containers, docker_image, additional_volume
 ):
     lift_target = target.replace(".elf", LIFT_OUTPUT_EXT)
     make_args = ["LIFT_COMMAND=" + lift_command, os.path.join(target_dir, lift_target)]
     if unique_containers:
-        return make_unique_target_cmd(docker_image, make_args, timeout_s)
+        return make_unique_target_cmd(docker_image, make_args, timeout_s, additional_volume)
     return make_shared_target_cmd(
         DOCKER_CONTAINER_NAME,
         make_args,
@@ -138,14 +142,14 @@ def lift_target_cmd(
 
 
 def smoke_test_target_cmd(
-    target_dir, target, timeout_s, unique_containers, docker_image
+    target_dir, target, timeout_s, unique_containers, docker_image, additional_volume
 ):
     test_target = target.replace(".elf", TEST_OUTPUT_EXT)
     make_args = [os.path.join(target_dir, test_target)]
     host_required = "sendmail" in target
     if unique_containers:
         hostname = TEST_HOST_URL if host_required else None
-        return make_unique_target_cmd(docker_image, make_args, timeout_s, hostname)
+        return make_unique_target_cmd(docker_image, make_args, timeout_s, hostname, additional_volume)
 
     docker_name = DOCKER_HOST_CONTAINER_NAME if host_required else DOCKER_CONTAINER_NAME
     return make_shared_target_cmd(docker_name, make_args, timeout_s)
@@ -159,15 +163,16 @@ def lift_and_test_targets(
     max_containers,
     unique_containers,
     docker_image,
+    additional_volume,
 ):
     scheduler = ProcessScheduler(max_containers)
     tasks = []
     for target in targets:
         lift_task = lift_target_cmd(
-            lift_command, target_dir, target, timeout_s, unique_containers, docker_image
+            lift_command, target_dir, target, timeout_s, unique_containers, docker_image, additional_volume
         )
         test_task = smoke_test_target_cmd(
-            target_dir, target, timeout_s, unique_containers, docker_image
+            target_dir, target, timeout_s, unique_containers, docker_image, additional_volume
         )
         tasks.extend(serial_tasks_from_commands([lift_task, test_task]))
 
@@ -231,10 +236,15 @@ if __name__ == "__main__":
         action="store_true",
         help="use a unique docker container for each test process",
     )
+    parser.add_argument(
+        "--additional-volume",
+        action="store",
+        help="additional volume to mount to docker containers",
+    )
     add_options_no_target(parser)
     args = parser.parse_args()
     if not args.unique_containers:
-        start_docker(args.docker_image)
+        start_docker(args.docker_image, args.additional_volume)
     ret_val = 0
     try:
         results_spec = CollectionSpec(
@@ -259,6 +269,7 @@ if __name__ == "__main__":
             args.max_containers,
             args.unique_containers,
             args.docker_image,
+            args.additional_volume
         )
         generate_report(args.subject, results_spec)
         print("Lifter Eval Done!")
