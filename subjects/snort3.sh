@@ -42,22 +42,49 @@ function compile(){
 
     cd $subject_dir/libdnet
     git clean -dfx
+    autoreconf -f -i
     CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
         ./configure --prefix=$prefix
     make
     make install
 
+    # Ubuntu 16 "libhwloc-dev" has an issue when run in a docker container leading several functional tests to fail.
+    # It is fixed in hwloc 1.11.3, see https://stackoverflow.com/questions/46138549/docker-openmpi-and-unexpected-end-of-proc-mounts-line.
+    if grep "Ubuntu 16" /etc/os-release; then
+        cd $subject_dir/hwloc
+        git clean -dfx
+        autoreconf -f -i
+        CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
+            ./configure --prefix=$prefix
+        make
+        make install
+    fi
+
     cd $subject_dir/snort3
     git checkout -- .
     git apply $this_dir/snort3.patch
     git clean -dfx
-    CMAKE_EXE_LINKER_FLAGS="$LDFLAGS -Wl,-rpath=$prefix/lib" CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
+
+    PKG_CONFIG_PATH=$prefix/lib/pkgconfig \
+    CMAKE_EXE_LINKER_FLAGS="$LDFLAGS -Wl,-rpath=$prefix/lib" \
+    CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
+        ./configure_cmake.sh --prefix=$prefix
+
+    cd build
+    make
+    make install
+
+    # needed for functional tests
+    cd $subject_dir/extra
+    git clean -dfx
+    PKG_CONFIG_PATH=$prefix/lib/pkgconfig \
+    CXX="${cpp_compiler[$CC]}" CXXFLAGS="$CFLAGS" \
         ./configure_cmake.sh --prefix=$prefix
     cd build
     make
     make install
-    cd $save_dir
 
+    cd $save_dir
     cp $binary_path $target
 }
 
@@ -70,8 +97,17 @@ function smoke-test(){
 }
 
 function evaluate(){
-    echo "no functional tests exist for the program"
-    return 1
+    local target=$1
+    cp $target $binary_path
+
+    cd $subject_dir/demo
+
+    git checkout -- .
+    git apply $this_dir/snort3.demo.patch
+    git clean -dfx
+
+    SNORT3_DAQ_DIR=$prefix/lib/daq ./run_test.sh $prefix
+    cd -
 }
 
 function smoke-args(){

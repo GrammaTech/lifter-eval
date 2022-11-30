@@ -1,0 +1,14 @@
+diff --git a/tests/snort2lua/test.bats b/tests/snort2lua/test.bats
+index 8664998..36675e9 100644
+--- a/tests/snort2lua/test.bats
++++ b/tests/snort2lua/test.bats
+@@ -7,6 +7,9 @@ CFG_POLICY="./conf/binding_policy.conf.lua"
+ 
+ @test "Snort2Lua - convert a configuration" {
+     $snort2lua -c ./conf/snort.conf -s -t
++    if grep "Ubuntu 16" /etc/os-release; then
++        skip "fails on Ubuntu 16"
++    fi
+     $snort -c $CFG -T
+     diff expected $CFG
+     diff expected.net $CFG_NET

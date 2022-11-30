@@ -130,7 +130,7 @@ RUN apt -y update && apt install -y libboost-locale-dev libsodium-dev libunbound
 RUN apt -y update && apt install -y libtest-unit-perl
 
 #Packages for "snort"
-RUN apt -y update && apt install -y flex libhwloc-dev libluajit-5.1-dev libpcap-dev
+RUN apt -y update && apt install -y flex libluajit-5.1-dev libpcap-dev bats
 
 #Packages for "mysql"
 RUN apt -y update && apt install -y bison

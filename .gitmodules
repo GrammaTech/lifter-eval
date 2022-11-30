@@ -137,3 +137,12 @@
 [submodule "artifacts/x86_64_rw/revng"]
 	path = artifacts/x86_64_rw/revng
 	url = ../lifter-eval-artifacts/x86_64-rw/revng
+[submodule "subjects/snort3/demo"]
+	path = subjects/snort3/demo
+	url = https://github.com/snort3/snort3_demo.git
+[submodule "subjects/snort3/extra"]
+	path = subjects/snort3/extra
+	url = https://github.com/snort3/snort3_extra
+[submodule "subjects/snort3/hwloc"]
+	path = subjects/snort3/hwloc
+	url = https://github.com/open-mpi/hwloc

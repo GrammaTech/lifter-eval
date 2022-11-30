@@ -1,9 +1,11 @@
 gcc-multilib
 g++-multilib
 clang-12
+cmake
 git
 git-lfs
 wget
 pkg-config:i386
 libncurses-dev:i386
 time
+patchelf
