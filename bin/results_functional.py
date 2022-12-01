@@ -14,6 +14,7 @@ SUBJECTS = [
     "openssh",
     "proftpd",
     "redis",
+    "snort3",
 ]
 
 LIFTERS = [
