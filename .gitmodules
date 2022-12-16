@@ -146,3 +146,6 @@
 [submodule "subjects/snort3/hwloc"]
 	path = subjects/snort3/hwloc
 	url = https://github.com/open-mpi/hwloc
+[submodule "subjects/unrealircd-tests"]
+	path = subjects/unrealircd-tests
+	url = https://github.com/unrealircd/unrealircd-tests
