@@ -45,7 +45,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) 2>&1 | grep -P "^usage: .* conf_file$"
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q -P "usage: .* conf_file"
 }
 
 function evaluate(){

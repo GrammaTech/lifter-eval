@@ -54,8 +54,12 @@ function binaries(){
 }
 
 function smoke-test(){
-    target=$1
-    $target --version | grep squid
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q Squid
+}
+
+function smoke-args(){
+    local target=$1
+    echo "$target --version"
 }
 
 function evaluate(){

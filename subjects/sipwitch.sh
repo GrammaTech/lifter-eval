@@ -78,7 +78,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) | grep "SIP Witch"
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q "SIP Witch"
 }
 
 function evaluate(){

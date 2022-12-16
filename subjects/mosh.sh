@@ -65,7 +65,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) | grep mosh
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q "mosh-server"
 }
 
 function evaluate(){

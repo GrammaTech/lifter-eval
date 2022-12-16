@@ -43,7 +43,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) | grep -q Version
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q Version
 }
 
 function evaluate(){

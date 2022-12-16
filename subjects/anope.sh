@@ -51,7 +51,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) << EOF
+    script --return --command "$(smoke-args $1)" /dev/stderr << EOF
 From: from@anope_test
 To: to@anope_test
 

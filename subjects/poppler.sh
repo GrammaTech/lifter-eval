@@ -64,7 +64,9 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) | grep pdftest
+    # $build_dir contains the libpoppler library needed by perf-test
+    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$build_dir
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q pdftest
 }
 
 function evaluate(){

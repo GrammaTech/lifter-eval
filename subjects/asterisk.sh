@@ -68,7 +68,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) | grep Asterisk
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q Asterisk
 }
 
 function evaluate(){

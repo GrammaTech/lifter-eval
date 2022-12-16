@@ -61,7 +61,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) 2>&1 | grep postfix
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q "usage: .* config_dir"
     #$dirname/bin/postalias --version
     #$dirname/bin/postcat --version
     #$dirname/bin/postconf -d

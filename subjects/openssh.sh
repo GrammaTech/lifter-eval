@@ -62,7 +62,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) 2>&1 | grep ssh
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q "usage: ssh"
 
     #local dirname=$(dirname $0)/openssh/
     # Test commands for other programs are the same

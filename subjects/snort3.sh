@@ -66,7 +66,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) | grep Snort
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q Snort
 }
 
 function evaluate(){

@@ -49,7 +49,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) 0>&1 | grep "unable to switch to home directory"
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q "unable to switch to home directory"
 }
 
 function evaluate(){

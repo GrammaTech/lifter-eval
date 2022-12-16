@@ -62,7 +62,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) | grep LibreOffice
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q LibreOffice
 }
 
 function evaluate(){

@@ -43,7 +43,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) | grep "503 Unable to read configuration"
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q "503 Unable to read configuration"
 }
 
 function evaluate(){

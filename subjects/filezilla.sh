@@ -61,12 +61,16 @@ function binaries(){
 
 function smoke-test(){
     target=$1
-    xvfb-run $target -v | grep -q FileZilla
+    script --command "$(smoke-args $target)" /dev/stderr | grep -q FileZilla
 }
 
 function evaluate(){
     echo "no functional tests exist for the program"
     return 1
+}
+
+function smoke-args() {
+    echo "xvfb-run $1 -v"
 }
 
 case $1 in

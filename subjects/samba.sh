@@ -63,7 +63,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) | grep smb.conf
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q smb.conf
 }
 
 function evaluate(){

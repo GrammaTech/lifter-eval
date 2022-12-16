@@ -47,7 +47,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1)
+    script --return --command "$(smoke-args $1)" /dev/stderr
 }
 
 function evaluate(){

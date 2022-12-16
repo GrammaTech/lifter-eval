@@ -39,7 +39,7 @@ function binaries(){
 
 function smoke-test(){
     local target=$1
-    $target | grep -q "Hello World!"
+    script --command "$target" /dev/stderr | grep -q "Hello World!"
 }
 
 function evaluate(){

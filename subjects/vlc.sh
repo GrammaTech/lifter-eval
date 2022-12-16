@@ -64,7 +64,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) 2>&1 | grep VLC
+    script --command $(smoke-args $1) /dev/stderr | grep -q VLC
 }
 
 function evaluate(){

@@ -43,7 +43,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) | grep Redis
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q Redis
 }
 
 function evaluate(){

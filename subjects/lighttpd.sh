@@ -44,7 +44,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) | grep lighttpd
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q "a light and fast webserver"
 }
 
 function evaluate(){

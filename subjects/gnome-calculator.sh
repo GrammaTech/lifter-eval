@@ -91,7 +91,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) 2>&1 | grep $(basename $binary_path)
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q $(basename $binary_path)
 }
 
 function evaluate(){

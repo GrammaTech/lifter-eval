@@ -49,7 +49,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) 2>&1 | grep SQLite
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q SQLite
 }
 
 function evaluate(){

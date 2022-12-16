@@ -57,7 +57,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) | grep MySQL
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q MySQL
 }
 
 function evaluate(){

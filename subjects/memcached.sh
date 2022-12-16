@@ -47,7 +47,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) | grep memcached
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q "memcached [0-9]"
 }
 
 function evaluate(){

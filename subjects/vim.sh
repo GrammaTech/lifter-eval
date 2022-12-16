@@ -49,7 +49,7 @@ function binaries(){
 }
 
 function smoke-test(){
-    $(smoke-args $1) | grep VIM
+    script --command "$(smoke-args $1)" /dev/stderr | grep -q VIM
 }
 
 function evaluate(){
