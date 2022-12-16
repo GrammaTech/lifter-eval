@@ -3,6 +3,7 @@ import argparse
 from collections import defaultdict
 from dataclasses import dataclass
 from enum import Enum
+from functools import partial
 import itertools
 import os
 import re
@@ -485,7 +486,7 @@ def _make_tasks(
             cmd = _make_cmd(make_targets, env, ignore_batch_errors, always_make)
             return Task(
                 cmd,
-                lambda ec: results.handle_make_result(make_targets, env, ec),
+                partial(results.handle_make_result, make_targets, env),
                 mutex=mutex,
             )
 
