@@ -1,3 +1,8 @@
+# Patch files
+
+A subject program may have an associated patch file "<subject>.patch". It is used to apply our changes to third-party code (if needed for building/testing in our environment). This approach is intended to make it easier to update subject programs while keeping our changes.
+
+
 # Functional testing
 
 ## Already tested
