@@ -15,6 +15,7 @@ SUBJECTS = [
     "proftpd",
     "redis",
     "snort3",
+    "unrealircd",
 ]
 
 LIFTERS = [

@@ -17,6 +17,7 @@ A subject program may have an associated patch file "<subject>.patch". It is use
 - proftpd
 - redis
 - snort3
+- unrealircd
 
 ## Assessment
 - anope: no existing test suite and no answer why: https://forum.anope.org/index.php?topic=4427.0
@@ -39,9 +40,8 @@ A subject program may have an associated patch file "<subject>.patch". It is use
 - sipwitch: no functional tests.
 - sqlite: has an extensive test suite but does not test the binary itself (sqlite shell), see https://www.sqlite.org/testing.html. It seems possible to test the dynamic library using "SQLite Test Harness #3": https://sqlite.org/th3.html. Though access to this harness is restricted to the licensed users: https://www.sqlite.org/th3/doc/trunk/www/index.wiki.
 - squid: no functional tests that run the binary itself.
-- unrealrcd: external test suite: https://github.com/unrealircd/unrealircd-tests, seems plausible.
 - vim: "make scripttests" runs vim scripting, fails but seems plausible.
 - vlc: has unit tests and a very limited test for the final binary ("test/run_vlc.sh").
 - zip: external test suite: https://github.com/pirat89/zip-tests, seems plausible.
 
-Promising: libreoffice, libzmq, poppler, unrealrcd, vim, zip.
+Promising: libreoffice, libzmq, poppler, vim, zip.
