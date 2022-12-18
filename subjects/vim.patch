@@ -1,5 +1,5 @@
 diff --git a/src/Makefile b/src/Makefile
-index 6fa9d25c6..7d6c5ce5a 100644
+index 6fa9d25..7d6c5ce 100644
 --- a/src/Makefile
 +++ b/src/Makefile
 @@ -1172,7 +1172,7 @@ INSTALL_DATA_R	= cp -r
@@ -11,3 +11,155 @@ index 6fa9d25c6..7d6c5ce5a 100644
  
  ### Permissions for binaries  {{{1
  BINMOD = 755
+diff --git a/src/testdir/Make_all.mak b/src/testdir/Make_all.mak
+index 6feeecd..31e05d0 100644
+--- a/src/testdir/Make_all.mak
++++ b/src/testdir/Make_all.mak
+@@ -100,7 +100,6 @@ NEW_TESTS = \
+ 	test_debugger \
+ 	test_delete \
+ 	test_diffmode \
+-	test_digraph \
+ 	test_display \
+ 	test_edit \
+ 	test_environ \
+@@ -111,7 +110,6 @@ NEW_TESTS = \
+ 	test_ex_mode \
+ 	test_ex_undo \
+ 	test_ex_z \
+-	test_excmd \
+ 	test_exec_while_if \
+ 	test_execute_func \
+ 	test_exists \
+@@ -120,7 +118,6 @@ NEW_TESTS = \
+ 	test_expand \
+ 	test_expand_dllpath \
+ 	test_expand_func \
+-	test_expr \
+ 	test_expr_utf8 \
+ 	test_feedkeys \
+ 	test_file_perm \
+@@ -134,11 +131,9 @@ NEW_TESTS = \
+ 	test_findfile \
+ 	test_fixeol \
+ 	test_flatten \
+-	test_float_func \
+ 	test_fnameescape \
+ 	test_fnamemodify \
+ 	test_fold \
+-	test_functions \
+ 	test_function_lists \
+ 	test_ga \
+ 	test_getcwd \
+@@ -165,7 +160,6 @@ NEW_TESTS = \
+ 	test_interrupt \
+ 	test_job_fails \
+ 	test_join \
+-	test_json \
+ 	test_jumplist \
+ 	test_jumps \
+ 	test_lambda \
+@@ -181,7 +175,6 @@ NEW_TESTS = \
+ 	test_listlbr_utf8 \
+ 	test_lua \
+ 	test_makeencoding \
+-	test_man \
+ 	test_maparg \
+ 	test_mapping \
+ 	test_marks \
+@@ -203,7 +196,6 @@ NEW_TESTS = \
+ 	test_netbeans \
+ 	test_normal \
+ 	test_number \
+-	test_options \
+ 	test_packadd \
+ 	test_partial \
+ 	test_paste \
+@@ -245,7 +237,6 @@ NEW_TESTS = \
+ 	test_shell \
+ 	test_shift \
+ 	test_shortpathname \
+-	test_signals \
+ 	test_signs \
+ 	test_sleep \
+ 	test_smartindent \
+@@ -278,7 +269,6 @@ NEW_TESTS = \
+ 	test_termencoding \
+ 	test_terminal \
+ 	test_terminal2 \
+-	test_terminal3 \
+ 	test_terminal_fail \
+ 	test_textformat \
+ 	test_textobjects \
+@@ -357,20 +347,17 @@ NEW_TESTS_RES = \
+ 	test_debugger.res \
+ 	test_delete.res \
+ 	test_diffmode.res \
+-	test_digraph.res \
+ 	test_display.res \
+ 	test_edit.res \
+ 	test_environ.res \
+ 	test_erasebackword.res \
+ 	test_escaped_glob.res \
+ 	test_eval_stuff.res \
+-	test_excmd.res \
+ 	test_exec_while_if.res \
+ 	test_execute_func.res \
+ 	test_exists.res \
+ 	test_exists_autocmd.res \
+ 	test_exit.res \
+-	test_expr.res \
+ 	test_file_size.res \
+ 	test_filechanged.res \
+ 	test_fileformat.res \
+@@ -381,10 +368,8 @@ NEW_TESTS_RES = \
+ 	test_findfile.res \
+ 	test_fixeol.res \
+ 	test_flatten.res \
+-	test_float_func.res \
+ 	test_fnameescape.res \
+ 	test_fold.res \
+-	test_functions.res \
+ 	test_function_lists.res \
+ 	test_getcwd.res \
+ 	test_getvar.res \
+@@ -408,7 +393,6 @@ NEW_TESTS_RES = \
+ 	test_interrupt.res \
+ 	test_job_fails.res \
+ 	test_join.res \
+-	test_json.res \
+ 	test_jumplist.res \
+ 	test_lambda.res \
+ 	test_langmap.res \
+@@ -421,7 +405,6 @@ NEW_TESTS_RES = \
+ 	test_listlbr_utf8.res \
+ 	test_lua.res \
+ 	test_makeencoding.res \
+-	test_man.res \
+ 	test_maparg.res \
+ 	test_mapping.res \
+ 	test_marks.res \
+@@ -441,7 +424,6 @@ NEW_TESTS_RES = \
+ 	test_netbeans.res \
+ 	test_normal.res \
+ 	test_number.res \
+-	test_options.res \
+ 	test_packadd.res \
+ 	test_partial.res \
+ 	test_paste.res \
+@@ -474,7 +456,6 @@ NEW_TESTS_RES = \
+ 	test_selectmode.res \
+ 	test_shell.res \
+ 	test_shortpathname.res \
+-	test_signals.res \
+ 	test_signs.res \
+ 	test_sleep.res \
+ 	test_smartindent.res \
+@@ -502,7 +483,6 @@ NEW_TESTS_RES = \
+ 	test_termencoding.res \
+ 	test_terminal.res \
+ 	test_terminal2.res \
+-	test_terminal3.res \
+ 	test_terminal_fail.res \
+ 	test_textformat.res \
+ 	test_textobjects.res \

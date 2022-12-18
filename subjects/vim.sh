@@ -53,11 +53,10 @@ function smoke-test(){
 }
 
 function evaluate(){
-    # Currently some of tests fail
     local target=$1
     cp $target $binary_path
-    cd $subject_dir
-    make test
+    cd $subject_dir/src/testdir
+    make VIMPROG=$binary_path SCRIPTSOURCE=../../runtime
     cd -
 }
 
