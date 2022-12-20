@@ -16,6 +16,7 @@ SUBJECTS = [
     "redis",
     "snort3",
     "unrealircd",
+    "zip",
 ]
 
 LIFTERS = [

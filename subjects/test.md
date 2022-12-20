@@ -18,6 +18,7 @@ A subject program may have an associated patch file "<subject>.patch". It is use
 - redis
 - snort3
 - unrealircd
+- zip
 
 ## Assessment
 - anope: no existing test suite and no answer why: https://forum.anope.org/index.php?topic=4427.0
@@ -42,6 +43,5 @@ A subject program may have an associated patch file "<subject>.patch". It is use
 - squid: no functional tests that run the binary itself.
 - vim: "make scripttests" runs vim scripting, fails but seems plausible.
 - vlc: has unit tests and a very limited test for the final binary ("test/run_vlc.sh").
-- zip: external test suite: https://github.com/pirat89/zip-tests, seems plausible.
 
-Promising: libreoffice, libzmq, poppler, vim, zip.
+Promising: libreoffice, libzmq, poppler, vim.
