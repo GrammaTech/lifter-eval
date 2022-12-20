@@ -69,7 +69,8 @@ function evaluate(){
     local target=$1
     cp $target $binary_path
     cd $subject_dir
-    make check
+    make subsequentcheck
+    cd -
 }
 
 function smoke-args(){
