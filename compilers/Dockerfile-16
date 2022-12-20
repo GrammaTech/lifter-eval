@@ -135,6 +135,9 @@ RUN apt -y update && apt install -y flex libluajit-5.1-dev libpcap-dev bats
 #Packages for "mysql"
 RUN apt -y update && apt install -y bison
 
+#Packages for "zip"
+RUN apt -y update && apt install -y ruby wamerican
+
 #  Make possible to evaluate AFL instrumentation in Zipr
 RUN wget http://opensrc.pages.zephyr-software.com/libzafl/libzafl_latest_amd64.deb
 RUN dpkg -i libzafl_latest_amd64.deb

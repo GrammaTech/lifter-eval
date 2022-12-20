@@ -149,3 +149,6 @@
 [submodule "subjects/unrealircd-tests"]
 	path = subjects/unrealircd-tests
 	url = https://github.com/unrealircd/unrealircd-tests
+[submodule "subjects/zip-tests"]
+	path = subjects/zip-tests
+	url = https://github.com/pirat89/zip-tests.git

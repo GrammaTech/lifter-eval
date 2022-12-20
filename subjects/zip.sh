@@ -20,6 +20,7 @@ EOF
 
 this_dir=$(realpath $(dirname $0))
 subject_dir=$this_dir/zip
+zip_test_repo=$this_dir/zip-tests
 binary_name=zip
 binary_path=$subject_dir/$binary_name
 
@@ -51,8 +52,17 @@ function smoke-test(){
 }
 
 function evaluate(){
-    echo "no functional tests exist for the program"
-    return 1
+    local target=$1
+    cp $target $binary_path
+
+    cd $zip_test_repo
+    git checkout -- .
+    git apply $this_dir/zip-tests.patch
+    git clean -dfx
+
+    ./tests.sh --zip $binary_path
+
+    cd -
 }
 
 function smoke-args(){
