@@ -12,6 +12,7 @@ SUBJECTS = [
     "mysql",
     "nginx",
     "openssh",
+    "poppler",
     "proftpd",
     "redis",
     "snort3",

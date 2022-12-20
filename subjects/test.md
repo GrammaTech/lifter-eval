@@ -14,6 +14,7 @@ A subject program may have an associated patch file "<subject>.patch". It is use
 - mysql
 - nginx
 - openssh
+- poppler
 - proftpd
 - redis
 - snort3
@@ -33,7 +34,6 @@ A subject program may have an associated patch file "<subject>.patch". It is use
 - openvpn: nontrivial setup, requires custom configuration. See https://community.openvpn.net/openvpn/wiki/SettingUpBuildslave.
 - pidgin: no functional tests
 - pks: no functional tests, very old
-- poppler: is a library. Has a test suite, it is not obvious if it runs against (rewritten) dynamic library.
 - postfix: only one binary is used, no functional tests for that binary.
 - qmail: no functional tests, very old
 - samba: has an extensive long-running test suite, has failures. It is not obvious if it runs against the rewritten binary. `waf configure  --enable-selftest &&  waf test`.
@@ -44,4 +44,4 @@ A subject program may have an associated patch file "<subject>.patch". It is use
 - vim: "make scripttests" runs vim scripting, fails but seems plausible.
 - vlc: has unit tests and a very limited test for the final binary ("test/run_vlc.sh").
 
-Promising: libreoffice, libzmq, poppler, vim.
+Promising: libreoffice, libzmq, vim.
