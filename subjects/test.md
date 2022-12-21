@@ -7,6 +7,7 @@ A subject program may have an associated patch file "<subject>.patch". It is use
 
 ## Already tested
 - bitcoin
+- libreoffice
 - libzmq
 - lighttpd
 - memcached
@@ -30,7 +31,7 @@ A subject program may have an associated patch file "<subject>.patch". It is use
 - filezilla: has unit tests, other than that "testing is done by using the software" (c) one of the authors: https://forum.filezilla-project.org/viewtopic.php?t=40096#p143979.
 - gnome-calculator: has some tests in "gnome-calculator/tests", not documented and not obvious how to run them.
 - leafnode: no functional tests, very old
-- libreoffice: we are using only one binary/library - "libsofficeapp.so". It is not obvious if "make subsequentcheck" can be used to test the rewritten binary. https://wiki.documentfoundation.org/QA/Testing/Subsequenttests.
+rewritten binary. https://wiki.documentfoundation.org/QA/Testing/Subsequenttests.
 - openvpn: nontrivial setup, requires custom configuration. See https://community.openvpn.net/openvpn/wiki/SettingUpBuildslave.
 - pidgin: no functional tests
 - pks: no functional tests, very old
@@ -44,4 +45,4 @@ A subject program may have an associated patch file "<subject>.patch". It is use
 - vim: "make scripttests" runs vim scripting, fails but seems plausible.
 - vlc: has unit tests and a very limited test for the final binary ("test/run_vlc.sh").
 
-Promising: libreoffice, vim.
+Promising: vim.

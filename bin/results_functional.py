@@ -5,6 +5,7 @@ from alternate_make import enum_help
 
 SUBJECTS = [
     "bitcoin",
+    "libreoffice",
     "libzmq",
     "lighttpd",
     "memcached",
@@ -38,7 +39,7 @@ def format_rate(ok, fail):
 
 
 def print_row(subject, rates):
-    row = f"| {subject:<10} |"
+    row = f"| {subject:<11} |"
     for i, r in enumerate(rates):
         padding = " " * max(max(len(LIFTERS[i][0]), 7) - len(r), 0)
         row += " " + r + padding + " |"
