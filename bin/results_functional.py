@@ -5,6 +5,7 @@ from alternate_make import enum_help
 
 SUBJECTS = [
     "bitcoin",
+    "libzmq",
     "lighttpd",
     "memcached",
     "monero",
