@@ -18,6 +18,7 @@ SUBJECTS = [
     "proftpd",
     "redis",
     "snort3",
+    "vim",
     "unrealircd",
     "zip",
 ]

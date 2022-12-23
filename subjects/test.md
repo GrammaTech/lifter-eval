@@ -20,6 +20,7 @@ A subject program may have an associated patch file "<subject>.patch". It is use
 - proftpd
 - redis
 - snort3
+- vim
 - unrealircd
 - zip
 
@@ -42,7 +43,4 @@ rewritten binary. https://wiki.documentfoundation.org/QA/Testing/Subsequenttests
 - sipwitch: no functional tests.
 - sqlite: has an extensive test suite but does not test the binary itself (sqlite shell), see https://www.sqlite.org/testing.html. It seems possible to test the dynamic library using "SQLite Test Harness #3": https://sqlite.org/th3.html. Though access to this harness is restricted to the licensed users: https://www.sqlite.org/th3/doc/trunk/www/index.wiki.
 - squid: no functional tests that run the binary itself.
-- vim: "make scripttests" runs vim scripting, fails but seems plausible.
 - vlc: has unit tests and a very limited test for the final binary ("test/run_vlc.sh").
-
-Promising: vim.
