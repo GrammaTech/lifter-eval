@@ -79,16 +79,56 @@ For some binaries `-mllvm -bcf -mllvm -bcf_prob=100` option hangs the compiler:
 ## Building binaries
 
 Different docker images are used for building different sets of binaries:
-- [Ubuntu 20 (both x86_64 and aarch64)](compilers/Dockerfile.build)
-- [Obfuscator-LLVM (Ubuntu 20, x86_64)](compilers/obfuscator-llvm/Dockerfile)
-- [Ubuntu 16 (x86_64)](compilers/Dockerfile-16)
-- [Intel compiler (Ubuntu 20, x86_64)](compilers/icx/Dockerfile)
+- [Ubuntu 20 (x86_64, aarch64 and arm)](compilers/Dockerfile.build.x86_64_arm.ubuntu20.clang_gcc)
+- [Obfuscator-LLVM (Ubuntu 20, x86_64)](compilers/Dockerfile.build.x86_64.ubuntu20.ollvm)
+- [Ubuntu 16 (x86_64)](compilers/Dockerfile.build.x86_64.ubuntu16.clang_gcc)
+- [Intel compiler (Ubuntu 20, x86_64)](compilers/Dockerfile.build.x86_64.ubuntu20.icx)
 
 There are also pre-generated lists of all make targets to build each set:
 - [Ubuntu 20 (x86_64)](compilers/list-targets.txt)
 - [Obfuscator-LLVM (Ubuntu 20, x86_64)](compilers/list-targets-ollvm.txt)
 - [Ubuntu 16 (x86_64](compilers/list-targets-16.txt)
 - [Intel compiler (Ubuntu 20, x86_64)](compilers/list-targets-icx.txt)
+
+### Using "subjects/<name>.py" script
+
+Currently not every subject program has associated "subjects/<name>.py" script. If it does you can build and test subject binaries using the associated script. For example for "hello" program you can run the script like this:
+
+```shell
+PYTHONPATH=src subjects/hello.py --help
+```
+
+Some subject programs might require a specific docker image for building/testing. You can build such docker image using "image" command:
+
+```shell
+PYTHONPATH=src subjects/proftpd.py image
+```
+
+Build a single binary:
+
+```shell
+PYTHONPATH=src subjects/hello.py build
+```
+
+Use "--help" to find out how to specify different isa/os/compler and other options.
+
+Smoke-test a single binary:
+
+```shell
+PYTHONPATH=src subjects/hello.py smoke-test results/x86_64.ubuntu20.hello.gcc.O0.pie.nostrip.elf
+```
+
+Run functional tests for a single binary:
+
+```shell
+PYTHONPATH=src subjects/poppler.py evaluate results/x86_64.ubuntu20.poppler.gcc.O0.pie.nostrip.elf
+```
+
+Run AFL for a single binary:
+
+```shell
+PYTHONPATH=src subjects/hello.py afl-fuzz results/x86_64.ubuntu20.hello.gcc.O0.nopie.nostrip.ddisasm.afl
+```
 
 ### Using "Makefile"
 

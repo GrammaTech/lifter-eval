@@ -1,24 +1,47 @@
-from dataclasses import dataclass
+from importlib.util import module_from_spec, spec_from_file_location
+import os
 from pathlib import Path
 from shlex import quote
 from typing import List, Optional, Type
 
-from .parallelize import Process
-
-from .target import (
-    FUNCTIONAL_TEST_EXT,
-    ISA,
-    REPO_ROOT,
-    SMOKE_TEST_EXT,
+from .docker import (
+    DOCKER_RESULTS,
+    DOCKER_ROOT,
+    HOST_RESULTS,
+    HOST_ROOT,
     BuildDockerImage,
-    Compiler,
     DockerImage,
-    LLVMObfuscation,
-    Pie,
-    TargetEnv,
-    Traits,
+    DockerOptions,
+    Runner,
     sandbox_volume,
 )
+from .parallelize import Process
+from .traits import ISA, Compiler, LLVMObfuscation, Pie, Traits
+
+
+SUBJECTS_SUBDIR = "subjects"
+SUBJECTS_DIR = HOST_ROOT / SUBJECTS_SUBDIR
+
+BINARY_EXT = ".elf"
+SMOKE_TEST_EXT = ".errno"
+FUNCTIONAL_TEST_EXT = ".func"
+_SUBJECT_PY_EXT = ".py"
+
+SO_SUBJECTS = [
+    "libreoffice",
+    "libzmq",
+    "poppler",
+]
+
+
+def all_subjects():
+    result = []
+    for f in os.listdir(SUBJECTS_DIR):
+        name, ext = os.path.splitext(f)
+        if ext in [_SUBJECT_PY_EXT, ".sh"]:
+            result.append(name)
+    result.sort()
+    return result
 
 
 class Env:
@@ -88,6 +111,18 @@ class Env:
         return " ".join(opts)
 
 
+def shell_build_variables(env: Env, exclude_pie=False) -> str:
+    c_cxx_flags = env.cflags_var(exclude_pie=exclude_pie)
+    vars = {
+    "CC": env.cc_var(),
+    "CXX": env.cxx_var(),
+    "CFLAGS": c_cxx_flags,
+    "CXXFLAGS": c_cxx_flags,
+    "LDFLAGS": env.ldflags_var(exclude_pie)
+    }
+    return " ".join(f"{k}={quote(v)}" for k, v in vars.items())
+
+
 class Properties:
     # To be overridden
     name: str
@@ -118,15 +153,34 @@ class BuildProperties(Properties):
         return self.env.sandbox_path(self.repo_subdir)
 
     @property
+    def git_submodules(self) -> List[Path]:
+        return [self.repo_subdir]
+
+    @property
     def binary_path(self):
         return self.repo_dir / self.binary_path_in_repo
 
     @property
-    def cleanup(self):
+    def init_repo(self):
+        git_dir = self.env.sandbox_path(Path())
+        submodules = " ".join(s.as_posix() for s in self.git_submodules)
+        return f"git -C {git_dir.as_posix()} submodule update --init {submodules}"
+
+    @property
+    def patch(self):
+        patch_file_name = f"{self.name}.patch"
+        patch_path = SUBJECTS_DIR / patch_file_name
+        if not patch_path.exists():
+            return ""
         return f"""\
 cd {self.repo_dir.as_posix()}
-git clean -dfx
+git checkout -- .
+git apply ../{patch_file_name}\
 """
+
+    @property
+    def cleanup(self):
+        return "\n".join(f"cd {self.env.sandbox_path(s).as_posix()} && git clean -dfx" for s in self.git_submodules)
 
     @property
     def building_image(self) -> DockerImage:
@@ -175,6 +229,19 @@ class SubjectProperties(SmokeTestProperties):
         return result
 
 
+def try_load_properties(subject: str) -> Optional[Type[SubjectProperties]]:
+    py_path = SUBJECTS_DIR / (subject + _SUBJECT_PY_EXT)
+    if not py_path.exists():
+        return None
+
+    spec = spec_from_file_location(subject, py_path)
+    if spec is None or spec.loader is None:
+        raise Exception(f"cannot get python module spec from '{py_path}'")
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.Properties
+
+
 class Subject:
     def __init__(self, props: SubjectProperties):
         self.__props = props
@@ -189,6 +256,8 @@ class Subject:
         props = self.__props
         return f"""\
 set -ex
+{props.init_repo}
+{props.patch}
 {props.cleanup}
 {props.build}
 {self.__check_pie_snippet()}
@@ -206,7 +275,13 @@ cp {props.binary_path.as_posix()} {target_path.as_posix()}
 
         cmd = "bash -c " + quote(evaluate)
         evaluate = _wrap_with_timeout(target_path.as_posix(), cmd)
-        return self.__run_test(target_path, FUNCTIONAL_TEST_EXT, evaluate)
+
+        post_sanity_check = f"""\
+if ! diff -q {target_path.as_posix()} {self.__props.binary_path.as_posix()}; then
+    echo "the target has been modified (rebuilt?) while running the test suite" >&2 && false
+fi
+"""
+        return self.__run_test(target_path, FUNCTIONAL_TEST_EXT, evaluate, post_sanity_check)
 
     def afl_fuzz_script(self, target_path: Path) -> str:
         afl_fuzz = self.__props.afl_fuzz
@@ -214,7 +289,7 @@ cp {props.binary_path.as_posix()} {target_path.as_posix()}
             raise Exception(f"no AFL for '{self.__props.name}'")
         return self.__run_test(target_path, SMOKE_TEST_EXT, afl_fuzz)
 
-    def __run_test(self, target_path: Path, result_ext: str, script: str) -> str:
+    def __run_test(self, target_path: Path, result_ext: str, script: str, post_sanity_check="") -> str:
         return f"""\
 set -ex
 cp {target_path.as_posix()} {self.__props.binary_path.as_posix()}
@@ -222,6 +297,7 @@ set +e
 ({script})
 test_result=$?
 set -e
+{post_sanity_check}
 echo $test_result > {target_path.as_posix()}{result_ext}
 exit $test_result
 """
@@ -258,11 +334,6 @@ rm -f {timeout_file}; \
 && echo {timeout} > {timeout_file} \
 && exit {timeout_exit_code})\
 """
-
-
-@dataclass
-class DockerOptions:
-    sandbox_volume: str = ""
 
 
 def make_build_process(
@@ -317,19 +388,27 @@ def make_afl_fuzz_process(
     return Process(shell_cmd, input=script.encode())
 
 
-def _make_subject_env(traits: Traits, docker_opts: Optional[DockerOptions]):
+def make_environment(traits: Traits, docker_opts: Optional[DockerOptions]) -> Env:
     if docker_opts:
         return Env(
             traits,
-            sandbox_root=Path(TargetEnv.root_dir) / "subjects",
-            results_root=TargetEnv.results_dir,
+            sandbox_root=DOCKER_ROOT / SUBJECTS_SUBDIR,
+            results_root=DOCKER_RESULTS,
         )
     else:
         return Env(
             traits,
-            sandbox_root=REPO_ROOT / "subjects",
-            results_root=REPO_ROOT / TargetEnv.results_subdir,
+            sandbox_root=SUBJECTS_DIR,
+            results_root=HOST_RESULTS,
         )
+
+
+def make_properties(
+    traits: Traits,
+    properties: Type[SubjectProperties],
+    docker_opts: Optional[DockerOptions] = None,
+):
+    return properties(make_environment(traits, docker_opts))
 
 
 def _make_subject(
@@ -339,15 +418,15 @@ def _make_subject(
     binary_path: Path,
 ):
     shell = ["bash"]
-    properties_instance = properties(_make_subject_env(traits, docker_opts))
+    properties_instance = make_properties(traits, properties, docker_opts)
     if docker_opts:
         if docker_opts.sandbox_volume:
             volume = sandbox_volume(traits.isa, traits.os)
         else:
             volume = None
-        target_env = TargetEnv(properties_instance.building_image.name, volume)
-        binary_path = target_env.host_path_in_results(binary_path)
-        shell = target_env.make_cmd(shell)
+        docker_runner = Runner(properties_instance.building_image.name, volume)
+        binary_path = docker_runner.host_path_in_results(binary_path)
+        shell = docker_runner.make_cmd(shell)
 
     subject = Subject(properties_instance)
     return subject, shell, binary_path

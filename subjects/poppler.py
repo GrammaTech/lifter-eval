@@ -1,17 +1,32 @@
 #!/usr/bin/env python3
 from pathlib import Path
+from typing import List
 
 from lifter_eval.cli import parse_subject_args
-from lifter_eval.subject import SmokeTestWithGrepPropertiesMixin, SubjectProperties
+from lifter_eval.docker import DockerImage, SubjectDockerImage
+from lifter_eval.subject import (
+    SmokeTestWithGrepMixin,
+    SubjectProperties,
+    shell_build_variables,
+)
 
 
-class Properties(SubjectProperties, SmokeTestWithGrepPropertiesMixin):
+class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "poppler"
     build_subdir = Path("build")
     binary_path_in_repo = build_subdir / "libpoppler.so.112.0.0"
     test_repo_subdir = Path("poppler_test")
+
     afl_fuzz = None
     grep_pattern = "pdftest"
+
+    @property
+    def building_image(self) -> DockerImage:
+        return PopplerDockerImage(self.name, self.env.traits())
+
+    @property
+    def git_submodules(self):
+        return super().git_submodules + [self.test_repo_subdir]
 
     @property
     def build_dir(self) -> Path:
@@ -19,13 +34,10 @@ class Properties(SubjectProperties, SmokeTestWithGrepPropertiesMixin):
 
     @property
     def build(self) -> str:
-        cflags = self.env.cflags_var(exclude_pie=True)
-        ldflags = self.env.ldflags_var(exclude_pie=True)
         return f"""\
 mkdir -p {self.build_dir.as_posix()}
 cd {self.build_dir.as_posix()}
-CC={self.env.cc_var()} CXX={self.env.cxx_var()}\
-    CFLAGS="{cflags}" CXXFLAGS="{cflags}" LDFLAGS="{ldflags}"\
+{shell_build_variables(self.env, exclude_pie=True)}\
     cmake -DTESTDATADIR={self.env.sandbox_path(self.test_repo_subdir).as_posix()}\
         -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON ..
 make
@@ -42,6 +54,21 @@ make
     @property
     def afl_args(self) -> str:
         return str(self.smoke_test_binary)
+
+
+class PopplerDockerImage(SubjectDockerImage):
+    apt_packages = [
+        "libboost-dev",
+        "libcairo-dev",
+        "liblcms2-dev",
+        "libjpeg-dev",
+        "libfontconfig-dev",
+        "libfreetype6-dev",
+        "libgtk-3-dev",
+        "libopenjp2-7-dev",
+        "libtiff-dev",
+        "qt5-default",
+    ]
 
 
 if __name__ == "__main__":

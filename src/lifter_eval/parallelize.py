@@ -9,11 +9,15 @@ from typing import (
     IO, Any, Callable, Iterable, List, Optional, Sequence, Tuple, cast)
 import shutil
 
-def format_cmd(cmd):
+def format_cmd(cmd: Sequence[str]):
     return " ".join(map(shlex.quote, cmd))
 
-def print_cmd(cmd):
-    print(format_cmd(cmd), flush=True)
+def print_cmd(cmd: Sequence[str], input: Optional[bytes]=None):
+    msg = format_cmd(cmd)
+    if input:
+        msg += ' <<< "' + input.decode() + '"'
+    print(msg, flush=True)
+
 
 class Mutex:
     def __init__(self):
@@ -79,11 +83,7 @@ class Task:
         return self.__process
 
     def dry_run(self):
-        input = self.__process.input
-        if input is None:
-            print_cmd(self.__process.cmd)
-        else:
-            print(format_cmd(self.__process.cmd) + ' <<< "' + input.decode() + '"', flush=True)
+        print_cmd(self.__process.cmd, self.__process.input)
 
     def __done(self, handle_exit_code, exit_code: int):
         assert self.__state == TaskState.EXECUTING

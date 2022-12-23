@@ -9,15 +9,11 @@ SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
 LIFTER_EVAL_DIR = os.path.abspath(SCRIPT_DIR + "/..")
 
 # Import bin scripts
-sys.path.insert(1, LIFTER_EVAL_DIR + "/bin")
-import results
-from alternate_make import (
-    add_options_no_target,
-    CollectionSpec,
-    collect_targets,
-    binary_name,
-)
-from parallelize import ProcessScheduler, run_tasks, serial_tasks_from_commands
+sys.path.insert(1, LIFTER_EVAL_DIR + "/src")
+from lifter_eval.cli import add_options_no_target
+from lifter_eval.results import stat
+from lifter_eval.target import CollectionSpec, collect_targets, binary_name
+from lifter_eval.parallelize import ProcessScheduler, run_tasks, serial_tasks_from_commands
 
 FAIL_COLOR = "\033[91m"
 DEFAULT_COLOR = "\033[0m"
@@ -180,7 +176,7 @@ def lift_and_test_targets(
 
 
 def generate_report(subjects, spec):
-    results.stat(subjects, [LIFT_OUTPUT_EXT, TEST_OUTPUT_EXT], spec)
+    stat(subjects, [LIFT_OUTPUT_EXT, TEST_OUTPUT_EXT], spec)
 
 
 if __name__ == "__main__":

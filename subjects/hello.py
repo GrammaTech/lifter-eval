@@ -2,10 +2,10 @@
 from pathlib import Path
 
 from lifter_eval.cli import parse_subject_args
-from lifter_eval.subject import SmokeTestWithGrepPropertiesMixin, SubjectProperties
+from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
 
 
-class Properties(SubjectProperties, SmokeTestWithGrepPropertiesMixin):
+class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "hello"
     binary_path_in_repo = Path("hello")
     grep_pattern = "Hello World!"

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-from alternate_make import CollectionSpec, Compiler, ISA, OS
-from results import subject_stat
-from alternate_make import enum_help
+from lifter_eval.cli import enum_help
+from lifter_eval.results import subject_stat
+from lifter_eval.target import CollectionSpec
+from lifter_eval.traits import ISA, OS, Compiler
 
 SUBJECTS = [
     "bitcoin",

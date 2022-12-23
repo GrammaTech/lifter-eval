@@ -1,131 +1,17 @@
-from abc import ABC, abstractmethod
 from collections import defaultdict
-from enum import Enum
-from dataclasses import dataclass
 import itertools
-from pathlib import Path
-import shlex
 from typing import Iterable, List, Optional, Sequence, Tuple, Union
 
-
-REPO_ROOT = Path(__file__).absolute().parent.parent.parent
-
-
-class ISA(Enum):
-    x64 = "x86_64"
-    x86 = "x86"
-    arm64 = "aarch64"
-    arm = "arm"
-
-
-class OS(Enum):
-    ubuntu16 = "ubuntu16"
-    ubuntu20 = "ubuntu20"
-
-
-class Pie(Enum):
-    pie = "pie"
-    nopie = "nopie"
-
-
-class Compiler(Enum):
-    gcc = "gcc"
-    clang = "clang"
-    icx = "icx"
-
-
-class Optimization(Enum):
-    _0 = "O0"
-    _1 = "O1"
-    _2 = "O2"
-    _3 = "O3"
-    s = "Os"
-    fast = "Ofast"
-
-
-class LLVMObfuscation(Enum):
-    fla = "fla"
-    sub = "sub"
-    bcf = "bcf"
-
-
-class Strip(Enum):
-    strip = "strip"
-    nostrip = "nostrip"
-
-
-ICX_IMAGE_SUFFIX = ".icx"
-
-
-def sandbox_volume(isa: ISA, os: OS):
-    return f"sandbox.{isa.value}.{os.value}"
-
-
-class TargetEnv:
-    root_dir = "/lifter-eval"
-    results_subdir = "results"
-    results_dir = Path(root_dir) / results_subdir
-
-    def __init__(
-        self,
-        image: str,
-        sandbox_volume: Optional[str] = None,
-    ):
-        self.__sandbox_volume = sandbox_volume
-        self.__image = image
-
-    def sandbox_volume(self):
-        return self.__sandbox_volume
-
-    def host_path_in_results(self, host_path: Path) -> Path:
-        abs_host_path = host_path.absolute()
-        abs_host_results = REPO_ROOT / self.results_subdir
-        try:
-            under_results = abs_host_path.relative_to(abs_host_results)
-        except ValueError:
-            raise Exception(f"path {host_path} must be relative to {abs_host_results}")
-        return self.results_dir / under_results
-
-    def make_cmd(self, cmd, env=None, hostname=None):
-        return self.__docker_run_cmd(cmd, env, hostname)
-
-    def __docker_run_cmd(self, cmd, env=None, hostname=None):
-        if self.__image.endswith(ICX_IMAGE_SUFFIX):
-            cmd = _as_bash_args(
-                [". /opt/intel/oneapi/setvars.sh", " ".join(map(shlex.quote, cmd))]
-            )
-
-        result = ["docker", "run", "--rm", "-i", "-w", self.root_dir]
-        if env:
-            result.extend(
-                itertools.chain(*(["-e", f"{k}={v}"] for k, v in env.items()))
-            )
-        if hostname:
-            result += ["--hostname", hostname]
-
-        volumes = {self.__sandbox_volume or str(REPO_ROOT): self.root_dir}
-        if self.__sandbox_volume:
-            results_volume = f"{REPO_ROOT / self.results_subdir}"
-            volumes[results_volume] = self.results_dir.as_posix()
-        result.extend(
-            itertools.chain(*(["-v", f"{k}:{v}"] for k, v in volumes.items()))
-        )
-
-        result += [self.__image] + cmd
-        return result
-
-
-def _as_bash_args(cmds):
-    return ["bash", "-x", "-c", " && ".join(cmds)]
-
-
-@dataclass
-class Traits:
-    isa: ISA = ISA.x64
-    os: OS = OS.ubuntu20
-    compiler: Compiler = Compiler.gcc
-    pie: Pie = Pie.nopie
-    flags: Union[Optimization, LLVMObfuscation] = Optimization._0
+from .docker import ICX_IMAGE_SUFFIX, DockerImage, DockerOptions, Runner, sandbox_volume
+from .subject import (
+    BINARY_EXT,
+    FUNCTIONAL_TEST_EXT,
+    SMOKE_TEST_EXT,
+    SO_SUBJECTS,
+    make_properties,
+    try_load_properties,
+)
+from .traits import ISA, OS, Compiler, LLVMObfuscation, Optimization, Pie, Strip, Traits
 
 
 class Target:
@@ -139,7 +25,261 @@ class Target:
         self.strip = strip
 
 
+def target_traits(t: Target):
+    return Traits(t.isa, t.os, t.compiler, t.pie, t.flags)
+
+
 MakeTargetT = Tuple[Target, str]
+
+
+class CollectionSpec:
+    def __init__(
+        self,
+        isas: Optional[List[ISA]] = None,
+        os_list: Optional[List[OS]] = None,
+        compilers: Optional[List[Compiler]] = None,
+        pie_options: Optional[List[Pie]] = None,
+        optimizations: Optional[List[Optimization]] = None,
+        obfuscations: Optional[List[LLVMObfuscation]] = None,
+        strip_options: Optional[List[Strip]] = None,
+    ):
+        self.isas = isas or list(ISA)
+        self.os_list = os_list or list(OS)
+        self.compilers = compilers or list(Compiler)
+        self.pie_options = pie_options or list(Pie)
+        self.optimizations = optimizations or (
+            [] if obfuscations else list(Optimization)
+        )
+        self.obfuscations = obfuscations or (
+            [] if optimizations else list(LLVMObfuscation)
+        )
+        self.strip_options = strip_options or list(Strip)
+
+
+def collect_targets(
+    subjects: List[str], spec: Optional[CollectionSpec] = None
+) -> Tuple[List[Target], List[Target]]:
+    targets: List[Target] = []
+    skipped: List[Target] = []
+    spec = spec or CollectionSpec()
+    for args in itertools.product(
+        subjects,
+        spec.isas,
+        spec.os_list,
+        spec.compilers,
+        spec.pie_options,
+        itertools.chain(spec.optimizations, spec.obfuscations),
+        spec.strip_options,
+    ):
+        t = Target(args[0], Traits(*args[1:-1]), args[-1])
+        if (
+            t.isa == ISA.x64 or (t.os == OS.ubuntu20 and t.compiler != Compiler.icx)
+        ) and (
+            t.flags not in LLVMObfuscation
+            or (
+                t.compiler == Compiler.clang
+                and t.os == OS.ubuntu20
+                and t.isa == ISA.x64
+            )
+        ):
+            if _should_be_skipped(t):
+                res = skipped
+            else:
+                res = targets
+            res.append(t)
+
+    return targets, skipped
+
+
+def _should_be_skipped(t: Target):
+    if t.os == OS.ubuntu16:
+        if t.subject in [
+            "asterisk",  # requires libjansson >= 2.11.
+            "bitcoin",  # requires C++17 support
+            "filezilla",  # requires C++17 support
+            "gnome-calculator",  # new dependencies required (gee-0.8 found: NO found 0.18.0 but need: '>= 0.20.0')
+            "libreoffice",  # gcc/clang too old
+            "poppler",  # gcc/clang compile errors
+            "samba",  # python version >= 3.6.0 required
+            "sipwitch",  # gcc/clang compile errors
+            "unrealircd",  # libargon2 required
+            "vlc",  # gettext-0.19.8 or newer is required
+        ]:
+            return True
+
+        if t.compiler == Compiler.icx:
+            return True
+
+        if t.compiler == Compiler.clang:
+            if t.subject in ["mysql"]:
+                # compilation error
+                return True
+            if t.subject == "monero" and t.flags != Optimization._0:
+                # linking error
+                return True
+
+    elif t.isa == ISA.arm:
+        if t.subject in [
+            "bind",
+            "libreoffice",  # building fails: "workdir/UnpackedTarball/jfreereport_libloader/common_build.xml:1072: Compile failed"
+        ]:  # "./gen -s . -t" fails
+            return True
+        if t.compiler == Compiler.clang:
+            if t.subject == "monero":
+                # tests/unit_tests/node_server.cpp:408:55: error: non-constant-expression cannot be narrowed from type 'unsigned long long' to 'size_t' (aka 'unsigned int') in initializer list [-Wc++11-narrowing]
+                return True
+    elif t.isa == ISA.arm64:
+        if t.subject in [
+            "snort3",  # "libdnet": cannot guess build type
+            "filezilla",  # builds but cannot run: "Unable to initialize GTK+"
+            "libreoffice",  # builds but cannot run: "terminate called after throwing an instance of 'com::sun::star::uno::DeploymentException'"
+        ]:
+            return True
+        if t.subject == "libzmq" and (
+            t.compiler != Compiler.gcc or t.flags != Optimization._1
+        ):
+            return True  # testsuite fails
+
+    elif t.isa == ISA.x86:
+        if t.subject in [
+            "gnome-calculator",  # Lib-gee rquires a number of dependecies
+            "monero",  # cmake issues
+            "poppler",  # cmake issues
+            "libreoffice",  # jawt library
+            "sipwitch",
+        ]:
+            return True
+        if t.compiler == Compiler.clang:
+            if t.subject in [
+                "redis",  # link errors: deps/hdr_histogram/hdr_histogram.c:73: undefined reference to `__atomic_fetch_add_8' and others
+            ]:
+                return True
+
+        if t.subject == "vlc":
+            # video_filter/deinterlace/yadif_template.h:134:9: error: 'asm' operand has impossible constraints
+            if t.compiler == Compiler.clang and t.flags == Optimization._0:
+                return True
+            if t.compiler == Compiler.gcc and t.flags in [
+                Optimization._0,
+                Optimization.s,
+            ]:
+                return True
+    if t.pie != Pie.pie:
+        if t.subject in SO_SUBJECTS + [
+            "gnome-calculator",
+            "lighttpd",
+            "memcached",
+            "redis",
+        ]:
+            return True
+
+    if t.compiler == Compiler.gcc:
+        if t.flags == Optimization._1 and t.subject == "libreoffice":
+            # linking error
+            return True
+        if t.flags == Optimization._2 and t.subject == "hello":
+            # the same as O3
+            return True
+        if t.flags == Optimization.fast and t.subject == "qmail":
+            # the same as O3
+            return True
+
+    if t.compiler == Compiler.clang:
+        if t.isa == ISA.x86:
+            if t.subject in ["asterisk"]:
+                # "libBlocksRuntime" is not available (no "libblocksruntime-dev:i386" package)
+                return True
+        if t.subject in [
+            "bind",  # clang compiler error
+            "gnome-calculator",  # gcc only supported
+        ]:
+            return True
+        if t.subject == "hello":
+            if t.flags in [Optimization._1, Optimization._2] or (
+                t.flags == Optimization.s and t.pie == Pie.pie and t.os == OS.ubuntu16
+            ):
+                # the same as O3
+                return True
+            if t.flags == LLVMObfuscation.sub:
+                # the same as LLVMObfuscation.fla
+                return True
+        if t.subject == "qmail" and t.flags == Optimization.fast:
+            # the same as O3
+            return True
+
+        if t.subject == "vlc" and t.flags == Optimization._3:
+            # the same as O2
+            return True
+
+        if t.flags in LLVMObfuscation:
+            if t.subject in [
+                "asterisk",  # "configure" error in "third-party/pjproject/source"
+                "bitcoin",  # requires C++17 support
+                "filezilla",  # requires C++17 support
+                "libreoffice",  # must be at least Clang 5.0.2
+                "memcached",  # "libclang_rt.profile-x86_64.a" missed + "-Wno-unused-command-line-argument" needed
+                "monero",  # the -fla option: may only occur zero or one times
+                "poppler",  # clang compile errors
+                "snort3",  # "cannot find libdnet.so.1"
+            ]:
+                return True
+
+            if t.subject == "samba" and t.pie == Pie.nopie:
+                # unknown argument: '-no-pie'
+                return True
+
+            if t.flags == LLVMObfuscation.bcf and t.subject in [
+                "anope",  # hangs on compiling "anope/include/version.cpp"
+                "libzmq",  # hangs on compiling "src/address.cpp"
+                "mosh",  # "configure" hangs on "checking whether std::shared_ptr is available..."
+                "mysql",  # "configure" hangs on "Performing Test protobuf_HAVE_BUILTIN_ATOMICS"
+                "sipwitch",  # hangs on compiling "service.cpp"
+                "snort3",  # hangs on compiling "fst/daq_fst.cc"
+                "squid",  # "configure" hangs on "checking whether linking without -latomic works..."
+                "vlc",  # hangs
+            ]:
+                return True
+
+    if t.compiler == Compiler.icx:
+        if t.subject in [
+            "mysql",  # error __FAST_MATH__ defined, refusing to compile
+            "libreoffice",  # compilation error
+            "gnome-calculator",  # gcc only supported
+        ]:
+            return True
+
+        if t.subject == "hello" and t.flags in [Optimization._1, Optimization._2]:
+            # the same as O3
+            return True
+
+        if t.subject == "vlc" and t.flags == Optimization._3:
+            # the same as O2
+            return True
+
+        if t.flags not in [Optimization._0, Optimization._1]:
+            if t.subject in ["bitcoin"]:
+                # link errors
+                return True
+
+        if t.flags == Optimization.fast and t.subject in [
+            "dnsmasq",
+            "nginx",
+            "qmail",
+            "openssh",
+            "pks",
+            "sendmail",
+            "zip",
+        ]:
+            # the same as O3
+            return True
+
+    if t.flags == Optimization.fast and t.subject in [
+        "gnome-calculator",  # not supported
+        "mysql",  # extra/duktape/duktape-2.6.0/src/duk_config.h:2893:2: error: #error __FAST_MATH__ defined, refusing to compile
+    ]:
+        return True
+
+    return False
 
 
 def binary_base(t: Target):
@@ -149,11 +289,6 @@ def binary_base(t: Target):
         f".{t.subject}.{compiler}.{t.flags.value}.{t.pie.value}"
         f".{t.strip.value}"
     )
-
-
-BINARY_EXT = ".elf"
-SMOKE_TEST_EXT = ".errno"
-FUNCTIONAL_TEST_EXT = ".func"
 
 
 def binary_name(t: Target):
@@ -174,46 +309,39 @@ def parse_eval_target(ext: str):
     return ext[: -len(suffix)] if ext.endswith(suffix) else None
 
 
-def group_targets_by_env(
+def group_targets_by_runner(
     targets: Sequence[Target],
     target_ext: List[str],
     use_sandbox_volume: bool = False,
     batch: bool = False,
     image: Optional[str] = None,
-) -> Iterable[Tuple[TargetEnv, List[MakeTargetT]]]:
+) -> Iterable[Tuple[Runner, List[MakeTargetT]]]:
     """Group targets by docker image and (maybe) sandbox volume so they
     could be made with one `make` call
     """
     if not batch:
-        return (
-            (
-                TargetEnv(
-                    image or _image(t, ext),
-                    sandbox_volume(t.isa, t.os) if use_sandbox_volume else None,
-                ),
-                [(t, ext)],
-            )
-            for ext in target_ext
-            for t in targets
-        )
+
+        def make_runner(t: Target, ext: str) -> Runner:
+            volume = sandbox_volume(t.isa, t.os) if use_sandbox_volume else None
+            image_name = image or _image(t, ext)
+            return Runner(image_name, sandbox_volume=volume)
+
+        return ((make_runner(t, e), [(t, e)]) for e in target_ext for t in targets)
 
     if image:
         targets_by_image = [(image, list(itertools.product(targets, target_ext)))]
     else:
         targets_by_image = list(_group_targets_by_image(targets, target_ext))
     if not use_sandbox_volume:
-        return (
-            (TargetEnv(image), targets)
-            for image, targets in targets_by_image
-        )
+        return ((Runner(image), targets) for image, targets in targets_by_image)
 
-    result: List[Tuple[TargetEnv, List[MakeTargetT]]] = []
+    result: List[Tuple[Runner, List[MakeTargetT]]] = []
     for image, make_targets in targets_by_image:
         target_volumes = defaultdict(list)
         for t, ext in make_targets:
             target_volumes[sandbox_volume(t.isa, t.os)].append((t, ext))
         result.extend(
-            (TargetEnv(image, sandbox_volume_name), targets)
+            (Runner(image, sandbox_volume_name), targets)
             for sandbox_volume_name, targets in target_volumes.items()
         )
     return result
@@ -227,6 +355,12 @@ def _group_targets_by_image(targets, exts) -> Iterable[Tuple[str, List[MakeTarge
             group_by_image[image].append((t, ext))
 
     return group_by_image.items()
+
+
+def is_target_exclusive_for_subject_sandbox(ext: str):
+    return any(
+        f(ext) for f in [is_binary_target, parse_smoke_target, parse_eval_target]
+    )
 
 
 def _image(target: Target, ext: str):
@@ -245,6 +379,9 @@ def _image(target: Target, ext: str):
     elif ext in [".ddisasm.S", ".ddisasm.att.S"]:
         suffix = ""
     else:
+        if is_target_exclusive_for_subject_sandbox(ext):
+            if props := try_load_properties(target.subject):
+                return make_properties(target_traits(target), props).building_image.name
         return generic_build_image(
             target.isa, target.os, target.compiler, target.flags, ext
         )
@@ -269,26 +406,3 @@ def generic_build_image(
     elif is_binary_target(ext) and flags in LLVMObfuscation:
         suffix += ".ollvm"
     return DockerImage.ROOT_IMAGE + "/" + suffix
-
-
-class DockerImage(ABC):
-    ROOT_IMAGE = "registry.gitlab.com/grammatech/lifter-eval"
-
-    @property
-    @abstractmethod
-    def name(self) -> str:
-        ...
-
-
-class BuildDockerImage(DockerImage):
-    def __init__(self, traits: Traits):
-        self.__traits = traits
-
-    @property
-    def name(self) -> str:
-        suffix = f"{self.__traits.isa.value}.{self.__traits.os.value}"
-        if self.__traits.compiler == Compiler.icx:
-            suffix += ".icx"
-        elif self.__traits.flags in LLVMObfuscation:
-            suffix += ".ollvm"
-        return self.ROOT_IMAGE + "/build:" + suffix

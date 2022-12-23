@@ -5,16 +5,32 @@ from lifter_eval.subject import Env, Subject, SubjectProperties
 from lifter_eval.target import ISA, OS, Compiler, LLVMObfuscation, Optimization, Pie, Traits
 
 
-class TestSubject:
+class Fixture:
     @fixture
     def traits(self, isa, os, compiler, pie, flags):
         return Traits(isa, os, compiler, pie, flags)
 
     @fixture
-    def props(self, env):
+    def results_root(self):
+        return Path("/lifter-eval/results")
+
+    @fixture
+    def env(self, traits: Traits, results_root):
+        return Env(traits, Path("/lifter-eval/subjects"), results_root)
+
+
+class TestSubject(Fixture):
+    @fixture
+    def patch(self):
+        return ""
+
+    @fixture
+    def props(self, env, patch):
+        patch_property = patch
         class TestProperties(SubjectProperties):
             name = "test_subject"
             binary_path_in_repo = Path("subdir/test_binary")
+            patch = patch_property
             smoke_test = "binary_path_in_repo -v"
             evaluate = "make tests"
 
@@ -30,14 +46,6 @@ class TestSubject:
         return Subject(props)
 
     @fixture
-    def results_root(self):
-        return Path("/lifter-eval/results")
-
-    @fixture
-    def env(self, traits: Traits, results_root):
-        return Env(traits, Path("/lifter-eval/subjects"), results_root)
-
-    @fixture
     def binary_to_test(self, results_root):
         return Path(results_root / "path_to_test")
 
@@ -46,9 +54,9 @@ class TestSubject:
         script = subject.build_script(binary_to_test)
         assert script == """\
 set -ex
-cd /lifter-eval/subjects/test_subject
-git clean -dfx
+git -C /lifter-eval/subjects submodule update --init test_subject
 
+cd /lifter-eval/subjects/test_subject && git clean -dfx
 CC=clang CXX=clang++ CFLAGS=-fpie -mllvm -fla LDFLAGS=-pie make test_subject
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q 'LSB shared object' || (echo 'wrong resulting pie' >&2 && false))
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q ', x86-64,' || (echo 'wrong resulting isa' >&2 && false))
@@ -56,13 +64,14 @@ cp /lifter-eval/subjects/test_subject/subdir/test_binary /lifter-eval/results/pa
 """
 
     @mark.parametrize("traits", [Traits(ISA.arm, OS.ubuntu20, Compiler.gcc, Pie.nopie, Optimization._0)])
-    def test_arm_ubuntu20_gcc_nopie_build(self, subject: Subject, binary_to_test):
+    @mark.parametrize("patch", ["apply_patch"])
+    def test_arm_ubuntu20_gcc_nopie_build_with_patch(self, subject: Subject, binary_to_test):
         script = subject.build_script(binary_to_test)
         assert script == """\
 set -ex
-cd /lifter-eval/subjects/test_subject
-git clean -dfx
-
+git -C /lifter-eval/subjects submodule update --init test_subject
+apply_patch
+cd /lifter-eval/subjects/test_subject && git clean -dfx
 CC=gcc CXX=g++ CFLAGS=-O0 LDFLAGS=-no-pie make test_subject
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q 'LSB executable' || (echo 'wrong resulting pie' >&2 && false))
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q ', ARM,' || (echo 'wrong resulting isa' >&2 && false))
@@ -79,6 +88,7 @@ set +e
 (binary_path_in_repo -v)
 test_result=$?
 set -e
+
 echo $test_result > /lifter-eval/results/path_to_test.errno
 exit $test_result
 """
@@ -93,6 +103,10 @@ set +e
 (rm -f /lifter-eval/results/path_to_test.timeout; /usr/bin/time -v -o /lifter-eval/results/path_to_test.time -- timeout 1h bash -c 'make tests' || (/usr/bin/test $? == 124 && echo "timed out: 1h" && echo 1h > /lifter-eval/results/path_to_test.timeout && exit 124))
 test_result=$?
 set -e
+if ! diff -q /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary; then
+    echo "the target has been modified (rebuilt?) while running the test suite" >&2 && false
+fi
+
 echo $test_result > /lifter-eval/results/path_to_test.func
 exit $test_result
 """
@@ -107,6 +121,7 @@ set +e
 (timeout 2m tools/afl-fuzz-smoke.sh /lifter-eval/subjects/test_subject/subdir/test_binary)
 test_result=$?
 set -e
+
 echo $test_result > /lifter-eval/results/path_to_test.errno
 exit $test_result
 """
@@ -120,3 +135,15 @@ exit $test_result
         assert subject.build_script(binary_to_test)
         assert subject.smoke_script(binary_to_test)
         assert subject.evaluate_script(binary_to_test)
+
+
+class TestProftpd(Fixture):
+    @mark.parametrize("traits", [Traits()])
+    def test_has_patch(self, env):
+        class TestProperties(SubjectProperties):
+            name = "proftpd"
+
+        assert TestProperties(env).patch == """\
+cd /lifter-eval/subjects/proftpd
+git checkout -- .
+git apply ../proftpd.patch"""

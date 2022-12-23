@@ -2,7 +2,6 @@
 import argparse
 from collections import defaultdict
 from functools import partial
-from importlib.util import module_from_spec, spec_from_file_location
 import itertools
 import os
 from pathlib import Path
@@ -12,40 +11,41 @@ import sys
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Type
 
 sys.path.append(str(Path(__file__).absolute().parent.parent / "src"))
-from lifter_eval.cli import add_volume_options, enum_help
-from lifter_eval.subject import (
+from lifter_eval.cli import add_target_options, add_volume_options
+from lifter_eval.docker import (
     DockerOptions,
+    DOCKER_ROOT,
+    HOST_ROOT,
+    RESULTS_SUBDIR,
+    Runner,
+    sandbox_volume,
+)
+from lifter_eval.subject import (
+    SO_SUBJECTS,
     SubjectProperties,
     make_afl_fuzz_process,
     make_build_process,
     make_eval_process,
     make_smoke_process,
+    try_load_properties,
 )
 from lifter_eval.target import (
     BINARY_EXT,
-    ISA,
-    OS,
-    REPO_ROOT,
-    Compiler,
-    DockerImage,
-    LLVMObfuscation,
+    CollectionSpec,
     MakeTargetT,
-    Optimization,
-    Pie,
-    Strip,
     Target,
-    TargetEnv,
-    Traits,
     binary_base,
     binary_name,
+    collect_targets,
     generic_build_image,
-    group_targets_by_env,
+    group_targets_by_runner,
     is_binary_target,
+    is_target_exclusive_for_subject_sandbox,
     parse_eval_target,
     parse_smoke_target,
-    sandbox_volume,
+    target_traits,
 )
-
+from lifter_eval.traits import Compiler, ISA, OS, Optimization, Pie, Strip
 from lifter_eval.parallelize import (
     Mutex,
     ProcessScheduler,
@@ -55,41 +55,6 @@ from lifter_eval.parallelize import (
     run_tasks,
     serial_tasks_from_commands,
 )
-
-
-def add_options_no_target(parser):
-    parser.add_argument("--isa", nargs="+", default=[], help=enum_help(ISA), type=ISA)
-    parser.add_argument("--os", nargs="+", default=[], help=enum_help(OS), type=OS)
-    parser.add_argument(
-        "--subject",
-        nargs="+",
-        default=all_subjects(),
-        help="subject(s), all by default: %(default)s",
-    )
-    parser.add_argument(
-        "--compiler", nargs="+", help=enum_help(Compiler), type=Compiler
-    )
-    parser.add_argument(
-        "--optimize",
-        nargs="+",
-        default=[],
-        help=enum_help(Optimization),
-        type=Optimization,
-    )
-    parser.add_argument(
-        "--obfuscate",
-        nargs="+",
-        default=[],
-        help=enum_help(LLVMObfuscation),
-        type=LLVMObfuscation,
-    )
-    parser.add_argument("--pie", nargs="+", help=enum_help(Pie), type=Pie)
-    parser.add_argument("--strip", nargs="+", help=enum_help(Strip), type=Strip)
-
-
-def add_target_options(parser):
-    add_options_no_target(parser)
-    parser.add_argument("target_ext", nargs="+", type=str, help="target extension(s)")
 
 
 def _parse_args():
@@ -163,7 +128,7 @@ def main():
 
     if opts.sandbox_volume:
         _prepare_sandbox_volumes(targets, opts)
-    env_targets = group_targets_by_env(
+    grouped_targets = group_targets_by_runner(
         targets,
         opts.target_ext,
         opts.sandbox_volume,
@@ -173,80 +138,8 @@ def main():
     tasks = ScheduledTasks(
         opts.max_containers, opts.ignore_batch_errors, opts.always_make, opts.dry_run
     )
-    _schedule_tasks(env_targets, tasks)
+    _schedule_tasks(grouped_targets, tasks)
     tasks.run(skipped)
-
-
-SUBJECTS_DIR = REPO_ROOT / "subjects"
-
-
-def all_subjects():
-    result = []
-    for f in os.listdir(SUBJECTS_DIR):
-        name, ext = os.path.splitext(f)
-        if ext == ".sh":
-            result.append(name)
-    result.sort()
-    return result
-
-
-class CollectionSpec:
-    def __init__(
-        self,
-        isas: Optional[List[ISA]] = None,
-        os_list: Optional[List[OS]] = None,
-        compilers: Optional[List[Compiler]] = None,
-        pie_options: Optional[List[Pie]] = None,
-        optimizations: Optional[List[Optimization]] = None,
-        obfuscations: Optional[List[LLVMObfuscation]] = None,
-        strip_options: Optional[List[Strip]] = None,
-    ):
-        self.isas = isas or list(ISA)
-        self.os_list = os_list or list(OS)
-        self.compilers = compilers or list(Compiler)
-        self.pie_options = pie_options or list(Pie)
-        self.optimizations = optimizations or (
-            [] if obfuscations else list(Optimization)
-        )
-        self.obfuscations = obfuscations or (
-            [] if optimizations else list(LLVMObfuscation)
-        )
-        self.strip_options = strip_options or list(Strip)
-
-
-def collect_targets(
-    subjects: List[str], spec: Optional[CollectionSpec] = None
-) -> Tuple[List[Target], List[Target]]:
-    targets: List[Target] = []
-    skipped: List[Target] = []
-    spec = spec or CollectionSpec()
-    for args in itertools.product(
-        subjects,
-        spec.isas,
-        spec.os_list,
-        spec.compilers,
-        spec.pie_options,
-        itertools.chain(spec.optimizations, spec.obfuscations),
-        spec.strip_options,
-    ):
-        t = Target(args[0], Traits(*args[1:-1]), args[-1])
-        if (
-            t.isa == ISA.x64 or (t.os == OS.ubuntu20 and t.compiler != Compiler.icx)
-        ) and (
-            t.flags not in LLVMObfuscation
-            or (
-                t.compiler == Compiler.clang
-                and t.os == OS.ubuntu20
-                and t.isa == ISA.x64
-            )
-        ):
-            if should_be_skipped(t):
-                res = skipped
-            else:
-                res = targets
-            res.append(t)
-
-    return targets, skipped
 
 
 def _single_subject_target_per_sandbox(
@@ -315,16 +208,16 @@ class ScheduledTasks:
     def schedule_makefile_task(
         self,
         make_targets: Iterable[MakeTargetT],
-        env: TargetEnv,
+        runner: Runner,
         mutex: Optional[Mutex] = None,
         dependencies: Optional[List[Task]] = None,
     ):
         cmd = _make_cmd(
-            make_targets, env, self.__ignore_batch_errors, self.__always_make
+            make_targets, runner, self.__ignore_batch_errors, self.__always_make
         )
         result = Task(
             cmd,
-            handle_exit_code=partial(self.__handle_make_result, make_targets, env),
+            handle_exit_code=partial(self.__handle_make_result, make_targets, runner),
             mutex=mutex,
             dependencies=dependencies,
         )
@@ -336,7 +229,7 @@ class ScheduledTasks:
         t: Target,
         ext: str,
         props: Type[SubjectProperties],
-        env: TargetEnv,
+        runner: Runner,
         mutex: Mutex,
     ) -> Task:
         src_ext: Optional[str] = ext
@@ -353,9 +246,9 @@ class ScheduledTasks:
 
         assert src_ext is not None
 
-        traits = Traits(t.isa, t.os, t.compiler, t.pie, t.flags)
-        target_path = REPO_ROOT / _result_target_path(t, src_ext)
-        docker_opts = DockerOptions(sandbox_volume=env.sandbox_volume())
+        traits = target_traits(t)
+        target_path = HOST_ROOT / _result_target_path(t, src_ext)
+        docker_opts = DockerOptions(sandbox_volume=runner.sandbox_volume())
         process = make_process(traits, target_path, props, docker_opts)
         result = Task(
             process.cmd,
@@ -389,7 +282,7 @@ class ScheduledTasks:
     def __handle_make_result(
         self,
         targets: Iterable[MakeTargetT],
-        env: TargetEnv,
+        runner: Runner,
         exit_code: int,
     ):
         if exit_code:
@@ -399,7 +292,7 @@ class ScheduledTasks:
         for t, ext in targets:
             if is_binary_target(ext):
                 try:
-                    _check_pie_and_isa(t, env, self.__dry_run)
+                    _check_pie_and_isa(t, runner, self.__dry_run)
                 except Exception as x:
                     self.__handle_failed([(t, ext)], str(x))
                 else:
@@ -418,7 +311,7 @@ class ScheduledTasks:
 
 def _split_python_and_makefile_tasks(
     subject_targets: List[MakeTargetT],
-    env: TargetEnv,
+    runner: Runner,
     mutex: Mutex,
     tasks: ScheduledTasks,
 ):
@@ -426,17 +319,10 @@ def _split_python_and_makefile_tasks(
     subject = next(iter(subject_targets))[0].subject
     assert not any(t.subject != subject for t, _ in subject_targets)
 
-    py_path = SUBJECTS_DIR / (subject + ".py")
-    if not py_path.exists():
-        tasks.schedule_makefile_task(subject_targets, env, mutex)
+    props = try_load_properties(subject)
+    if props is None:
+        tasks.schedule_makefile_task(subject_targets, runner, mutex)
         return
-
-    spec = spec_from_file_location(subject, py_path)
-    if spec is None or spec.loader is None:
-        raise Exception(f"cannot get python module spec from '{py_path}'")
-    module = module_from_spec(spec)
-    spec.loader.exec_module(module)
-    props: Type[SubjectProperties] = module.Properties
 
     # Binary stripping is implemented in Makefile so such tasks should go after the binaries are built.
     makefile_targets: List[MakeTargetT] = []
@@ -445,40 +331,44 @@ def _split_python_and_makefile_tasks(
         if t.strip == Strip.strip and is_binary_target(ext):
             makefile_targets.append((t, ext))
         else:
-            python_tasks.append(tasks.schedule_python_task(t, ext, props, env, mutex))
+            python_tasks.append(
+                tasks.schedule_python_task(t, ext, props, runner, mutex)
+            )
     if makefile_targets:
-        tasks.schedule_makefile_task(makefile_targets, env, dependencies=python_tasks)
+        tasks.schedule_makefile_task(
+            makefile_targets, runner, dependencies=python_tasks
+        )
 
 
 def _schedule_tasks(
-    env_targets: Iterable[Tuple[TargetEnv, List[MakeTargetT]]],
+    run_targets: Iterable[Tuple[Runner, List[MakeTargetT]]],
     tasks: ScheduledTasks,
 ):
     # Group targets by a subject - the same subject targets (.elf)
     # cannot be built in parallel with different options in the same sandbox
     exclusive_groups: Dict[str, Mutex] = defaultdict(Mutex)
 
-    for env, grouped_targets in env_targets:
+    for runner, grouped_targets in run_targets:
         # split .elf/.func/.errno targets and group them by subject/sandbox
         exclusive_targets: Dict[str, List[MakeTargetT]] = defaultdict(list)
         other_targets: List[MakeTargetT] = []
         for target, ext in grouped_targets:
             if is_target_exclusive_for_subject_sandbox(ext):
-                group = exclusive_targets[_exclusive_target_tag(target, env)]
+                group = exclusive_targets[_exclusive_target_tag(target, runner)]
             else:
                 group = other_targets
             group.append((target, ext))
 
         if other_targets:
-            tasks.schedule_makefile_task(other_targets, env)
+            tasks.schedule_makefile_task(other_targets, runner)
         for tag, subject_targets in exclusive_targets.items():
             mutex = exclusive_groups[tag]
-            _split_python_and_makefile_tasks(subject_targets, env, mutex, tasks)
+            _split_python_and_makefile_tasks(subject_targets, runner, mutex, tasks)
 
 
-def _exclusive_target_tag(t: Target, env: TargetEnv):
+def _exclusive_target_tag(t: Target, runner: Runner):
     result = t.subject
-    bv = env.sandbox_volume()
+    bv = runner.sandbox_volume()
     if bv:
         result += f".{bv}"
     return result
@@ -488,18 +378,6 @@ def _format_grouped_targets(grouped_targets):
     return "\n".join([binary_base(t) + ext for t, ext in grouped_targets])
 
 
-def is_target_exclusive_for_subject_sandbox(ext: str):
-    return any(
-        f(ext) for f in [is_binary_target, parse_smoke_target, parse_eval_target]
-    )
-
-
-SO_SUBJECTS = [
-    "libreoffice",
-    "libzmq",
-    "poppler",
-]
-
 # These subjects require a prebuilt sandbox for evaluation
 SANDBOX_SUBJECTS = [
     "lighttpd",
@@ -508,200 +386,9 @@ SANDBOX_SUBJECTS = [
 ] + SO_SUBJECTS
 
 
-def should_be_skipped(t: Target):
-    if t.os == OS.ubuntu16:
-        if t.subject in [
-            "asterisk",  # requires libjansson >= 2.11.
-            "bitcoin",  # requires C++17 support
-            "filezilla",  # requires C++17 support
-            "gnome-calculator",  # new dependencies required (gee-0.8 found: NO found 0.18.0 but need: '>= 0.20.0')
-            "libreoffice",  # gcc/clang too old
-            "poppler",  # gcc/clang compile errors
-            "samba",  # python version >= 3.6.0 required
-            "sipwitch",  # gcc/clang compile errors
-            "unrealircd",  # libargon2 required
-            "vlc",  # gettext-0.19.8 or newer is required
-        ]:
-            return True
-
-        if t.compiler == Compiler.icx:
-            return True
-
-        if t.compiler == Compiler.clang:
-            if t.subject in ["mysql"]:
-                # compilation error
-                return True
-            if t.subject == "monero" and t.flags != Optimization._0:
-                # linking error
-                return True
-
-    elif t.isa == ISA.arm:
-        if t.subject in [
-            "bind",
-            "libreoffice",  # building fails: "workdir/UnpackedTarball/jfreereport_libloader/common_build.xml:1072: Compile failed"
-        ]:  # "./gen -s . -t" fails
-            return True
-        if t.compiler == Compiler.clang:
-            if t.subject == "monero":
-                # tests/unit_tests/node_server.cpp:408:55: error: non-constant-expression cannot be narrowed from type 'unsigned long long' to 'size_t' (aka 'unsigned int') in initializer list [-Wc++11-narrowing]
-                return True
-    elif t.isa == ISA.arm64:
-        if t.subject in [
-            "snort3",  # "libdnet": cannot guess build type
-            "filezilla",  # builds but cannot run: "Unable to initialize GTK+"
-            "libreoffice",  # builds but cannot run: "terminate called after throwing an instance of 'com::sun::star::uno::DeploymentException'"
-        ]:
-            return True
-        if t.subject == "libzmq" and (
-            t.compiler != Compiler.gcc or t.flags != Optimization._1
-        ):
-            return True  # testsuite fails
-
-    elif t.isa == ISA.x86:
-        if t.subject in [
-            "gnome-calculator",  # Lib-gee rquires a number of dependecies
-            "monero",  # cmake issues
-            "poppler",  # cmake issues
-            "libreoffice",  # jawt library
-            "sipwitch",
-        ]:
-            return True
-        if t.compiler == Compiler.clang:
-            if t.subject in [
-                "redis",  # link errors: deps/hdr_histogram/hdr_histogram.c:73: undefined reference to `__atomic_fetch_add_8' and others
-            ]:
-                return True
-
-        if t.subject == "vlc":
-            # video_filter/deinterlace/yadif_template.h:134:9: error: 'asm' operand has impossible constraints
-            if t.compiler == Compiler.clang and t.flags == Optimization._0:
-                return True
-            if t.compiler == Compiler.gcc and t.flags in [
-                Optimization._0,
-                Optimization.s,
-            ]:
-                return True
-    if t.pie != Pie.pie:
-        if t.subject in SO_SUBJECTS + [
-            "gnome-calculator",
-            "lighttpd",
-            "memcached",
-            "redis",
-        ]:
-            return True
-
-    if t.compiler == Compiler.gcc:
-        if t.flags == Optimization._1 and t.subject == "libreoffice":
-            # linking error
-            return True
-        if t.flags == Optimization._2 and t.subject == "hello":
-            # the same as O3
-            return True
-        if t.flags == Optimization.fast and t.subject == "qmail":
-            # the same as O3
-            return True
-
-    if t.compiler == Compiler.clang:
-        if t.isa == ISA.x86:
-            if t.subject in ["asterisk"]:
-                # "libBlocksRuntime" is not available (no "libblocksruntime-dev:i386" package)
-                return True
-        if t.subject in [
-            "bind",  # clang compiler error
-            "gnome-calculator",  # gcc only supported
-        ]:
-            return True
-        if t.subject == "hello":
-            if t.flags in [Optimization._1, Optimization._2] or (
-                t.flags == Optimization.s and t.pie == Pie.pie and t.os == OS.ubuntu16
-            ):
-                # the same as O3
-                return True
-            if t.flags == LLVMObfuscation.sub:
-                # the same as LLVMObfuscation.fla
-                return True
-        if t.subject == "qmail" and t.flags == Optimization.fast:
-            # the same as O3
-            return True
-
-        if t.subject == "vlc" and t.flags == Optimization._3:
-            # the same as O2
-            return True
-
-        if t.flags in LLVMObfuscation:
-            if t.subject in [
-                "asterisk",  # "configure" error in "third-party/pjproject/source"
-                "bitcoin",  # requires C++17 support
-                "filezilla",  # requires C++17 support
-                "libreoffice",  # must be at least Clang 5.0.2
-                "memcached",  # "libclang_rt.profile-x86_64.a" missed + "-Wno-unused-command-line-argument" needed
-                "monero",  # the -fla option: may only occur zero or one times
-                "poppler",  # clang compile errors
-                "snort3",  # "cannot find libdnet.so.1"
-            ]:
-                return True
-
-            if t.subject == "samba" and t.pie == Pie.nopie:
-                # unknown argument: '-no-pie'
-                return True
-
-            if t.flags == LLVMObfuscation.bcf and t.subject in [
-                "anope",  # hangs on compiling "anope/include/version.cpp"
-                "libzmq",  # hangs on compiling "src/address.cpp"
-                "mosh",  # "configure" hangs on "checking whether std::shared_ptr is available..."
-                "mysql",  # "configure" hangs on "Performing Test protobuf_HAVE_BUILTIN_ATOMICS"
-                "sipwitch",  # hangs on compiling "service.cpp"
-                "snort3",  # hangs on compiling "fst/daq_fst.cc"
-                "squid",  # "configure" hangs on "checking whether linking without -latomic works..."
-                "vlc",  # hangs
-            ]:
-                return True
-
-    if t.compiler == Compiler.icx:
-        if t.subject in [
-            "mysql",  # error __FAST_MATH__ defined, refusing to compile
-            "libreoffice",  # compilation error
-            "gnome-calculator",  # gcc only supported
-        ]:
-            return True
-
-        if t.subject == "hello" and t.flags in [Optimization._1, Optimization._2]:
-            # the same as O3
-            return True
-
-        if t.subject == "vlc" and t.flags == Optimization._3:
-            # the same as O2
-            return True
-
-        if t.flags not in [Optimization._0, Optimization._1]:
-            if t.subject in ["bitcoin"]:
-                # link errors
-                return True
-
-        if t.flags == Optimization.fast and t.subject in [
-            "dnsmasq",
-            "nginx",
-            "qmail",
-            "openssh",
-            "pks",
-            "sendmail",
-            "zip",
-        ]:
-            # the same as O3
-            return True
-
-    if t.flags == Optimization.fast and t.subject in [
-        "gnome-calculator",  # not supported
-        "mysql",  # extra/duktape/duktape-2.6.0/src/duk_config.h:2893:2: error: #error __FAST_MATH__ defined, refusing to compile
-    ]:
-        return True
-
-    return False
-
-
 def _make_cmd(
     make_targets: Iterable[MakeTargetT],
-    env: TargetEnv,
+    runner: Runner,
     ignore_batch_errors: bool = False,
     always_make: bool = False,
 ):
@@ -720,18 +407,18 @@ def _make_cmd(
     ):
         hostname = "test.com"
 
-    return env.make_cmd(make_cmd, env=env_vars, hostname=hostname)
+    return runner.make_cmd(make_cmd, env=env_vars, hostname=hostname)
 
 
 def _result_target_path(t: Target, ext: str):
-    return f"{TargetEnv.results_subdir}/{binary_base(t)}{ext}"
+    return f"{RESULTS_SUBDIR}/{binary_base(t)}{ext}"
 
 
-def _check_pie_and_isa(target: Target, env: TargetEnv, dry_run: bool):
+def _check_pie_and_isa(target: Target, runner: Runner, dry_run: bool):
     print(f"checking the resulting binary...")
 
-    result_bin = f"{env.results_subdir}/" + binary_name(target)
-    cmd = env.make_cmd(["file", result_bin])
+    result_bin = f"{RESULTS_SUBDIR}/" + binary_name(target)
+    cmd = runner.make_cmd(["file", result_bin])
     print_cmd(cmd)
     if dry_run:
         return
@@ -789,14 +476,14 @@ def _prepare_volume(isa: ISA, os: OS, image: Optional[str]):
     tasks.extend(volume_tasks)
 
     # Build one binary for each subject.
-    env = TargetEnv(image, name)
+    runner = Runner(image, name)
     for subject in SANDBOX_SUBJECTS:
         spec = CollectionSpec([isa], [os], strip_options=[Strip.nostrip])
         targets, _ = collect_targets([subject], spec)
         if targets:
             any_target = targets[0]
             make_targets = [(any_target, BINARY_EXT)]
-            cmd = _make_cmd(make_targets, env)
+            cmd = _make_cmd(make_targets, runner)
             tasks.append(Task(cmd, dependencies=volume_tasks))
     return tasks
 
@@ -805,9 +492,9 @@ def create_sandbox_volume(volume: str, image: str):
     REMOTE_REPO = "https://gitlab.com/GrammaTech/lifter-eval.git"
 
     # clone current repo into volume
-    env = TargetEnv(image, volume)
+    runner = Runner(image, volume)
     cmds = [
-        env.make_cmd(
+        runner.make_cmd(
             [
                 "git",
                 "clone",
@@ -816,7 +503,7 @@ def create_sandbox_volume(volume: str, image: str):
                 "1",
                 "--no-checkout",
                 REMOTE_REPO,
-                env.root_dir,
+                DOCKER_ROOT,
             ]
         )
     ]
@@ -834,8 +521,8 @@ def create_sandbox_volume(volume: str, image: str):
         ["git", "lfs", "fetch", REMOTE_REPO],
         ["git", "checkout"],
     ]
-    env = TargetEnv(image, volume)
-    cmds.extend(env.make_cmd(cmd) for cmd in checkout_commands + [submodules_cmd])
+    runner = Runner(image, volume)
+    cmds.extend(runner.make_cmd(cmd) for cmd in checkout_commands + [submodules_cmd])
 
     return serial_tasks_from_commands(
         cmds, description=f"creating sandbox volume: {volume}"
