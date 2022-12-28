@@ -2,10 +2,16 @@ import argparse
 from enum import Enum
 from functools import partial
 from pathlib import Path
-from typing import Optional, Sequence, Type
+from typing import Type
 
 from .parallelize import Process, Task, run_tasks
-from .subject import Env, Subject, SubjectProperties
+from .subject import (
+    DockerOptions,
+    SubjectProperties,
+    make_build_process,
+    make_eval_process,
+    make_smoke_process,
+)
 from .target import (
     ISA,
     OS,
@@ -15,8 +21,10 @@ from .target import (
     Optimization,
     Pie,
     Strip,
+    Target,
     TargetEnv,
     Traits,
+    binary_name,
     sandbox_volume,
 )
 
@@ -141,46 +149,6 @@ def _add_isa_os_compiler_options(parser):
     )
 
 
-def _subject_from_args(
-    args,
-    traits,
-    properties: Type[SubjectProperties],
-    binary_path: Optional[Path] = None,
-):
-    shell = ["bash"]
-    if args.current_env:
-        subject_env = _make_current_env(traits)
-    else:
-        subject_env = _make_docker_env(traits)
-
-    properties_instance = properties(subject_env)
-    if not args.current_env:
-        volume = sandbox_volume(traits.isa, traits.os) if args.sandbox_volume else None
-        target_env = TargetEnv(properties_instance.building_image.name, volume)
-        if binary_path:
-            binary_path = target_env.host_path_in_results(binary_path)
-        shell = target_env.make_cmd(shell)
-
-    subject = Subject(properties_instance)
-    return subject, subject_env, shell, binary_path
-
-
-def _make_docker_env(traits: Traits):
-    return Env(
-        traits,
-        sandbox_root=Path(TargetEnv.root_dir) / "subjects",
-        results_root=TargetEnv.results_dir,
-    )
-
-
-def _make_current_env(traits: Traits):
-    return Env(
-        traits,
-        sandbox_root=REPO_ROOT / "subjects",
-        results_root=REPO_ROOT / TargetEnv.results_subdir,
-    )
-
-
 def _handle_build(
     parser, default_optimize: Optimization, properties: Type[SubjectProperties], args
 ):
@@ -196,29 +164,46 @@ def _handle_build(
     traits = Traits(
         args.isa, args.os, args.compiler, args.pie, args.optimize or args.obfuscate
     )
-    subject, env, shell_cmd, _ = _subject_from_args(args, traits, properties)
-    _run_process(args, shell_cmd, subject.build_script(env, args.strip))
+    target = Target(properties.name, traits, args.strip)
+    target_path = REPO_ROOT / TargetEnv.results_subdir / binary_name(target)
+    _run_process(
+        args,
+        make_build_process(
+            traits, args.strip, target_path, properties, _docker_opts(traits, args)
+        ),
+    )
+
+
+def _docker_opts(traits: Traits, args):
+    if args.current_env:
+        return None
+    result = DockerOptions()
+    if args.sandbox_volume:
+        result.sandbox_volume = sandbox_volume(traits.isa, traits.os)
+    return result
 
 
 def _handle_smoke(properties: Type[SubjectProperties], args):
     traits = Traits(args.isa, args.os, args.compiler)
-    subject, env, shell_cmd, binary = _subject_from_args(
-        args, traits, properties, Path(args.binary)
+    _run_process(
+        args,
+        make_smoke_process(
+            traits, Path(args.binary), properties, _docker_opts(traits, args)
+        ),
     )
-    _run_process(args, shell_cmd, subject.smoke_script(env, binary))
 
 
 def _handle_eval(properties: Type[SubjectProperties], args):
     traits = Traits(args.isa, args.os, args.compiler)
-    subject, env, shell_cmd, binary = _subject_from_args(
-        args, traits, properties, Path(args.binary)
+    _run_process(
+        args,
+        make_eval_process(
+            traits, Path(args.binary), properties, _docker_opts(traits, args)
+        ),
     )
-    _run_process(args, shell_cmd, subject.evaluate_script(env, binary))
 
 
-def _run_process(args, shell_cmd: Sequence[str], script: str):
-    process = Process(shell_cmd, input=script.encode())
-
+def _run_process(args, process: Process):
     task = Task(
         process.cmd,
         process.input,

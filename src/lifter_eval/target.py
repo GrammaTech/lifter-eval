@@ -162,6 +162,16 @@ def is_binary_target(ext: str):
     return ext == BINARY_EXT
 
 
+def parse_smoke_target(ext: str) -> Optional[str]:
+    suffix = ".errno"
+    return ext[: -len(suffix)] if ext.endswith(suffix) else None
+
+
+def parse_eval_target(ext: str):
+    suffix = ".func"
+    return ext[: -len(suffix)] if ext.endswith(suffix) else None
+
+
 def group_targets_by_env(
     targets: Sequence[Target],
     target_ext: List[str],

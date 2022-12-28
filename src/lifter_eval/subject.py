@@ -1,17 +1,21 @@
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Sequence
+from typing import Optional, Type
+
+from .parallelize import Process
 
 from .target import (
     ISA,
+    REPO_ROOT,
     BuildDockerImage,
     Compiler,
     DockerImage,
     LLVMObfuscation,
     Pie,
     Strip,
-    Target,
+    TargetEnv,
     Traits,
-    binary_name,
+    sandbox_volume,
 )
 
 
@@ -144,10 +148,8 @@ class Subject:
     # def building_image(self) -> DockerImage:
     #    return self.__props.building_image
 
-    def build_script(self, env: Env, strip: Strip) -> str:
+    def build_script(self, target_path: Path, strip: Strip) -> str:
         props = self.__props
-        target = Target(self.name(), props.traits, strip)
-        target_path = env.results_path(binary_name(target))
         return f"""\
 set -ex
 {props.cleanup}
@@ -157,13 +159,13 @@ set -ex
 {self.__copy_and_maybe_strip_snippet(strip, target_path)}
 """
 
-    def smoke_script(self, env: Env, target_path: Path) -> str:
-        return self.__run_test(env, target_path, self.__props.smoke_test)
+    def smoke_script(self, target_path: Path) -> str:
+        return self.__run_test(target_path, self.__props.smoke_test)
 
-    def evaluate_script(self, env: Env, target_path: Path) -> str:
-        return self.__run_test(env, target_path, self.__props.evaluate)
+    def evaluate_script(self, target_path: Path) -> str:
+        return self.__run_test(target_path, self.__props.evaluate)
 
-    def __run_test(self, env: Env, target_path: Path, script: str) -> str:
+    def __run_test(self, target_path: Path, script: str) -> str:
         return f"""\
 set -ex
 cp {target_path.as_posix()} {self.__props.binary_path.as_posix()}
@@ -189,3 +191,84 @@ cp {target_path.as_posix()} {self.__props.binary_path.as_posix()}
         if strip == Strip.nostrip:
             return f"cp {self.__props.binary_path.as_posix()} {target_path.as_posix()}"
         return f"strip -s {self.__props.binary_path.as_posix()} -o {target_path.as_posix()}"
+
+
+@dataclass
+class DockerOptions:
+    sandbox_volume: str = ""
+
+
+def make_build_process(
+    traits: Traits,
+    strip: Strip,
+    target_path: Path,
+    properties: Type[SubjectProperties],
+    docker_opts: Optional[DockerOptions],
+) -> Process:
+    subject, shell_cmd, target_path = _make_subject(
+        traits, properties, docker_opts, target_path
+    )
+    script = subject.build_script(target_path, strip)
+    return Process(shell_cmd, input=script.encode())
+
+
+def make_smoke_process(
+    traits: Traits,
+    target_path: Path,
+    properties: Type[SubjectProperties],
+    docker_opts: Optional[DockerOptions] = None,
+) -> Process:
+    subject, shell_cmd, target_path = _make_subject(
+        traits, properties, docker_opts, target_path
+    )
+    script = subject.smoke_script(target_path)
+    return Process(shell_cmd, input=script.encode())
+
+
+def make_eval_process(
+    traits: Traits,
+    target_path: Path,
+    properties: Type[SubjectProperties],
+    docker_opts: Optional[DockerOptions] = None,
+) -> Process:
+    subject, shell_cmd, target_path = _make_subject(
+        traits, properties, docker_opts, target_path
+    )
+    script = subject.evaluate_script(target_path)
+    return Process(shell_cmd, input=script.encode())
+
+
+def _make_subject_env(traits: Traits, docker_opts: Optional[DockerOptions]):
+    if docker_opts:
+        return Env(
+            traits,
+            sandbox_root=Path(TargetEnv.root_dir) / "subjects",
+            results_root=TargetEnv.results_dir,
+        )
+    else:
+        return Env(
+            traits,
+            sandbox_root=REPO_ROOT / "subjects",
+            results_root=REPO_ROOT / TargetEnv.results_subdir,
+        )
+
+
+def _make_subject(
+    traits: Traits,
+    properties: Type[SubjectProperties],
+    docker_opts: Optional[DockerOptions],
+    binary_path: Path,
+):
+    shell = ["bash"]
+    properties_instance = properties(_make_subject_env(traits, docker_opts))
+    if docker_opts:
+        if docker_opts.sandbox_volume:
+            volume = sandbox_volume(traits.isa, traits.os)
+        else:
+            volume = None
+        target_env = TargetEnv(properties_instance.building_image.name, volume)
+        binary_path = target_env.host_path_in_results(binary_path)
+        shell = target_env.make_cmd(shell)
+
+    subject = Subject(properties_instance)
+    return subject, shell, binary_path
