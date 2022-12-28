@@ -353,7 +353,7 @@ def _make_tasks(
 
 def _exclusive_target_tag(t: Target, env: TargetEnv):
     result = t.subject
-    bv = env.build_volume()
+    bv = env.sandbox_volume()
     if bv:
         result += f".{bv}"
     return result

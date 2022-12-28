@@ -1,6 +1,6 @@
 from pathlib import Path
+from typing import Sequence
 
-from .parallelize import Process
 from .target import (
     ISA,
     BuildDockerImage,
@@ -10,21 +10,30 @@ from .target import (
     Pie,
     Strip,
     Target,
-    TargetEnv,
     Traits,
     binary_name,
 )
 
 
 class Env:
-    def __init__(self, traits: Traits):
+    def __init__(
+        self,
+        traits: Traits,
+        sandbox_root: Path,
+        results_root: Path,
+    ):
         self.__traits = traits
+        self.__sandbox_root = sandbox_root
+        self.__results_root = results_root
 
     def traits(self):
         return self.__traits
 
     def sandbox_path(self, subdir: Path) -> Path:
-        return Path(TargetEnv.root_dir) / "subjects" / subdir
+        return self.__sandbox_root / subdir
+
+    def results_path(self, subdir: Path) -> Path:
+        return self.__results_root / subdir
 
     def cc_var(self):
         return self.__traits.compiler.value
@@ -76,7 +85,7 @@ class Env:
 
 class Properties:
     # To be overridden
-    name: str = None
+    name: str
 
     def __init__(self, env: Env):
         self.__env = env
@@ -92,8 +101,8 @@ class Properties:
 
 class BuildProperties(Properties):
     # To be overridden
-    binary_path_in_repo: Path = None
-    build: str = None
+    binary_path_in_repo: Path
+    build: str
 
     @property
     def repo_subdir(self):
@@ -121,10 +130,9 @@ git clean -dfx
 
 class SubjectProperties(BuildProperties):
     # To be overridden
-    name: str = None
-    smoke_test: str = None
-    evaluate: str = None
-    afl_args: str = None
+    smoke_test: str
+    evaluate: str
+    afl_args: str
 
 
 class Subject:
@@ -134,15 +142,14 @@ class Subject:
     def name(self):
         return self.__props.name
 
-    def building_image(self) -> DockerImage:
-        return self.__props.building_image
+    # def building_image(self) -> DockerImage:
+    #    return self.__props.building_image
 
-    def build(self, env: TargetEnv, strip: Strip) -> Process:
+    def build_script(self, env: Env, strip: Strip) -> str:
         props = self.__props
-        cmd = env.make_cmd(["bash"])
         target = Target(self.name(), props.traits, strip)
-        target_path = env.results_dir() / binary_name(target)
-        script = f"""\
+        target_path = env.results_path(binary_name(target))
+        return f"""\
 set -ex
 {props.cleanup}
 {props.build}
@@ -150,22 +157,19 @@ set -ex
 {self.__check_isa_snippet()}
 {self.__copy_and_maybe_strip_snippet(strip, target_path)}
 """
-        return Process(cmd, input=script.encode())
 
-    def smoke(self, env: TargetEnv, target_path: Path) -> Process:
+    def smoke_script(self, env: Env, target_path: Path) -> str:
         return self.__run_test(env, target_path, self.__props.smoke_test)
 
-    def evaluate(self, env: TargetEnv, target_path: Path) -> Process:
+    def evaluate_script(self, env: Env, target_path: Path) -> str:
         return self.__run_test(env, target_path, self.__props.evaluate)
 
-    def __run_test(self, env: TargetEnv, target_path: Path, script: str) -> Process:
-        cmd = env.make_cmd(["bash"])
-        script = f"""\
+    def __run_test(self, env: Env, target_path: Path, script: str) -> str:
+        return f"""\
 set -ex
-cp {env.path_in_results(target_path).as_posix()} {self.__props.binary_path.as_posix()}
+cp {target_path.as_posix()} {self.__props.binary_path.as_posix()}
 {script}
 """
-        return Process(cmd, input=script.encode())
 
     def __check_pie_snippet(self):
         expected_pie = self.__props.traits.pie

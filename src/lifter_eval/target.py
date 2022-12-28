@@ -64,29 +64,27 @@ def sandbox_volume(isa: ISA, os: OS):
 class TargetEnv:
     root_dir = "/lifter-eval"
     results_subdir = "results"
+    results_dir = Path(root_dir) / results_subdir
 
     def __init__(
         self,
         image: str,
-        build_volume: Optional[str] = None,
+        sandbox_volume: Optional[str] = None,
     ):
-        self.__build_volume = build_volume
+        self.__sandbox_volume = sandbox_volume
         self.__image = image
 
-    def build_volume(self):
-        return self.__build_volume
+    def sandbox_volume(self):
+        return self.__sandbox_volume
 
-    def results_dir(self) -> Path:
-        return Path(self.root_dir) / self.results_subdir
-
-    def path_in_results(self, host_path: Path) -> Path:
+    def host_path_in_results(self, host_path: Path) -> Path:
         abs_host_path = host_path.absolute()
         abs_host_results = REPO_ROOT / self.results_subdir
         try:
             under_results = abs_host_path.relative_to(abs_host_results)
         except ValueError:
             raise Exception(f"path {host_path} must be relative to {abs_host_results}")
-        return self.results_dir() / under_results
+        return self.results_dir / under_results
 
     def make_cmd(self, cmd, env=None, hostname=None):
         return self.__docker_run_cmd(cmd, env, hostname)
@@ -105,10 +103,10 @@ class TargetEnv:
         if hostname:
             result += ["--hostname", hostname]
 
-        volumes = {self.__build_volume or str(REPO_ROOT): self.root_dir}
-        if self.__build_volume:
+        volumes = {self.__sandbox_volume or str(REPO_ROOT): self.root_dir}
+        if self.__sandbox_volume:
             results_volume = f"{REPO_ROOT / self.results_subdir}"
-            volumes[results_volume] = self.results_dir().as_posix()
+            volumes[results_volume] = self.results_dir.as_posix()
         result.extend(
             itertools.chain(*(["-v", f"{k}:{v}"] for k, v in volumes.items()))
         )
@@ -188,10 +186,10 @@ def group_targets_by_env(
         )
 
     if image:
-        targets_by_image = [(image, itertools.product(targets, target_ext))]
+        targets_by_image = [(image, list(itertools.product(targets, target_ext)))]
     else:
-        targets_by_image = _group_targets_by_image(targets, target_ext)
-    if not sandbox_volume:
+        targets_by_image = list(_group_targets_by_image(targets, target_ext))
+    if not use_sandbox_volume:
         return (
             (TargetEnv(image), targets)
             for image, targets in targets_by_image

@@ -2,7 +2,7 @@ from pathlib import Path
 from pytest import fixture, mark
 
 from lifter_eval.subject import Env, Subject, SubjectProperties
-from lifter_eval.target import ISA, OS, REPO_ROOT, Compiler, LLVMObfuscation, Optimization, Pie, Strip, TargetEnv, Traits
+from lifter_eval.target import ISA, OS, Compiler, LLVMObfuscation, Optimization, Pie, Strip, Traits
 
 
 class TestSubject:
@@ -11,7 +11,7 @@ class TestSubject:
         return Traits(isa, os, compiler, pie, flags)
 
     @fixture
-    def props(self, traits):
+    def props(self, env):
         class TestProperties(SubjectProperties):
             name = "test_subject"
             binary_path_in_repo = "subdir/test_binary"
@@ -19,36 +19,28 @@ class TestSubject:
             smoke_test = "binary_path_in_repo -v"
             evaluate = "make tests"
 
-        return TestProperties(Env(traits))
+        return TestProperties(env)
 
     @fixture
     def subject(self, props):
         return Subject(props)
 
     @fixture
-    def target_env(self, subject: Subject):
-        return TargetEnv(subject.building_image().name)
+    def results_root(self):
+        return Path("/lifter-eval/results")
 
     @fixture
-    def binary_to_test(self):
-        return Path(REPO_ROOT / TargetEnv.results_subdir / "path_to_test")
+    def env(self, traits: Traits, results_root):
+        return Env(traits, Path("/lifter-eval/subjects"), results_root)
+
+    @fixture
+    def binary_to_test(self, results_root):
+        return Path(results_root / "path_to_test")
 
     @mark.parametrize("traits", [Traits(ISA.x64, OS.ubuntu20, Compiler.clang, Pie.pie, LLVMObfuscation.fla)])
-    def test_x64_ubuntu20_ollvm_pie_strip_build(self, subject: Subject, target_env):
-        process = subject.build(target_env, Strip.strip)
-        assert process.cmd == [
-            "docker",
-            "run",
-            "--rm",
-            "-i",
-            "-w",
-            "/lifter-eval",
-            "-v",
-            f"{Path.cwd()}:/lifter-eval",
-            "registry.gitlab.com/grammatech/lifter-eval/build:x86_64.ubuntu20.ollvm",
-            "bash",
-        ]
-        assert process.input.decode() == """\
+    def test_x64_ubuntu20_ollvm_pie_strip_build(self, subject: Subject, env):
+        script = subject.build_script(env, Strip.strip)
+        assert script == """\
 set -ex
 cd /lifter-eval/subjects/test_subject
 git clean -dfx
@@ -60,21 +52,9 @@ strip -s /lifter-eval/subjects/test_subject/subdir/test_binary -o /lifter-eval/r
 """
 
     @mark.parametrize("traits", [Traits(ISA.arm, OS.ubuntu20, Compiler.gcc, Pie.nopie, Optimization._0)])
-    def test_arm_ubuntu20_gcc_nopie_nostrip_build(self, subject: Subject, target_env):
-        process = subject.build(target_env, Strip.nostrip)
-        assert process.cmd == [
-            "docker",
-            "run",
-            "--rm",
-            "-i",
-            "-w",
-            "/lifter-eval",
-            "-v",
-            f"{Path.cwd()}:/lifter-eval",
-            "registry.gitlab.com/grammatech/lifter-eval/build:arm.ubuntu20",
-            "bash",
-        ]
-        assert process.input.decode() == """\
+    def test_arm_ubuntu20_gcc_nopie_nostrip_build(self, subject: Subject, env):
+        script = subject.build_script(env, Strip.nostrip)
+        assert script == """\
 set -ex
 cd /lifter-eval/subjects/test_subject
 git clean -dfx
@@ -86,42 +66,18 @@ cp /lifter-eval/subjects/test_subject/subdir/test_binary /lifter-eval/results/ar
 """
 
     @mark.parametrize("traits", [Traits(ISA.x64, OS.ubuntu16, Compiler.gcc)])
-    def test_x64_ubuntu16_gcc_smoke(self, subject: Subject, target_env, binary_to_test):
-        process = subject.smoke(target_env, binary_to_test)
-        assert process.cmd == [
-            "docker",
-            "run",
-            "--rm",
-            "-i",
-            "-w",
-            "/lifter-eval",
-            "-v",
-            f"{Path.cwd()}:/lifter-eval",
-            "registry.gitlab.com/grammatech/lifter-eval/build:x86_64.ubuntu16",
-            "bash",
-        ]
-        assert process.input.decode() == """\
+    def test_x64_ubuntu16_gcc_smoke(self, subject: Subject, env, binary_to_test):
+        script = subject.smoke_script(env, binary_to_test)
+        assert script == """\
 set -ex
 cp /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary
 binary_path_in_repo -v
 """
 
     @mark.parametrize("traits", [Traits(ISA.arm64, OS.ubuntu20, Compiler.gcc)])
-    def test_arm64_ubuntu20_gcc_eval(self, subject: Subject, target_env, binary_to_test):
-        process = subject.evaluate(target_env, binary_to_test)
-        assert process.cmd == [
-            "docker",
-            "run",
-            "--rm",
-            "-i",
-            "-w",
-            "/lifter-eval",
-            "-v",
-            f"{Path.cwd()}:/lifter-eval",
-            "registry.gitlab.com/grammatech/lifter-eval/build:aarch64.ubuntu20",
-            "bash",
-        ]
-        assert process.input.decode() == """\
+    def test_arm64_ubuntu20_gcc_eval(self, subject: Subject, env, binary_to_test):
+        script = subject.evaluate_script(env, binary_to_test)
+        assert script == """\
 set -ex
 cp /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary
 make tests
@@ -133,15 +89,7 @@ make tests
     @mark.parametrize("pie", Pie)
     @mark.parametrize("flags", Optimization)
     @mark.parametrize("strip", Strip)
-    def test_all_traits(self, subject: Subject, target_env, strip, binary_to_test):
-        build = subject.build(target_env, strip)
-        assert build.input
-        assert build.cmd
-
-        smoke = subject.smoke(target_env, binary_to_test)
-        assert smoke.input
-        assert smoke.cmd
-
-        eval = subject.evaluate(target_env, binary_to_test)
-        assert eval.input
-        assert eval.cmd
+    def test_all_traits(self, subject: Subject, env, strip, binary_to_test):
+        assert subject.build_script(env, strip)
+        assert subject.smoke_script(env, binary_to_test)
+        assert subject.evaluate_script(env, binary_to_test)

@@ -2,13 +2,14 @@ import argparse
 from enum import Enum
 from functools import partial
 from pathlib import Path
-from typing import Type
+from typing import Optional, Sequence, Type
 
 from .parallelize import Process, Task, run_tasks
 from .subject import Env, Subject, SubjectProperties
 from .target import (
     ISA,
     OS,
+    REPO_ROOT,
     Compiler,
     LLVMObfuscation,
     Optimization,
@@ -47,6 +48,12 @@ def parse_subject_args(properties: Type[SubjectProperties]):
         default=False,
         help="only print what is going to be run",
     )
+    parser.add_argument(
+        "--current-env",
+        action="store_true",
+        default=False,
+        help="use current environment as is, do not use docker containers",
+    )
 
     _add_build_parser(subparsers, properties)
     _add_smoke_parser(subparsers, properties)
@@ -84,7 +91,9 @@ def _add_build_parser(subparsers, properties: Type[SubjectProperties]):
         help=f"{enum_help(Strip)}, default: {Strip.nostrip.value}",
         type=Strip,
     )
-    parser.set_defaults(func=partial(_handle_build, parser, default_optimize, properties))
+    parser.set_defaults(
+        func=partial(_handle_build, parser, default_optimize, properties)
+    )
 
 
 def _add_smoke_parser(subparsers, properties: Type[SubjectProperties]):
@@ -132,16 +141,49 @@ def _add_isa_os_compiler_options(parser):
     )
 
 
-def _subject_from_args(args, traits, properties: Type[SubjectProperties]):
-    subject = Subject(properties(Env(traits)))
-    build_volume = (
-        sandbox_volume(traits.isa, traits.os) if args.sandbox_volume else None
+def _subject_from_args(
+    args,
+    traits,
+    properties: Type[SubjectProperties],
+    binary_path: Optional[Path] = None,
+):
+    shell = ["bash"]
+    if args.current_env:
+        subject_env = _make_current_env(traits)
+    else:
+        subject_env = _make_docker_env(traits)
+
+    properties_instance = properties(subject_env)
+    if not args.current_env:
+        volume = sandbox_volume(traits.isa, traits.os) if args.sandbox_volume else None
+        target_env = TargetEnv(properties_instance.building_image.name, volume)
+        if binary_path:
+            binary_path = target_env.host_path_in_results(binary_path)
+        shell = target_env.make_cmd(shell)
+
+    subject = Subject(properties_instance)
+    return subject, subject_env, shell, binary_path
+
+
+def _make_docker_env(traits: Traits):
+    return Env(
+        traits,
+        sandbox_root=Path(TargetEnv.root_dir) / "subjects",
+        results_root=TargetEnv.results_dir,
     )
-    env = TargetEnv(subject.building_image().name, build_volume)
-    return subject, env
 
 
-def _handle_build(parser, default_optimize: Optimization, properties: Type[SubjectProperties], args):
+def _make_current_env(traits: Traits):
+    return Env(
+        traits,
+        sandbox_root=REPO_ROOT / "subjects",
+        results_root=REPO_ROOT / TargetEnv.results_subdir,
+    )
+
+
+def _handle_build(
+    parser, default_optimize: Optimization, properties: Type[SubjectProperties], args
+):
     if args.optimize is None:
         args.optimize = default_optimize
     elif args.optimize and args.obfuscate:
@@ -154,32 +196,33 @@ def _handle_build(parser, default_optimize: Optimization, properties: Type[Subje
     traits = Traits(
         args.isa, args.os, args.compiler, args.pie, args.optimize or args.obfuscate
     )
-    subject, env = _subject_from_args(args, traits, properties)
-    _run_process(args, subject.build(env, args.strip))
+    subject, env, shell_cmd, _ = _subject_from_args(args, traits, properties)
+    _run_process(args, shell_cmd, subject.build_script(env, args.strip))
 
 
 def _handle_smoke(properties: Type[SubjectProperties], args):
     traits = Traits(args.isa, args.os, args.compiler)
-    subject, env = _subject_from_args(args, traits, properties)
-    _run_process(args, subject.smoke(env, Path(args.binary)))
+    subject, env, shell_cmd, binary = _subject_from_args(
+        args, traits, properties, Path(args.binary)
+    )
+    _run_process(args, shell_cmd, subject.smoke_script(env, binary))
 
 
 def _handle_eval(properties: Type[SubjectProperties], args):
     traits = Traits(args.isa, args.os, args.compiler)
-    subject, env = _subject_from_args(args, traits, properties)
-    _run_process(args, subject.evaluate(env, Path(args.binary)))
+    subject, env, shell_cmd, binary = _subject_from_args(
+        args, traits, properties, Path(args.binary)
+    )
+    _run_process(args, shell_cmd, subject.evaluate_script(env, binary))
 
 
-def _run_process(args, process: Process):
-    def handle_exit_code(code):
-        if process.handle_exit_code:
-            process.handle_exit_code(code)
-        exit(code)
+def _run_process(args, shell_cmd: Sequence[str], script: str):
+    process = Process(shell_cmd, input=script.encode())
 
     task = Task(
         process.cmd,
         process.input,
-        handle_exit_code,
+        exit,
         description=process.description,
     )
     if args.dry_run:
