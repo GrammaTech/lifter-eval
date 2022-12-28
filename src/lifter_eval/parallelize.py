@@ -48,7 +48,7 @@ class Task:
                  input: Optional[bytes]=None,
                  handle_exit_code: Optional[Callable[[int], None]]=None,
                  mutex: Optional[Mutex]=None,
-                 dependencies: List["Task"]=None,
+                 dependencies: Optional[List["Task"]]=None,
                  description: Optional[str]=None
                  ):
         self.__process = Process(cmd,
@@ -118,9 +118,10 @@ class ProcessScheduler:
         proc = subprocess.Popen(
             process.cmd, stdin=subprocess.PIPE, stdout=stdout, stderr=stdout)
         _log_process(proc.pid, "started")
+        stdin = cast(IO[bytes], proc.stdin)
         if process.input:
-            proc.stdin.write(process.input)
-        cast(IO[bytes], proc.stdin).close()
+            stdin.write(process.input)
+        stdin.close()
         if stdout is None:
             self.__stdout_captured = True
         self.__processes.append((proc, stdout, process))

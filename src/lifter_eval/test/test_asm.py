@@ -1,3 +1,4 @@
+from typing import List
 import lifter_eval.asm.asmToCodeData as asmToCodeData
 import lifter_eval.asm.asmToFunctionData as asmToFunctionData
 
@@ -13,8 +14,8 @@ def test_truncate():
     assert asmToCodeData.truncate(tmp) == ['0x1-0x5', '0xa-0xe', '0x38']
 
 def test_ddisasm_code():
-   Code = []
-   Data = []
+   Code: List[int] = []
+   Data: List[int] = []
    tmp = ["4012ab:   nop",
           "4012ac:   nop",
           "4012ad:   nop"]
@@ -70,8 +71,8 @@ def test_retro_function():
        'Address': [{'Start_address': '.LC1140:', 'End_address': '.LC1150:'}]}}
 
 def test_retro_code():
-   Code = []
-   Data = []
+   Code: List[int] = []
+   Data: List[int] = []
    tmp = [".LC4024:",
           ".byte 0x0",
           ".LC4025:",

@@ -40,7 +40,8 @@ class TestTaskGroup:
         assert next_process is None
         assert not g.empty()
 
-        first_process.handle_exit_code(exit_code=0)
+        assert first_process.handle_exit_code
+        first_process.handle_exit_code(0)
         next_process = g.pop_next()
         assert next_process
         assert g.empty()
@@ -50,13 +51,17 @@ class TestTaskGroup:
         dependant = Task(["process2"], dependencies=[dependency])
         g = TaskGroup([dependency, dependant])
         dependency_process = g.pop_next()
+        assert dependency_process
         assert dependency_process.cmd == ["process1"]
         assert not g.empty()
         assert g.pop_next() is None
         assert not g.empty()
 
-        dependency_process.handle_exit_code(exit_code=0)
-        assert g.pop_next().cmd == ["process2"]
+        assert dependency_process.handle_exit_code
+        dependency_process.handle_exit_code(0)
+        dependant_process = g.pop_next()
+        assert dependant_process
+        assert dependant_process.cmd == ["process2"]
         assert g.empty()
 
     def test_dependent_task_fails_if_dependency_failed(self):
@@ -64,8 +69,10 @@ class TestTaskGroup:
         dependant = Task(["process2"], dependencies=[dependency])
         g = TaskGroup([dependency, dependant])
         dependency_process = g.pop_next()
+        assert dependency_process
         dependency_process.cmd == ["process1"]
-        dependency_process.handle_exit_code(exit_code=1)
+        assert dependency_process.handle_exit_code
+        dependency_process.handle_exit_code(1)
         assert dependency.state() == TaskState.FAILED
         assert g.pop_next() is None
         assert g.empty()

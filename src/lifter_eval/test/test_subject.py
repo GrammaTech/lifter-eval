@@ -14,10 +14,14 @@ class TestSubject:
     def props(self, env):
         class TestProperties(SubjectProperties):
             name = "test_subject"
-            binary_path_in_repo = "subdir/test_binary"
-            build = "make test_subject"
+            binary_path_in_repo = Path("subdir/test_binary")
             smoke_test = "binary_path_in_repo -v"
             evaluate = "make tests"
+
+            @property
+            def build(self):
+                env = self.env
+                return f"CC={env.cc_var()} CXX={env.cxx_var()} CFLAGS={env.cflags_var()} LDFLAGS={env.ldflags_var()} make test_subject"
 
         return TestProperties(env)
 
@@ -45,7 +49,7 @@ set -ex
 cd /lifter-eval/subjects/test_subject
 git clean -dfx
 
-make test_subject
+CC=clang CXX=clang++ CFLAGS=-fpie -mllvm -fla LDFLAGS=-pie make test_subject
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q 'LSB shared object' || (echo 'wrong resulting pie' >&2 && false))
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q ', x86-64,' || (echo 'wrong resulting isa' >&2 && false))
 strip -s /lifter-eval/subjects/test_subject/subdir/test_binary -o /lifter-eval/results/x86_64.ubuntu20.test_subject.ollvm.fla.pie.strip.elf
@@ -59,7 +63,7 @@ set -ex
 cd /lifter-eval/subjects/test_subject
 git clean -dfx
 
-make test_subject
+CC=gcc CXX=g++ CFLAGS=-O0 LDFLAGS=-no-pie make test_subject
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q 'LSB executable' || (echo 'wrong resulting pie' >&2 && false))
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q ', ARM,' || (echo 'wrong resulting isa' >&2 && false))
 cp /lifter-eval/subjects/test_subject/subdir/test_binary /lifter-eval/results/arm.ubuntu20.test_subject.gcc.O0.nopie.nostrip.elf

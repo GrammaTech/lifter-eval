@@ -54,16 +54,15 @@ class Env:
             elif self.__traits.compiler == Compiler.clang:
                 opts.append("-fno-pie")
 
-        obf_flag_map = {
-            LLVMObfuscation.fla: ["-mllvm", "-fla"],
-            LLVMObfuscation.sub: ["-mllvm", "-sub"],
-            LLVMObfuscation.bcf: ["-mllvm", "-bcf", "-mllvm", "-bcf_prob=100"],
-        }
-        obf_flags = obf_flag_map.get(self.__traits.flags)
-        if obf_flags:
-            opts += obf_flags
+        flags = self.__traits.flags
+        if isinstance(flags, LLVMObfuscation):
+            opts += {
+                LLVMObfuscation.fla: ["-mllvm", "-fla"],
+                LLVMObfuscation.sub: ["-mllvm", "-sub"],
+                LLVMObfuscation.bcf: ["-mllvm", "-bcf", "-mllvm", "-bcf_prob=100"],
+            }[flags]
         else:
-            opts.append(f"-{self.__traits.flags.value}")
+            opts.append(f"-{flags.value}")
 
         return " ".join(opts)
 

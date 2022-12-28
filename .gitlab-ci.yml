@@ -10,7 +10,8 @@ pytest_module:
   needs: []
   image: ${CI_REGISTRY_IMAGE}/build:x86_64.ubuntu20
   script:
-    - pip install pytest
+    - pip install mypy pytest
+    - mypy src --check-untyped-defs
     - PYTHONPATH=src pytest src/lifter_eval/test
 
 pages:
