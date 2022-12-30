@@ -74,7 +74,7 @@ collect_and_update_dependency = \
 		done; \
 	fi
 
-results/%pie.elf: # matches "nopie" as well but won't match strip/nostrip
+results/%.nostrip.elf:
 	@set -e;\
 	isa=$$(echo $@ | cut -d . -f 1 | sed 's|results/||');\
 	$(call check_isa,$$isa);\
@@ -94,10 +94,7 @@ results/%pie.elf: # matches "nopie" as well but won't match strip/nostrip
 		./subjects/$(call subject_name,$@).sh compile $@
 	@$(call collect_and_update_dependency,$@)
 
-results/%.nostrip.elf: results/%.elf
-	cp $< $@
-
-results/%.strip.elf: results/%.elf
+results/%.strip.elf: results/%.nostrip.elf
 	strip -s $< -o $@
 
 check_prerequisite = test -f $(1) || (echo "required '$(1)' is missing" && false)

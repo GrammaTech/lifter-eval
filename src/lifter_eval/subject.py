@@ -12,7 +12,6 @@ from .target import (
     DockerImage,
     LLVMObfuscation,
     Pie,
-    Strip,
     TargetEnv,
     Traits,
     sandbox_volume,
@@ -148,7 +147,7 @@ class Subject:
     # def building_image(self) -> DockerImage:
     #    return self.__props.building_image
 
-    def build_script(self, target_path: Path, strip: Strip) -> str:
+    def build_script(self, target_path: Path) -> str:
         props = self.__props
         return f"""\
 set -ex
@@ -156,7 +155,7 @@ set -ex
 {props.build}
 {self.__check_pie_snippet()}
 {self.__check_isa_snippet()}
-{self.__copy_and_maybe_strip_snippet(strip, target_path)}
+cp {props.binary_path.as_posix()} {target_path.as_posix()}
 """
 
     def smoke_script(self, target_path: Path) -> str:
@@ -187,11 +186,6 @@ cp {target_path.as_posix()} {self.__props.binary_path.as_posix()}
         }[expected_isa]
         return f"file {self.__props.binary_path.as_posix()} | (grep -q ', {isa_substr},' || (echo 'wrong resulting isa' >&2 && false))"
 
-    def __copy_and_maybe_strip_snippet(self, strip: Strip, target_path: Path):
-        if strip == Strip.nostrip:
-            return f"cp {self.__props.binary_path.as_posix()} {target_path.as_posix()}"
-        return f"strip -s {self.__props.binary_path.as_posix()} -o {target_path.as_posix()}"
-
 
 @dataclass
 class DockerOptions:
@@ -200,7 +194,6 @@ class DockerOptions:
 
 def make_build_process(
     traits: Traits,
-    strip: Strip,
     target_path: Path,
     properties: Type[SubjectProperties],
     docker_opts: Optional[DockerOptions],
@@ -208,7 +201,7 @@ def make_build_process(
     subject, shell_cmd, target_path = _make_subject(
         traits, properties, docker_opts, target_path
     )
-    script = subject.build_script(target_path, strip)
+    script = subject.build_script(target_path)
     return Process(shell_cmd, input=script.encode())
 
 

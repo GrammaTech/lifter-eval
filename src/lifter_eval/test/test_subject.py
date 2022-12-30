@@ -2,7 +2,7 @@ from pathlib import Path
 from pytest import fixture, mark
 
 from lifter_eval.subject import Env, Subject, SubjectProperties
-from lifter_eval.target import ISA, OS, Compiler, LLVMObfuscation, Optimization, Pie, Strip, Traits
+from lifter_eval.target import ISA, OS, Compiler, LLVMObfuscation, Optimization, Pie, Traits
 
 
 class TestSubject:
@@ -42,8 +42,8 @@ class TestSubject:
         return Path(results_root / "path_to_test")
 
     @mark.parametrize("traits", [Traits(ISA.x64, OS.ubuntu20, Compiler.clang, Pie.pie, LLVMObfuscation.fla)])
-    def test_x64_ubuntu20_ollvm_pie_strip_build(self, subject: Subject, binary_to_test):
-        script = subject.build_script(binary_to_test, Strip.strip)
+    def test_x64_ubuntu20_ollvm_pie_build(self, subject: Subject, binary_to_test):
+        script = subject.build_script(binary_to_test)
         assert script == """\
 set -ex
 cd /lifter-eval/subjects/test_subject
@@ -52,12 +52,12 @@ git clean -dfx
 CC=clang CXX=clang++ CFLAGS=-fpie -mllvm -fla LDFLAGS=-pie make test_subject
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q 'LSB shared object' || (echo 'wrong resulting pie' >&2 && false))
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q ', x86-64,' || (echo 'wrong resulting isa' >&2 && false))
-strip -s /lifter-eval/subjects/test_subject/subdir/test_binary -o /lifter-eval/results/path_to_test
+cp /lifter-eval/subjects/test_subject/subdir/test_binary /lifter-eval/results/path_to_test
 """
 
     @mark.parametrize("traits", [Traits(ISA.arm, OS.ubuntu20, Compiler.gcc, Pie.nopie, Optimization._0)])
-    def test_arm_ubuntu20_gcc_nopie_nostrip_build(self, subject: Subject, binary_to_test):
-        script = subject.build_script(binary_to_test, Strip.nostrip)
+    def test_arm_ubuntu20_gcc_nopie_build(self, subject: Subject, binary_to_test):
+        script = subject.build_script(binary_to_test)
         assert script == """\
 set -ex
 cd /lifter-eval/subjects/test_subject
@@ -92,8 +92,7 @@ make tests
     @mark.parametrize("compiler", Compiler)
     @mark.parametrize("pie", Pie)
     @mark.parametrize("flags", Optimization)
-    @mark.parametrize("strip", Strip)
-    def test_all_traits(self, subject: Subject, strip, binary_to_test):
-        assert subject.build_script(binary_to_test, strip)
+    def test_all_traits(self, subject: Subject, binary_to_test):
+        assert subject.build_script(binary_to_test)
         assert subject.smoke_script(binary_to_test)
         assert subject.evaluate_script(binary_to_test)

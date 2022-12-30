@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import argparse
 from collections import defaultdict
-import importlib
+from functools import partial
 from importlib.util import module_from_spec, spec_from_file_location
 import itertools
 import os
@@ -15,14 +15,13 @@ sys.path.append(str(Path(__file__).absolute().parent.parent / "src"))
 from lifter_eval.cli import add_volume_options, enum_help
 from lifter_eval.subject import (
     DockerOptions,
-    Properties,
+    SubjectProperties,
     make_build_process,
     make_eval_process,
     make_smoke_process,
 )
 from lifter_eval.target import (
     BINARY_EXT,
-    ICX_IMAGE_SUFFIX,
     ISA,
     OS,
     REPO_ROOT,
@@ -171,12 +170,11 @@ def main():
         opts.batch,
         opts.image,
     )
-    results = Results()
-    tasks = _make_tasks(
-        env_targets, opts.ignore_batch_errors, opts.always_make, opts.dry_run, results
+    tasks = ScheduledTasks(
+        opts.max_containers, opts.ignore_batch_errors, opts.always_make, opts.dry_run
     )
-    _run_tasks(tasks, opts)
-    dump_stat(results.ok, skipped, results.failed)
+    _schedule_tasks(env_targets, tasks)
+    tasks.run(skipped)
 
 
 SUBJECTS_DIR = REPO_ROOT / "subjects"
@@ -195,13 +193,13 @@ def all_subjects():
 class CollectionSpec:
     def __init__(
         self,
-        isas: List[ISA] = None,
-        os_list: List[OS] = None,
-        compilers: List[Compiler] = None,
-        pie_options: List[Pie] = None,
-        optimizations: List[Optimization] = None,
-        obfuscations: List[LLVMObfuscation] = None,
-        strip_options: List[Strip] = None,
+        isas: Optional[List[ISA]] = None,
+        os_list: Optional[List[OS]] = None,
+        compilers: Optional[List[Compiler]] = None,
+        pie_options: Optional[List[Pie]] = None,
+        optimizations: Optional[List[Optimization]] = None,
+        obfuscations: Optional[List[LLVMObfuscation]] = None,
+        strip_options: Optional[List[Strip]] = None,
     ):
         self.isas = isas or list(ISA)
         self.os_list = os_list or list(OS)
@@ -217,7 +215,7 @@ class CollectionSpec:
 
 
 def collect_targets(
-    subjects: List[str], spec: CollectionSpec = None
+    subjects: List[str], spec: Optional[CollectionSpec] = None
 ) -> Tuple[List[Target], List[Target]]:
     targets: List[Target] = []
     skipped: List[Target] = []
@@ -277,17 +275,17 @@ def _prepare_sandbox_volumes(targets: Sequence[Target], opts):
             *[_prepare_volume(*isa_os, opts.image) for isa_os in unique_isa_os]
         )
     )
-    _run_tasks(tasks, opts)
+    _run_tasks(tasks, opts.max_containers, opts.dry_run)
     if any(t.state() == TaskState.FAILED for t in tasks):
         raise Exception("there were errors while preparing sandbox volumes")
 
 
-def _run_tasks(tasks: Sequence[Task], opts):
-    if opts.dry_run:
+def _run_tasks(tasks: Sequence[Task], max_containers: int, dry_run: bool):
+    if dry_run:
         for t in tasks:
             t.dry_run()
     else:
-        run_tasks(tasks, ProcessScheduler(opts.max_containers))
+        run_tasks(tasks, ProcessScheduler(max_containers))
 
 
 def _subject_git_submodules(subject: str):
@@ -298,127 +296,166 @@ def _subject_git_submodules(subject: str):
     return special_cases.get(subject, [subject])
 
 
-class Results:
-    def __init__(self):
-        self.ok: List[MakeTargetT] = []
-        self.failed: List[MakeTargetT] = []
+class ScheduledTasks:
+    def __init__(
+        self,
+        max_containers: int,
+        ignore_batch_errors: bool,
+        always_make: bool,
+        dry_run: bool,
+    ):
+        self.__max_containers = max_containers
+        self.__ignore_batch_errors = ignore_batch_errors
+        self.__always_make = always_make
+        self.__dry_run = dry_run
+        self.__tasks: List[Task] = []
+        self.__ok: List[MakeTargetT] = []
+        self.__failed: List[MakeTargetT] = []
 
-    def handle_failed(self, make_target: MakeTargetT, msg: str):
-        self.failed.append(make_target)
+    def schedule_makefile_task(
+        self,
+        make_targets: Iterable[MakeTargetT],
+        env: TargetEnv,
+        mutex: Optional[Mutex] = None,
+        dependencies: Optional[List[Task]] = None,
+    ):
+        cmd = _make_cmd(
+            make_targets, env, self.__ignore_batch_errors, self.__always_make
+        )
+        result = Task(
+            cmd,
+            handle_exit_code=partial(self.__handle_make_result, make_targets, env),
+            mutex=mutex,
+            dependencies=dependencies,
+        )
+        self.__tasks.append(result)
+        return result
+
+    def schedule_python_task(
+        self,
+        t: Target,
+        ext: str,
+        props: Type[SubjectProperties],
+        env: TargetEnv,
+        mutex: Mutex,
+    ) -> Task:
+        binary_ext: Optional[str] = ext
+        if is_binary_target(ext):
+            assert t.strip == Strip.nostrip
+            make_process = make_build_process
+        elif binary_ext := parse_smoke_target(ext):
+            make_process = make_smoke_process
+        elif binary_ext := parse_eval_target(ext):
+            make_process = make_eval_process
+
+        assert binary_ext is not None
+
+        traits = Traits(t.isa, t.os, t.compiler, t.pie, t.flags)
+        target_path = REPO_ROOT / _result_target_path(t, binary_ext)
+        docker_opts = DockerOptions(sandbox_volume=env.sandbox_volume())
+        process = make_process(traits, target_path, props, docker_opts)
+        result = Task(
+            process.cmd,
+            process.input,
+            handle_exit_code=partial(self.__handle_python_result, (t, ext)),
+            mutex=mutex,
+        )
+        self.__tasks.append(result)
+        return result
+
+    def run(self, skipped: List[Target]):
+        _run_tasks(self.__tasks, self.__max_containers, self.__dry_run)
+
+        if self.__ok:
+            print("successful targets:\n" + _format_grouped_targets(self.__ok))
+        if skipped:
+            print("skipped subjects:\n" + "\n".join(map(binary_base, skipped)))
+        if self.__failed:
+            print("failed targets:\n" + _format_grouped_targets(self.__failed))
+        else:
+            print("All subjects are OK!")
+
+    def __handle_failed(self, targets: Iterable[MakeTargetT], msg: str):
+        self.__failed.extend(targets)
         print(f"failed: {msg}")
 
-    def handle_ok(self, make_target: MakeTargetT):
-        self.ok.append(make_target)
+    def __handle_ok(self, make_target: MakeTargetT):
+        self.__ok.append(make_target)
         print("OK!")
 
+    def __handle_make_result(
+        self,
+        targets: Iterable[MakeTargetT],
+        env: TargetEnv,
+        exit_code: int,
+    ):
+        if exit_code:
+            self.__handle_failed(targets, f"make's error code: {exit_code}")
+            return
 
-def _handle_make_result(
-    make_targets: Iterable[MakeTargetT],
+        for t, ext in targets:
+            if is_binary_target(ext):
+                try:
+                    _check_pie_and_isa(t, env, self.__dry_run)
+                except Exception as x:
+                    self.__handle_failed([(t, ext)], str(x))
+                else:
+                    self.__handle_ok((t, ext))
+
+    def __handle_python_result(
+        self,
+        make_target: MakeTargetT,
+        exit_code: int,
+    ):
+        if exit_code:
+            self.__handle_failed([make_target], f"error code: {exit_code}")
+        else:
+            self.__handle_ok(make_target)
+
+
+def _split_python_and_makefile_tasks(
+    subject_targets: List[MakeTargetT],
     env: TargetEnv,
-    dry_run: bool,
-    exit_code: int,
-    results: Results,
+    mutex: Mutex,
+    tasks: ScheduledTasks,
 ):
-    if exit_code:
-        results.handle_failed(f"make's error code: {exit_code}")
-        return
-
-    for t, ext in make_targets:
-        if is_binary_target(ext):
-            try:
-                _check_pie_and_isa(t, env, dry_run)
-            except Exception as x:
-                results.handle_failed((t, ext), str(x))
-            else:
-                results.handle_ok((t, ext))
-                print("OK!")
-
-
-def _handle_process_result(
-    make_target: MakeTargetT,
-    exit_code: int,
-    results: Results,
-):
-    if exit_code:
-        results.handle_failed(make_target, f"error code: {exit_code}")
-    else:
-        results.handle_ok(make_target)
-
-
-def _maybe_python_tasks(
-    subject_targets: List[MakeTargetT], env: TargetEnv, mutex: Mutex, results: Results
-) -> List[Task]:
     assert len(subject_targets)
     subject = next(iter(subject_targets))[0].subject
     assert not any(t.subject != subject for t, _ in subject_targets)
 
     py_path = SUBJECTS_DIR / (subject + ".py")
     if not py_path.exists():
-        return []
+        tasks.schedule_makefile_task(subject_targets, env, mutex)
+        return
 
     spec = spec_from_file_location(subject, py_path)
+    if spec is None or spec.loader is None:
+        raise Exception(f"cannot get python module spec from '{py_path}'")
     module = module_from_spec(spec)
     spec.loader.exec_module(module)
-    props: Properties = module.Properties
-    return [
-        _make_python_task(t, ext, props, env, mutex, results)
-        for t, ext in subject_targets
-    ]
+    props: Type[SubjectProperties] = module.Properties
+
+    # Binary stripping is implemented in Makefile so such tasks should go after the binaries are built.
+    makefile_targets: List[MakeTargetT] = []
+    python_tasks: List[Task] = []
+    for t, ext in subject_targets:
+        if t.strip == Strip.strip and is_binary_target(ext):
+            makefile_targets.append((t, ext))
+        else:
+            python_tasks.append(tasks.schedule_python_task(t, ext, props, env, mutex))
+    tasks.schedule_makefile_task(makefile_targets, env, dependencies=python_tasks)
 
 
-def _make_python_task(
-    t: Target,
-    ext: str,
-    props: Type[Properties],
-    env: TargetEnv,
-    mutex: Mutex,
-    results: Results,
-) -> Task:
-    binary_ext = ext
-    if is_binary_target(ext):
-        make_process = (
-            lambda traits, target_path, props, docker_opts: make_build_process(
-                traits, t.strip, target_path, props, docker_opts
-            )
-        )
-    elif binary_ext := parse_smoke_target(ext):
-        make_process = make_smoke_process
-    elif binary_ext := parse_eval_target(ext):
-        make_process = make_eval_process
-    else:
-        assert False
-
-    traits = Traits(t.isa, t.os, t.compiler, t.pie, t.flags)
-    target_path = REPO_ROOT / _result_target_path(t, binary_ext)
-    docker_opts = DockerOptions(sandbox_volume=env.sandbox_volume())
-    process = make_process(traits, target_path, props, docker_opts)
-    task = Task(
-        process.cmd,
-        process.input,
-        handle_exit_code=lambda exit_code: _handle_process_result(
-            (t, ext), exit_code, results
-        ),
-        mutex=mutex,
-    )
-    return task
-
-
-def _make_tasks(
+def _schedule_tasks(
     env_targets: Iterable[Tuple[TargetEnv, List[MakeTargetT]]],
-    ignore_batch_errors: bool,
-    always_make: bool,
-    dry_run: bool,
-    results: Results,
-) -> Iterable[Task]:
-    # Tasks that can be run in parallel with other tasks
-    result: List[Task] = []
-
+    tasks: ScheduledTasks,
+):
     # Group targets by a subject - the same subject targets (.elf)
     # cannot be built in parallel with different options in the same sandbox
     exclusive_groups: Dict[str, Mutex] = defaultdict(Mutex)
 
     for env, grouped_targets in env_targets:
-        # split .elf/.func targets and group them by subject/sandbox
+        # split .elf/.func/.errno targets and group them by subject/sandbox
         exclusive_targets: Dict[str, List[MakeTargetT]] = defaultdict(list)
         other_targets: List[MakeTargetT] = []
         for target, ext in grouped_targets:
@@ -428,29 +465,11 @@ def _make_tasks(
                 group = other_targets
             group.append((target, ext))
 
-        def make_task(
-            make_targets: Iterable[MakeTargetT], mutex: Optional[Mutex] = None
-        ):
-            cmd = _make_cmd(make_targets, env, ignore_batch_errors, always_make)
-            return Task(
-                cmd,
-                handle_exit_code=lambda exit_code: _handle_make_result(
-                    make_targets, env, dry_run, exit_code, results
-                ),
-                mutex=mutex,
-            )
-
         if other_targets:
-            result.append(make_task(other_targets))
+            tasks.schedule_makefile_task(other_targets, env)
         for tag, subject_targets in exclusive_targets.items():
             mutex = exclusive_groups[tag]
-            tasks = _maybe_python_tasks(subject_targets, env, mutex, results)
-            if tasks:
-                result.extend(tasks)
-            else:
-                result.append(make_task(subject_targets, mutex))
-
-    return result
+            _split_python_and_makefile_tasks(subject_targets, env, mutex, tasks)
 
 
 def _exclusive_target_tag(t: Target, env: TargetEnv):
@@ -465,19 +484,10 @@ def _format_grouped_targets(grouped_targets):
     return "\n".join([binary_base(t) + ext for t, ext in grouped_targets])
 
 
-def dump_stat(ok, skipped, failed):
-    if ok:
-        print("successful targets:\n" + _format_grouped_targets(ok))
-    if skipped:
-        print("skipped subjects:\n" + "\n".join(map(binary_base, skipped)))
-    if failed:
-        print("failed targets:\n" + _format_grouped_targets(failed))
-    else:
-        print("All subjects are OK!")
-
-
 def is_target_exclusive_for_subject_sandbox(ext: str):
-    return any(f(ext) for f in [is_binary_target, parse_smoke_target, parse_eval_target])
+    return any(
+        f(ext) for f in [is_binary_target, parse_smoke_target, parse_eval_target]
+    )
 
 
 SO_SUBJECTS = [
@@ -701,7 +711,9 @@ def _make_cmd(
     env_vars = {k: v for k, v in os.environ.items() if k.startswith("LIFTER_EVAL_")}
 
     hostname = None
-    if any(t.subject == "sendmail" and parse_smoke_target(ext) for t, ext in make_targets):
+    if any(
+        t.subject == "sendmail" and parse_smoke_target(ext) for t, ext in make_targets
+    ):
         hostname = "test.com"
 
     return env.make_cmd(make_cmd, env=env_vars, hostname=hostname)

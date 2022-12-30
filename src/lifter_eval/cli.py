@@ -93,12 +93,6 @@ def _add_build_parser(subparsers, properties: Type[SubjectProperties]):
         help=f"{enum_help(Pie)}, default: {Pie.pie.value}",
         type=Pie,
     )
-    parser.add_argument(
-        "--strip",
-        default=Strip.nostrip,
-        help=f"{enum_help(Strip)}, default: {Strip.nostrip.value}",
-        type=Strip,
-    )
     parser.set_defaults(
         func=partial(_handle_build, parser, default_optimize, properties)
     )
@@ -164,12 +158,12 @@ def _handle_build(
     traits = Traits(
         args.isa, args.os, args.compiler, args.pie, args.optimize or args.obfuscate
     )
-    target = Target(properties.name, traits, args.strip)
+    target = Target(properties.name, traits)
     target_path = REPO_ROOT / TargetEnv.results_subdir / binary_name(target)
     _run_process(
         args,
         make_build_process(
-            traits, args.strip, target_path, properties, _docker_opts(traits, args)
+            traits, target_path, properties, _docker_opts(traits, args)
         ),
     )
 
