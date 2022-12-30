@@ -2,14 +2,16 @@
 from pathlib import Path
 
 from lifter_eval.cli import parse_subject_args
-from lifter_eval.subject import SubjectProperties
+from lifter_eval.subject import SmokeTestWithGrepPropertiesMixin, SubjectProperties
 
 
-class Properties(SubjectProperties):
+class Properties(SubjectProperties, SmokeTestWithGrepPropertiesMixin):
     name = "poppler"
     build_subdir = Path("build")
     binary_path_in_repo = build_subdir / "libpoppler.so.112.0.0"
     test_repo_subdir = Path("poppler_test")
+    afl_fuzz = None
+    grep_pattern = "pdftest"
 
     @property
     def build_dir(self) -> Path:
@@ -32,10 +34,6 @@ make
     @property
     def smoke_test_binary(self) -> Path:
         return self.build_dir / "test" / "perf-test"
-
-    @property
-    def smoke_test(self) -> str:
-        return f"script --command '{self.smoke_test_binary.as_posix()}' /dev/stderr | grep -q pdftest"
 
     @property
     def evaluate(self) -> str:

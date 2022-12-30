@@ -8,6 +8,7 @@ from .parallelize import Process, Task, run_tasks
 from .subject import (
     DockerOptions,
     SubjectProperties,
+    make_afl_fuzz_process,
     make_build_process,
     make_eval_process,
     make_smoke_process,
@@ -20,7 +21,6 @@ from .target import (
     LLVMObfuscation,
     Optimization,
     Pie,
-    Strip,
     Target,
     TargetEnv,
     Traits,
@@ -65,7 +65,10 @@ def parse_subject_args(properties: Type[SubjectProperties]):
 
     _add_build_parser(subparsers, properties)
     _add_smoke_parser(subparsers, properties)
-    _add_eval_parser(subparsers, properties)
+    if properties.evaluate:
+        _add_eval_parser(subparsers, properties)
+    if properties.afl_fuzz:
+        _add_afl_parser(subparsers, properties)
 
     result = parser.parse_args()
     result.func(result)
@@ -120,6 +123,18 @@ def _add_eval_parser(subparsers, properties: Type[SubjectProperties]):
         help="binary path to test",
     )
     parser.set_defaults(func=partial(_handle_eval, properties))
+
+
+def _add_afl_parser(subparsers, properties: Type[SubjectProperties]):
+    parser = subparsers.add_parser(
+        "afl-fuzz", help=f"run AFL for '{properties.name}' binary"
+    )
+    _add_isa_os_compiler_options(parser)
+    parser.add_argument(
+        "binary",
+        help="binary path to test",
+    )
+    parser.set_defaults(func=partial(_handle_afl, properties))
 
 
 def _add_isa_os_compiler_options(parser):
@@ -192,6 +207,16 @@ def _handle_eval(properties: Type[SubjectProperties], args):
     _run_process(
         args,
         make_eval_process(
+            traits, Path(args.binary), properties, _docker_opts(traits, args)
+        ),
+    )
+
+
+def _handle_afl(properties: Type[SubjectProperties], args):
+    traits = Traits(args.isa, args.os, args.compiler)
+    _run_process(
+        args,
+        make_afl_fuzz_process(
             traits, Path(args.binary), properties, _docker_opts(traits, args)
         ),
     )

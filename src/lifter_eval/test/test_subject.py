@@ -75,7 +75,12 @@ cp /lifter-eval/subjects/test_subject/subdir/test_binary /lifter-eval/results/pa
         assert script == """\
 set -ex
 cp /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary
-binary_path_in_repo -v
+set +e
+(binary_path_in_repo -v)
+test_result=$?
+set -e
+echo $test_result > /lifter-eval/results/path_to_test.errno
+exit $test_result
 """
 
     @mark.parametrize("traits", [Traits(ISA.arm64, OS.ubuntu20, Compiler.gcc)])
@@ -84,7 +89,26 @@ binary_path_in_repo -v
         assert script == """\
 set -ex
 cp /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary
-make tests
+set +e
+(make tests)
+test_result=$?
+set -e
+echo $test_result > /lifter-eval/results/path_to_test.func
+exit $test_result
+"""
+
+    @mark.parametrize("traits", [Traits(ISA.x64, OS.ubuntu20, Compiler.gcc)])
+    def test_x64_ubuntu20_gcc_afl_fuzz(self, subject: Subject, binary_to_test):
+        script = subject.afl_fuzz_script(binary_to_test)
+        assert script == """\
+set -ex
+cp /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary
+set +e
+(timeout 2m tools/afl-fuzz-smoke.sh /lifter-eval/subjects/test_subject/subdir/test_binary)
+test_result=$?
+set -e
+echo $test_result > /lifter-eval/results/path_to_test.errno
+exit $test_result
 """
 
     @mark.parametrize("isa", ISA)

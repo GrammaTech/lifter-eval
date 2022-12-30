@@ -152,6 +152,8 @@ def binary_base(t: Target):
 
 
 BINARY_EXT = ".elf"
+SMOKE_TEST_EXT = ".errno"
+FUNCTIONAL_TEST_EXT = ".func"
 
 
 def binary_name(t: Target):
@@ -163,12 +165,12 @@ def is_binary_target(ext: str):
 
 
 def parse_smoke_target(ext: str) -> Optional[str]:
-    suffix = ".errno"
+    suffix = SMOKE_TEST_EXT
     return ext[: -len(suffix)] if ext.endswith(suffix) else None
 
 
 def parse_eval_target(ext: str):
-    suffix = ".func"
+    suffix = FUNCTIONAL_TEST_EXT
     return ext[: -len(suffix)] if ext.endswith(suffix) else None
 
 

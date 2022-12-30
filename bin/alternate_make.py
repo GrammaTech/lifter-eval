@@ -16,6 +16,7 @@ from lifter_eval.cli import add_volume_options, enum_help
 from lifter_eval.subject import (
     DockerOptions,
     SubjectProperties,
+    make_afl_fuzz_process,
     make_build_process,
     make_eval_process,
     make_smoke_process,
@@ -47,7 +48,6 @@ from lifter_eval.target import (
 
 from lifter_eval.parallelize import (
     Mutex,
-    Process,
     ProcessScheduler,
     Task,
     TaskState,
@@ -339,19 +339,22 @@ class ScheduledTasks:
         env: TargetEnv,
         mutex: Mutex,
     ) -> Task:
-        binary_ext: Optional[str] = ext
+        src_ext: Optional[str] = ext
         if is_binary_target(ext):
             assert t.strip == Strip.nostrip
             make_process = make_build_process
-        elif binary_ext := parse_smoke_target(ext):
-            make_process = make_smoke_process
-        elif binary_ext := parse_eval_target(ext):
+        elif src_ext := parse_smoke_target(ext):
+            if src_ext.endswith(".afl"):
+                make_process = make_afl_fuzz_process
+            else:
+                make_process = make_smoke_process
+        elif src_ext := parse_eval_target(ext):
             make_process = make_eval_process
 
-        assert binary_ext is not None
+        assert src_ext is not None
 
         traits = Traits(t.isa, t.os, t.compiler, t.pie, t.flags)
-        target_path = REPO_ROOT / _result_target_path(t, binary_ext)
+        target_path = REPO_ROOT / _result_target_path(t, src_ext)
         docker_opts = DockerOptions(sandbox_volume=env.sandbox_volume())
         process = make_process(traits, target_path, props, docker_opts)
         result = Task(
@@ -443,7 +446,8 @@ def _split_python_and_makefile_tasks(
             makefile_targets.append((t, ext))
         else:
             python_tasks.append(tasks.schedule_python_task(t, ext, props, env, mutex))
-    tasks.schedule_makefile_task(makefile_targets, env, dependencies=python_tasks)
+    if makefile_targets:
+        tasks.schedule_makefile_task(makefile_targets, env, dependencies=python_tasks)
 
 
 def _schedule_tasks(

@@ -1,12 +1,15 @@
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional, Type
+from shlex import quote
+from typing import List, Optional, Type
 
 from .parallelize import Process
 
 from .target import (
+    FUNCTIONAL_TEST_EXT,
     ISA,
     REPO_ROOT,
+    SMOKE_TEST_EXT,
     BuildDockerImage,
     Compiler,
     DockerImage,
@@ -132,9 +135,40 @@ git clean -dfx
 
 class SubjectProperties(BuildProperties):
     # To be overridden
-    smoke_test: str
-    evaluate: str
-    afl_args: str
+    smoke_args: List[str] = []
+    evaluate: Optional[str] = None
+
+    @property
+    def afl_args(self) -> str:
+        return self.smoke_args
+
+    @property
+    def smoke_test_binary(self):
+        return self.binary_path
+
+    @property
+    def smoke_test(self) -> str:
+        smoke_cmd = [self.smoke_test_binary.as_posix()] + self.smoke_args
+        smoke_shell_cmd = quote(" ".join(map(quote, smoke_cmd)))
+        return f"script -e -q -c {smoke_shell_cmd} /dev/stderr < /dev/null"
+
+    @property
+    def afl_fuzz(self) -> str:
+        result = f"timeout 2m tools/afl-fuzz-smoke.sh {self.binary_path.as_posix()}"
+        if self.afl_args:
+            result += " " + " ".join(map(quote, self.afl_args))
+        return result
+
+class SmokeTestWithGrepPropertiesMixin:
+    # To be overridden
+    grep_pattern: str
+
+    @property
+    def smoke_test(self) -> str:
+        return (
+            super().smoke_test
+            + f" | grep -q '{self.grep_pattern}'; exit ${{PIPESTATUS[0]}}"
+        )
 
 
 class Subject:
@@ -159,16 +193,30 @@ cp {props.binary_path.as_posix()} {target_path.as_posix()}
 """
 
     def smoke_script(self, target_path: Path) -> str:
-        return self.__run_test(target_path, self.__props.smoke_test)
+        return self.__run_test(target_path, SMOKE_TEST_EXT, self.__props.smoke_test)
 
     def evaluate_script(self, target_path: Path) -> str:
-        return self.__run_test(target_path, self.__props.evaluate)
+        evaluate = self.__props.evaluate
+        if evaluate is None:
+            raise Exception(f"no functional tests exist for '{self.__props.name}'")
+        return self.__run_test(target_path, FUNCTIONAL_TEST_EXT, evaluate)
 
-    def __run_test(self, target_path: Path, script: str) -> str:
+    def afl_fuzz_script(self, target_path: Path) -> str:
+        afl_fuzz = self.__props.afl_fuzz
+        if afl_fuzz is None:
+            raise Exception(f"no AFL for '{self.__props.name}'")
+        return self.__run_test(target_path, SMOKE_TEST_EXT, afl_fuzz)
+
+    def __run_test(self, target_path: Path, result_ext: str, script: str) -> str:
         return f"""\
 set -ex
 cp {target_path.as_posix()} {self.__props.binary_path.as_posix()}
-{script}
+set +e
+({script})
+test_result=$?
+set -e
+echo $test_result > {target_path.as_posix()}{result_ext}
+exit $test_result
 """
 
     def __check_pie_snippet(self):
@@ -228,6 +276,19 @@ def make_eval_process(
         traits, properties, docker_opts, target_path
     )
     script = subject.evaluate_script(target_path)
+    return Process(shell_cmd, input=script.encode())
+
+
+def make_afl_fuzz_process(
+    traits: Traits,
+    target_path: Path,
+    properties: Type[SubjectProperties],
+    docker_opts: Optional[DockerOptions] = None,
+) -> Process:
+    subject, shell_cmd, target_path = _make_subject(
+        traits, properties, docker_opts, target_path
+    )
+    script = subject.afl_fuzz_script(target_path)
     return Process(shell_cmd, input=script.encode())
 
 
