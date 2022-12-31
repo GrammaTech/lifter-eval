@@ -90,7 +90,7 @@ exit $test_result
 set -ex
 cp /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary
 set +e
-(make tests)
+(rm -f /lifter-eval/results/path_to_test.timeout; /usr/bin/time -v -o /lifter-eval/results/path_to_test.time -- timeout 1h bash -c 'make tests' || (/usr/bin/test $? == 124 && echo "timed out: 1h" && echo 1h > /lifter-eval/results/path_to_test.timeout && exit 124))
 test_result=$?
 set -e
 echo $test_result > /lifter-eval/results/path_to_test.func

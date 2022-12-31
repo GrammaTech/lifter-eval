@@ -67,7 +67,7 @@ def parse_subject_args(properties: Type[SubjectProperties]):
     _add_smoke_parser(subparsers, properties)
     if properties.evaluate:
         _add_eval_parser(subparsers, properties)
-    if properties.afl_fuzz:
+    if properties.afl_fuzz: # type: ignore [truthy-function]
         _add_afl_parser(subparsers, properties)
 
     result = parser.parse_args()

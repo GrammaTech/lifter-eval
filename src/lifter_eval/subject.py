@@ -133,14 +133,8 @@ git clean -dfx
         return BuildDockerImage(self.env.traits())
 
 
-class SubjectProperties(BuildProperties):
-    # To be overridden
+class SmokeTestProperties(BuildProperties):
     smoke_args: List[str] = []
-    evaluate: Optional[str] = None
-
-    @property
-    def afl_args(self) -> str:
-        return self.smoke_args
 
     @property
     def smoke_test_binary(self):
@@ -152,14 +146,8 @@ class SubjectProperties(BuildProperties):
         smoke_shell_cmd = quote(" ".join(map(quote, smoke_cmd)))
         return f"script -e -q -c {smoke_shell_cmd} /dev/stderr < /dev/null"
 
-    @property
-    def afl_fuzz(self) -> str:
-        result = f"timeout 2m tools/afl-fuzz-smoke.sh {self.binary_path.as_posix()}"
-        if self.afl_args:
-            result += " " + " ".join(map(quote, self.afl_args))
-        return result
 
-class SmokeTestWithGrepPropertiesMixin:
+class SmokeTestWithGrepMixin(SmokeTestProperties):
     # To be overridden
     grep_pattern: str
 
@@ -169,6 +157,22 @@ class SmokeTestWithGrepPropertiesMixin:
             super().smoke_test
             + f" | grep -q '{self.grep_pattern}'; exit ${{PIPESTATUS[0]}}"
         )
+
+
+class SubjectProperties(SmokeTestProperties):
+    # To be overridden
+    evaluate: Optional[str] = None
+
+    @property
+    def afl_args(self) -> List[str]:
+        return self.smoke_args
+
+    @property
+    def afl_fuzz(self) -> str:
+        result = f"timeout 2m tools/afl-fuzz-smoke.sh {self.binary_path.as_posix()}"
+        if self.afl_args:
+            result += " " + " ".join(map(quote, self.afl_args))
+        return result
 
 
 class Subject:
@@ -199,6 +203,9 @@ cp {props.binary_path.as_posix()} {target_path.as_posix()}
         evaluate = self.__props.evaluate
         if evaluate is None:
             raise Exception(f"no functional tests exist for '{self.__props.name}'")
+
+        cmd = "bash -c " + quote(evaluate)
+        evaluate = _wrap_with_timeout(target_path.as_posix(), cmd)
         return self.__run_test(target_path, FUNCTIONAL_TEST_EXT, evaluate)
 
     def afl_fuzz_script(self, target_path: Path) -> str:
@@ -233,6 +240,24 @@ exit $test_result
             ISA.arm: "ARM",
         }[expected_isa]
         return f"file {self.__props.binary_path.as_posix()} | (grep -q ', {isa_substr},' || (echo 'wrong resulting isa' >&2 && false))"
+
+
+def _wrap_with_timing(target_path: str, cmd: str) -> str:
+    return f"/usr/bin/time -v -o {target_path}.time -- {cmd}"
+
+
+def _wrap_with_timeout(target_path: str, cmd: str, timeout="1h") -> str:
+    timeout_cmd = f"timeout {timeout} {cmd}"
+    timeout_file = f"{target_path}.timeout"
+    timeout_exit_code = 124
+    return f"""\
+rm -f {timeout_file}; \
+{_wrap_with_timing(target_path, timeout_cmd)} \
+|| (/usr/bin/test $? == {timeout_exit_code} \
+&& echo "timed out: {timeout}" \
+&& echo {timeout} > {timeout_file} \
+&& exit {timeout_exit_code})\
+"""
 
 
 @dataclass

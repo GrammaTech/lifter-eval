@@ -37,10 +37,7 @@ make
 
     @property
     def evaluate(self) -> str:
-        return f"""\
-            cd {self.build_dir.as_posix()}
-            make test
-            """
+        return f"cd {self.build_dir.as_posix()} && make test"
 
     @property
     def afl_args(self) -> str:
