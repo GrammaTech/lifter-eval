@@ -2,7 +2,6 @@
 import argparse
 from collections import defaultdict
 from functools import partial
-import itertools
 import os
 from pathlib import Path
 import re
@@ -14,7 +13,6 @@ sys.path.append(str(Path(__file__).absolute().parent.parent / "src"))
 from lifter_eval.cli import add_target_options, add_volume_options
 from lifter_eval.docker import (
     DockerOptions,
-    DOCKER_ROOT,
     HOST_ROOT,
     RESULTS_SUBDIR,
     Runner,
@@ -30,14 +28,12 @@ from lifter_eval.subject import (
     try_load_properties,
 )
 from lifter_eval.target import (
-    BINARY_EXT,
     CollectionSpec,
     MakeTargetT,
     Target,
     binary_base,
     binary_name,
     collect_targets,
-    generic_build_image,
     group_targets_by_runner,
     is_binary_target,
     is_target_exclusive_for_subject_sandbox,
@@ -45,15 +41,13 @@ from lifter_eval.target import (
     parse_smoke_target,
     target_traits,
 )
-from lifter_eval.traits import Compiler, ISA, OS, Optimization, Pie, Strip
+from lifter_eval.traits import ISA, Pie, Strip
 from lifter_eval.parallelize import (
     Mutex,
     ProcessScheduler,
     Task,
-    TaskState,
     print_cmd,
     run_tasks,
-    serial_tasks_from_commands,
 )
 
 
@@ -126,8 +120,6 @@ def main():
             targets, opts.sandbox_volume, skipped
         )
 
-    if opts.sandbox_volume:
-        _prepare_sandbox_volumes(targets, opts)
     grouped_targets = group_targets_by_runner(
         targets,
         opts.target_ext,
@@ -138,7 +130,7 @@ def main():
     tasks = ScheduledTasks(
         opts.max_containers, opts.ignore_batch_errors, opts.always_make, opts.dry_run
     )
-    _schedule_tasks(grouped_targets, tasks)
+    _schedule_tasks(grouped_targets, tasks, opts.sandbox_volume)
     tasks.run(skipped)
 
 
@@ -159,26 +151,6 @@ def _single_subject_target_per_sandbox(
             unique.add(key)
             result.append(t)
     return result
-
-
-def _prepare_sandbox_volumes(targets: Sequence[Target], opts):
-    unique_isa_os = set([(t.isa, t.os) for t in targets])
-    tasks = list(
-        itertools.chain(
-            *[_prepare_volume(*isa_os, opts.image) for isa_os in unique_isa_os]
-        )
-    )
-    _run_tasks(tasks, opts.max_containers, opts.dry_run)
-    if any(t.state() == TaskState.FAILED for t in tasks):
-        raise Exception("there were errors while preparing sandbox volumes")
-
-
-def _run_tasks(tasks: Sequence[Task], max_containers: int, dry_run: bool):
-    if dry_run:
-        for t in tasks:
-            t.dry_run()
-    else:
-        run_tasks(tasks, ProcessScheduler(max_containers))
 
 
 def _subject_git_submodules(subject: str):
@@ -229,7 +201,6 @@ class ScheduledTasks:
         t: Target,
         ext: str,
         props: Type[SubjectProperties],
-        runner: Runner,
         mutex: Mutex,
     ) -> Task:
         src_ext: Optional[str] = ext
@@ -248,7 +219,7 @@ class ScheduledTasks:
 
         traits = target_traits(t)
         target_path = HOST_ROOT / _result_target_path(t, src_ext)
-        docker_opts = DockerOptions(sandbox_volume=runner.sandbox_volume())
+        docker_opts = DockerOptions()
         process = make_process(traits, target_path, props, docker_opts)
         result = Task(
             process.cmd,
@@ -260,7 +231,11 @@ class ScheduledTasks:
         return result
 
     def run(self, skipped: List[Target]):
-        _run_tasks(self.__tasks, self.__max_containers, self.__dry_run)
+        if self.__dry_run:
+            for t in self.__tasks:
+                t.dry_run()
+        else:
+            run_tasks(self.__tasks, ProcessScheduler(self.__max_containers))
 
         if self.__ok:
             print("successful targets:\n" + _format_grouped_targets(self.__ok))
@@ -332,7 +307,7 @@ def _split_python_and_makefile_tasks(
             makefile_targets.append((t, ext))
         else:
             python_tasks.append(
-                tasks.schedule_python_task(t, ext, props, runner, mutex)
+                tasks.schedule_python_task(t, ext, props, mutex)
             )
     if makefile_targets:
         tasks.schedule_makefile_task(
@@ -343,6 +318,7 @@ def _split_python_and_makefile_tasks(
 def _schedule_tasks(
     run_targets: Iterable[Tuple[Runner, List[MakeTargetT]]],
     tasks: ScheduledTasks,
+    use_sandbox_volume: bool,
 ):
     # Group targets by a subject - the same subject targets (.elf)
     # cannot be built in parallel with different options in the same sandbox
@@ -354,7 +330,7 @@ def _schedule_tasks(
         other_targets: List[MakeTargetT] = []
         for target, ext in grouped_targets:
             if is_target_exclusive_for_subject_sandbox(ext):
-                group = exclusive_targets[_exclusive_target_tag(target, runner)]
+                group = exclusive_targets[_exclusive_target_tag(target, use_sandbox_volume)]
             else:
                 group = other_targets
             group.append((target, ext))
@@ -366,11 +342,10 @@ def _schedule_tasks(
             _split_python_and_makefile_tasks(subject_targets, runner, mutex, tasks)
 
 
-def _exclusive_target_tag(t: Target, runner: Runner):
+def _exclusive_target_tag(t: Target, use_sandbox_volume: bool):
     result = t.subject
-    bv = runner.sandbox_volume()
-    if bv:
-        result += f".{bv}"
+    if use_sandbox_volume:
+        result += f".{sandbox_volume(t.isa, t.os)}"
     return result
 
 
@@ -456,77 +431,6 @@ def _isa_bits(isa: ISA):
     if isa in [ISA.x86, ISA.arm]:
         return 32
     return 64
-
-
-def _prepare_volume(isa: ISA, os: OS, image: Optional[str]):
-    tasks: List[Task] = []
-
-    name = sandbox_volume(isa, os)
-    cmd = ["docker", "volume", "ls", "--filter", f"name={name}"]
-    print_cmd(cmd)
-    output = subprocess.check_output(cmd, text=True)
-    if name in output:
-        print(f"using existing sandbox volume: {name}")
-        return tasks
-
-    image = image or generic_build_image(
-        isa, os, Compiler.gcc, Optimization._0, BINARY_EXT
-    )
-    volume_tasks = create_sandbox_volume(name, image)
-    tasks.extend(volume_tasks)
-
-    # Build one binary for each subject.
-    runner = Runner(image, name)
-    for subject in SANDBOX_SUBJECTS:
-        spec = CollectionSpec([isa], [os], strip_options=[Strip.nostrip])
-        targets, _ = collect_targets([subject], spec)
-        if targets:
-            any_target = targets[0]
-            make_targets = [(any_target, BINARY_EXT)]
-            cmd = _make_cmd(make_targets, runner)
-            tasks.append(Task(cmd, dependencies=volume_tasks))
-    return tasks
-
-
-def create_sandbox_volume(volume: str, image: str):
-    REMOTE_REPO = "https://gitlab.com/GrammaTech/lifter-eval.git"
-
-    # clone current repo into volume
-    runner = Runner(image, volume)
-    cmds = [
-        runner.make_cmd(
-            [
-                "git",
-                "clone",
-                "--single-branch",
-                "--depth",
-                "1",
-                "--no-checkout",
-                REMOTE_REPO,
-                DOCKER_ROOT,
-            ]
-        )
-    ]
-
-    # update submodules
-    submodules = itertools.chain(
-        *[_subject_git_submodules(s) for s in SANDBOX_SUBJECTS]
-    )
-    submodules_cmd = ["git", "submodule", "update", "--init"] + [
-        f"subjects/{s}" for s in submodules
-    ]
-
-    # LFS can be fetched from the remote only
-    checkout_commands = [
-        ["git", "lfs", "fetch", REMOTE_REPO],
-        ["git", "checkout"],
-    ]
-    runner = Runner(image, volume)
-    cmds.extend(runner.make_cmd(cmd) for cmd in checkout_commands + [submodules_cmd])
-
-    return serial_tasks_from_commands(
-        cmds, description=f"creating sandbox volume: {volume}"
-    )
 
 
 if __name__ == "__main__":

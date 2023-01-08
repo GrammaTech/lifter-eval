@@ -2,7 +2,7 @@ from collections import defaultdict
 import itertools
 from typing import Iterable, List, Optional, Sequence, Tuple, Union
 
-from .docker import ICX_IMAGE_SUFFIX, DockerImage, DockerOptions, Runner, sandbox_volume
+from .docker import DOCKER_RESULTS, DOCKER_ROOT, HOST_RESULTS, HOST_ROOT, ICX_IMAGE_SUFFIX, DockerImage, DockerOptions, Runner, sandbox_volume
 from .subject import (
     BINARY_EXT,
     FUNCTIONAL_TEST_EXT,
@@ -322,9 +322,12 @@ def group_targets_by_runner(
     if not batch:
 
         def make_runner(t: Target, ext: str) -> Runner:
-            volume = sandbox_volume(t.isa, t.os) if use_sandbox_volume else None
-            image_name = image or _image(t, ext)
-            return Runner(image_name, sandbox_volume=volume)
+            if use_sandbox_volume:
+                volumes = {sandbox_volume(t.isa, t.os): DOCKER_ROOT,
+                           str(HOST_RESULTS): DOCKER_RESULTS}
+            else:
+                volumes = {str(HOST_ROOT): DOCKER_ROOT}
+            return Runner(image or _image(t, ext), volumes)
 
         return ((make_runner(t, e), [(t, e)]) for e in target_ext for t in targets)
 
@@ -382,7 +385,7 @@ def _image(target: Target, ext: str):
         if is_target_exclusive_for_subject_sandbox(ext):
             if props := try_load_properties(target.subject):
                 return make_properties(target_traits(target), props).building_image.name
-        return generic_build_image(
+        return _generic_build_image(
             target.isa, target.os, target.compiler, target.flags, ext
         )
 
@@ -392,7 +395,7 @@ def _image(target: Target, ext: str):
     return result
 
 
-def generic_build_image(
+def _generic_build_image(
     isa: ISA,
     os: OS,
     compiler: Compiler,

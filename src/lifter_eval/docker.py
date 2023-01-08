@@ -4,7 +4,7 @@ import itertools
 from pathlib import Path
 import shlex
 import subprocess
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from .parallelize import print_cmd
 from .traits import ISA, OS, Compiler, LLVMObfuscation, Traits
@@ -27,20 +27,17 @@ def sandbox_volume(isa: ISA, os: OS):
 
 @dataclass
 class DockerOptions:
-    sandbox_volume: str = ""
+    pass
 
 
 class Runner:
     def __init__(
         self,
         image: str,
-        sandbox_volume: Optional[str] = None,
+        volumes: Dict[str, Path] = {},
     ):
-        self.__sandbox_volume = sandbox_volume
         self.__image = image
-
-    def sandbox_volume(self):
-        return self.__sandbox_volume
+        self.__volumes = volumes
 
     def host_path_in_results(self, host_path: Path) -> Path:
         abs_host_path = host_path.absolute()
@@ -60,18 +57,21 @@ class Runner:
             )
 
         result = ["docker", "run", "--rm", "-i", "-w", DOCKER_ROOT.as_posix()]
+
+        # make git work when we map a docker volume as a git submodule
+        container_env = {"GIT_DISCOVERY_ACROSS_FILESYSTEM": 1}
         if env:
-            result.extend(
-                itertools.chain(*(["-e", f"{k}={v}"] for k, v in env.items()))
-            )
+            container_env.update(env)
+        result.extend(
+            itertools.chain(*(["-e", f"{k}={v}"] for k, v in container_env.items()))
+        )
         if hostname:
             result += ["--hostname", hostname]
 
-        volumes = {self.__sandbox_volume or str(HOST_ROOT): DOCKER_ROOT.as_posix()}
-        if self.__sandbox_volume:
-            volumes[str(HOST_RESULTS)] = DOCKER_RESULTS.as_posix()
         result.extend(
-            itertools.chain(*(["-v", f"{k}:{v}"] for k, v in volumes.items()))
+            itertools.chain(
+                *(["-v", f"{k}:{v.as_posix()}"] for k, v in self.__volumes.items())
+            )
         )
 
         result += [self.__image] + cmd

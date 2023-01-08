@@ -1,8 +1,17 @@
 from pathlib import Path
 from pytest import fixture, mark
+from lifter_eval.docker import DOCKER_RESULTS, DOCKER_ROOT
 
 from lifter_eval.subject import Env, Subject, SubjectProperties
-from lifter_eval.target import ISA, OS, Compiler, LLVMObfuscation, Optimization, Pie, Traits
+from lifter_eval.target import (
+    ISA,
+    OS,
+    Compiler,
+    LLVMObfuscation,
+    Optimization,
+    Pie,
+    Traits,
+)
 
 
 class Fixture:
@@ -12,11 +21,11 @@ class Fixture:
 
     @fixture
     def results_root(self):
-        return Path("/lifter-eval/results")
+        return DOCKER_RESULTS
 
     @fixture
-    def env(self, traits: Traits, results_root):
-        return Env(traits, Path("/lifter-eval/subjects"), results_root)
+    def env(self, traits: Traits):
+        return Env(traits, DOCKER_ROOT)
 
 
 class TestSubject(Fixture):
@@ -27,6 +36,7 @@ class TestSubject(Fixture):
     @fixture
     def props(self, env, patch):
         patch_property = patch
+
         class TestProperties(SubjectProperties):
             name = "test_subject"
             binary_path_in_repo = Path("subdir/test_binary")
@@ -49,39 +59,63 @@ class TestSubject(Fixture):
     def binary_to_test(self, results_root):
         return Path(results_root / "path_to_test")
 
-    @mark.parametrize("traits", [Traits(ISA.x64, OS.ubuntu20, Compiler.clang, Pie.pie, LLVMObfuscation.fla)])
+    @mark.parametrize(
+        "traits",
+        [Traits(ISA.x64, OS.ubuntu20, Compiler.clang, Pie.pie, LLVMObfuscation.fla)],
+    )
     def test_x64_ubuntu20_ollvm_pie_build(self, subject: Subject, binary_to_test):
         script = subject.build_script(binary_to_test)
-        assert script == """\
+        assert (
+            script
+            == """\
 set -ex
-git -C /lifter-eval/subjects submodule update --init test_subject
+if git -C /lifter-eval config --file .gitmodules --name-only --get-regexp submodule.subjects/test_subject.path; then
+    git -C /lifter-eval submodule update --init /lifter-eval/subjects/test_subject
+else
+    git -C /lifter-eval/subjects/test_subject checkout -- .
+fi
 
-cd /lifter-eval/subjects/test_subject && git clean -dfx
+git -C /lifter-eval/subjects/test_subject clean -dfx
 CC=clang CXX=clang++ CFLAGS=-fpie -mllvm -fla LDFLAGS=-pie make test_subject
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q 'LSB shared object' || (echo 'wrong resulting pie' >&2 && false))
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q ', x86-64,' || (echo 'wrong resulting isa' >&2 && false))
 cp /lifter-eval/subjects/test_subject/subdir/test_binary /lifter-eval/results/path_to_test
 """
+        )
 
-    @mark.parametrize("traits", [Traits(ISA.arm, OS.ubuntu20, Compiler.gcc, Pie.nopie, Optimization._0)])
+    @mark.parametrize(
+        "traits",
+        [Traits(ISA.arm, OS.ubuntu20, Compiler.gcc, Pie.nopie, Optimization._0)],
+    )
     @mark.parametrize("patch", ["apply_patch"])
-    def test_arm_ubuntu20_gcc_nopie_build_with_patch(self, subject: Subject, binary_to_test):
+    def test_arm_ubuntu20_gcc_nopie_build_with_patch(
+        self, subject: Subject, binary_to_test
+    ):
         script = subject.build_script(binary_to_test)
-        assert script == """\
+        assert (
+            script
+            == """\
 set -ex
-git -C /lifter-eval/subjects submodule update --init test_subject
+if git -C /lifter-eval config --file .gitmodules --name-only --get-regexp submodule.subjects/test_subject.path; then
+    git -C /lifter-eval submodule update --init /lifter-eval/subjects/test_subject
+else
+    git -C /lifter-eval/subjects/test_subject checkout -- .
+fi
 apply_patch
-cd /lifter-eval/subjects/test_subject && git clean -dfx
+git -C /lifter-eval/subjects/test_subject clean -dfx
 CC=gcc CXX=g++ CFLAGS=-O0 LDFLAGS=-no-pie make test_subject
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q 'LSB executable' || (echo 'wrong resulting pie' >&2 && false))
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q ', ARM,' || (echo 'wrong resulting isa' >&2 && false))
 cp /lifter-eval/subjects/test_subject/subdir/test_binary /lifter-eval/results/path_to_test
 """
+        )
 
     @mark.parametrize("traits", [Traits(ISA.x64, OS.ubuntu16, Compiler.gcc)])
     def test_x64_ubuntu16_gcc_smoke(self, subject: Subject, binary_to_test):
         script = subject.smoke_script(binary_to_test)
-        assert script == """\
+        assert (
+            script
+            == """\
 set -ex
 cp /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary
 set +e
@@ -92,11 +126,14 @@ set -e
 echo $test_result > /lifter-eval/results/path_to_test.errno
 exit $test_result
 """
+        )
 
     @mark.parametrize("traits", [Traits(ISA.arm64, OS.ubuntu20, Compiler.gcc)])
     def test_arm64_ubuntu20_gcc_eval(self, subject: Subject, binary_to_test):
         script = subject.evaluate_script(binary_to_test)
-        assert script == """\
+        assert (
+            script
+            == """\
 set -ex
 cp /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary
 set +e
@@ -110,11 +147,14 @@ fi
 echo $test_result > /lifter-eval/results/path_to_test.func
 exit $test_result
 """
+        )
 
     @mark.parametrize("traits", [Traits(ISA.x64, OS.ubuntu20, Compiler.gcc)])
     def test_x64_ubuntu20_gcc_afl_fuzz(self, subject: Subject, binary_to_test):
         script = subject.afl_fuzz_script(binary_to_test)
-        assert script == """\
+        assert (
+            script
+            == """\
 set -ex
 cp /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary
 set +e
@@ -125,6 +165,7 @@ set -e
 echo $test_result > /lifter-eval/results/path_to_test.errno
 exit $test_result
 """
+        )
 
     @mark.parametrize("isa", ISA)
     @mark.parametrize("os", OS)
@@ -143,7 +184,7 @@ class TestProftpd(Fixture):
         class TestProperties(SubjectProperties):
             name = "proftpd"
 
-        assert TestProperties(env).patch == """\
-cd /lifter-eval/subjects/proftpd
-git checkout -- .
-git apply ../proftpd.patch"""
+        assert (
+            TestProperties(env).patch
+            == "git -C /lifter-eval/subjects/proftpd checkout -- . && git -C /lifter-eval/subjects/proftpd apply /lifter-eval/subjects/proftpd.patch"
+        )
