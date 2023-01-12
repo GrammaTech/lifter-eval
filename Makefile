@@ -107,9 +107,6 @@ check_failed_cache = ([ ! -f $(1).failed ] || (echo "skipping previously failed 
 update_failed_cache = (rm -f $(1) && touch $(1).failed && false)
 with_failures_cache = $(call check_failed_cache,$(1)) && (($(2)) || $(call update_failed_cache,$(1)))
 
-ddisasm_with_syntax = ddisasm $(LIFTER_EVAL_DDISASM_OPTIONS) --ir results/$(3).ddisasm.gtirb $(1) \
-				   && gtirb-pprinter results/$(3).ddisasm.gtirb --syntax $(4) --asm $(2)
-
 smoke_test = timeout 1m $(2) ./subjects/$(call subject_name,$(1)).sh smoke-test $(1)
 
 evaluate = $(call with_timeout,$(2),$(3) ./subjects/$(call subject_name,$(1)).sh evaluate $(1),$(LIFTER_EVAL_FUNC_TIMEOUT))
@@ -118,17 +115,6 @@ check_errno = /usr/bin/test $$(cat $(1)) "==" 0 || (echo "skipping evaluation be
 
 ########################################################################
 # Lift IR
-run_ddisasm = set -e; \
-	if echo $(1) | grep -q icx ; then \
-		$(call ddisasm_with_syntax,results/$(1).elf,$(2),$(1),intel) ; \
-	else \
-		ddisasm $(LIFTER_EVAL_DDISASM_OPTIONS) --asm $(2) results/$(1).elf ; \
-	fi
-
-results/%.ddisasm.S:
-	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,bash -c "$(call run_ddisasm,$*,$@)",$(LIFTER_EVAL_DDISASM_TIMEOUT)) || $(call update_failed_cache,$@)
-
 results/%.ddisasm.asm:
 	@$(call check_failed_cache,$@)
 	$(call with_timeout,$@,ddisasm $(LIFTER_EVAL_DDISASM_OPTIONS) --asm $@ results/$*.exe,$(LIFTER_EVAL_DDISASM_TIMEOUT)) || $(call update_failed_cache,$@)
@@ -252,17 +238,23 @@ results/%.rewritten: results/%.bc
 	[ -f $< ] && mcsema-reassemble $< $@
 	echo $<|grep -q \\.strip\\. && strip -s $@ || echo "no need to strip"
 
-results/%.ddisasm.att.S:
-	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,bash -c "$(call ddisasm_with_syntax,results/$*.elf,$@,$*,att)",$(LIFTER_EVAL_DDISASM_TIMEOUT)) || $(call update_failed_cache,$@)
-
-results/%.ddisasm.afl:
-	@$(call check_prerequisite,results/$*.ddisasm.att.S)
-	@$(call with_failures_cache,\
+results/%.ddisasm.gtirb:
+	$(call with_failures_cache,\
 		$@,\
-		$(call with_timings,\
-			$@,\
-			compilers/afl-as/afl-ins-as.sh results/$*.ddisasm.att.S $@ $(call arch_flag,$@) $(call libs,$(call base,$@)) $(call pie,$(call base,$@))))
+		$(call with_timeout,\
+			$@,ddisasm $(LIFTER_EVAL_DDISASM_OPTIONS) --ir results/$*.ddisasm.gtirb results/$*.elf,$(LIFTER_EVAL_DDISASM_TIMEOUT)))
+
+results/%.ddisasm.rewritten: results/%.ddisasm.gtirb
+	$(call with_failures_cache,\
+		$@,\
+		$(call with_timeout,\
+			$@,gtirb-pprinter $< --binary $@,$(LIFTER_EVAL_DDISASM_TIMEOUT)))
+
+results/%.ddisasm.afl: results/%.ddisasm.gtirb
+	$(call with_failures_cache,\
+		$@,\
+		$(call with_timeout,\
+			$@,bash -c "PATH=$$PATH:$$(pwd)/compilers/afl-as gtirb-pprinter $< --use-gcc afl-gcc-wrapper.sh --binary $@",$(LIFTER_EVAL_DDISASM_TIMEOUT)))
 
 results/%.afl: results/%.S
 	@$(call check_failed_cache,$@)
@@ -312,4 +304,4 @@ all:
 real-clean:
 	rm results/*
 
-.PRECIOUS: results/%pie.elf results/%.strip.elf results/%.nostrip.elf results/%.errno results/%.multiverse.rewritten.errno results/%.ddisasm.S results/%.ddisasm.att.S results/%.ddisasm.afl results/%.egalito.afl results/%.retrowrite.S results/%.afl results/%.zipr.afl results/%.uroboros.S results/%.uroboros.afl results/%.multiverse.S results/%.multiverse.afl results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten results/%.zipr.rewritten
+.PRECIOUS: results/%pie.elf results/%.strip.elf results/%.nostrip.elf results/%.errno results/%.multiverse.rewritten.errno results/%.ddisasm.gtirb results/%.ddisasm.afl results/%.egalito.afl results/%.retrowrite.S results/%.afl results/%.zipr.afl results/%.uroboros.S results/%.uroboros.afl results/%.multiverse.S results/%.multiverse.afl results/%.mctoll.ll results/%.mcsema.bc results/%.mcsema.bc results/%.rewritten results/%.zipr.rewritten
