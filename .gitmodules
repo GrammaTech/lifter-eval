@@ -152,3 +152,48 @@
 [submodule "subjects/zip-tests"]
 	path = subjects/zip-tests
 	url = https://github.com/pirat89/zip-tests.git
+[submodule "subjects/pandoc"]
+	path = subjects/pandoc
+	url = https://github.com/jgm/pandoc.git
+[submodule "subjects/shellcheck"]
+	path = subjects/shellcheck
+	url = https://github.com/koalaman/shellcheck.git
+[submodule "subjects/frama-c"]
+	path = subjects/frama-c
+	url = https://git.frama-c.com/pub/frama-c.git
+[submodule "subjects/osv-scanner"]
+	path = subjects/osv-scanner
+	url = https://github.com/google/osv-scanner.git
+[submodule "subjects/compose"]
+	path = subjects/compose
+	url = https://github.com/docker/compose.git
+[submodule "subjects/nsq"]
+	path = subjects/nsq
+	url = https://github.com/nsqio/nsq.git
+[submodule "subjects/kmonad"]
+	path = subjects/kmonad
+	url = https://github.com/kmonad/kmonad.git
+[submodule "subjects/xmonad"]
+	path = subjects/xmonad
+	url = https://github.com/xmonad/xmonad.git
+[submodule "subjects/mirage"]
+	path = subjects/mirage
+	url = https://github.com/mirage/mirage.git
+[submodule "subjects/unison"]
+	path = subjects/unison
+	url = https://github.com/bcpierce00/unison.git
+[submodule "subjects/magic-trace"]
+	path = subjects/magic-trace
+	url = https://github.com/janestreet/magic-trace.git
+[submodule "subjects/dune"]
+	path = subjects/dune
+	url = https://github.com/ocaml/dune.git
+[submodule "subjects/ImplicitCAD"]
+	path = subjects/ImplicitCAD
+	url = https://github.com/Haskell-Things/ImplicitCAD.git
+[submodule "subjects/crowdsec"]
+	path = subjects/crowdsec
+	url = https://github.com/crowdsecurity/crowdsec.git
+[submodule "subjects/cli"]
+	path = subjects/cli
+	url = https://github.com/cli/cli.git
