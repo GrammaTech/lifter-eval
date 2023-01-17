@@ -69,13 +69,14 @@ class TestSubject(Fixture):
             script
             == """\
 set -ex
-if git -C /lifter-eval config --file .gitmodules --name-only --get-regexp submodule.subjects/test_subject.path; then
-    git -C /lifter-eval submodule update --init /lifter-eval/subjects/test_subject
+if git -C /lifter-eval submodule status subjects/test_subject; then
+    git -C /lifter-eval submodule update --init subjects/test_subject
 else
-    git -C /lifter-eval/subjects/test_subject checkout -- .
+    git -C /lifter-eval checkout -- subjects/test_subject
 fi
 
 git -C /lifter-eval/subjects/test_subject clean -dfx
+cd /lifter-eval/subjects/test_subject
 CC=clang CXX=clang++ CFLAGS=-fpie -mllvm -fla LDFLAGS=-pie make test_subject
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q 'LSB shared object' || (echo 'wrong resulting pie' >&2 && false))
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q ', x86-64,' || (echo 'wrong resulting isa' >&2 && false))
@@ -96,13 +97,14 @@ cp /lifter-eval/subjects/test_subject/subdir/test_binary /lifter-eval/results/pa
             script
             == """\
 set -ex
-if git -C /lifter-eval config --file .gitmodules --name-only --get-regexp submodule.subjects/test_subject.path; then
-    git -C /lifter-eval submodule update --init /lifter-eval/subjects/test_subject
+if git -C /lifter-eval submodule status subjects/test_subject; then
+    git -C /lifter-eval submodule update --init subjects/test_subject
 else
-    git -C /lifter-eval/subjects/test_subject checkout -- .
+    git -C /lifter-eval checkout -- subjects/test_subject
 fi
 apply_patch
 git -C /lifter-eval/subjects/test_subject clean -dfx
+cd /lifter-eval/subjects/test_subject
 CC=gcc CXX=g++ CFLAGS=-O0 LDFLAGS=-no-pie make test_subject
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q 'LSB executable' || (echo 'wrong resulting pie' >&2 && false))
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q ', ARM,' || (echo 'wrong resulting isa' >&2 && false))

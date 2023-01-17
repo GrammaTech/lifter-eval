@@ -21,7 +21,6 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     @property
     def build(self) -> str:
         return f"""\
-cd {self.repo_dir.as_posix()}
 {shell_build_variables(self.env)} ./configure
 make
 """

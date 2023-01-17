@@ -159,12 +159,12 @@ class BuildProperties(Properties):
     def init_filesystem(self):
         def init_submodule(submodule: Path):
             root = self.env.root().as_posix()
-            repo_path = self.env.sandbox_path(submodule).as_posix()
+            submodule_subdir = (SUBJECTS_SUBDIR / submodule).as_posix()
             return f"""\
-if git -C {root} config --file .gitmodules --name-only --get-regexp submodule.{SUBJECTS_SUBDIR}/{submodule}.path; then
-    git -C {root} submodule update --init {repo_path}
+if git -C {root} submodule status {submodule_subdir}; then
+    git -C {root} submodule update --init {submodule_subdir}
 else
-    git -C {repo_path} checkout -- .
+    git -C {root} checkout -- {submodule_subdir}
 fi"""
 
         return "\n".join(map(init_submodule, self.git_submodules))
@@ -280,6 +280,7 @@ set -ex
 {props.init_filesystem}
 {props.patch}
 {props.cleanup}
+cd {props.repo_dir.as_posix()}
 {props.build}
 {self.__check_pie_snippet()}
 {self.__check_isa_snippet()}
