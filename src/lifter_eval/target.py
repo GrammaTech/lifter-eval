@@ -800,8 +800,6 @@ def _image(target: Target, ext: str) -> DockerImage:
         suffix = "zipr"
     elif ext == ".zipr.afl":
         suffix = "zafl"
-    elif ext in [".ddisasm.gtirb", ".ddisasm.rewritten", ".ddisasm.afl"]:
-        suffix = ""
     else:
         return target.properties.building_image
 

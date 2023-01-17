@@ -41,3 +41,9 @@ COPY --from=registry.gitlab.com/grammatech/lifter-eval/dyninst /opt/dyninst-env/
 
 # Pre-Populate shell history with useful command lines
 RUN echo 'make -C lifter-eval -k results/$SUBJECT.{gcc,clang,icx}.{O0,O1,O2,O3,Os,Ofast}.{pie,nopie}.{strip,nostrip}.elf' > /root/.bash_history
+
+# Bring in ddisasm
+RUN wget -O - https://download.grammatech.com/gtirb/files/apt-repo/conf/apt.gpg.key | apt-key add - \
+    && echo "deb https://download.grammatech.com/gtirb/files/apt-repo focal unstable" | tee -a /etc/apt/sources.list \
+    && apt-get update \
+    && apt-get install -y libgtirb-dev libgtirb gtirb-pprinter ddisasm

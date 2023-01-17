@@ -29,4 +29,9 @@ RUN if test ${TARGETPLATFORM} = linux/amd64; then \
         # Make possible to evaluate AFL instrumentation in Zipr \
         wget http://opensrc.pages.zephyr-software.com/libzafl/libzafl_latest_amd64.deb; \
         dpkg -i libzafl_latest_amd64.deb; \
+        # Bring in ddisasm \
+        wget -O - https://download.grammatech.com/gtirb/files/apt-repo/conf/apt.gpg.key | apt-key add - \
+            && echo "deb https://download.grammatech.com/gtirb/files/apt-repo focal unstable" | tee -a /etc/apt/sources.list \
+            && apt-get update \
+            && apt-get install -y libgtirb-dev libgtirb gtirb-pprinter ddisasm; \
     fi
