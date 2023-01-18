@@ -273,6 +273,42 @@ def _should_be_skipped(t: Target):
             # the same as O3
             return True
 
+    if t.compiler == Compiler.ghc:
+        if t.flags in [Optimization.s, Optimization.fast]:
+            return True
+        if t.os == OS.ubuntu16:
+            return True
+        if t.ISA in [ISA.arm64, ISA.arm]:
+            return True
+        if t.subject not in [
+            "extopenscad",
+            "kmonad",
+            "pandoc",
+            "shellcheck",
+            "xmonad"
+        ]:
+            return True
+
+    if t.compiler == Compiler.ocaml:
+        if t.subject not in [
+            "dune",
+            "frama-c",
+            "magic-trace",
+            "mirage",
+            "unison"
+        ]:
+            return True
+
+    if t.compiler == Compiler.go:
+        if t.subject not in [
+            "crowdsec",
+            "docker-compose",
+            "gh",
+            "nsqd",
+            "osv-scanner",
+        ]:
+            return True
+
     if t.flags == Optimization.fast and t.subject in [
         "gnome-calculator",  # not supported
         "mysql",  # extra/duktape/duktape-2.6.0/src/duk_config.h:2893:2: error: #error __FAST_MATH__ defined, refusing to compile

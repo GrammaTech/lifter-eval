@@ -24,6 +24,9 @@ class Compiler(Enum):
     gcc = "gcc"
     clang = "clang"
     icx = "icx"
+    ghc = "ghc"
+    ocaml = "ocaml"
+    go = "go"
 
 
 class Optimization(Enum):
