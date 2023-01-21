@@ -218,3 +218,20 @@ class SubjectDockerImage(DockerImage):
             content="\n".join(content).encode(),
             dry_run=dry_run,
         )
+
+class HaskellDockerImage(SubjectDockerImage):
+    apt_packages: List[str] = []
+
+    def build(self, dry_run: bool):
+        base_image = SubjectDockerImage(self.subject, self.traits).name
+        content = [f"FROM {base_image}"]
+        content.append("RUN apt -y update && apt -y install haskell-stack && stack upgrade")
+        if self.apt_packages:
+            content.extend("RUN " + cmd for cmd in self.run_commands)            
+        _build_docker_image(
+            self.traits.isa,
+            image_name=self.name,
+            content="\n".join(content).encode(),
+            dry_run=dry_run,
+        )
+

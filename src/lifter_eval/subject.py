@@ -164,7 +164,10 @@ class BuildProperties(Properties):
     def init_repo(self):
         git_dir = self.env.sandbox_path(Path())
         submodules = " ".join(s.as_posix() for s in self.git_submodules)
-        return f"git -C {git_dir.as_posix()} submodule update --init {submodules}"
+        safe_dir_cmd = "git config --global --add safe.directory /lifter-eval;" 
+        safe_dir_cmd += "".join(f"git config --global --add safe.directory /lifter-eval/subjects/{s};" for s in self.git_submodules)
+        print(safe_dir_cmd)
+        return safe_dir_cmd + f"git -C {git_dir.as_posix()} submodule update --init {submodules}"
 
     @property
     def patch(self):
