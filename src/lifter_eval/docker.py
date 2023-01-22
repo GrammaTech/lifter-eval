@@ -235,3 +235,35 @@ class HaskellDockerImage(SubjectDockerImage):
             dry_run=dry_run,
         )
 
+class OCAMLDockerImage(SubjectDockerImage):
+    apt_packages: List[str] = []
+
+    def build(self, dry_run: bool):
+        base_image = SubjectDockerImage(self.subject, self.traits).name
+        content = [f"FROM {base_image}"]
+        content.append("RUN apt-add-apt-repository ppa:avsm/ppa && apt-get -y update && apt-get -y install opam")
+        if self.apt_packages:
+            content.extend("RUN " + cmd for cmd in self.run_commands)
+        _build_docker_image(
+            self.traits.isa,
+            image_name=self.name,
+            content="\n".join(content).encode(),
+            dry_run=dry_run,
+        )
+
+class GoDockerImage(SubjectDockerImage):
+    apt_packages: List[str] = []
+
+    def build(self, dry_run: bool):
+        base_image = SubjectDockerImage(self.subject, self.traits).name
+        content = [f"FROM {base_image}"]
+        content.append("RUN apt -y update && apt -y install golang")
+        if self.apt_packages:
+            content.extend("RUN " + cmd for cmd in self.run_commands)
+        _build_docker_image(
+            self.traits.isa,
+            image_name=self.name,
+            content="\n".join(content).encode(),
+            dry_run=dry_run,
+        )
+
