@@ -8,6 +8,7 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "shellcheck"
     build_dir = Path("bin")
     binary_path_in_repo = build_dir/ "shellcheck"
+    smoke_args = ["--version"]
     grep_pattern = "ShellCheck"
 
     @property
@@ -19,8 +20,11 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
 
         ldflags = self.env.ldflags_var()
         cmd_str = f"cd {self.repo_dir.as_posix()}\n"
-        cmd_str += "mkdir bin\n"
-        cmd_str += f"stack --local-bin-path {build_dir} build --copy-bins {flag_str}\n"
+        cmd_str += "mkdir -p bin\n"
+        cmd_str += f"stack --local-bin-path {self.build_dir} build --copy-bins {flag_str}\n"
 
         return cmd_str
 
+
+if __name__ == "__main__":
+    parse_subject_args(Properties)

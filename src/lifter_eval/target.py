@@ -278,10 +278,10 @@ def _should_be_skipped(t: Target):
             return True
         if t.os == OS.ubuntu16:
             return True
-        if t.ISA in [ISA.arm64, ISA.arm]:
+        if t.isa in [ISA.arm64, ISA.arm]:
             return True
         if t.subject not in [
-            "extopenscad",
+            "ImplicitCAD",
             "kmonad",
             "pandoc",
             "shellcheck",
@@ -290,6 +290,12 @@ def _should_be_skipped(t: Target):
             return True
 
     if t.compiler == Compiler.ocaml:
+        if t.flags not in [Optimization._1]:
+            return True
+        if t.os == OS.ubuntu16:
+            return True
+        if t.isa in [ISA.arm64, ISA.arm]:
+            return True
         if t.subject not in [
             "dune",
             "frama-c",
@@ -300,11 +306,15 @@ def _should_be_skipped(t: Target):
             return True
 
     if t.compiler == Compiler.go:
+        if t.os == OS.ubuntu16:
+            return True
+        if t.isa in [ISA.arm64, ISA.arm]:
+            return True
         if t.subject not in [
             "crowdsec",
-            "docker-compose",
-            "gh",
-            "nsqd",
+            "compose",
+            "cli",
+            "nsq",
             "osv-scanner",
         ]:
             return True
