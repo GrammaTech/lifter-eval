@@ -15,7 +15,7 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
 
     @property
     def building_image(self) -> DockerImage:
-        return ShellcheckDockerImage(self.name, self.env.traits())
+        return XmonadDockerImage(self.name, self.env.traits())
 
     @property
     def build(self) -> str:
@@ -31,7 +31,7 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
 
         return cmd_str
 
-class xmonadDockerImage(HaskellDockerImage):
+class XmonadDockerImage(HaskellDockerImage):
         apt_packages = [
             "libxss1",
             "libxss1-dev"

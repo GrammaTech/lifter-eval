@@ -20,7 +20,7 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     def build(self) -> str:
         cmd_str = f"cd {self.repo_dir.as_posix()}\n"
         cmd_str += "mkdir -p build\n"
-        cmd_str += f"opam install -y --destdir {build_dir} {name}\n"
+        cmd_str += f"opam install -y --destdir {self.build_dir} {self.name}\n"
         return cmd_str
 
 class FramaCDockerImage(OcamlDockerImage):

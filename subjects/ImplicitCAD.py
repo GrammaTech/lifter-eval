@@ -15,7 +15,7 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
 
     @property
     def building_image(self) -> DockerImage:
-        return ShellcheckDockerImage(self.name, self.env.traits())
+        return ImplicitCADDockerImage(self.name, self.env.traits())
 
     @property
     def build(self) -> str:
