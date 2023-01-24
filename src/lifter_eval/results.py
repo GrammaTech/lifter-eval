@@ -75,7 +75,9 @@ def stat(
             sum_fail += len(fail)
             print()
 
-    rate = float(sum_ok) / (sum_ok + sum_fail) * 100
+    total = sum_ok + sum_fail
+    assert total
+    rate = float(sum_ok) / total * 100
     print(f"success rate: {rate:.2f}%")
     print(f"OK/ERR: {Colors.GREEN}{sum_ok}/{Colors.RED}{sum_fail}{Colors.ENDC}")
 

@@ -2,7 +2,7 @@ from argparse import ArgumentParser
 from enum import Enum
 from functools import partial
 from pathlib import Path
-from typing import Sequence, Type, Union
+from typing import List, Sequence, Type, Union
 
 from .docker import HOST_RESULTS, DockerOptions, sandbox_volume
 from .parallelize import Process, Task, run_tasks
@@ -43,6 +43,12 @@ def add_options_no_target(parser: ArgumentParser):
         help="subject(s), all by default: %(default)s",
     )
     parser.add_argument(
+        "--ignore-subject",
+        nargs="+",
+        default=[],
+        help="ignore subject(s), useful to filter the default (all) subjects set",
+    )
+    parser.add_argument(
         "--compiler", nargs="+", help=enum_help(Compiler), type=Compiler
     )
     parser.add_argument(
@@ -61,6 +67,14 @@ def add_options_no_target(parser: ArgumentParser):
     )
     parser.add_argument("--pie", nargs="+", help=enum_help(Pie), type=Pie)
     parser.add_argument("--strip", nargs="+", help=enum_help(Strip), type=Strip)
+
+
+def combined_subjects(opts) -> List[str]:
+    exclude = set(opts.ignore_subject)
+    result = list(filter(lambda x: x not in exclude, opts.subject))
+    if len(result) == 0:
+        raise Exception("empty subjects list")
+    return result
 
 
 def add_target_options(parser: ArgumentParser):
