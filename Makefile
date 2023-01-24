@@ -10,7 +10,7 @@ OS_UBUNTU20 := ubuntu20
 OS_UBUNTU16 := ubuntu16
 OS_LIST := $(OS_UBUNTU20) $(OS_UBUNTU16)
 
-COMPILERS := clang gcc icx
+COMPILERS := clang gcc icx ghc ocaml go
 OPT_FLAGS := O0 O1 O2 O3 Os Ofast
 EXE_FLAGS := pie nopie static
 

@@ -7,9 +7,9 @@ from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
 from lifter_eval.docker import DockerImage, OcamlDockerImage
 
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
-    name = "frama-C"
+    name = "frama-c"
     build_dir = Path("build")
-    binary_path_in_repo = build_dir/ "frama-C"
+    binary_path_in_repo = build_dir/ "bin/frama-c"
     grep_pattern = ""
 
     @property
@@ -20,11 +20,11 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     def build(self) -> str:
         cmd_str = f"cd {self.repo_dir.as_posix()}\n"
         cmd_str += "mkdir -p build\n"
-        cmd_str += f"opam install -y --destdir {build_dir} {name}\n"
+        cmd_str += f"opam install -y --debug --destdir {self.build_dir} {self.name}\n"
         return cmd_str
 
 class FramaCDockerImage(OcamlDockerImage):
-        apt_packages = []
+        apt_packages = ["libgtksourceview-3.0-dev"]
 
 if __name__ == "__main__":
     parse_subject_args(Properties)
