@@ -59,64 +59,6 @@ class Env:
     def results_path(self, subdir: Path) -> Path:
         return self.__root / RESULTS_SUBDIR / subdir
 
-    def cc_var(self):
-        return self.__traits.compiler.value
-
-    def cxx_var(self):
-        return {Compiler.gcc: "g++", Compiler.clang: "clang++", Compiler.icx: "icpx"}[
-            self.__traits.compiler
-        ]
-
-    def cflags_var(self, exclude_pie=False):
-        opts = []
-        if self.__traits.isa == ISA.x86:
-            opts.append("-m32")
-
-        if not exclude_pie:
-            if self.__traits.pie == Pie.pie:
-                opts.append("-fpie")
-            elif self.__traits.compiler == Compiler.clang:
-                opts.append("-fno-pie")
-
-        flags = self.__traits.flags
-        if isinstance(flags, LLVMObfuscation):
-            opts += {
-                LLVMObfuscation.fla: ["-mllvm", "-fla"],
-                LLVMObfuscation.sub: ["-mllvm", "-sub"],
-                LLVMObfuscation.bcf: ["-mllvm", "-bcf", "-mllvm", "-bcf_prob=100"],
-            }[flags]
-        else:
-            opts.append(f"-{flags.value}")
-
-        return " ".join(opts)
-
-    def ldflags_var(self, exclude_pie=False):
-        opts = []
-        if self.__traits.isa == ISA.x86:
-            opts.append("-m32")
-
-        if not exclude_pie:
-            if self.__traits.pie == Pie.pie:
-                opts.append("-pie")
-            elif self.__traits.compiler == Compiler.clang:
-                opts.append("-nopie")
-            else:
-                opts.append("-no-pie")
-
-        return " ".join(opts)
-
-
-def shell_build_variables(env: Env, exclude_pie=False) -> str:
-    c_cxx_flags = env.cflags_var(exclude_pie=exclude_pie)
-    vars = {
-        "CC": env.cc_var(),
-        "CXX": env.cxx_var(),
-        "CFLAGS": c_cxx_flags,
-        "CXXFLAGS": c_cxx_flags,
-        "LDFLAGS": env.ldflags_var(exclude_pie),
-    }
-    return " ".join(f"{k}={quote(v)}" for k, v in vars.items())
-
 
 class Properties:
     # To be overridden
@@ -138,6 +80,58 @@ class BuildProperties(Properties):
     # To be overridden
     binary_path_in_repo: Path
     build: str
+
+    @property
+    def cc(self):
+        return self.traits.compiler.value
+
+    @property
+    def cxx(self):
+        return {Compiler.gcc: "g++", Compiler.clang: "clang++", Compiler.icx: "icpx"}[
+            self.traits.compiler
+        ]
+
+    @property
+    def cflags(self) -> List[str]:
+        result = []
+        if self.traits.isa == ISA.x86:
+            result.append("-m32")
+
+        if cflags_pie := self.cflags_pie:
+            result.append(cflags_pie)
+
+        flags = self.traits.flags
+        if isinstance(flags, LLVMObfuscation):
+            result += {
+                LLVMObfuscation.fla: ["-mllvm", "-fla"],
+                LLVMObfuscation.sub: ["-mllvm", "-sub"],
+                LLVMObfuscation.bcf: ["-mllvm", "-bcf", "-mllvm", "-bcf_prob=100"],
+            }[flags]
+        else:
+            result.append(f"-{flags.value}")
+        return result
+
+    @property
+    def ldflags(self):
+        result = []
+        if self.traits.isa == ISA.x86:
+            result.append("-m32")
+        if ldflags_pie := self.ldflags_pie:
+            result.append(ldflags_pie)
+        return result
+
+    @property
+    def cflags_pie(self) -> str:
+        return "-fpie" if self.traits.pie == Pie.pie else "-fno-pie"
+
+    @property
+    def ldflags_pie(self) -> str:
+        if self.traits.pie == Pie.pie:
+            return "-pie"
+        elif self.traits.compiler == Compiler.clang:
+            return "-nopie"
+        else:
+            return "-no-pie"
 
     @property
     def repo_subdir(self):
@@ -281,7 +275,10 @@ set -ex
 {props.patch}
 {props.cleanup}
 cd {props.repo_dir.as_posix()}
+function build(){{
 {props.build}
+}}
+{self.__shell_build_variables()} build
 {self.__check_pie_snippet()}
 {self.__check_isa_snippet()}
 cp {props.binary_path.as_posix()} {target_path.as_posix()}
@@ -342,6 +339,18 @@ exit $test_result
             ISA.arm: "ARM",
         }[expected_isa]
         return f"file {self.__props.binary_path.as_posix()} | (grep -q ', {isa_substr},' || (echo 'wrong resulting isa' >&2 && false))"
+
+    def __shell_build_variables(self) -> str:
+        props = self.__props
+        c_cxx_flags = " ".join(props.cflags)
+        vars = {
+            "CC": props.cc,
+            "CXX": props.cxx,
+            "CFLAGS": c_cxx_flags,
+            "CXXFLAGS": c_cxx_flags,
+            "LDFLAGS": " ".join(props.ldflags),
+        }
+        return " ".join(f"{k}={quote(v)}" for k, v in vars.items())
 
 
 def _wrap_with_timing(target_path: str, cmd: str) -> str:

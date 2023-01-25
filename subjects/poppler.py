@@ -4,11 +4,7 @@ from typing import List
 
 from lifter_eval.cli import parse_subject_args
 from lifter_eval.docker import DockerImage, SubjectDockerImage
-from lifter_eval.subject import (
-    SmokeTestWithGrepMixin,
-    SubjectProperties,
-    shell_build_variables,
-)
+from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
 
 
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
@@ -19,6 +15,9 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
 
     afl_fuzz = None
     grep_pattern = "pdftest"
+
+    cflags_pie = ""
+    ldflags_pie = ""
 
     @property
     def building_image(self) -> DockerImage:
@@ -37,9 +36,8 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
         return f"""\
 mkdir -p {self.build_dir.as_posix()}
 cd {self.build_dir.as_posix()}
-{shell_build_variables(self.env, exclude_pie=True)}\
-    cmake -DTESTDATADIR={self.env.sandbox_path(self.test_repo_subdir).as_posix()}\
-        -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON ..
+cmake -DTESTDATADIR={self.env.sandbox_path(self.test_repo_subdir).as_posix()}\
+      -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON ..
 make
 """
 

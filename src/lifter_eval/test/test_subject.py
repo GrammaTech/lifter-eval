@@ -46,8 +46,7 @@ class TestSubject(Fixture):
 
             @property
             def build(self):
-                env = self.env
-                return f"CC={env.cc_var()} CXX={env.cxx_var()} CFLAGS={env.cflags_var()} LDFLAGS={env.ldflags_var()} make test_subject"
+                return "make test_subject"
 
         return TestProperties(env)
 
@@ -77,7 +76,10 @@ fi
 
 git -C /lifter-eval/subjects/test_subject clean -dfx
 cd /lifter-eval/subjects/test_subject
-CC=clang CXX=clang++ CFLAGS=-fpie -mllvm -fla LDFLAGS=-pie make test_subject
+function build(){
+make test_subject
+}
+CC=clang CXX=clang++ CFLAGS='-fpie -mllvm -fla' CXXFLAGS='-fpie -mllvm -fla' LDFLAGS=-pie build
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q 'LSB shared object' || (echo 'wrong resulting pie' >&2 && false))
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q ', x86-64,' || (echo 'wrong resulting isa' >&2 && false))
 cp /lifter-eval/subjects/test_subject/subdir/test_binary /lifter-eval/results/path_to_test
@@ -105,7 +107,10 @@ fi
 apply_patch
 git -C /lifter-eval/subjects/test_subject clean -dfx
 cd /lifter-eval/subjects/test_subject
-CC=gcc CXX=g++ CFLAGS=-O0 LDFLAGS=-no-pie make test_subject
+function build(){
+make test_subject
+}
+CC=gcc CXX=g++ CFLAGS='-fno-pie -O0' CXXFLAGS='-fno-pie -O0' LDFLAGS=-no-pie build
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q 'LSB executable' || (echo 'wrong resulting pie' >&2 && false))
 file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q ', ARM,' || (echo 'wrong resulting isa' >&2 && false))
 cp /lifter-eval/subjects/test_subject/subdir/test_binary /lifter-eval/results/path_to_test
