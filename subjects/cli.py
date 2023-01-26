@@ -6,6 +6,7 @@ from lifter_eval.subject import (
     SmokeTestWithGrepMixin,
     SubjectProperties,
 )
+from pathlib import Path
 
 
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
@@ -28,7 +29,9 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
         #        opt_flag = "-gcflags -N"
 
         #cmd_str = f"CFLAGS={quote(opt_flag)} "
-        cmd_str = "make\n"
+        cmd_str = "export PATH=$PATH:/usr/local/go/bin\n"
+        cmd_str += "go mod tidy\n"
+        cmd_str += "make\n"
 
         return cmd_str
 

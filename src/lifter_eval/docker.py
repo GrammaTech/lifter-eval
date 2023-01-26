@@ -257,7 +257,8 @@ class GoDockerImage(SubjectDockerImage):
     def build(self, dry_run: bool):
         base_image = BuildDockerImage(self.traits).name                
         content = [f"FROM {base_image}"]
-        content.append("RUN apt -y update && apt -y install golang")
+        content.append("RUN wget https://go.dev/dl/go1.19.5.linux-amd64.tar.gz && rm -rf /usr/local/go && tar -C /usr/local -xzf go1.19.5.linux-amd64.tar.gz")
+        content.append("RUN echo \"export PATH=$PATH:/usr/local/go/bin\" >> /etc/profile")
         if self.apt_packages:
             content.extend("RUN " + cmd for cmd in self.run_commands)
         _build_docker_image(
