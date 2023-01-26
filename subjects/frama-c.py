@@ -9,8 +9,9 @@ from lifter_eval.docker import DockerImage, OcamlDockerImage
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "frama-c"
     build_dir = Path("build")
+    smoke_args = ['-h']
     binary_path_in_repo = build_dir/ "bin/frama-c"
-    grep_pattern = ""
+    grep_pattern = "Frama-C"
 
     @property
     def building_image(self) -> DockerImage:
