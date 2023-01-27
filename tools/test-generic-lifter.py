@@ -77,9 +77,11 @@ def make_shared_target_cmd(docker_name, make_args, timeout_s):
     return lifter_args
 
 
-def make_unique_target_cmd(docker_image, make_args, timeout_s, hostname=None):
+def make_unique_target_cmd(docker_image, make_args, timeout_s, hostname=None, extra_args=[]):
     lifter_args = UNIQUE_DOCKER_ARGS.copy()
     lifter_args.extend(["--env", f"GENERIC_TIMEOUT={timeout_s}s"])
+    if extra_args:
+        lifter_args.extend(extra_args)
     if hostname:
         lifter_args.extend(["--hostname", hostname])
     lifter_args.extend([docker_image, "make"])
@@ -129,7 +131,7 @@ def lift_target_cmd(
     lift_target = target.replace(".elf", LIFT_OUTPUT_EXT)
     make_args = ["LIFT_COMMAND=" + lift_command, os.path.join(target_dir, lift_target)]
     if unique_containers:
-        return make_unique_target_cmd(docker_image, make_args, timeout_s)
+        return make_unique_target_cmd(docker_image, make_args, timeout_s, extra_args=["--network", "host"])
     return make_shared_target_cmd(
         DOCKER_CONTAINER_NAME,
         make_args,
