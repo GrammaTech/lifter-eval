@@ -22,13 +22,6 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
 
     @property
     def build(self) -> str:
-        #cflags = self.env.cflags_var().split(" ")
-        #opt_flag = 0
-        #for flag in cflags:
-        #    if flag == '-O0':
-        #        opt_flag = "-gcflags -N"
-
-        #cmd_str = f"CFLAGS={quote(opt_flag)} "
         cmd_str = "export PATH=$PATH:/usr/local/go/bin\n"
         cmd_str += "go mod tidy\n"
         cmd_str += "make\n"
