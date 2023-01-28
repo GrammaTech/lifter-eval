@@ -34,7 +34,7 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
 class XmonadDockerImage(HaskellDockerImage):
         apt_packages = [
             "libxss1",
-            "libxss1-dev"
+            "libxss-dev"
         ]
 
 if __name__ == "__main__":
