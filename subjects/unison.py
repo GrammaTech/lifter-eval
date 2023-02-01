@@ -9,7 +9,7 @@ from lifter_eval.docker import DockerImage, OcamlDockerImage
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "unison"
     build_dir = Path("build")
-    smoke_args = ['-h']
+    smoke_args = ['-version']
     binary_path_in_repo = build_dir/ "bin/unison"
     grep_pattern = "unison"
 

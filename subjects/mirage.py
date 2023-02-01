@@ -9,7 +9,7 @@ from lifter_eval.docker import DockerImage, OcamlDockerImage
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "mirage"
     build_dir = Path("build")
-    smoke_args = ['--help plain']
+    smoke_args = ['--help']
     binary_path_in_repo = build_dir/ "bin/mirage"
     grep_pattern = "mirage"
 

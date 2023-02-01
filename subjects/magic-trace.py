@@ -7,10 +7,10 @@ from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
 from lifter_eval.docker import DockerImage, OcamlDockerImage
 
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
-    name = "magit-trace"
+    name = "magic-trace"
     build_dir = Path("build")
-    smoke_args = ['-h']
-    binary_path_in_repo = build_dir/ "bin/magit-trace"
+    smoke_args = ['--help']
+    binary_path_in_repo = build_dir/ "bin/magic-trace"
     grep_pattern = "Frama-C"
 
     @property

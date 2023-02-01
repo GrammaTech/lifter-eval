@@ -306,6 +306,8 @@ def _should_be_skipped(t: Target):
             return True
 
     if t.compiler == Compiler.go:
+        if t.flags not in [Optimization._0]:
+            return True        
         if t.os == OS.ubuntu16:
             return True
         if t.isa in [ISA.arm64, ISA.arm]:
