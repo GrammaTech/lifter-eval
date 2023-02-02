@@ -1,6 +1,6 @@
 from pathlib import Path
 from pytest import fixture, mark
-from lifter_eval.docker import HOST_ROOT, BuildDockerImage, Runner
+from lifter_eval.docker import DOCKER_ROOT, HOST_ROOT, BuildDockerImage, Runner
 from lifter_eval.subject import BINARY_EXT
 from lifter_eval.target import Target, group_targets_by_runner
 from lifter_eval.traits import (
@@ -26,7 +26,8 @@ class TestEnv:
 
     @fixture
     def runner(self, docker_image, sandbox_volume):
-        return Runner(docker_image, sandbox_volume)
+        volumes = {sandbox_volume: DOCKER_ROOT} if sandbox_volume else {}
+        return Runner(docker_image, volumes)
 
     def test_make_cmd(self, runner: Runner, docker_image):
         assert runner.make_cmd(["bash"]) == [
@@ -36,8 +37,8 @@ class TestEnv:
             "-i",
             "-w",
             "/lifter-eval",
-            "-v",
-            f"{Path.cwd()}:/lifter-eval",
+            "-e",
+            "GIT_DISCOVERY_ACROSS_FILESYSTEM=1",
             docker_image,
             "bash",
         ]
@@ -53,10 +54,10 @@ class TestEnv:
             "-i",
             "-w",
             "/lifter-eval",
+            "-e",
+            "GIT_DISCOVERY_ACROSS_FILESYSTEM=1",
             "-v",
             f"{sandbox_volume}:/lifter-eval",
-            "-v",
-            f"{Path.cwd() / 'results'}:/lifter-eval/results",
             docker_image,
             "bash",
         ]
@@ -172,7 +173,16 @@ class TestGroupTargetsByEnv:
 
     @mark.parametrize("sandbox_volume", [False, True])
     def test_runner(self, runner, sandbox_volume):
-        expected = ["docker", "run", "--rm", "-i", "-w", "/lifter-eval"]
+        expected = [
+            "docker",
+            "run",
+            "--rm",
+            "-i",
+            "-w",
+            "/lifter-eval",
+            "-e",
+            "GIT_DISCOVERY_ACROSS_FILESYSTEM=1",
+        ]
         if sandbox_volume:
             expected += ["-v", "sandbox.x86_64.ubuntu20:/lifter-eval"]
             expected += ["-v", f'{HOST_ROOT / "results"}:/lifter-eval/results']

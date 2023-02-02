@@ -2,18 +2,16 @@ from importlib.util import module_from_spec, spec_from_file_location
 import os
 from pathlib import Path
 from shlex import quote
-from typing import List, Optional, Type
+from typing import Dict, List, Optional, Type
 
 from .docker import (
-    DOCKER_RESULTS,
     DOCKER_ROOT,
-    HOST_RESULTS,
     HOST_ROOT,
+    RESULTS_SUBDIR,
     BuildDockerImage,
     DockerImage,
     DockerOptions,
     Runner,
-    sandbox_volume,
 )
 from .parallelize import Process
 from .traits import ISA, Compiler, LLVMObfuscation, Pie, Traits
@@ -45,24 +43,21 @@ def all_subjects():
 
 
 class Env:
-    def __init__(
-        self,
-        traits: Traits,
-        sandbox_root: Path,
-        results_root: Path,
-    ):
+    def __init__(self, traits: Traits, root: Path):
         self.__traits = traits
-        self.__sandbox_root = sandbox_root
-        self.__results_root = results_root
+        self.__root = root
 
     def traits(self):
         return self.__traits
 
+    def root(self) -> Path:
+        return self.__root
+
     def sandbox_path(self, subdir: Path) -> Path:
-        return self.__sandbox_root / subdir
+        return self.__root / SUBJECTS_SUBDIR / subdir
 
     def results_path(self, subdir: Path) -> Path:
-        return self.__results_root / subdir
+        return self.__root / RESULTS_SUBDIR / subdir
 
     def cc_var(self):
         return self.__traits.compiler.value
@@ -114,11 +109,11 @@ class Env:
 def shell_build_variables(env: Env, exclude_pie=False) -> str:
     c_cxx_flags = env.cflags_var(exclude_pie=exclude_pie)
     vars = {
-    "CC": env.cc_var(),
-    "CXX": env.cxx_var(),
-    "CFLAGS": c_cxx_flags,
-    "CXXFLAGS": c_cxx_flags,
-    "LDFLAGS": env.ldflags_var(exclude_pie)
+        "CC": env.cc_var(),
+        "CXX": env.cxx_var(),
+        "CFLAGS": c_cxx_flags,
+        "CXXFLAGS": c_cxx_flags,
+        "LDFLAGS": env.ldflags_var(exclude_pie),
     }
     return " ".join(f"{k}={quote(v)}" for k, v in vars.items())
 
@@ -161,33 +156,58 @@ class BuildProperties(Properties):
         return self.repo_dir / self.binary_path_in_repo
 
     @property
-    def init_repo(self):
-        git_dir = self.env.sandbox_path(Path())
-        submodules = " ".join(s.as_posix() for s in self.git_submodules)
+    def init_filesystem(self):
+        def init_submodule(submodule: Path):
+            root = self.env.root().as_posix()
+            submodule_subdir = (SUBJECTS_SUBDIR / submodule).as_posix()
+            return f"""\
+if git -C {root} submodule status {submodule_subdir}; then
+    git -C {root} submodule update --init {submodule_subdir}
+else
+    git -C {root} checkout -- {submodule_subdir}
+fi"""
+
         safe_dir_cmd = "git config --global --add safe.directory /lifter-eval;" 
         safe_dir_cmd += "".join(f"git config --global --add safe.directory /lifter-eval/subjects/{s};" for s in self.git_submodules)
-        print(safe_dir_cmd)
-        return safe_dir_cmd + f"git -C {git_dir.as_posix()} submodule update --init {submodules}"
+        return safe_dir_cmd + "\n".join(map(init_submodule, self.git_submodules))
 
     @property
     def patch(self):
-        patch_file_name = f"{self.name}.patch"
-        patch_path = SUBJECTS_DIR / patch_file_name
-        if not patch_path.exists():
-            return ""
-        return f"""\
-cd {self.repo_dir.as_posix()}
-git checkout -- .
-git apply ../{patch_file_name}\
-"""
+        def patch_submodule(submodule: Path):
+            patch_file_name = Path(f"{submodule}.patch")
+            host_patch_path = SUBJECTS_DIR / patch_file_name
+            if not host_patch_path.exists():
+                return ""
+            repo_path = self.env.sandbox_path(submodule).as_posix()
+            patch_path = self.env.sandbox_path(patch_file_name).as_posix()
+            return (
+                f"git -C {repo_path} checkout -- ."
+                f" && git -C {repo_path} apply {patch_path}"
+            )
+
+        return "\n".join(map(patch_submodule, self.git_submodules))
 
     @property
     def cleanup(self):
-        return "\n".join(f"cd {self.env.sandbox_path(s).as_posix()} && git clean -dfx" for s in self.git_submodules)
+        def clean_submodule(submodule: Path):
+            return f"git -C {self.env.sandbox_path(submodule).as_posix()} clean -dfx"
+
+        return "\n".join(map(clean_submodule, self.git_submodules))
 
     @property
     def building_image(self) -> DockerImage:
         return BuildDockerImage(self.env.traits())
+
+    @property
+    def docker_volumes(self) -> Dict[str, Path]:
+        def volume_name(submodule: Path) -> str:
+            traits = self.traits
+            compiler = traits.compiler.value
+            if traits.flags in LLVMObfuscation:
+                compiler = "ollvm"
+            return f"{submodule}.{traits.isa.value}.{traits.os.value}.{compiler}"
+
+        return {volume_name(s): self.env.sandbox_path(s) for s in self.git_submodules}
 
 
 class SmokeTestProperties(BuildProperties):
@@ -259,9 +279,10 @@ class Subject:
         props = self.__props
         return f"""\
 set -ex
-{props.init_repo}
+{props.init_filesystem}
 {props.patch}
 {props.cleanup}
+cd {props.repo_dir.as_posix()}
 {props.build}
 {self.__check_pie_snippet()}
 {self.__check_isa_snippet()}
@@ -284,7 +305,9 @@ if ! diff -q {target_path.as_posix()} {self.__props.binary_path.as_posix()}; the
     echo "the target has been modified (rebuilt?) while running the test suite" >&2 && false
 fi
 """
-        return self.__run_test(target_path, FUNCTIONAL_TEST_EXT, evaluate, post_sanity_check)
+        return self.__run_test(
+            target_path, FUNCTIONAL_TEST_EXT, evaluate, post_sanity_check
+        )
 
     def afl_fuzz_script(self, target_path: Path) -> str:
         afl_fuzz = self.__props.afl_fuzz
@@ -292,7 +315,9 @@ fi
             raise Exception(f"no AFL for '{self.__props.name}'")
         return self.__run_test(target_path, SMOKE_TEST_EXT, afl_fuzz)
 
-    def __run_test(self, target_path: Path, result_ext: str, script: str, post_sanity_check="") -> str:
+    def __run_test(
+        self, target_path: Path, result_ext: str, script: str, post_sanity_check=""
+    ) -> str:
         return f"""\
 set -ex
 cp {target_path.as_posix()} {self.__props.binary_path.as_posix()}
@@ -342,11 +367,11 @@ rm -f {timeout_file}; \
 def make_build_process(
     traits: Traits,
     target_path: Path,
-    properties: Type[SubjectProperties],
+    prop_cls: Type[SubjectProperties],
     docker_opts: Optional[DockerOptions],
 ) -> Process:
     subject, shell_cmd, target_path = _make_subject(
-        traits, properties, docker_opts, target_path
+        traits, prop_cls, docker_opts, target_path
     )
     script = subject.build_script(target_path)
     return Process(shell_cmd, input=script.encode())
@@ -355,11 +380,11 @@ def make_build_process(
 def make_smoke_process(
     traits: Traits,
     target_path: Path,
-    properties: Type[SubjectProperties],
+    prop_cls: Type[SubjectProperties],
     docker_opts: Optional[DockerOptions] = None,
 ) -> Process:
     subject, shell_cmd, target_path = _make_subject(
-        traits, properties, docker_opts, target_path
+        traits, prop_cls, docker_opts, target_path
     )
     script = subject.smoke_script(target_path)
     return Process(shell_cmd, input=script.encode())
@@ -368,11 +393,11 @@ def make_smoke_process(
 def make_eval_process(
     traits: Traits,
     target_path: Path,
-    properties: Type[SubjectProperties],
+    prop_cls: Type[SubjectProperties],
     docker_opts: Optional[DockerOptions] = None,
 ) -> Process:
     subject, shell_cmd, target_path = _make_subject(
-        traits, properties, docker_opts, target_path
+        traits, prop_cls, docker_opts, target_path
     )
     script = subject.evaluate_script(target_path)
     return Process(shell_cmd, input=script.encode())
@@ -381,55 +406,43 @@ def make_eval_process(
 def make_afl_fuzz_process(
     traits: Traits,
     target_path: Path,
-    properties: Type[SubjectProperties],
+    prop_cls: Type[SubjectProperties],
     docker_opts: Optional[DockerOptions] = None,
 ) -> Process:
     subject, shell_cmd, target_path = _make_subject(
-        traits, properties, docker_opts, target_path
+        traits, prop_cls, docker_opts, target_path
     )
     script = subject.afl_fuzz_script(target_path)
     return Process(shell_cmd, input=script.encode())
 
 
 def make_environment(traits: Traits, docker_opts: Optional[DockerOptions]) -> Env:
-    if docker_opts:
-        return Env(
-            traits,
-            sandbox_root=DOCKER_ROOT / SUBJECTS_SUBDIR,
-            results_root=DOCKER_RESULTS,
-        )
-    else:
-        return Env(
-            traits,
-            sandbox_root=SUBJECTS_DIR,
-            results_root=HOST_RESULTS,
-        )
+    root = DOCKER_ROOT if docker_opts else HOST_ROOT
+    return Env(traits, root)
 
 
 def make_properties(
     traits: Traits,
-    properties: Type[SubjectProperties],
+    prop_cls: Type[SubjectProperties],
     docker_opts: Optional[DockerOptions] = None,
 ):
-    return properties(make_environment(traits, docker_opts))
+    return prop_cls(make_environment(traits, docker_opts))
 
 
 def _make_subject(
     traits: Traits,
-    properties: Type[SubjectProperties],
+    prop_cls: Type[SubjectProperties],
     docker_opts: Optional[DockerOptions],
     binary_path: Path,
 ):
     shell = ["bash"]
-    properties_instance = make_properties(traits, properties, docker_opts)
+    properties = make_properties(traits, prop_cls, docker_opts)
     if docker_opts:
-        if docker_opts.sandbox_volume:
-            volume = sandbox_volume(traits.isa, traits.os)
-        else:
-            volume = None
-        docker_runner = Runner(properties_instance.building_image.name, volume)
+        volumes = {str(HOST_ROOT): DOCKER_ROOT}
+        volumes.update(properties.docker_volumes)
+        docker_runner = Runner(properties.building_image.name, volumes)
         binary_path = docker_runner.host_path_in_results(binary_path)
         shell = docker_runner.make_cmd(shell)
 
-    subject = Subject(properties_instance)
+    subject = Subject(properties)
     return subject, shell, binary_path

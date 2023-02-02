@@ -162,7 +162,6 @@ def _add_afl_parser(subparsers, prop_cls: Type[SubjectProperties]):
 
 
 def _add_docker_options(parser: ArgumentParser):
-    add_volume_options(parser)
     parser.add_argument(
         "--current-env",
         action="store_true",
@@ -217,7 +216,7 @@ def _handle_build(parser: ArgumentParser, prop_cls: Type[SubjectProperties], arg
     target_path = HOST_RESULTS / binary_name(target)
     _run_process(
         args,
-        make_build_process(traits, target_path, prop_cls, _docker_opts(traits, args)),
+        make_build_process(traits, target_path, prop_cls, _docker_opts(args)),
     )
 
 
@@ -234,13 +233,8 @@ def _image_traits(parser: ArgumentParser, args, default_optimize: Optimization):
     )
 
 
-def _docker_opts(traits: Traits, args):
-    if args.current_env:
-        return None
-    result = DockerOptions()
-    if args.sandbox_volume:
-        result.sandbox_volume = sandbox_volume(traits.isa, traits.os)
-    return result
+def _docker_opts(args):
+    return None if args.current_env else DockerOptions()
 
 
 def _handle_smoke(parser: ArgumentParser, prop_cls: Type[SubjectProperties], args):
@@ -248,7 +242,7 @@ def _handle_smoke(parser: ArgumentParser, prop_cls: Type[SubjectProperties], arg
     _run_process(
         args,
         make_smoke_process(
-            traits, Path(args.binary), prop_cls, _docker_opts(traits, args)
+            traits, Path(args.binary), prop_cls, _docker_opts(args)
         ),
     )
 
@@ -258,7 +252,7 @@ def _handle_eval(parser: ArgumentParser, prop_cls: Type[SubjectProperties], args
     _run_process(
         args,
         make_eval_process(
-            traits, Path(args.binary), prop_cls, _docker_opts(traits, args)
+            traits, Path(args.binary), prop_cls, _docker_opts(args)
         ),
     )
 
@@ -268,7 +262,7 @@ def _handle_afl(parser: ArgumentParser, prop_cls: Type[SubjectProperties], args)
     _run_process(
         args,
         make_afl_fuzz_process(
-            traits, Path(args.binary), prop_cls, _docker_opts(traits, args)
+            traits, Path(args.binary), prop_cls, _docker_opts(args)
         ),
     )
 

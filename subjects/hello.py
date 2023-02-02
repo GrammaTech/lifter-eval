@@ -15,7 +15,6 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
         cflags = self.env.cflags_var()
         ldflags = self.env.ldflags_var()
         return f"""\
-cd {self.repo_dir.as_posix()}
 {self.env.cc_var()} {cflags} {ldflags} -o {self.binary_path.as_posix()} hello.c
 """
 
