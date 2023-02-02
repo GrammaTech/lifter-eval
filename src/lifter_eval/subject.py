@@ -161,10 +161,10 @@ class BuildProperties(Properties):
             root = self.env.root().as_posix()
             submodule_subdir = (SUBJECTS_SUBDIR / submodule).as_posix()
             return f"""\
-if git -C {root} submodule status {submodule_subdir}; then
-    git -C {root} submodule update --init {submodule_subdir}
-else
+if git -C {root} cat-file -t HEAD:{submodule_subdir} | grep tree -q; then
     git -C {root} checkout -- {submodule_subdir}
+else
+    git -C {root} submodule update --init {submodule_subdir}
 fi"""
 
         return "\n".join(map(init_submodule, self.git_submodules))
