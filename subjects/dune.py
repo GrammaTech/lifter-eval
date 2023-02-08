@@ -9,7 +9,7 @@ from lifter_eval.docker import DockerImage, OcamlDockerImage
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "dune"
     build_dir = Path("build")
-    smoke_args = ["installed-libraries"]
+    smoke_args = ["--help"]
     binary_path_in_repo = build_dir/ "bin/dune"
     grep_pattern = "OCaml"
 

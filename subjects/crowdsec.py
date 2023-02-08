@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from typing import List
-from lifter_eval.crowdsec import parse_subject_args
+from lifter_eval.cli import parse_subject_args
 from lifter_eval.docker import DockerImage, GoDockerImage
 from lifter_eval.subject import (
     SmokeTestWithGrepMixin,
@@ -11,8 +11,8 @@ from pathlib import Path
 
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "crowdsec"
-    build_dir = Path('bin')
-    binary_path_in_repo = build_dir / "crowdsec"
+    build_dir = Path('cmd')
+    binary_path_in_repo = build_dir / "crowdsec/crowdsec"
     smoke_args = ["--help"]
     grep_pattern = "crowdsec"
 

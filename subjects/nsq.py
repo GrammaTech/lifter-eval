@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from typing import List
-from lifter_eval.nsq import parse_subject_args
+from lifter_eval.cli import parse_subject_args
 from lifter_eval.docker import DockerImage, GoDockerImage
 from lifter_eval.subject import (
     SmokeTestWithGrepMixin,
@@ -11,7 +11,7 @@ from pathlib import Path
 
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "nsq"
-    build_dir = Path('bin')
+    build_dir = Path('build')
     binary_path_in_repo = build_dir / "nsqd"
     smoke_args = ["-version"]
     grep_pattern = "nsqd"

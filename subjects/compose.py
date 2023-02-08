@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from typing import List
-from lifter_eval.compose import parse_subject_args
+from lifter_eval.cli import parse_subject_args
 from lifter_eval.docker import DockerImage, GoDockerImage
 from lifter_eval.subject import (
     SmokeTestWithGrepMixin,
@@ -12,7 +12,7 @@ from pathlib import Path
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "compose"
     build_dir = Path('bin')
-    binary_path_in_repo = build_dir / "docker-compose"
+    binary_path_in_repo = build_dir / "build/docker-compose"
     smoke_args = ["--help"]
     grep_pattern = "docker compose"
 
