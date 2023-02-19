@@ -48,9 +48,6 @@ class Runner:
         return DOCKER_RESULTS / under_results
 
     def make_cmd(self, cmd, env=None, hostname=None):
-        return self.__docker_run_cmd(cmd, env, hostname)
-
-    def __docker_run_cmd(self, cmd, env=None, hostname=None):
         if self.__image.endswith(ICX_IMAGE_SUFFIX):
             cmd = _as_bash_args(
                 [". /opt/intel/oneapi/setvars.sh", " ".join(map(shlex.quote, cmd))]
@@ -201,6 +198,10 @@ class SubjectDockerImage(DockerImage):
         return f"{self.ROOT_IMAGE}/{self.subject}:{_traits_image_suffix(self.traits)}"
 
     @property
+    def commands(self) -> List[str]:
+        return ["RUN " + cmd for cmd in self.run_commands]
+
+    @property
     def run_commands(self) -> List[str]:
         result = []
         if apt := self.apt_packages:
@@ -210,8 +211,7 @@ class SubjectDockerImage(DockerImage):
     def build(self, dry_run: bool):
         base_image = BuildDockerImage(self.traits).name
         content = [f"FROM {base_image}"]
-        if self.apt_packages:
-            content.extend("RUN " + cmd for cmd in self.run_commands)
+        content.extend(self.commands)
         _build_docker_image(
             self.traits.isa,
             image_name=self.name,
