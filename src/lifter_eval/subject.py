@@ -63,9 +63,10 @@ class Env:
         return self.__traits.compiler.value
 
     def cxx_var(self):
-        return {Compiler.gcc: "g++", Compiler.clang: "clang++", Compiler.icx: "icpx"}[
+        cpp_compilers = {Compiler.gcc: "g++", Compiler.clang: "clang++", Compiler.icx: "icpx"}
+        return cpp_compilers[
             self.__traits.compiler
-        ]
+        ] if self.__traits.compiler in cpp_compilers else ""
 
     def cflags_var(self, exclude_pie=False):
         opts = []

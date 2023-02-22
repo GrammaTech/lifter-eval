@@ -69,7 +69,7 @@ class TestSubject(Fixture):
             script
             == """\
 set -ex
-if git -C /lifter-eval submodule status subjects/test_subject; then
+git config --global --add safe.directory /lifter-eval;git config --global --add safe.directory /lifter-eval/subjects/test_subject;if git -C /lifter-eval submodule status subjects/test_subject; then
     git -C /lifter-eval submodule update --init subjects/test_subject
 else
     git -C /lifter-eval checkout -- subjects/test_subject
@@ -97,7 +97,7 @@ cp /lifter-eval/subjects/test_subject/subdir/test_binary /lifter-eval/results/pa
             script
             == """\
 set -ex
-if git -C /lifter-eval submodule status subjects/test_subject; then
+git config --global --add safe.directory /lifter-eval;git config --global --add safe.directory /lifter-eval/subjects/test_subject;if git -C /lifter-eval submodule status subjects/test_subject; then
     git -C /lifter-eval submodule update --init subjects/test_subject
 else
     git -C /lifter-eval checkout -- subjects/test_subject
