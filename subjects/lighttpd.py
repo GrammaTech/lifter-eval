@@ -26,10 +26,7 @@ make
 
     @property
     def evaluate(self) -> str:
-        return f"""\
-cd {self.repo_dir.as_posix()}
-make check\
-"""
+        return "make check"
 
 
 class LighttpdDockerImage(SubjectDockerImage):

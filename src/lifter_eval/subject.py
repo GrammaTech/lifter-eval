@@ -229,6 +229,7 @@ fi"""
 
 class SmokeTestProperties(BuildProperties):
     smoke_args: List[str] = []
+    smoke_test_expected_code = 0
 
     @property
     def smoke_test_binary(self):
@@ -237,8 +238,11 @@ class SmokeTestProperties(BuildProperties):
     @property
     def smoke_test(self) -> str:
         smoke_cmd = [self.smoke_test_binary.as_posix()] + self.smoke_args
-        smoke_shell_cmd = quote(" ".join(map(quote, smoke_cmd)))
-        return f"script -e -q -c {smoke_shell_cmd} /dev/stderr < /dev/null"
+        smoke_shell_cmd = " ".join(map(quote, smoke_cmd))
+        if expected_code := self.smoke_test_expected_code:
+            smoke_shell_cmd = smoke_shell_cmd + f"; test $? == {expected_code}"
+            smoke_shell_cmd = "bash -c " + quote(smoke_shell_cmd)
+        return f"script -e -q -c {quote(smoke_shell_cmd)} /dev/stderr < /dev/null"
 
 
 class SmokeTestWithGrepMixin(SmokeTestProperties):
@@ -249,7 +253,7 @@ class SmokeTestWithGrepMixin(SmokeTestProperties):
     def smoke_test(self) -> str:
         return (
             super().smoke_test
-            + f" | grep -q '{self.grep_pattern}'; exit ${{PIPESTATUS[0]}}"
+            + f" | grep -q '{self.grep_pattern}' && exit ${{PIPESTATUS[0]}}"
         )
 
 
@@ -344,6 +348,7 @@ cp {props.binary_path.as_posix()} {target_path.as_posix()}
         evaluate = self.__props.evaluate
         if evaluate is None:
             raise Exception(f"no functional tests exist for '{self.__props.name}'")
+        evaluate = f"cd {self.__props.repo_dir.as_posix()}\n" + evaluate
 
         cmd = "bash -c " + quote(evaluate)
         evaluate = _wrap_with_timeout(target_path.as_posix(), cmd)
