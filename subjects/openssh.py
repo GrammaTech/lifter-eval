@@ -14,7 +14,8 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     binary_path_in_repo = "ssh"
 
     grep_pattern = "usage: ssh"
-    smoke_test_expected_code = 255
+    grep_stderr = True
+    smoke_expected_code = 255
 
     @property
     def building_image(self) -> DockerImage:

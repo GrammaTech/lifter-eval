@@ -39,9 +39,9 @@ RUN apt update -y && apt install -y gcc-9-plugin-dev
 RUN git clone https://github.com/AFLplusplus/AFLplusplus.git
 RUN cd AFLplusplus && make && make install
 
-# Run "dyninst" rewritten binaries
+# Run "dyninst" rewritten binaries (x86_64 only)
 COPY --from=registry.gitlab.com/grammatech/lifter-eval/dyninst /opt/dyninst-env/install /opt/dyninst-env/install
-RUN cp -a /opt/dyninst-env/install/dyninst/lib/libdyninstAPI_RT.so* /lib/x86_64-linux-gnu/
+COPY --from=registry.gitlab.com/grammatech/lifter-eval/dyninst /opt/dyninst-env/install/dyninst/lib/libdyninstAPI_RT.so* /lib/x86_64-linux-gnu/
 COPY --from=registry.gitlab.com/grammatech/lifter-eval/dyninst /opt/dyninst-env/afl-dyninst/libAflDyninst.so /lib/x86_64-linux-gnu/
 
 ARG TARGETPLATFORM
@@ -49,10 +49,4 @@ RUN if test ${TARGETPLATFORM} = linux/amd64; then \
         # Make possible to evaluate AFL instrumentation in Zipr \
         wget http://opensrc.pages.zephyr-software.com/libzafl/libzafl_latest_amd64.deb; \
         dpkg -i libzafl_latest_amd64.deb; \
-    elif test ${TARGETPLATFORM} = linux/arm/v7; then \
-        # CMake 3.16.3 cannot build "anope" while newer packages were not available. Build CMake from source code. \
-        git clone https://github.com/Kitware/CMake.git; \
-        cd CMake; \
-        ./bootstrap && make && make install; \
-        cd .. && rm -r CMake; \
     fi

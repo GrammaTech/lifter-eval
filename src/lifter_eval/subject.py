@@ -229,7 +229,8 @@ fi"""
 
 class SmokeTestProperties(BuildProperties):
     smoke_args: List[str] = []
-    smoke_test_expected_code = 0
+    smoke_expected_code = 0
+    smoke_stdin = None
 
     @property
     def smoke_test_binary(self):
@@ -239,22 +240,37 @@ class SmokeTestProperties(BuildProperties):
     def smoke_test(self) -> str:
         smoke_cmd = [self.smoke_test_binary.as_posix()] + self.smoke_args
         smoke_shell_cmd = " ".join(map(quote, smoke_cmd))
-        if expected_code := self.smoke_test_expected_code:
-            smoke_shell_cmd = smoke_shell_cmd + f"; test $? == {expected_code}"
-            smoke_shell_cmd = "bash -c " + quote(smoke_shell_cmd)
-        return f"script -e -q -c {quote(smoke_shell_cmd)} /dev/stderr < /dev/null"
+        expected_code = self.smoke_expected_code
+        if expected_code:
+            smoke_shell_cmd += f"; test $? == {expected_code}"
+        if stdin := self.smoke_stdin:
+            if expected_code:
+                smoke_shell_cmd = _bash_output_group(smoke_shell_cmd)
+            smoke_shell_cmd += " <<< " + quote(stdin)
+        return smoke_shell_cmd
+
+
+def _bash_output_group(script: str):
+    return "{ " + script + "; }"
 
 
 class SmokeTestWithGrepMixin(SmokeTestProperties):
     # To be overridden
     grep_pattern: str
+    grep_stderr = False
 
     @property
     def smoke_test(self) -> str:
-        return (
-            super().smoke_test
-            + f" | grep -q '{self.grep_pattern}' && exit ${{PIPESTATUS[0]}}"
-        )
+        out = f"{self.smoke_test_binary.as_posix()}.smoke-test.stdout"
+        smoke_test = super().smoke_test
+        if self.smoke_expected_code and not self.smoke_stdin:
+            smoke_test = _bash_output_group(smoke_test)
+
+        # Do not use piping (|) here because it hides crashes (segfaults).
+        # Also, make original output visible (use `tee`).
+        fd = "2" if self.grep_stderr else ""
+        grep = f"grep -q '{self.grep_pattern}' {out}"
+        return smoke_test + f" {fd}> >(tee {out}) && {grep}"
 
 
 class SubjectProperties(SmokeTestProperties):
@@ -375,7 +391,7 @@ fi
 set -ex
 cp {target_path.as_posix()} {self.__props.binary_path.as_posix()}
 set +e
-({script})
+{script}
 test_result=$?
 set -e
 {post_sanity_check}

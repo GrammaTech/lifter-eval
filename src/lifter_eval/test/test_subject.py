@@ -2,7 +2,7 @@ from pathlib import Path
 from pytest import fixture, mark
 from lifter_eval.docker import DOCKER_RESULTS, DOCKER_ROOT
 
-from lifter_eval.subject import Env, Subject, SubjectProperties
+from lifter_eval.subject import Env, SmokeTestWithGrepMixin, Subject, SubjectProperties
 from lifter_eval.target import (
     ISA,
     OS,
@@ -165,7 +165,7 @@ make test_subject
 set -ex
 cp /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary
 set +e
-(binary_path_in_repo -v)
+binary_path_in_repo -v
 test_result=$?
 set -e
 
@@ -183,7 +183,7 @@ exit $test_result
 set -ex
 cp /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary
 set +e
-(rm -f /lifter-eval/results/path_to_test.timeout; /usr/bin/time -v -o /lifter-eval/results/path_to_test.time -- timeout 1h bash -c 'make tests' || (/usr/bin/test $? == 124 && echo "timed out: 1h" && echo 1h > /lifter-eval/results/path_to_test.timeout && exit 124))
+rm -f /lifter-eval/results/path_to_test.timeout; /usr/bin/time -v -o /lifter-eval/results/path_to_test.time -- timeout 1h bash -c 'cd /lifter-eval/subjects/test_subject\nmake tests' || (/usr/bin/test $? == 124 && echo "timed out: 1h" && echo 1h > /lifter-eval/results/path_to_test.timeout && exit 124)
 test_result=$?
 set -e
 if ! diff -q /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary; then
@@ -204,7 +204,7 @@ exit $test_result
 set -ex
 cp /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary
 set +e
-(timeout 2m tools/afl-fuzz-smoke.sh /lifter-eval/subjects/test_subject/subdir/test_binary)
+timeout 2m tools/afl-fuzz-smoke.sh /lifter-eval/subjects/test_subject/subdir/test_binary
 test_result=$?
 set -e
 
@@ -233,4 +233,71 @@ class TestProftpd(Fixture):
         assert (
             TestProperties(env).patch
             == "git -C /lifter-eval/subjects/proftpd checkout -- . && git -C /lifter-eval/subjects/proftpd apply /lifter-eval/subjects/proftpd.patch"
+        )
+
+
+@mark.parametrize("traits", [Traits()])
+class TestSmokeTestWithGrepMixin(Fixture):
+    NAME = "test_grep"
+    PATTERN = "test_pattern"
+    EXPECTED_REDIRECT = (
+        f">(tee /lifter-eval/subjects/{NAME}/{NAME}.smoke-test.stdout)"
+        f" && grep -q '{PATTERN}' /lifter-eval/subjects/{NAME}/{NAME}.smoke-test.stdout"
+    )
+
+    @fixture
+    def expected_code(self):
+        return 0
+
+    @fixture
+    def stdin(self):
+        return None
+
+    @fixture
+    def stderr(self):
+        return False
+
+    @fixture
+    def mixin(self, env, expected_code, stdin, stderr):
+        class Test(SmokeTestWithGrepMixin):
+            name = self.NAME
+            grep_pattern = self.PATTERN
+            smoke_expected_code = expected_code
+            smoke_stdin = stdin
+            grep_stderr = stderr
+
+        return Test(env)
+
+    def test(self, mixin: SmokeTestWithGrepMixin):
+        assert mixin.smoke_test == (
+            "/lifter-eval/subjects/test_grep/test_grep > " + self.EXPECTED_REDIRECT
+        )
+
+    @mark.parametrize("stdin", ["test stdin"])
+    def test_with_stdin(self, mixin: SmokeTestWithGrepMixin):
+        assert mixin.smoke_test == (
+            "/lifter-eval/subjects/test_grep/test_grep <<< 'test stdin' > "
+            + self.EXPECTED_REDIRECT
+        )
+
+    @mark.parametrize("stderr", [True])
+    def test_with_stderr(self, mixin: SmokeTestWithGrepMixin):
+        assert mixin.smoke_test == (
+            "/lifter-eval/subjects/test_grep/test_grep 2> "
+            + self.EXPECTED_REDIRECT
+        )
+
+    @mark.parametrize("expected_code", [123])
+    def test_with_expected_error_code(self, mixin: SmokeTestWithGrepMixin):
+        assert mixin.smoke_test == (
+            "{ /lifter-eval/subjects/test_grep/test_grep; test $? == 123; } > "
+            + self.EXPECTED_REDIRECT
+        )
+
+    @mark.parametrize("stdin", ["test stdin"])
+    @mark.parametrize("expected_code", [123])
+    def test_with_stdin_and_expected_error_code(self, mixin: SmokeTestWithGrepMixin):
+        assert mixin.smoke_test == (
+            "{ /lifter-eval/subjects/test_grep/test_grep; test $? == 123; } <<< 'test stdin' > "
+            + self.EXPECTED_REDIRECT
         )
