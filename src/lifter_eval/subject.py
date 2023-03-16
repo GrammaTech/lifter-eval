@@ -63,10 +63,8 @@ class Env:
         return self.__traits.compiler.value
 
     def cxx_var(self):
-        cpp_compilers = {Compiler.gcc: "g++", Compiler.clang: "clang++", Compiler.icx: "icpx"}
-        return cpp_compilers[
-            self.__traits.compiler
-        ] if self.__traits.compiler in cpp_compilers else ""
+        return {Compiler.gcc: "g++", Compiler.clang: "clang++", Compiler.icx: "icpx"}.get(self.__traits.compiler, "")
+
 
     def cflags_var(self, exclude_pie=False):
         opts = []
@@ -168,8 +166,8 @@ else
     git -C {root} submodule update --init {submodule_subdir}
 fi"""
 
-        safe_dir_cmd = "git config --global --add safe.directory /lifter-eval;" 
-        safe_dir_cmd += "".join(f"git config --global --add safe.directory /lifter-eval/subjects/{s};" for s in self.git_submodules)
+        safe_dir_cmd = f"git config --global --add safe.directory {self.env.root()};" 
+        safe_dir_cmd += "".join(f"git config --global --add safe.directory {self.env.root()/SUBJECTS_SUBDIR/s};" for s in self.git_submodules)
         return safe_dir_cmd + "\n".join(map(init_submodule, self.git_submodules))
 
     @property

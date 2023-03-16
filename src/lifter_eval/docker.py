@@ -220,12 +220,15 @@ class SubjectDockerImage(DockerImage):
         )
 
 class HaskellDockerImage(SubjectDockerImage):
-    apt_packages: List[str] = []
+    apt_packages: List[str] = ["haskell-stack"]
+
+    @property
+    def run_commands(self) -> List[str]:
+        return super().run_commands + ["stack upgrade"]
 
     def build(self, dry_run: bool):
         base_image = BuildDockerImage(self.traits).name                
         content = [f"FROM {base_image}"]
-        content.append("RUN apt -y update && apt -y install haskell-stack && stack upgrade")
         if self.apt_packages:
             content.extend("RUN " + cmd for cmd in self.run_commands)            
         _build_docker_image(
@@ -236,12 +239,15 @@ class HaskellDockerImage(SubjectDockerImage):
         )
 
 class OcamlDockerImage(SubjectDockerImage):
-    apt_packages: List[str] = []
+    apt_packages: List[str] = ["opam"]
+
+    @property
+    def run_commands(self) -> List[str]:
+        return ["apt-add-repository ppa:avsm/ppa"] + super().run_commands + ["install_opam", "opam init --disable-sandboxing"]
 
     def build(self, dry_run: bool):
         base_image = BuildDockerImage(self.traits).name        
         content = [f"FROM {base_image}"]
-        content.append("RUN apt-add-repository ppa:avsm/ppa && apt-get -y update && apt-get -y install opam && opam init --disable-sandboxing")
         if self.apt_packages:
             content.extend("RUN " + cmd for cmd in self.run_commands)
         _build_docker_image(
@@ -254,11 +260,18 @@ class OcamlDockerImage(SubjectDockerImage):
 class GoDockerImage(SubjectDockerImage):
     apt_packages: List[str] = []
 
+    @property
+    def run_commands(self) -> List[str]:
+        return super().run_commands + [
+            "wget https://go.dev/dl/go1.19.5.linux-amd64.tar.gz",
+            "rm -rf /usr/local/go",
+            "tar -C /usr/local -xzf go1.19.5.linux-amd64.tar.gz",
+            "echo \"export PATH=$PATH:/usr/local/go/bin\" >> /etc/profile"
+        ]
+
     def build(self, dry_run: bool):
         base_image = BuildDockerImage(self.traits).name                
         content = [f"FROM {base_image}"]
-        content.append("RUN wget https://go.dev/dl/go1.19.5.linux-amd64.tar.gz && rm -rf /usr/local/go && tar -C /usr/local -xzf go1.19.5.linux-amd64.tar.gz")
-        content.append("RUN echo \"export PATH=$PATH:/usr/local/go/bin\" >> /etc/profile")
         if self.apt_packages:
             content.extend("RUN " + cmd for cmd in self.run_commands)
         _build_docker_image(
