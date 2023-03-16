@@ -2,11 +2,7 @@
 from typing import List
 from lifter_eval.cli import parse_subject_args
 from lifter_eval.docker import DockerImage, SubjectDockerImage
-from lifter_eval.subject import (
-    SmokeTestWithGrepMixin,
-    SubjectProperties,
-    shell_build_variables,
-)
+from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
 from lifter_eval.traits import OS
 
 
@@ -24,7 +20,7 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     def build(self) -> str:
         return f"""\
 ./autogen.sh
-{shell_build_variables(self.env)} ./configure -C --prefix=/usr/local
+./configure -C --prefix=/usr/local
 make
 """
 

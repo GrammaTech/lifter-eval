@@ -1,16 +1,3 @@
-diff --git a/Config b/Config
-index 3ed55eb88..1b17a12b9 100755
---- a/Config
-+++ b/Config
-@@ -325,7 +325,7 @@ elif [ "$ADVANCED" = "1" ]; then
- 	ADVANCED=""
- fi
- 
--if [ "`id -u`" = "0" ]; then
-+if [ "`false`" = "0" ]; then
- 	echo "ERROR: You cannot build or run UnrealIRCd as root"
- 	echo ""
- 	echo "Please create a separate account for building and running UnrealIRCd."
 diff --git a/Makefile.in b/Makefile.in
 index 7344ee4c1..643190b14 100644
 --- a/Makefile.in
@@ -21,7 +8,7 @@ index 7344ee4c1..643190b14 100644
                -config extras/tls.cnf -sha256 -out server.req.pem \
 -              -key server.key.pem -nodes
 +              -key server.key.pem -nodes \
-+              -subj "/C=US"                    
++              -subj "/C=US"
  	@echo "Generating self-signed certificate..."
  	$(OPENSSLPATH) req -x509 -days 3650 -sha256 -nodes -in server.req.pem \
                 -key server.key.pem -out server.cert.pem

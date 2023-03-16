@@ -36,9 +36,6 @@ RUN wget -O- https://www.gnupg.org/ftp/gcrypt/gnutls/v3.6/gnutls-3.6.16.tar.xz |
 # support `openssh` functional tests
 RUN useradd sshd && mkdir /var/empty
 
-#Dependencies for "unrealircd"
-RUN useradd unrealircd && mkdir /home/unrealircd && chown unrealircd:unrealircd /home/unrealircd
-
 # Install latest AFL
 RUN apt update -y && apt install -y gcc-9-plugin-dev
 RUN git clone https://github.com/AFLplusplus/AFLplusplus.git
