@@ -226,58 +226,22 @@ class HaskellDockerImage(SubjectDockerImage):
     def run_commands(self) -> List[str]:
         return super().run_commands + ["stack upgrade"]
 
-    def build(self, dry_run: bool):
-        base_image = BuildDockerImage(self.traits).name                
-        content = [f"FROM {base_image}"]
-        if self.apt_packages:
-            content.extend("RUN " + cmd for cmd in self.run_commands)            
-        _build_docker_image(
-            self.traits.isa,
-            image_name=self.name,
-            content="\n".join(content).encode(),
-            dry_run=dry_run,
-        )
 
 class OcamlDockerImage(SubjectDockerImage):
-    apt_packages: List[str] = ["opam"]
+    apt_packages = ["opam"]
 
     @property
     def run_commands(self) -> List[str]:
         return ["apt-add-repository ppa:avsm/ppa"] + super().run_commands + ["install_opam", "opam init --disable-sandboxing"]
 
-    def build(self, dry_run: bool):
-        base_image = BuildDockerImage(self.traits).name        
-        content = [f"FROM {base_image}"]
-        if self.apt_packages:
-            content.extend("RUN " + cmd for cmd in self.run_commands)
-        _build_docker_image(
-            self.traits.isa,
-            image_name=self.name,
-            content="\n".join(content).encode(),
-            dry_run=dry_run,
-        )
 
 class GoDockerImage(SubjectDockerImage):
-    apt_packages: List[str] = []
-
     @property
     def run_commands(self) -> List[str]:
+        go_tar = "go1.19.5.linux-amd64.tar.gz"
         return super().run_commands + [
-            "wget https://go.dev/dl/go1.19.5.linux-amd64.tar.gz",
+            f"wget https://go.dev/dl/{go_tar}",
             "rm -rf /usr/local/go",
-            "tar -C /usr/local -xzf go1.19.5.linux-amd64.tar.gz",
+            f"tar -C /usr/local -xzf {go_tar}",
             "echo \"export PATH=$PATH:/usr/local/go/bin\" >> /etc/profile"
         ]
-
-    def build(self, dry_run: bool):
-        base_image = BuildDockerImage(self.traits).name                
-        content = [f"FROM {base_image}"]
-        if self.apt_packages:
-            content.extend("RUN " + cmd for cmd in self.run_commands)
-        _build_docker_image(
-            self.traits.isa,
-            image_name=self.name,
-            content="\n".join(content).encode(),
-            dry_run=dry_run,
-        )
-
