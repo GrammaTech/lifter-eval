@@ -10,7 +10,7 @@ import sys
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Type
 
 sys.path.append(str(Path(__file__).absolute().parent.parent / "src"))
-from lifter_eval.cli import add_target_options, add_volume_options
+from lifter_eval.cli import add_target_options, add_volume_options, combined_subjects
 from lifter_eval.docker import (
     DockerOptions,
     HOST_ROOT,
@@ -114,7 +114,7 @@ def main():
         opts.obfuscate,
         opts.strip,
     )
-    targets, skipped = collect_targets(opts.subject, spec)
+    targets, skipped = collect_targets(combined_subjects(opts), spec)
     if opts.single_target:
         targets = _single_subject_target_per_sandbox(
             targets, opts.sandbox_volume, skipped

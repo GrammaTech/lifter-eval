@@ -69,10 +69,10 @@ class TestSubject(Fixture):
             script
             == """\
 set -ex
-git config --global --add safe.directory /lifter-eval;git config --global --add safe.directory /lifter-eval/subjects/test_subject;if git -C /lifter-eval submodule status subjects/test_subject; then
-    git -C /lifter-eval submodule update --init subjects/test_subject
-else
+git config --global --add safe.directory /lifter-eval;git config --global --add safe.directory /lifter-eval/subjects/test_subject;if git -C /lifter-eval cat-file -t HEAD:subjects/test_subject | grep tree -q; then
     git -C /lifter-eval checkout -- subjects/test_subject
+else
+    git -C /lifter-eval submodule update --init subjects/test_subject
 fi
 
 git -C /lifter-eval/subjects/test_subject clean -dfx
@@ -97,10 +97,10 @@ cp /lifter-eval/subjects/test_subject/subdir/test_binary /lifter-eval/results/pa
             script
             == """\
 set -ex
-git config --global --add safe.directory /lifter-eval;git config --global --add safe.directory /lifter-eval/subjects/test_subject;if git -C /lifter-eval submodule status subjects/test_subject; then
-    git -C /lifter-eval submodule update --init subjects/test_subject
-else
+git config --global --add safe.directory /lifter-eval;git config --global --add safe.directory /lifter-eval/subjects/test_subject;if git -C /lifter-eval cat-file -t HEAD:subjects/test_subject | grep tree -q; then
     git -C /lifter-eval checkout -- subjects/test_subject
+else
+    git -C /lifter-eval submodule update --init subjects/test_subject
 fi
 apply_patch
 git -C /lifter-eval/subjects/test_subject clean -dfx

@@ -83,6 +83,8 @@ results/%.nostrip.elf:
 	compiler=$$(echo $@ | cut -d . -f 4 | sed 's/ollvm/clang/') ;\
 	opt_flag=$$(echo $@ | cut -d . -f 5 | sed 's/fla/-mllvm -fla/;s/sub/-mllvm -sub/;s/bcf/-mllvm -bcf -mllvm -bcf_prob=100/;s/O/-O/');\
 	pie_flag=$$(echo $@ | cut -d . -f 6);\
+	shell_script=subjects/$(call subject_name,$@).sh;\
+	test -f $$shell_script || (echo "please build '$@' first using 'PYTHONPATH=src subjects/$(call subject_name,$@).py build --isa $$isa --os $$os --compiler $$compiler $$(echo $@ | cut -d . -f 4 | (grep -q ollvm && echo --obfuscate || echo --optimize)) $$(echo $@ | cut -d . -f 5) --pie $$pie_flag'" >&2 && false);\
 	arch_flag=$$(echo $$isa | grep -q '$(ISA_X32)$$' && echo "-m32" || echo "");\
 	pie_cc_flag=$$(echo $$pie_flag | grep -q nopie && echo "-fno-pie" || echo -fpie);\
 	pie_ld_flag=$$(echo $$pie_flag | grep -q nopie && ((echo $$compiler | grep -q clang && echo "-nopie") \
@@ -91,7 +93,7 @@ results/%.nostrip.elf:
 	env CC=$$compiler\
 		CFLAGS="$$opt_flag $$pie_cc_flag $$arch_flag"\
 		LDFLAGS="$$pie_ld_flag $$arch_flag"\
-		./subjects/$(call subject_name,$@).sh compile $@
+		$$shell_script compile $@
 	@$(call collect_and_update_dependency,$@)
 
 results/%.strip.elf: results/%.nostrip.elf

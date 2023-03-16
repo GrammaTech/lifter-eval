@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 sys.path.append(str(Path(__file__).absolute().parent.parent / "src"))
-from lifter_eval.cli import add_target_options
+from lifter_eval.cli import add_target_options, combined_subjects
 from lifter_eval.docker import HOST_RESULTS
 from lifter_eval.results import csv, stat, summary
 from lifter_eval.target import CollectionSpec
@@ -42,9 +42,10 @@ if __name__ == "__main__":
         opts.strip,
     )
     results_dir = Path(opts.results_dir)
+    subjects = combined_subjects(opts)
     if opts.csv:
-        csv(opts.subject, opts.target_ext, spec, results_dir)
+        csv(subjects, opts.target_ext, spec, results_dir)
     elif opts.isa_os_summary:
-        summary(opts.subject, opts.target_ext, spec, results_dir)
+        summary(subjects, opts.target_ext, spec, results_dir)
     else:
-        stat(opts.subject, opts.target_ext, spec, results_dir)
+        stat(subjects, opts.target_ext, spec, results_dir)

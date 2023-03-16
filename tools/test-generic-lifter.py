@@ -10,7 +10,7 @@ LIFTER_EVAL_DIR = os.path.abspath(SCRIPT_DIR + "/..")
 
 # Import bin scripts
 sys.path.insert(1, LIFTER_EVAL_DIR + "/src")
-from lifter_eval.cli import add_options_no_target
+from lifter_eval.cli import add_options_no_target, combined_subjects
 from lifter_eval.results import stat
 from lifter_eval.target import CollectionSpec, collect_targets, binary_name
 from lifter_eval.parallelize import ProcessScheduler, run_tasks, serial_tasks_from_commands
@@ -256,7 +256,8 @@ if __name__ == "__main__":
         if args.clean:
             clean_test_artifacts(args.target_directory)
 
-        targets = compile_target_list(args.subject, results_spec)
+        subjects = combined_subjects(args)
+        targets = compile_target_list(subjects, results_spec)
         lift_and_test_targets(
             args.lift_command,
             args.target_directory,
@@ -267,7 +268,7 @@ if __name__ == "__main__":
             args.docker_image,
             args.additional_volume
         )
-        generate_report(args.subject, results_spec)
+        generate_report(subjects, results_spec)
         print("Lifter Eval Done!")
     except Exception as ex:
         print(

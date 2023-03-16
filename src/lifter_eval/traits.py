@@ -45,8 +45,8 @@ class LLVMObfuscation(Enum):
 
 
 class Strip(Enum):
-    strip = "strip"
     nostrip = "nostrip"
+    strip = "strip"
 
 
 @dataclass
