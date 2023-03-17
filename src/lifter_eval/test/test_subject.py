@@ -30,7 +30,9 @@ class Fixture:
 
 EXPECTED_INIT_FS_SCRIPT = """\
 set -ex
-git config --global --add safe.directory /lifter-eval;git config --global --add safe.directory /lifter-eval/subjects/test_subject;if git -C /lifter-eval cat-file -t HEAD:subjects/test_subject | grep tree -q; then
+git config --global --add safe.directory /lifter-eval
+git config --global --add safe.directory /lifter-eval/subjects/test_subject
+if git -C /lifter-eval cat-file -t HEAD:subjects/test_subject | grep tree -q; then
     git -C /lifter-eval checkout -- subjects/test_subject
 else
     git -C /lifter-eval submodule update --init subjects/test_subject

@@ -224,11 +224,8 @@ class SubjectDockerImage(DockerImage):
         )
 
 class HaskellDockerImage(SubjectDockerImage):
-    apt_packages: List[str] = ["haskell-stack"]
-
-    @property
-    def run_commands(self) -> List[str]:
-        return super().run_commands + ["stack upgrade"]
+    base_image = "haskell"
+    apt_packages = ["file"]
 
 
 class OcamlDockerImage(SubjectDockerImage):

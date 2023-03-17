@@ -1,4 +1,5 @@
 from importlib.util import module_from_spec, spec_from_file_location
+from itertools import chain
 import os
 from pathlib import Path
 from shlex import quote
@@ -12,6 +13,7 @@ from .docker import (
     DockerImage,
     DockerOptions,
     GoDockerImage,
+    HaskellDockerImage,
     Runner,
 )
 from .parallelize import Process
@@ -161,9 +163,14 @@ else
     git -C {root} submodule update --init {submodule_subdir}
 fi"""
 
-        safe_dir_cmd = f"git config --global --add safe.directory {self.env.root()};"
-        safe_dir_cmd += "".join(f"git config --global --add safe.directory {self.env.root()/SUBJECTS_SUBDIR/s};" for s in self.git_submodules)
-        return safe_dir_cmd + "\n".join(map(init_submodule, self.git_submodules))
+        safe_dirs = [self.env.root()] + [
+            self.env.root() / SUBJECTS_SUBDIR / s for s in self.git_submodules
+        ]
+        safe_dir_cmds = [
+            f"git config --global --add safe.directory " + d.as_posix()
+            for d in safe_dirs
+        ]
+        return "\n".join(chain(safe_dir_cmds, map(init_submodule, self.git_submodules)))
 
     @property
     def patch(self):
@@ -193,6 +200,8 @@ fi"""
         traits = self.env.traits()
         if traits.compiler == Compiler.go:
             return GoDockerImage("build", traits)
+        elif traits.compiler == Compiler.ghc:
+            return HaskellDockerImage("build", traits)
         return BuildDockerImage(self.env.traits())
 
     @property
@@ -247,6 +256,33 @@ class SubjectProperties(SmokeTestProperties):
         if self.afl_args:
             result += " " + " ".join(map(quote, self.afl_args))
         return result
+
+
+class HaskellSubjectProperties(SubjectProperties):
+    build_dir = Path("bin")
+
+    @property
+    def binary_name(self):
+        return self.name
+
+    @property
+    def binary_path_in_repo(self):
+        return self.build_dir / self.binary_name
+
+    @property
+    def build(self) -> str:  # type: ignore[override]
+        flag_str = "--ghc-options " + quote(" ".join(flag for flag in self.cflags))
+        bin_path = self.build_dir.as_posix()
+        return (
+            f"mkdir -p {bin_path}\n"
+            f"stack --local-bin-path {bin_path} build {flag_str} --copy-bins"
+        )
+
+    @property
+    def cflags_pie(self) -> str:
+        # return "-pie -fPIC" if self.traits.pie == Pie.pie else "-no-pie"
+        # return "-optc-pie -optl-pie" if self.traits.pie == Pie.pie else "-no-pie"
+        return "-fPIE -pie" if self.traits.pie == Pie.pie else "-no-pie"
 
 
 def try_load_properties(subject: str) -> Optional[Type[SubjectProperties]]:
@@ -329,7 +365,9 @@ exit $test_result
 
     def __check_pie_snippet(self):
         expected_pie = self.__props.traits.pie
-        pie_substr = {Pie.pie: "(shared object|pie)", Pie.nopie: "executable"}[expected_pie]
+        pie_substr = {Pie.pie: "(shared object|pie)", Pie.nopie: "executable"}[
+            expected_pie
+        ]
         return f"file {self.__props.binary_path.as_posix()} | (grep -q -E 'LSB {pie_substr}' || (echo 'wrong resulting pie' >&2 && false))"
 
     def __check_isa_snippet(self):
@@ -345,8 +383,7 @@ exit $test_result
     def __call_build(self):
         props = self.__props
         if vars := self.__shell_build_variables():
-            return ("function build(){\n" + props.build + "\n}\n"
-                   + vars + " build")
+            return "function build(){\n" + props.build + "\n}\n" + vars + " build"
         return props.build
 
     def __shell_build_variables(self) -> str:
