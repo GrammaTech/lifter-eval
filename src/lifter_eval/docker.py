@@ -229,11 +229,12 @@ class HaskellDockerImage(SubjectDockerImage):
 
 
 class OcamlDockerImage(SubjectDockerImage):
-    apt_packages = ["opam"]
+    base_image = "ocaml/opam"
+    apt_packages = ["file"]
 
     @property
-    def run_commands(self) -> List[str]:
-        return ["apt-add-repository ppa:avsm/ppa"] + super().run_commands + ["install_opam", "opam init --disable-sandboxing"]
+    def commands(self) -> List[str]:
+        return ["USER root"] + super().commands
 
 
 class GoDockerImage(SubjectDockerImage):

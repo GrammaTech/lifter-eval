@@ -10,7 +10,7 @@ from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "poppler"
     build_subdir = Path("build")
-    binary_path_in_repo = build_subdir / "libpoppler.so.112.0.0"
+    binary_name = "libpoppler.so.112.0.0"
     test_repo_subdir = Path("poppler_test")
 
     afl_fuzz = None
@@ -28,16 +28,13 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
         return super().git_submodules + [self.test_repo_subdir]
 
     @property
-    def build_dir(self) -> Path:
-        return self.env.sandbox_path(self.repo_subdir / self.build_subdir)
-
-    @property
     def build(self) -> str:
+        build_dir = self.build_subdir.as_posix()
+        test_dir = self.env.sandbox_path(self.test_repo_subdir).as_posix()
         return f"""\
-mkdir -p {self.build_dir.as_posix()}
-cd {self.build_dir.as_posix()}
-cmake -DTESTDATADIR={self.env.sandbox_path(self.test_repo_subdir).as_posix()}\
-      -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON ..
+mkdir -p {build_dir}
+cd {build_dir}
+cmake -DTESTDATADIR={test_dir} -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON ..
 make
 """
 

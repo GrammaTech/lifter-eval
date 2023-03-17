@@ -14,6 +14,7 @@ from .docker import (
     DockerOptions,
     GoDockerImage,
     HaskellDockerImage,
+    OcamlDockerImage,
     Runner,
 )
 from .parallelize import Process
@@ -81,8 +82,16 @@ class Properties:
 
 class BuildProperties(Properties):
     # To be overridden
-    binary_path_in_repo: Path
     build = "make"
+    build_subdir = Path()
+
+    @property
+    def binary_name(self):
+        return self.name
+
+    @property
+    def binary_path_in_repo(self) -> Path:
+        return self.build_subdir / self.binary_name
 
     @property
     def cc(self):
@@ -202,6 +211,8 @@ fi"""
             return GoDockerImage("build", traits)
         elif traits.compiler == Compiler.ghc:
             return HaskellDockerImage("build", traits)
+        elif traits.compiler == Compiler.ocaml:
+            return OcamlDockerImage("build", traits)
         return BuildDockerImage(self.env.traits())
 
     @property
@@ -259,20 +270,12 @@ class SubjectProperties(SmokeTestProperties):
 
 
 class HaskellSubjectProperties(SubjectProperties):
-    build_dir = Path("bin")
-
-    @property
-    def binary_name(self):
-        return self.name
-
-    @property
-    def binary_path_in_repo(self):
-        return self.build_dir / self.binary_name
+    build_subdir = Path("bin")
 
     @property
     def build(self) -> str:  # type: ignore[override]
         flag_str = "--ghc-options " + quote(" ".join(flag for flag in self.cflags))
-        bin_path = self.build_dir.as_posix()
+        bin_path = self.build_subdir.as_posix()
         return (
             f"mkdir -p {bin_path}\n"
             f"stack --local-bin-path {bin_path} build {flag_str} --copy-bins"
@@ -283,6 +286,18 @@ class HaskellSubjectProperties(SubjectProperties):
         # return "-pie -fPIC" if self.traits.pie == Pie.pie else "-no-pie"
         # return "-optc-pie -optl-pie" if self.traits.pie == Pie.pie else "-no-pie"
         return "-fPIE -pie" if self.traits.pie == Pie.pie else "-no-pie"
+
+
+class OcamlSubjectProperties(SubjectProperties):
+    build_subdir = Path("build") / "bin"
+
+    @property
+    def build(self) -> str:  # type: ignore[override]
+        build_dir = self.build_subdir.parent.as_posix()
+        return (
+            f"mkdir -p {build_dir}\n"
+            f"opam install -y --debug --destdir {build_dir} {self.name}\n"
+        )
 
 
 def try_load_properties(subject: str) -> Optional[Type[SubjectProperties]]:
