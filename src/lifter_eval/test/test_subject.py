@@ -28,6 +28,31 @@ class Fixture:
         return Env(traits, DOCKER_ROOT)
 
 
+EXPECTED_INIT_FS_SCRIPT = """\
+set -ex
+git config --global --add safe.directory /lifter-eval;git config --global --add safe.directory /lifter-eval/subjects/test_subject;if git -C /lifter-eval cat-file -t HEAD:subjects/test_subject | grep tree -q; then
+    git -C /lifter-eval checkout -- subjects/test_subject
+else
+    git -C /lifter-eval submodule update --init subjects/test_subject
+fi"""
+
+EXPECTED_CLEANUP_SCRIPT = """\
+git -C /lifter-eval/subjects/test_subject clean -dfx
+cd /lifter-eval/subjects/test_subject"""
+
+EXPECTED_BUILD_FUNCTION_SCRIPT = """\
+function build(){
+make test_subject
+}"""
+
+
+def expected_file_check(check_pie_pattern: str, check_arch_pattern: str):
+    return f"""\
+file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q -E 'LSB {check_pie_pattern}' || (echo 'wrong resulting pie' >&2 && false))
+file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q ', {check_arch_pattern},' || (echo 'wrong resulting isa' >&2 && false))
+cp /lifter-eval/subjects/test_subject/subdir/test_binary /lifter-eval/results/path_to_test"""
+
+
 class TestSubject(Fixture):
     @fixture
     def patch(self):
@@ -43,10 +68,7 @@ class TestSubject(Fixture):
             patch = patch_property
             smoke_test = "binary_path_in_repo -v"
             evaluate = "make tests"
-
-            @property
-            def build(self):
-                return "make test_subject"
+            build = "make test_subject"
 
         return TestProperties(env)
 
@@ -66,23 +88,13 @@ class TestSubject(Fixture):
         script = subject.build_script(binary_to_test)
         assert (
             script
-            == """\
-set -ex
-git config --global --add safe.directory /lifter-eval;git config --global --add safe.directory /lifter-eval/subjects/test_subject;if git -C /lifter-eval cat-file -t HEAD:subjects/test_subject | grep tree -q; then
-    git -C /lifter-eval checkout -- subjects/test_subject
-else
-    git -C /lifter-eval submodule update --init subjects/test_subject
-fi
+            == f"""\
+{EXPECTED_INIT_FS_SCRIPT}
 
-git -C /lifter-eval/subjects/test_subject clean -dfx
-cd /lifter-eval/subjects/test_subject
-function build(){
-make test_subject
-}
+{EXPECTED_CLEANUP_SCRIPT}
+{EXPECTED_BUILD_FUNCTION_SCRIPT}
 CC=clang CXX=clang++ CFLAGS='-fpie -mllvm -fla' CXXFLAGS='-fpie -mllvm -fla' LDFLAGS=-pie build
-file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q 'LSB shared object' || (echo 'wrong resulting pie' >&2 && false))
-file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q ', x86-64,' || (echo 'wrong resulting isa' >&2 && false))
-cp /lifter-eval/subjects/test_subject/subdir/test_binary /lifter-eval/results/path_to_test
+{expected_file_check("(shared object|pie)", "x86-64")}
 """
         )
 
@@ -97,23 +109,48 @@ cp /lifter-eval/subjects/test_subject/subdir/test_binary /lifter-eval/results/pa
         script = subject.build_script(binary_to_test)
         assert (
             script
-            == """\
-set -ex
-git config --global --add safe.directory /lifter-eval;git config --global --add safe.directory /lifter-eval/subjects/test_subject;if git -C /lifter-eval cat-file -t HEAD:subjects/test_subject | grep tree -q; then
-    git -C /lifter-eval checkout -- subjects/test_subject
-else
-    git -C /lifter-eval submodule update --init subjects/test_subject
-fi
+            == f"""\
+{EXPECTED_INIT_FS_SCRIPT}
 apply_patch
-git -C /lifter-eval/subjects/test_subject clean -dfx
-cd /lifter-eval/subjects/test_subject
-function build(){
-make test_subject
-}
+{EXPECTED_CLEANUP_SCRIPT}
+{EXPECTED_BUILD_FUNCTION_SCRIPT}
 CC=gcc CXX=g++ CFLAGS='-fno-pie -O0' CXXFLAGS='-fno-pie -O0' LDFLAGS=-no-pie build
-file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q 'LSB executable' || (echo 'wrong resulting pie' >&2 && false))
-file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q ', ARM,' || (echo 'wrong resulting isa' >&2 && false))
-cp /lifter-eval/subjects/test_subject/subdir/test_binary /lifter-eval/results/path_to_test
+{expected_file_check("executable", "ARM")}
+"""
+        )
+
+    @mark.parametrize(
+        "traits",
+        [Traits(ISA.x64, OS.ubuntu20, Compiler.go, Pie.pie)],
+    )
+    def test_64_ubuntu20_go_pie_build(self, subject: Subject, binary_to_test):
+        script = subject.build_script(binary_to_test)
+        assert (
+            script
+            == f"""\
+{EXPECTED_INIT_FS_SCRIPT}
+
+{EXPECTED_CLEANUP_SCRIPT}
+{EXPECTED_BUILD_FUNCTION_SCRIPT}
+GOFLAGS=-buildmode=pie build
+{expected_file_check("(shared object|pie)", "x86-64")}
+"""
+        )
+
+    @mark.parametrize(
+        "traits",
+        [Traits(ISA.x64, OS.ubuntu20, Compiler.go, Pie.nopie)],
+    )
+    def test_64_ubuntu20_go_nopie_build(self, subject: Subject, binary_to_test):
+        script = subject.build_script(binary_to_test)
+        assert (
+            script
+            == f"""\
+{EXPECTED_INIT_FS_SCRIPT}
+
+{EXPECTED_CLEANUP_SCRIPT}
+make test_subject
+{expected_file_check("executable", "x86-64")}
 """
         )
 

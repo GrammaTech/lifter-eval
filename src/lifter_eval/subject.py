@@ -11,6 +11,7 @@ from .docker import (
     BuildDockerImage,
     DockerImage,
     DockerOptions,
+    GoDockerImage,
     Runner,
 )
 from .parallelize import Process
@@ -79,7 +80,7 @@ class Properties:
 class BuildProperties(Properties):
     # To be overridden
     binary_path_in_repo: Path
-    build: str
+    build = "make"
 
     @property
     def cc(self):
@@ -189,6 +190,9 @@ fi"""
 
     @property
     def building_image(self) -> DockerImage:
+        traits = self.env.traits()
+        if traits.compiler == Compiler.go:
+            return GoDockerImage("build", traits)
         return BuildDockerImage(self.env.traits())
 
     @property
@@ -276,10 +280,7 @@ set -ex
 {props.patch}
 {props.cleanup}
 cd {props.repo_dir.as_posix()}
-function build(){{
-{props.build}
-}}
-{self.__shell_build_variables()} build
+{self.__call_build()}
 {self.__check_pie_snippet()}
 {self.__check_isa_snippet()}
 cp {props.binary_path.as_posix()} {target_path.as_posix()}
@@ -328,8 +329,8 @@ exit $test_result
 
     def __check_pie_snippet(self):
         expected_pie = self.__props.traits.pie
-        pie_substr = {Pie.pie: "shared object", Pie.nopie: "executable"}[expected_pie]
-        return f"file {self.__props.binary_path.as_posix()} | (grep -q 'LSB {pie_substr}' || (echo 'wrong resulting pie' >&2 && false))"
+        pie_substr = {Pie.pie: "(shared object|pie)", Pie.nopie: "executable"}[expected_pie]
+        return f"file {self.__props.binary_path.as_posix()} | (grep -q -E 'LSB {pie_substr}' || (echo 'wrong resulting pie' >&2 && false))"
 
     def __check_isa_snippet(self):
         expected_isa = self.__props.traits.isa
@@ -341,16 +342,28 @@ exit $test_result
         }[expected_isa]
         return f"file {self.__props.binary_path.as_posix()} | (grep -q ', {isa_substr},' || (echo 'wrong resulting isa' >&2 && false))"
 
+    def __call_build(self):
+        props = self.__props
+        if vars := self.__shell_build_variables():
+            return ("function build(){\n" + props.build + "\n}\n"
+                   + vars + " build")
+        return props.build
+
     def __shell_build_variables(self) -> str:
         props = self.__props
-        c_cxx_flags = " ".join(props.cflags)
-        vars = {
-            "CC": props.cc,
-            "CXX": props.cxx,
-            "CFLAGS": c_cxx_flags,
-            "CXXFLAGS": c_cxx_flags,
-            "LDFLAGS": " ".join(props.ldflags),
-        }
+        compiler = props.traits.compiler
+        vars = {}
+        if compiler in [Compiler.gcc, Compiler.clang, Compiler.icx]:
+            c_cxx_flags = " ".join(props.cflags)
+            vars = {
+                "CC": props.cc,
+                "CXX": props.cxx,
+                "CFLAGS": c_cxx_flags,
+                "CXXFLAGS": c_cxx_flags,
+                "LDFLAGS": " ".join(props.ldflags),
+            }
+        elif compiler == Compiler.go and props.traits.pie == Pie.pie:
+            vars = {"GOFLAGS": "-buildmode=pie"}
         return " ".join(f"{k}={quote(v)}" for k, v in vars.items())
 
 

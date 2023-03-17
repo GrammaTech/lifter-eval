@@ -141,9 +141,10 @@ class BuildDockerImage(DockerImage):
 
 def _traits_image_suffix(traits: Traits):
     suffix = f"{traits.isa.value}.{traits.os.value}"
-    if traits.compiler == Compiler.icx:
-        suffix += ".icx"
+    if traits.compiler not in [Compiler.gcc, Compiler.clang]:
+        suffix += "." + traits.compiler.value
     elif traits.flags in LLVMObfuscation:
+        assert traits.compiler == Compiler.clang
         suffix += ".ollvm"
     return suffix
 
@@ -198,6 +199,10 @@ class SubjectDockerImage(DockerImage):
         return f"{self.ROOT_IMAGE}/{self.subject}:{_traits_image_suffix(self.traits)}"
 
     @property
+    def base_image(self) -> str:
+        return BuildDockerImage(self.traits).name
+
+    @property
     def commands(self) -> List[str]:
         return ["RUN " + cmd for cmd in self.run_commands]
 
@@ -209,8 +214,7 @@ class SubjectDockerImage(DockerImage):
         return result
 
     def build(self, dry_run: bool):
-        base_image = BuildDockerImage(self.traits).name
-        content = [f"FROM {base_image}"]
+        content = [f"FROM {self.base_image}"]
         content.extend(self.commands)
         _build_docker_image(
             self.traits.isa,
@@ -236,12 +240,5 @@ class OcamlDockerImage(SubjectDockerImage):
 
 
 class GoDockerImage(SubjectDockerImage):
-    @property
-    def run_commands(self) -> List[str]:
-        go_tar = "go1.19.5.linux-amd64.tar.gz"
-        return super().run_commands + [
-            f"wget https://go.dev/dl/{go_tar}",
-            "rm -rf /usr/local/go",
-            f"tar -C /usr/local -xzf {go_tar}",
-            "echo \"export PATH=$PATH:/usr/local/go/bin\" >> /etc/profile"
-        ]
+    base_image = "golang"
+    apt_packages = ["file"]
