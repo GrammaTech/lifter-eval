@@ -12,10 +12,10 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
 
     @property
     def build(self) -> str:
-        cflags = self.env.cflags_var()
-        ldflags = self.env.ldflags_var()
+        cflags = " ".join(self.cflags)
+        ldflags = " ".join(self.ldflags)
         return f"""\
-{self.env.cc_var()} {cflags} {ldflags} -o {self.binary_path.as_posix()} hello.c
+{self.cc} {cflags} {ldflags} -o {self.binary_path.as_posix()} hello.c
 """
 
 
