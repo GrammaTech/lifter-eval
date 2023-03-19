@@ -15,9 +15,11 @@ class Properties(HaskellSubjectProperties, SmokeTestWithGrepMixin):
 
 
 class XmonadDockerImage(HaskellDockerImage):
-    base_image = "haskell:9.2.5"
-
-    apt_packages = ["libxss1", "libxss-dev", "libxrandr-dev"]
+    apt_packages = HaskellDockerImage.apt_packages + [
+        "libxss1",
+        "libxss-dev",
+        "libxrandr-dev",
+    ]
 
 
 if __name__ == "__main__":

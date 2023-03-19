@@ -84,6 +84,7 @@ class BuildProperties(Properties):
     # To be overridden
     build = "make"
     build_subdir = Path()
+    cleanup_exclude_patterns: List[str] = []
 
     @property
     def binary_name(self):
@@ -200,7 +201,11 @@ fi"""
     @property
     def cleanup(self):
         def clean_submodule(submodule: Path):
-            return f"git -C {self.env.sandbox_path(submodule).as_posix()} clean -dfx"
+            git_root = self.env.sandbox_path(submodule).as_posix()
+            result = f"git -C {git_root} clean -dfx"
+            if exclude := " ".join("-e " + quote(p) for p in self.cleanup_exclude_patterns):
+                result += " " + exclude
+            return result
 
         return "\n".join(map(clean_submodule, self.git_submodules))
 
@@ -291,14 +296,17 @@ class SubjectProperties(SmokeTestProperties):
 
 class HaskellSubjectProperties(SubjectProperties):
     build_subdir = Path("bin")
+    stack_root = ".stack"
+    cleanup_exclude_patterns = ["/" + stack_root]
 
     @property
     def build(self) -> str:  # type: ignore[override]
+        stack_root = (self.repo_dir / self.stack_root).as_posix()
         ghc_opts = "--ghc-options " + quote(" ".join(flag for flag in self.cflags))
         bin_path = self.build_subdir.as_posix()
         return (
             f"mkdir -p {bin_path}\n"
-            f"stack --local-bin-path {bin_path} build {ghc_opts} --copy-bins --no-strip"
+            f"stack --stack-root {stack_root} --local-bin-path {bin_path} build {ghc_opts} --copy-bins --no-strip"
         )
 
     @property

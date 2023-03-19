@@ -223,9 +223,18 @@ class SubjectDockerImage(DockerImage):
             dry_run=dry_run,
         )
 
+
 class HaskellDockerImage(SubjectDockerImage):
-    base_image = "haskell"
-    apt_packages = ["file"]
+    apt_packages = ["haskell-stack"]
+
+    @property
+    def base_image(self):
+        general_traits = Traits(self.traits.isa, self.traits.os, Compiler.gcc)
+        return SubjectDockerImage(self.subject, general_traits).base_image
+
+    @property
+    def run_commands(self) -> List[str]:
+        return super().run_commands + ["stack upgrade"]
 
 
 class OcamlDockerImage(SubjectDockerImage):

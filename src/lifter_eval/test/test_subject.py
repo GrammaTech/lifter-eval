@@ -2,7 +2,13 @@ from pathlib import Path
 from pytest import fixture, mark
 from lifter_eval.docker import DOCKER_RESULTS, DOCKER_ROOT
 
-from lifter_eval.subject import Env, SmokeTestWithGrepMixin, Subject, SubjectProperties
+from lifter_eval.subject import (
+    BuildProperties,
+    Env,
+    SmokeTestWithGrepMixin,
+    Subject,
+    SubjectProperties,
+)
 from lifter_eval.target import (
     ISA,
     OS,
@@ -26,6 +32,31 @@ class Fixture:
     @fixture
     def env(self, traits: Traits):
         return Env(traits, DOCKER_ROOT)
+
+
+@mark.parametrize("traits", [Traits()])
+class TestBuildProperties(Fixture):
+    @fixture
+    def cleanup_exclude(self):
+        return []
+
+    @fixture
+    def props(self, env, cleanup_exclude):
+        class Test(BuildProperties):
+            name = "test_build_props"
+            cleanup_exclude_patterns = cleanup_exclude
+
+        return Test(env)
+
+    def test_cleanup(self, props: BuildProperties):
+        assert props.cleanup == f"git -C /lifter-eval/subjects/{props.name} clean -dfx"
+
+    @mark.parametrize("cleanup_exclude", [["test_exclude1", "test_exclude2"]])
+    def test_cleanup_with_explude_patterns(self, props: BuildProperties):
+        assert (
+            props.cleanup
+            == f"git -C /lifter-eval/subjects/{props.name} clean -dfx -e test_exclude1 -e test_exclude2"
+        )
 
 
 EXPECTED_INIT_FS_SCRIPT = """\
@@ -283,8 +314,7 @@ class TestSmokeTestWithGrepMixin(Fixture):
     @mark.parametrize("stderr", [True])
     def test_with_stderr(self, mixin: SmokeTestWithGrepMixin):
         assert mixin.smoke_test == (
-            "/lifter-eval/subjects/test_grep/test_grep 2> "
-            + self.EXPECTED_REDIRECT
+            "/lifter-eval/subjects/test_grep/test_grep 2> " + self.EXPECTED_REDIRECT
         )
 
     @mark.parametrize("expected_code", [123])
