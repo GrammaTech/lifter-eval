@@ -294,11 +294,11 @@ class HaskellSubjectProperties(SubjectProperties):
 
     @property
     def build(self) -> str:  # type: ignore[override]
-        flag_str = "--ghc-options " + quote(" ".join(flag for flag in self.cflags))
+        ghc_opts = "--ghc-options " + quote(" ".join(flag for flag in self.cflags))
         bin_path = self.build_subdir.as_posix()
         return (
             f"mkdir -p {bin_path}\n"
-            f"stack --local-bin-path {bin_path} build {flag_str} --copy-bins"
+            f"stack --local-bin-path {bin_path} build {ghc_opts} --copy-bins --no-strip"
         )
 
     @property
