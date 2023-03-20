@@ -6,7 +6,7 @@ from lifter_eval.subject import SmokeTestWithGrepMixin, HaskellSubjectProperties
 class Properties(HaskellSubjectProperties, SmokeTestWithGrepMixin):
     name = "kmonad"
     smoke_args = ["--version"]
-    grep_pattern = "kmonad"
+    grep_pattern = "commit"
 
 
 if __name__ == "__main__":
