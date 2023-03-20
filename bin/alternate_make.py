@@ -324,9 +324,10 @@ def _schedule_tasks(
     # cannot be built in parallel with different options in the same sandbox
     exclusive_groups: Dict[str, Mutex] = defaultdict(Mutex)
 
+    # split .elf/.func/.errno targets and group them by subject/sandbox
+    exclusive_targets: Dict[str, List[MakeTargetT]] = defaultdict(list)
+
     for runner, grouped_targets in run_targets:
-        # split .elf/.func/.errno targets and group them by subject/sandbox
-        exclusive_targets: Dict[str, List[MakeTargetT]] = defaultdict(list)
         other_targets: List[MakeTargetT] = []
         for target, ext in grouped_targets:
             if is_target_exclusive_for_subject_sandbox(ext):
@@ -337,9 +338,10 @@ def _schedule_tasks(
 
         if other_targets:
             tasks.schedule_makefile_task(other_targets, runner)
-        for tag, subject_targets in exclusive_targets.items():
-            mutex = exclusive_groups[tag]
-            _split_python_and_makefile_tasks(subject_targets, runner, mutex, tasks)
+
+    for tag, subject_targets in exclusive_targets.items():
+        mutex = exclusive_groups[tag]
+        _split_python_and_makefile_tasks(subject_targets, runner, mutex, tasks)
 
 
 def _exclusive_target_tag(t: Target, use_sandbox_volume: bool):
