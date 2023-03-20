@@ -274,6 +274,8 @@ def _should_be_skipped(t: Target):
             return True
 
     if t.compiler == Compiler.ghc:
+        if t.pie == Pie.pie:
+            return True
         if t.flags in [Optimization._3, Optimization.s, Optimization.fast]:
             return True
         if t.os == OS.ubuntu16:
