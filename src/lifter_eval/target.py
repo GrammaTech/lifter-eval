@@ -280,7 +280,7 @@ def _should_be_skipped(t: Target):
             return True
         if t.os == OS.ubuntu16:
             return True
-        if t.isa in [ISA.arm64, ISA.arm]:
+        if t.isa in [ISA.x86, ISA.arm64, ISA.arm]:
             return True
         if t.subject not in [
             "ImplicitCAD",
