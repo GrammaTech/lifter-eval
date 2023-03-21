@@ -5,6 +5,7 @@ from lifter_eval.docker import DOCKER_RESULTS, DOCKER_ROOT
 from lifter_eval.subject import (
     BuildProperties,
     Env,
+    GoSubjectProperties,
     SmokeTestWithGrepMixin,
     Subject,
     SubjectProperties,
@@ -22,6 +23,26 @@ from lifter_eval.target import (
 
 class Fixture:
     @fixture
+    def isa(self):
+        return ISA.x64
+
+    @fixture
+    def os(self):
+        return OS.ubuntu20
+
+    @fixture
+    def compiler(self):
+        return Compiler.gcc
+
+    @fixture
+    def pie(self):
+        return Pie.pie
+
+    @fixture
+    def flags(self):
+        return Optimization._0
+
+    @fixture
     def traits(self, isa, os, compiler, pie, flags):
         return Traits(isa, os, compiler, pie, flags)
 
@@ -34,7 +55,6 @@ class Fixture:
         return Env(traits, DOCKER_ROOT)
 
 
-@mark.parametrize("traits", [Traits()])
 class TestBuildProperties(Fixture):
     @fixture
     def cleanup_exclude(self):
@@ -57,6 +77,28 @@ class TestBuildProperties(Fixture):
             props.cleanup
             == f"git -C /lifter-eval/subjects/{props.name} clean -dfx -e test_exclude1 -e test_exclude2"
         )
+
+
+class TestGoSubjectProperties(Fixture):
+    @fixture
+    def props(self, env):
+        class Test(GoSubjectProperties):
+            name = "test_go_props"
+
+        return Test(env)
+
+    @mark.parametrize("pie", [Pie.pie])
+    def test_pie_build(self, props: GoSubjectProperties):
+        assert props.build_variables == {
+            "GOMODCACHE": "/lifter-eval/subjects/test_go_props/.gocache",
+            "GOFLAGS": "-buildmode=pie",
+        }
+
+    @mark.parametrize("pie", [Pie.nopie])
+    def test_nopie_build(self, props: GoSubjectProperties):
+        assert props.build_variables == {
+            "GOMODCACHE": "/lifter-eval/subjects/test_go_props/.gocache"
+        }
 
 
 EXPECTED_INIT_FS_SCRIPT = """\
@@ -149,24 +191,6 @@ apply_patch
 {EXPECTED_BUILD_FUNCTION_SCRIPT}
 CC=gcc CXX=g++ CFLAGS='-fno-pie -O0' CXXFLAGS='-fno-pie -O0' LDFLAGS=-no-pie build
 {expected_file_check("executable", "ARM")}
-"""
-        )
-
-    @mark.parametrize(
-        "traits",
-        [Traits(ISA.x64, OS.ubuntu20, Compiler.go, Pie.pie)],
-    )
-    def test_64_ubuntu20_go_pie_build(self, subject: Subject, binary_to_test):
-        script = subject.build_script(binary_to_test)
-        assert (
-            script
-            == f"""\
-{EXPECTED_INIT_FS_SCRIPT}
-
-{EXPECTED_CLEANUP_SCRIPT}
-{EXPECTED_BUILD_FUNCTION_SCRIPT}
-GOFLAGS=-buildmode=pie build
-{expected_file_check("(shared object|pie)", "x86-64")}
 """
         )
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 from lifter_eval.cli import parse_subject_args
-from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
+from lifter_eval.subject import SmokeTestWithGrepMixin, GoSubjectProperties
 from pathlib import Path
 
 
-class Properties(SubjectProperties, SmokeTestWithGrepMixin):
+class Properties(GoSubjectProperties, SmokeTestWithGrepMixin):
     name = "crowdsec"
     binary_path_in_repo = Path("cmd") / "crowdsec" / "crowdsec"
     smoke_args = ["--help"]

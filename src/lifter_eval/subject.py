@@ -144,6 +144,18 @@ class BuildProperties(Properties):
             return "-nopie"
         else:
             return "-no-pie"
+    @property
+    def build_variables(self) -> Dict[str, str]:
+        if self.traits.compiler in [Compiler.gcc, Compiler.clang, Compiler.icx]:
+            c_cxx_flags = " ".join(self.cflags)
+            return {
+                "CC": self.cc,
+                "CXX": self.cxx,
+                "CFLAGS": c_cxx_flags,
+                "CXXFLAGS": c_cxx_flags,
+                "LDFLAGS": " ".join(self.ldflags),
+            }
+        return {}
 
     @property
     def repo_subdir(self):
@@ -203,7 +215,9 @@ fi"""
         def clean_submodule(submodule: Path):
             git_root = self.env.sandbox_path(submodule).as_posix()
             result = f"git -C {git_root} clean -dfx"
-            if exclude := " ".join("-e " + quote(p) for p in self.cleanup_exclude_patterns):
+            if exclude := " ".join(
+                "-e " + quote(p) for p in self.cleanup_exclude_patterns
+            ):
                 result += " " + exclude
             return result
 
@@ -291,6 +305,18 @@ class SubjectProperties(SmokeTestProperties):
         result = f"timeout 2m tools/afl-fuzz-smoke.sh {self.binary_path.as_posix()}"
         if self.afl_args:
             result += " " + " ".join(map(quote, self.afl_args))
+        return result
+
+
+class GoSubjectProperties(SubjectProperties):
+    cache_subdir = ".gocache"
+    cleanup_exclude_patterns = ["/" + cache_subdir]
+
+    @property
+    def build_variables(self) -> Dict[str, str]:
+        result = {"GOMODCACHE": (self.repo_dir / self.cache_subdir).as_posix()}
+        if self.traits.pie == Pie.pie:
+            result["GOFLAGS"] = "-buildmode=pie"
         return result
 
 
@@ -426,26 +452,10 @@ exit $test_result
 
     def __call_build(self):
         props = self.__props
-        if vars := self.__shell_build_variables():
-            return "function build(){\n" + props.build + "\n}\n" + vars + " build"
+        if vars := props.build_variables:
+            bash_vars = " ".join(f"{k}={quote(v)}" for k, v in vars.items())
+            return "function build(){\n" + props.build + "\n}\n" + bash_vars + " build"
         return props.build
-
-    def __shell_build_variables(self) -> str:
-        props = self.__props
-        compiler = props.traits.compiler
-        vars = {}
-        if compiler in [Compiler.gcc, Compiler.clang, Compiler.icx]:
-            c_cxx_flags = " ".join(props.cflags)
-            vars = {
-                "CC": props.cc,
-                "CXX": props.cxx,
-                "CFLAGS": c_cxx_flags,
-                "CXXFLAGS": c_cxx_flags,
-                "LDFLAGS": " ".join(props.ldflags),
-            }
-        elif compiler == Compiler.go and props.traits.pie == Pie.pie:
-            vars = {"GOFLAGS": "-buildmode=pie"}
-        return " ".join(f"{k}={quote(v)}" for k, v in vars.items())
 
 
 def _wrap_with_timing(target_path: str, cmd: str) -> str:
