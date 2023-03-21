@@ -2,7 +2,17 @@ from collections import defaultdict
 import itertools
 from typing import Iterable, List, Optional, Sequence, Tuple, Union
 
-from .docker import DOCKER_RESULTS, DOCKER_ROOT, HOST_RESULTS, HOST_ROOT, ICX_IMAGE_SUFFIX, DockerImage, DockerOptions, Runner, sandbox_volume
+from .docker import (
+    DOCKER_RESULTS,
+    DOCKER_ROOT,
+    HOST_RESULTS,
+    HOST_ROOT,
+    ICX_IMAGE_SUFFIX,
+    DockerImage,
+    DockerOptions,
+    Runner,
+    sandbox_volume,
+)
 from .subject import (
     BINARY_EXT,
     FUNCTIONAL_TEST_EXT,
@@ -273,7 +283,16 @@ def _should_be_skipped(t: Target):
             # the same as O3
             return True
 
-    if t.compiler == Compiler.ghc:
+    is_haskell_subject = t.subject in [
+        "ImplicitCAD",
+        "kmonad",
+        "pandoc",
+        "shellcheck",
+        "xmonad",
+    ]
+    if is_haskell_subject != (t.compiler == Compiler.ghc):
+        return True
+    if is_haskell_subject:
         if t.pie == Pie.pie:
             return True
         if t.flags in [Optimization._3, Optimization.s, Optimization.fast]:
@@ -282,56 +301,56 @@ def _should_be_skipped(t: Target):
             return True
         if t.isa in [ISA.x86, ISA.arm64, ISA.arm]:
             return True
-        if t.subject not in [
-            "ImplicitCAD",
-            "kmonad",
-            "pandoc",
-            "shellcheck",
-            "xmonad"
-        ]:
-            return True
 
-    if t.compiler == Compiler.ocaml:
+    is_ocaml_subject = t.subject in [
+        "dune",
+        "frama-c",
+        "magic-trace",
+        "mirage",
+        "unison",
+    ]
+    if is_ocaml_subject != (t.compiler == Compiler.ocaml):
+        return True
+    if is_ocaml_subject:
         if t.flags not in [Optimization._1]:
             return True
         if t.os == OS.ubuntu16:
             return True
-        if t.isa in [ISA.arm64, ISA.arm]:
-            return True
-        if t.subject not in [
-            "dune",
-            "frama-c",
-            "magic-trace",
-            "mirage",
-            "unison"
-        ]:
+        if t.isa in [ISA.x86, ISA.arm64, ISA.arm]:
             return True
 
-    if t.compiler == Compiler.go:
+    is_go_subject = t.subject in [
+        "crowdsec",
+        "compose",
+        "cli",
+        "nsq",
+        "osv-scanner",
+    ]
+    if is_go_subject != (t.compiler == Compiler.go):
+        return True
+    if is_go_subject:
         if t.flags not in [Optimization._0]:
             return True
         if t.os == OS.ubuntu16:
             return True
-        if t.isa in [ISA.arm64, ISA.arm]:
-            return True
-        if t.subject not in [
-            "crowdsec",
-            "compose",
-            "cli",
-            "nsq",
-            "osv-scanner",
-        ]:
+        if t.isa in [ISA.x86, ISA.arm64, ISA.arm]:
             return True
 
-    if t.compiler == Compiler.gfortran:
-        if t.subject not in ['alscal', 'dijkstra', 'dijkstra_openmp',
-                            'f77_to_f90', 'satisfy', 'satisfy_openmp', 'wordsnake']:
-            return True
-
+    is_gfortran_subject = t.subject in [
+        "alscal",
+        "dijkstra",
+        "dijkstra_openmp",
+        "f77_to_f90",
+        "satisfy",
+        "satisfy_openmp",
+        "wordsnake",
+    ]
+    if is_gfortran_subject != (t.compiler == Compiler.gfortran):
+        return True
+    if is_gfortran_subject:
         if t.pie == Pie.nopie:
             return True
-
-        if t.isa != ISA.x64:
+        if t.isa in [ISA.x86, ISA.arm64, ISA.arm]:
             return True
 
     if t.flags == Optimization.fast and t.subject in [
@@ -384,8 +403,10 @@ def group_targets_by_runner(
 
         def make_runner(t: Target, ext: str) -> Runner:
             if use_sandbox_volume:
-                volumes = {sandbox_volume(t.isa, t.os): DOCKER_ROOT,
-                           str(HOST_RESULTS): DOCKER_RESULTS}
+                volumes = {
+                    sandbox_volume(t.isa, t.os): DOCKER_ROOT,
+                    str(HOST_RESULTS): DOCKER_RESULTS,
+                }
             else:
                 volumes = {str(HOST_ROOT): DOCKER_ROOT}
             return Runner(image or _image(t, ext), volumes)
