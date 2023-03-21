@@ -1,7 +1,16 @@
 #!/usr/bin/env python3
 from lifter_eval.cli import parse_subject_args
-from lifter_eval.docker import DockerImage, OcamlDockerImage
+from lifter_eval.docker import OcamlDockerImage
 from lifter_eval.subject import OcamlSubjectProperties, SmokeTestWithGrepMixin
+
+
+class DockerImageImpl(OcamlDockerImage):
+    apt_packages = OcamlDockerImage.apt_packages + [
+        "libcairo2-dev",
+        "libexpat1-dev",
+        "libgtk-3-dev",
+        "pkg-config",
+    ]
 
 
 class Properties(OcamlSubjectProperties, SmokeTestWithGrepMixin):
@@ -10,17 +19,8 @@ class Properties(OcamlSubjectProperties, SmokeTestWithGrepMixin):
     grep_pattern = "unison"
 
     @property
-    def building_image(self) -> DockerImage:
-        return UnisonDockerImage(self.name, self.env.traits())
-
-
-class UnisonDockerImage(OcamlDockerImage):
-    apt_packages = OcamlDockerImage.apt_packages + [
-        "libcairo2-dev",
-        "libexpat1-dev",
-        "libgtk-3-dev",
-        "pkg-config",
-    ]
+    def building_image(self) -> DockerImageImpl:
+        return DockerImageImpl(self.name, self.env.traits())
 
 
 if __name__ == "__main__":

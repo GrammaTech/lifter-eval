@@ -4,68 +4,16 @@ from pathlib import Path
 from typing import List
 
 from lifter_eval.cli import parse_subject_args
-from lifter_eval.docker import DockerImage, SubjectDockerImage
+from lifter_eval.docker import SubjectDockerImage
 from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
 from lifter_eval.traits import ISA
 
 
-class Properties(SubjectProperties, SmokeTestWithGrepMixin):
-    name = "unrealircd"
-    inst_dir = Path(
-        "inst-path-long-enough-for-patchelf"
-    )  # see also "./unrealircd.config.settings"
-    binary_path_in_repo = inst_dir / "bin" / name
-    test_repo_subdir = Path("unrealircd-tests")
-
-    smoke_args = ["-v"]
-    grep_pattern = "UnrealIRCd"
-
-    @property
-    def building_image(self) -> DockerImage:
-        return UnrealIRCdDockerImage(self)
-
-    @property
-    def git_submodules(self):
-        return super().git_submodules + [self.test_repo_subdir]
-
-    @property
-    def tp_modules(self) -> Path:
-        return self.repo_dir / "src" / "modules" / "third"
-
-    @property
-    def build(self) -> str:
-        test_repo = self.env.sandbox_path(self.test_repo_subdir).as_posix()
-        settings = self.env.sandbox_path("unrealircd.config.settings").as_posix()
-        return f"""\
-# required for functional tests
-cp -av {test_repo}/serverconfig/unrealircd/modules/*.c {self.tp_modules.as_posix()}/
-
-# Use these settings to avoid user interaction
-cp {settings} ./config.settings
-./Config -quick
-
-make
-make pem # generate certificate files, used by functional tests
-make install
-"""
-
-    @property
-    def evaluate(self) -> str:
-        test_repo = self.env.sandbox_path(self.test_repo_subdir).as_posix()
-        inst_dir = (self.repo_dir / self.inst_dir).as_posix()
-        return f"""
-    unrealircd_test_dir={UnrealIRCdDockerImage.user_home}/unrealircd
-    test -L $unrealircd_test_dir || ln -s {inst_dir} $unrealircd_test_dir
-    cd {test_repo}
-    ./run -services none
-"""
-
-
-class UnrealIRCdDockerImage(SubjectDockerImage):
+class DockerImageImpl(SubjectDockerImage):
     user = "unrealircd"
     user_home = "/home/" + user
 
-    def __init__(self, props: Properties):
+    def __init__(self, props: "Properties"):
         super().__init__(props.name, props.env.traits())
         self.__props = props
 
@@ -101,6 +49,58 @@ class UnrealIRCdDockerImage(SubjectDockerImage):
             f"USER {self.user}",
             "RUN " + git_safe_directories,
         ]
+
+
+class Properties(SubjectProperties, SmokeTestWithGrepMixin):
+    name = "unrealircd"
+    inst_dir = Path(
+        "inst-path-long-enough-for-patchelf"
+    )  # see also "./unrealircd.config.settings"
+    binary_path_in_repo = inst_dir / "bin" / name
+    test_repo_subdir = Path("unrealircd-tests")
+
+    smoke_args = ["-v"]
+    grep_pattern = "UnrealIRCd"
+
+    @property
+    def building_image(self) -> DockerImageImpl:
+        return DockerImageImpl(self)
+
+    @property
+    def git_submodules(self):
+        return super().git_submodules + [self.test_repo_subdir]
+
+    @property
+    def tp_modules(self) -> Path:
+        return self.repo_dir / "src" / "modules" / "third"
+
+    @property
+    def build(self) -> str:
+        test_repo = self.env.sandbox_path(self.test_repo_subdir).as_posix()
+        settings = self.env.sandbox_path("unrealircd.config.settings").as_posix()
+        return f"""\
+# required for functional tests
+cp -av {test_repo}/serverconfig/unrealircd/modules/*.c {self.tp_modules.as_posix()}/
+
+# Use these settings to avoid user interaction
+cp {settings} ./config.settings
+./Config -quick
+
+make
+make pem # generate certificate files, used by functional tests
+make install
+"""
+
+    @property
+    def evaluate(self) -> str:
+        test_repo = self.env.sandbox_path(self.test_repo_subdir).as_posix()
+        inst_dir = (self.repo_dir / self.inst_dir).as_posix()
+        return f"""
+    unrealircd_test_dir={DockerImageImpl.user_home}/unrealircd
+    test -L $unrealircd_test_dir || ln -s {inst_dir} $unrealircd_test_dir
+    cd {test_repo}
+    ./run -services none
+"""
 
 
 if __name__ == "__main__":

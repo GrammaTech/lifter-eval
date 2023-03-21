@@ -1,35 +1,12 @@
 #!/usr/bin/env python3
 from typing import List
 from lifter_eval.cli import parse_subject_args
-from lifter_eval.docker import DockerImage, SubjectDockerImage
+from lifter_eval.docker import SubjectDockerImage
 from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
 from lifter_eval.traits import OS
 
 
-class Properties(SubjectProperties, SmokeTestWithGrepMixin):
-    name = "lighttpd"
-    binary_path_in_repo = "src/lighttpd"
-    smoke_args = ["-v"]
-    grep_pattern = "a light and fast webserver"
-
-    @property
-    def building_image(self) -> DockerImage:
-        return LighttpdDockerImage(self.name, self.env.traits())
-
-    @property
-    def build(self) -> str:
-        return f"""\
-./autogen.sh
-./configure -C --prefix=/usr/local
-make
-"""
-
-    @property
-    def evaluate(self) -> str:
-        return "make check"
-
-
-class LighttpdDockerImage(SubjectDockerImage):
+class DockerImageImpl(SubjectDockerImage):
     apt_packages = [
         "autoconf",
         "automake",
@@ -55,6 +32,29 @@ class LighttpdDockerImage(SubjectDockerImage):
             )
 
         return result
+
+
+class Properties(SubjectProperties, SmokeTestWithGrepMixin):
+    name = "lighttpd"
+    binary_path_in_repo = "src/lighttpd"
+    smoke_args = ["-v"]
+    grep_pattern = "a light and fast webserver"
+
+    @property
+    def building_image(self) -> DockerImageImpl:
+        return DockerImageImpl(self.name, self.env.traits())
+
+    @property
+    def build(self) -> str:
+        return f"""\
+./autogen.sh
+./configure -C --prefix=/usr/local
+make
+"""
+
+    @property
+    def evaluate(self) -> str:
+        return "make check"
 
 
 if __name__ == "__main__":

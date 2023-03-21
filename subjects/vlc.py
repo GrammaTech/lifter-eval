@@ -2,9 +2,32 @@
 from pathlib import Path
 
 from lifter_eval.cli import parse_subject_args
-from lifter_eval.docker import DockerImage, SubjectDockerImage
+from lifter_eval.docker import SubjectDockerImage
 from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
 from lifter_eval.traits import ISA, Compiler
+
+
+class DockerImageImpl(SubjectDockerImage):
+    @property
+    def apt_packages(self):
+        result = [
+            "lua5.2",
+            "liblua5.2-dev",
+            "libmpg123-dev",
+            "libavutil-dev",
+            "libavcodec-dev",
+            "libavformat-dev",
+            "libswscale-dev",
+            "liba52-0.7.4-dev",
+            "libxcb-composite0-dev",
+            "libxcb-xvmc0-dev",
+            "libxcb-randr0-dev",
+            "libasound2-dev",
+            "libgl-dev",
+        ]
+        if self.traits.isa == ISA.x86:
+            result = [p + ":i386" for p in result]
+        return result + ["bison"]
 
 
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
@@ -18,8 +41,8 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     grep_stderr = True
 
     @property
-    def building_image(self) -> DockerImage:
-        return SquidDockerImage(self.name, self.env.traits())
+    def building_image(self) -> DockerImageImpl:
+        return DockerImageImpl(self.name, self.env.traits())
 
     @property
     def build(self) -> str:
@@ -43,29 +66,6 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
             "make AM_DEFAULT_VERBOSITY=1\n"
             "make install"
         )
-
-
-class SquidDockerImage(SubjectDockerImage):
-    @property
-    def apt_packages(self):
-        result = [
-            "lua5.2",
-            "liblua5.2-dev",
-            "libmpg123-dev",
-            "libavutil-dev",
-            "libavcodec-dev",
-            "libavformat-dev",
-            "libswscale-dev",
-            "liba52-0.7.4-dev",
-            "libxcb-composite0-dev",
-            "libxcb-xvmc0-dev",
-            "libxcb-randr0-dev",
-            "libasound2-dev",
-            "libgl-dev",
-        ]
-        if self.traits.isa == ISA.x86:
-            result = [p + ":i386" for p in result]
-        return result + ["bison"]
 
 
 if __name__ == "__main__":

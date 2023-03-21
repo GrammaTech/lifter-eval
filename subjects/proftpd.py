@@ -1,7 +1,16 @@
 #!/usr/bin/env python3
 from lifter_eval.cli import parse_subject_args
-from lifter_eval.docker import DockerImage, SubjectDockerImage
+from lifter_eval.docker import SubjectDockerImage
 from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
+
+
+class DockerImageImpl(SubjectDockerImage):
+    apt_packages = [
+        "libidn11-dev",
+        "libnet-telnet-perl",
+        "libtest-unit-perl",
+        "libwww-perl",
+    ]
 
 
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
@@ -11,8 +20,8 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     grep_pattern = "ProFTPD"
 
     @property
-    def building_image(self) -> DockerImage:
-        return ProFTPDDockerImage(self.name, self.env.traits())
+    def building_image(self) -> DockerImageImpl:
+        return DockerImageImpl(self.name, self.env.traits())
 
     @property
     def build(self) -> str:
@@ -29,15 +38,6 @@ make
 cd {tests_dir.as_posix()}
 perl tests.pl $(cat {test_cases.as_posix()})\
 """
-
-
-class ProFTPDDockerImage(SubjectDockerImage):
-    apt_packages = [
-        "libidn11-dev",
-        "libnet-telnet-perl",
-        "libtest-unit-perl",
-        "libwww-perl",
-    ]
 
 
 if __name__ == "__main__":

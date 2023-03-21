@@ -2,9 +2,13 @@
 from pathlib import Path
 
 from lifter_eval.cli import parse_subject_args
-from lifter_eval.docker import DockerImage, SubjectDockerImage
+from lifter_eval.docker import SubjectDockerImage
 from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
 from lifter_eval.traits import ISA
+
+
+class DockerImageImpl(SubjectDockerImage):
+    apt_packages = ["libcppunit-dev", "libnss-db"]
 
 
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
@@ -17,8 +21,8 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     evaluate = "make check"
 
     @property
-    def building_image(self) -> DockerImage:
-        return SquidDockerImage(self.name, self.env.traits())
+    def building_image(self) -> DockerImageImpl:
+        return DockerImageImpl(self.name, self.env.traits())
 
     @property
     def build(self) -> str:
@@ -35,10 +39,6 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
             "make all\n"
             "make install"
         )
-
-
-class SquidDockerImage(SubjectDockerImage):
-    apt_packages = ["libcppunit-dev", "libnss-db"]
 
 
 if __name__ == "__main__":

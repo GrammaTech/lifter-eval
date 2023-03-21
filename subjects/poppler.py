@@ -1,10 +1,24 @@
 #!/usr/bin/env python3
 from pathlib import Path
-from typing import List
 
 from lifter_eval.cli import parse_subject_args
-from lifter_eval.docker import DockerImage, SubjectDockerImage
+from lifter_eval.docker import SubjectDockerImage
 from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
+
+
+class DockerImageImpl(SubjectDockerImage):
+    apt_packages = [
+        "libboost-dev",
+        "libcairo-dev",
+        "liblcms2-dev",
+        "libjpeg-dev",
+        "libfontconfig-dev",
+        "libfreetype6-dev",
+        "libgtk-3-dev",
+        "libopenjp2-7-dev",
+        "libtiff-dev",
+        "qt5-default",
+    ]
 
 
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
@@ -20,8 +34,8 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     ldflags_pie = ""
 
     @property
-    def building_image(self) -> DockerImage:
-        return PopplerDockerImage(self.name, self.env.traits())
+    def building_image(self) -> DockerImageImpl:
+        return DockerImageImpl(self.name, self.env.traits())
 
     @property
     def git_submodules(self):
@@ -49,21 +63,6 @@ make
     @property
     def afl_args(self) -> str:
         return str(self.smoke_test_binary)
-
-
-class PopplerDockerImage(SubjectDockerImage):
-    apt_packages = [
-        "libboost-dev",
-        "libcairo-dev",
-        "liblcms2-dev",
-        "libjpeg-dev",
-        "libfontconfig-dev",
-        "libfreetype6-dev",
-        "libgtk-3-dev",
-        "libopenjp2-7-dev",
-        "libtiff-dev",
-        "qt5-default",
-    ]
 
 
 if __name__ == "__main__":
