@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from pathlib import Path
 from typing import List
 from lifter_eval.cli import parse_subject_args
 from lifter_eval.docker import SubjectDockerImage
@@ -36,7 +37,7 @@ class DockerImageImpl(SubjectDockerImage):
 
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "lighttpd"
-    binary_path_in_repo = "src/lighttpd"
+    binary_path_in_repo = Path("src/lighttpd")
     smoke_args = ["-v"]
     grep_pattern = "a light and fast webserver"
 

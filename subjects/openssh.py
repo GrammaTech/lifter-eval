@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from pathlib import Path
 from typing import List
 
 from lifter_eval.cli import parse_subject_args
@@ -15,7 +16,7 @@ class DockerImageImpl(SubjectDockerImage):
 
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "openssh"
-    binary_path_in_repo = "ssh"
+    binary_path_in_repo = Path("ssh")
 
     grep_pattern = "usage: ssh"
     grep_stderr = True

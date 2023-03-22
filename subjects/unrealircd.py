@@ -77,7 +77,7 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     @property
     def build(self) -> str:
         test_repo = self.env.sandbox_path(self.test_repo_subdir).as_posix()
-        settings = self.env.sandbox_path("unrealircd.config.settings").as_posix()
+        settings = self.env.sandbox_path(Path("unrealircd.config.settings")).as_posix()
         return f"""\
 # required for functional tests
 cp -av {test_repo}/serverconfig/unrealircd/modules/*.c {self.tp_modules.as_posix()}/

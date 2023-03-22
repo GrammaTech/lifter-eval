@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
+from typing import List
 
 from lifter_eval.cli import parse_subject_args
 from lifter_eval.docker import SubjectDockerImage
@@ -27,7 +28,7 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     binary_name = "libpoppler.so.112.0.0"
     test_repo_subdir = Path("poppler_test")
 
-    afl_fuzz = None
+    afl_fuzz = ""
     grep_pattern = "pdftest"
 
     cflags_pie = ""
@@ -54,15 +55,11 @@ make
 
     @property
     def smoke_test_binary(self) -> Path:
-        return self.build_dir / "test" / "perf-test"
+        return self.repo_dir / self.build_subdir / "test" / "perf-test"
 
     @property
     def evaluate(self) -> str:
-        return f"cd {self.build_dir.as_posix()} && make test"
-
-    @property
-    def afl_args(self) -> str:
-        return str(self.smoke_test_binary)
+        return f"cd {self.build_subdir.as_posix()} && make test"
 
 
 if __name__ == "__main__":

@@ -98,8 +98,12 @@ def parse_subject_args(prop_cls: Type[SubjectProperties]):
     _add_image_parser(subparsers, prop_cls)
     _add_build_parser(subparsers, prop_cls)
     _add_smoke_parser(subparsers, prop_cls)
-    if prop_cls.evaluate:
+
+    # "evaluate" is disabled by default, check if it was overridden (to enable)
+    if prop_cls.evaluate != SubjectProperties.evaluate:
         _add_eval_parser(subparsers, prop_cls)
+
+    # "afl-fuzz" is enabled by default, check if it was overridden (to disable: `afl_fuzz = ""`)
     if prop_cls.afl_fuzz:  # type: ignore [truthy-function]
         _add_afl_parser(subparsers, prop_cls)
 
@@ -255,9 +259,7 @@ def _handle_smoke(parser: ArgumentParser, prop_cls: Type[SubjectProperties], arg
     traits = _image_traits(parser, args, DEFAULT_OPTIMIZE)
     _run_process(
         args,
-        make_smoke_process(
-            traits, Path(args.binary), prop_cls, _docker_opts(args)
-        ),
+        make_smoke_process(traits, Path(args.binary), prop_cls, _docker_opts(args)),
     )
 
 
@@ -265,9 +267,7 @@ def _handle_eval(parser: ArgumentParser, prop_cls: Type[SubjectProperties], args
     traits = _image_traits(parser, args, DEFAULT_OPTIMIZE)
     _run_process(
         args,
-        make_eval_process(
-            traits, Path(args.binary), prop_cls, _docker_opts(args)
-        ),
+        make_eval_process(traits, Path(args.binary), prop_cls, _docker_opts(args)),
     )
 
 
@@ -275,9 +275,7 @@ def _handle_afl(parser: ArgumentParser, prop_cls: Type[SubjectProperties], args)
     traits = _image_traits(parser, args, DEFAULT_OPTIMIZE)
     _run_process(
         args,
-        make_afl_fuzz_process(
-            traits, Path(args.binary), prop_cls, _docker_opts(args)
-        ),
+        make_afl_fuzz_process(traits, Path(args.binary), prop_cls, _docker_opts(args)),
     )
 
 

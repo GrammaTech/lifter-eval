@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from pathlib import Path
 from typing import List
 
 from lifter_eval.cli import parse_subject_args
@@ -25,7 +26,7 @@ class DockerImageImpl(SubjectDockerImage):
 
 class Properties(SubjectProperties):
     name = "anope"
-    binary_path_in_repo = "build/src/tools/anopesmtp"
+    binary_path_in_repo = Path("build/src/tools/anopesmtp")
 
     smoke_args = ["127.0.0.1"]
     smoke_stdin = """\

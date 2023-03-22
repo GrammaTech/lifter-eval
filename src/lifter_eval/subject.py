@@ -82,7 +82,10 @@ class Properties:
 
 class BuildProperties(Properties):
     # To be overridden
-    build = "make"
+    @property
+    def build(self):
+        return "make"
+
     build_subdir = Path()
     cleanup_exclude_patterns: List[str] = []
 
@@ -249,7 +252,7 @@ fi"""
 class SmokeTestProperties(BuildProperties):
     smoke_args: List[str] = []
     smoke_expected_code = 0
-    smoke_stdin = None
+    smoke_stdin = ""
 
     @property
     def smoke_test_binary(self):
@@ -294,7 +297,9 @@ class SmokeTestWithGrepMixin(SmokeTestProperties):
 
 class SubjectProperties(SmokeTestProperties):
     # To be overridden
-    evaluate: Optional[str] = None
+    @property
+    def evaluate(self) -> str:
+        return ""
 
     @property
     def afl_args(self) -> List[str]:
@@ -326,7 +331,7 @@ class HaskellSubjectProperties(SubjectProperties):
     cleanup_exclude_patterns = ["/" + stack_root]
 
     @property
-    def build(self) -> str:  # type: ignore[override]
+    def build(self) -> str:
         stack_root = (self.repo_dir / self.stack_root).as_posix()
         ghc_opts = "--ghc-options " + quote(" ".join(flag for flag in self.cflags))
         bin_path = self.build_subdir.as_posix()
@@ -346,7 +351,7 @@ class OcamlSubjectProperties(SubjectProperties):
     build_subdir = Path("build") / "bin"
 
     @property
-    def build(self) -> str:  # type: ignore[override]
+    def build(self) -> str:
         build_dir = self.build_subdir.parent.as_posix()
         return (
             f"mkdir -p {build_dir}\n"
@@ -396,7 +401,7 @@ cp {props.binary_path.as_posix()} {target_path.as_posix()}
 
     def evaluate_script(self, target_path: Path) -> str:
         evaluate = self.__props.evaluate
-        if evaluate is None:
+        if not evaluate:
             raise Exception(f"no functional tests exist for '{self.__props.name}'")
         evaluate = f"cd {self.__props.repo_dir.as_posix()}\n" + evaluate
 
