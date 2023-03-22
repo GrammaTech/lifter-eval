@@ -9,6 +9,7 @@ class Properties(GoSubjectProperties, SmokeTestWithGrepMixin):
     binary_path_in_repo = Path("cmd") / "crowdsec" / "crowdsec"
     smoke_args = ["--help"]
     grep_pattern = "crowdsec"
+    grep_stderr = True
 
 
 if __name__ == "__main__":
