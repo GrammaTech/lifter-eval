@@ -11,7 +11,7 @@ class DockerImageImpl(OcamlDockerImage):
 class Properties(OcamlSubjectProperties, SmokeTestWithGrepMixin):
     name = "magic-trace"
     smoke_args = ["--help"]
-    grep_pattern = "Frama-C"
+    grep_pattern = "magic-trace"
 
     @property
     def building_image(self) -> DockerImageImpl:
