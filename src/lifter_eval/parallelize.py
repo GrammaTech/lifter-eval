@@ -55,11 +55,8 @@ class Task:
                  dependencies: Optional[List["Task"]]=None,
                  description: Optional[str]=None
                  ):
-        self.__process = Process(cmd,
-                                 input,
-                                 partial(self.__done, handle_exit_code),
-                                 description,
-                                 )
+        self.__handle_exit_code = handle_exit_code
+        self.__process = Process(cmd, input, self.__done, description)
         self.__mutex = mutex
         self.__dependencies = dependencies or []
         self.__state = TaskState.PENDING
@@ -84,8 +81,10 @@ class Task:
 
     def dry_run(self):
         print_cmd(self.__process.cmd, self.__process.input)
+        if handle_exit_code := self.__handle_exit_code:
+            handle_exit_code(0)
 
-    def __done(self, handle_exit_code, exit_code: int):
+    def __done(self, exit_code: int):
         assert self.__state == TaskState.EXECUTING
 
         if self.__mutex:
@@ -96,7 +95,7 @@ class Task:
         else:
             self.__state = TaskState.FAILED
 
-        if handle_exit_code:
+        if handle_exit_code := self.__handle_exit_code:
             handle_exit_code(exit_code)
 
 class ProcessScheduler:
