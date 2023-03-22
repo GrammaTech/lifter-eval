@@ -147,6 +147,7 @@ class BuildProperties(Properties):
             return "-nopie"
         else:
             return "-no-pie"
+
     @property
     def build_variables(self) -> Dict[str, str]:
         if self.traits.compiler in [Compiler.gcc, Compiler.clang, Compiler.icx]:
@@ -391,8 +392,8 @@ set -ex
 {props.cleanup}
 cd {props.repo_dir.as_posix()}
 {self.__call_build()}
-{self.__check_pie_snippet()}
-{self.__check_isa_snippet()}
+{check_pie_bash_snippet(props.binary_path, props.traits.pie)}
+{check_isa_bash_snippet(props.binary_path, props.traits.isa)}
 cp {props.binary_path.as_posix()} {target_path.as_posix()}
 """
 
@@ -438,29 +439,35 @@ echo $test_result > {target_path.as_posix()}{result_ext}
 exit $test_result
 """
 
-    def __check_pie_snippet(self):
-        expected_pie = self.__props.traits.pie
-        pie_substr = {Pie.pie: "(shared object|pie)", Pie.nopie: "executable"}[
-            expected_pie
-        ]
-        return f"file {self.__props.binary_path.as_posix()} | (grep -q -E 'LSB {pie_substr}' || (echo 'wrong resulting pie' >&2 && false))"
-
-    def __check_isa_snippet(self):
-        expected_isa = self.__props.traits.isa
-        isa_substr = {
-            ISA.x64: "x86-64",
-            ISA.x86: "Intel 80386",
-            ISA.arm64: "ARM aarch64",
-            ISA.arm: "ARM",
-        }[expected_isa]
-        return f"file {self.__props.binary_path.as_posix()} | (grep -q ', {isa_substr},' || (echo 'wrong resulting isa' >&2 && false))"
-
     def __call_build(self):
         props = self.__props
         if vars := props.build_variables:
             bash_vars = " ".join(f"{k}={quote(v)}" for k, v in vars.items())
             return "function build(){\n" + props.build + "\n}\n" + bash_vars + " build"
         return props.build
+
+
+def check_pie_bash_snippet(path: Path, expected_pie: Pie):
+    pie_substr = {Pie.pie: "(shared object|pie)", Pie.nopie: "executable"}[expected_pie]
+    return f"file {path.as_posix()} | (grep -q -E 'LSB {pie_substr}' || (echo 'unexpected resulting pie' >&2 && false))"
+
+
+def check_isa_bash_snippet(path: Path, expected_isa: ISA):
+    isa_bits = 32 if expected_isa in [ISA.x86, ISA.arm] else 64
+    isa_bits_regex = f"ELF {isa_bits}-bit"
+    isa_arch_regex = {
+        ISA.x64: ", x86-64,",
+        ISA.x86: ", Intel 80386,",
+        ISA.arm64: ", ARM aarch64,",
+        ISA.arm: ", ARM,",
+    }[expected_isa]
+    return " && ".join(
+        f"file {path.as_posix()} | (grep -q '{regex}' || (echo '{msg}' >&2 && false))"
+        for regex, msg in [
+            (isa_bits_regex, "unexpected bit-size"),
+            (isa_arch_regex, "unexpected acrchitecture"),
+        ]
+    )
 
 
 def _wrap_with_timing(target_path: str, cmd: str) -> str:

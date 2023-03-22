@@ -121,10 +121,11 @@ make test_subject
 }"""
 
 
-def expected_file_check(check_pie_pattern: str, check_arch_pattern: str):
+def expected_file_check(pie: Pie, check_bits: int, check_arch_pattern: str):
+    check_pie_pattern = "(shared object|pie)" if pie == Pie.pie else "executable"
     return f"""\
-file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q -E 'LSB {check_pie_pattern}' || (echo 'wrong resulting pie' >&2 && false))
-file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q ', {check_arch_pattern},' || (echo 'wrong resulting isa' >&2 && false))
+file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q -E 'LSB {check_pie_pattern}' || (echo 'unexpected resulting pie' >&2 && false))
+file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q 'ELF {check_bits}-bit' || (echo 'unexpected bit-size' >&2 && false)) && file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q ', {check_arch_pattern},' || (echo 'unexpected acrchitecture' >&2 && false))
 cp /lifter-eval/subjects/test_subject/subdir/test_binary /lifter-eval/results/path_to_test"""
 
 
@@ -159,7 +160,9 @@ class TestSubject(Fixture):
         "traits",
         [Traits(ISA.x64, OS.ubuntu20, Compiler.clang, Pie.pie, LLVMObfuscation.fla)],
     )
-    def test_x64_ubuntu20_ollvm_pie_build(self, subject: Subject, binary_to_test):
+    def test_x64_ubuntu20_ollvm_pie_build(
+        self, traits: Traits, subject: Subject, binary_to_test
+    ):
         script = subject.build_script(binary_to_test)
         assert (
             script
@@ -169,7 +172,7 @@ class TestSubject(Fixture):
 {EXPECTED_CLEANUP_SCRIPT}
 {EXPECTED_BUILD_FUNCTION_SCRIPT}
 CC=clang CXX=clang++ CFLAGS='-fpie -mllvm -fla' CXXFLAGS='-fpie -mllvm -fla' LDFLAGS=-pie build
-{expected_file_check("(shared object|pie)", "x86-64")}
+{expected_file_check(traits.pie, 64, "x86-64")}
 """
         )
 
@@ -179,7 +182,7 @@ CC=clang CXX=clang++ CFLAGS='-fpie -mllvm -fla' CXXFLAGS='-fpie -mllvm -fla' LDF
     )
     @mark.parametrize("patch", ["apply_patch"])
     def test_arm_ubuntu20_gcc_nopie_build_with_patch(
-        self, subject: Subject, binary_to_test
+        self, traits: Traits, subject: Subject, binary_to_test
     ):
         script = subject.build_script(binary_to_test)
         assert (
@@ -190,7 +193,7 @@ apply_patch
 {EXPECTED_CLEANUP_SCRIPT}
 {EXPECTED_BUILD_FUNCTION_SCRIPT}
 CC=gcc CXX=g++ CFLAGS='-fno-pie -O0' CXXFLAGS='-fno-pie -O0' LDFLAGS=-no-pie build
-{expected_file_check("executable", "ARM")}
+{expected_file_check(traits.pie, 32, "ARM")}
 """
         )
 
@@ -198,7 +201,9 @@ CC=gcc CXX=g++ CFLAGS='-fno-pie -O0' CXXFLAGS='-fno-pie -O0' LDFLAGS=-no-pie bui
         "traits",
         [Traits(ISA.x64, OS.ubuntu20, Compiler.go, Pie.nopie)],
     )
-    def test_64_ubuntu20_go_nopie_build(self, subject: Subject, binary_to_test):
+    def test_64_ubuntu20_go_nopie_build(
+        self, traits: Traits, subject: Subject, binary_to_test
+    ):
         script = subject.build_script(binary_to_test)
         assert (
             script
@@ -207,7 +212,7 @@ CC=gcc CXX=g++ CFLAGS='-fno-pie -O0' CXXFLAGS='-fno-pie -O0' LDFLAGS=-no-pie bui
 
 {EXPECTED_CLEANUP_SCRIPT}
 make test_subject
-{expected_file_check("executable", "x86-64")}
+{expected_file_check(traits.pie, 64, "x86-64")}
 """
         )
 

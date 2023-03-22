@@ -4,7 +4,6 @@ from collections import defaultdict
 from functools import partial
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Type
@@ -21,6 +20,8 @@ from lifter_eval.docker import (
 from lifter_eval.subject import (
     SO_SUBJECTS,
     SubjectProperties,
+    check_isa_bash_snippet,
+    check_pie_bash_snippet,
     make_afl_fuzz_process,
     make_build_process,
     make_eval_process,
@@ -266,12 +267,10 @@ class ScheduledTasks:
 
         for t, ext in targets:
             if is_binary_target(ext):
-                try:
-                    _check_pie_and_isa(t, runner, self.__dry_run)
-                except Exception as x:
-                    self.__handle_failed([(t, ext)], str(x))
-                else:
+                if _check_pie_and_isa(t, runner, self.__dry_run):
                     self.__handle_ok((t, ext))
+                else:
+                    self.__handle_failed([(t, ext)], "unexpected resulting pie or isa")
 
     def __handle_python_result(
         self,
@@ -306,9 +305,7 @@ def _split_python_and_makefile_tasks(
         if t.strip == Strip.strip and is_binary_target(ext):
             makefile_targets.append((t, ext))
         else:
-            python_tasks.append(
-                tasks.schedule_python_task(t, ext, props, mutex)
-            )
+            python_tasks.append(tasks.schedule_python_task(t, ext, props, mutex))
     if makefile_targets:
         tasks.schedule_makefile_task(
             makefile_targets, runner, dependencies=python_tasks
@@ -331,7 +328,9 @@ def _schedule_tasks(
         other_targets: List[MakeTargetT] = []
         for target, ext in grouped_targets:
             if is_target_exclusive_for_subject_sandbox(ext):
-                group = exclusive_targets[_exclusive_target_tag(target, use_sandbox_volume)]
+                group = exclusive_targets[
+                    _exclusive_target_tag(target, use_sandbox_volume)
+                ]
             else:
                 group = other_targets
             group.append((target, ext))
@@ -391,48 +390,18 @@ def _result_target_path(t: Target, ext: str):
     return f"{RESULTS_SUBDIR}/{binary_base(t)}{ext}"
 
 
-def _check_pie_and_isa(target: Target, runner: Runner, dry_run: bool):
+def _check_pie_and_isa(target: Target, runner: Runner, dry_run: bool) -> bool:
     print(f"checking the resulting binary...")
 
-    result_bin = f"{RESULTS_SUBDIR}/" + binary_name(target)
-    cmd = runner.make_cmd(["file", result_bin])
+    result_bin = Path(RESULTS_SUBDIR) / binary_name(target)
+    check_snippet = (
+        check_pie_bash_snippet(result_bin, target.pie)
+        + "; "
+        + check_isa_bash_snippet(result_bin, target.isa)
+    )
+    cmd = runner.make_cmd(["bash", "-e", "-c", check_snippet])
     print_cmd(cmd)
-    if dry_run:
-        return
-    output = subprocess.check_output(cmd)
-
-    match = re.search(rb"ELF (32|64)-bit LSB\s+([^,]+),\s+([^,]+)", output)
-    if match is None:
-        raise Exception("unexpected file-checking output:\n" + output.decode())
-
-    bits = int(match.group(1).decode())
-    if bits != _isa_bits(target.isa):
-        raise Exception(f"unexpected resulting architecture: {bits}")
-
-    pie_substr = match.group(2).decode()
-    pie = {"executable": Pie.nopie, "shared object": Pie.pie}.get(pie_substr)
-    if pie is None:
-        raise Exception(f"unknown file's pie format: {pie_substr}")
-    if pie != target.pie:
-        raise Exception(f"unexpected resulting pie: {pie.value}")
-
-    isa_substr = match.group(3).decode()
-    isa = {
-        "x86-64": ISA.x64,
-        "Intel 80386": ISA.x86,
-        "ARM aarch64": ISA.arm64,
-        "ARM": ISA.arm,
-    }.get(isa_substr)
-    if isa is None:
-        raise Exception(f"unknown file's isa format: {isa_substr}")
-    if isa != target.isa:
-        raise Exception(f"unexpected resulting isa: {isa.value}")
-
-
-def _isa_bits(isa: ISA):
-    if isa in [ISA.x86, ISA.arm]:
-        return 32
-    return 64
+    return dry_run or subprocess.run(cmd).returncode == 0
 
 
 if __name__ == "__main__":
