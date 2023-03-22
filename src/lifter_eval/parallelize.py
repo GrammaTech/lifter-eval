@@ -5,14 +5,15 @@ import shlex
 import subprocess
 import sys
 import tempfile
-from typing import (
-    IO, Any, Callable, Iterable, List, Optional, Sequence, Tuple, cast)
+from typing import IO, Any, Callable, Iterable, List, Optional, Sequence, Tuple, cast
 import shutil
+
 
 def format_cmd(cmd: Sequence[str]):
     return " ".join(map(shlex.quote, cmd))
 
-def print_cmd(cmd: Sequence[str], input: Optional[bytes]=None):
+
+def print_cmd(cmd: Sequence[str], input: Optional[bytes] = None):
     msg = format_cmd(cmd)
     if input:
         msg += ' <<< "' + input.decode() + '"'
@@ -33,28 +34,32 @@ class Mutex:
         assert self.__locked
         self.__locked = False
 
+
 class TaskState(Enum):
     PENDING = 0
     EXECUTING = 1
     FAILED = 2
     SUCCEEDED = 3
 
+
 @dataclass
 class Process:
     cmd: Sequence[str]
-    input: Optional[bytes]=None
-    handle_exit_code: Optional[Callable[[int], None]]=None
-    description: Optional[str]=None
+    input: Optional[bytes] = None
+    handle_exit_code: Optional[Callable[[int], None]] = None
+    description: Optional[str] = None
+
 
 class Task:
-    def __init__(self,
-                 cmd: Sequence[str],
-                 input: Optional[bytes]=None,
-                 handle_exit_code: Optional[Callable[[int], None]]=None,
-                 mutex: Optional[Mutex]=None,
-                 dependencies: Optional[List["Task"]]=None,
-                 description: Optional[str]=None
-                 ):
+    def __init__(
+        self,
+        cmd: Sequence[str],
+        input: Optional[bytes] = None,
+        handle_exit_code: Optional[Callable[[int], None]] = None,
+        mutex: Optional[Mutex] = None,
+        dependencies: Optional[List["Task"]] = None,
+        description: Optional[str] = None,
+    ):
         self.__handle_exit_code = handle_exit_code
         self.__process = Process(cmd, input, self.__done, description)
         self.__mutex = mutex
@@ -98,10 +103,11 @@ class Task:
         if handle_exit_code := self.__handle_exit_code:
             handle_exit_code(exit_code)
 
+
 class ProcessScheduler:
     def __init__(self, max=1):
         self.__max = max
-        self.__processes: List[Tuple[subprocess.Popen,Any,Process]] = []
+        self.__processes: List[Tuple[subprocess.Popen, Any, Process]] = []
         self.__stdout_captured = False
 
     def add(self, process: Process):
@@ -115,7 +121,8 @@ class ProcessScheduler:
             print(process.description)
         print(f"starting: " + format_cmd(process.cmd), flush=True)
         proc = subprocess.Popen(
-            process.cmd, stdin=subprocess.PIPE, stdout=stdout, stderr=stdout)
+            process.cmd, stdin=subprocess.PIPE, stdout=stdout, stderr=stdout
+        )
         _log_process(proc.pid, "started")
         stdin = cast(IO[bytes], proc.stdin)
         if process.input:
@@ -157,8 +164,10 @@ class ProcessScheduler:
                         process.handle_exit_code(exit_code)
                     return
 
+
 def _log_process(pid: int, description: str):
     print(f"PID #{pid}: " + description, flush=True)
+
 
 def _move_to_stdout(fo):
     try:
@@ -167,6 +176,7 @@ def _move_to_stdout(fo):
         sys.stdout.flush()
     finally:
         fo.close()
+
 
 class TaskGroup:
     def __init__(self, tasks: Iterable[Task]):
@@ -191,10 +201,12 @@ class TaskGroup:
                 i += 1
         return None
 
+
 def serial_tasks_from_commands(
     cmds: Iterable[Sequence[str]],
-    handle_exit_code: Optional[Callable[[int], None]]=None,
-    description: Optional[str]=None):
+    handle_exit_code: Optional[Callable[[int], None]] = None,
+    description: Optional[str] = None,
+):
     result = []
     dependency: Optional[Task] = None
     for cmd in cmds:
@@ -204,10 +216,12 @@ def serial_tasks_from_commands(
             cmd,
             handle_exit_code=handle_exit_code,
             dependencies=dependencies,
-            description=description)
+            description=description,
+        )
         result.append(task)
         dependency = task
     return result
+
 
 def run_tasks(tasks: Iterable[Task], scheduler: ProcessScheduler = ProcessScheduler()):
     g = TaskGroup(tasks)
