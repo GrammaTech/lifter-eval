@@ -5,7 +5,6 @@ from lifter_eval.docker import OcamlDockerImage
 
 
 class DockerImageImpl(OcamlDockerImage):
-    base_image = "ocaml/opam:ubuntu-ocaml-4.14"
     apt_packages = OcamlDockerImage.apt_packages + [
         "autoconf",
         "graphviz",

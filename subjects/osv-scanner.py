@@ -9,7 +9,7 @@ class Properties(GoSubjectProperties, SmokeTestWithGrepMixin):
     binary_path_in_repo = Path("osv-scanner")
     smoke_args = ["--help"]
     grep_pattern = "osv-scanner"
-    build = "go build ./cmd/osv-scanner/"
+    build = "go mod tidy && go build ./cmd/osv-scanner/"
 
 
 if __name__ == "__main__":

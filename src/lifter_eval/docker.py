@@ -224,28 +224,39 @@ class SubjectDockerImage(DockerImage):
         )
 
 
-class HaskellDockerImage(SubjectDockerImage):
-    apt_packages = ["haskell-stack"]
-
+class _GenericBuildDockerImage(SubjectDockerImage):
     @property
     def base_image(self):
-        general_traits = Traits(self.traits.isa, self.traits.os, Compiler.gcc)
-        return SubjectDockerImage(self.subject, general_traits).base_image
+        generic_traits = Traits(self.traits.isa, self.traits.os, Compiler.gcc)
+        return BuildDockerImage(generic_traits).name
+
+
+class HaskellDockerImage(_GenericBuildDockerImage):
+    apt_packages = ["haskell-stack"]
 
     @property
     def run_commands(self) -> List[str]:
         return super().run_commands + ["stack upgrade"]
 
 
-class OcamlDockerImage(SubjectDockerImage):
-    base_image = "ocaml/opam"
-    apt_packages = ["file"]
+class OcamlDockerImage(_GenericBuildDockerImage):
+    apt_packages = ["opam"]
+
+    @property
+    def run_commands(self) -> List[str]:
+        return (
+            ["apt-add-repository ppa:avsm/ppa"]
+            + super().run_commands
+            + ["opam init --disable-sandboxing"]
+        )
+
+
+class GoDockerImage(_GenericBuildDockerImage):
+    @property
+    def run_commands(self) -> List[str]:
+        tar_url = "https://go.dev/dl/go1.19.5.linux-amd64.tar.gz"
+        return super().run_commands + [f"wget -O- {tar_url} | tar -C /usr/local -xzf -"]
 
     @property
     def commands(self) -> List[str]:
-        return ["USER root"] + super().commands
-
-
-class GoDockerImage(SubjectDockerImage):
-    base_image = "golang"
-    apt_packages = ["file"]
+        return super().commands + ["ENV PATH=$PATH:/usr/local/go/bin"]
