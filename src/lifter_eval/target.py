@@ -312,6 +312,8 @@ def _should_be_skipped(t: Target):
     if is_ocaml_subject != (t.compiler == Compiler.ocaml):
         return True
     if is_ocaml_subject:
+        if t.pie == Pie.nopie:
+            return True
         if t.flags not in [Optimization._1]:
             return True
         if t.os == OS.ubuntu16:
