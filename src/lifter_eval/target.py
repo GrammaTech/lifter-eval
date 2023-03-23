@@ -350,8 +350,6 @@ def _should_be_skipped(t: Target):
     if is_gfortran_subject != (t.compiler == Compiler.gfortran):
         return True
     if is_gfortran_subject:
-        if t.pie == Pie.nopie:
-            return True
         if t.isa in [ISA.x86, ISA.arm64, ISA.arm]:
             return True
 

@@ -260,3 +260,7 @@ class GoDockerImage(_GenericBuildDockerImage):
     @property
     def commands(self) -> List[str]:
         return super().commands + ["ENV PATH=$PATH:/usr/local/go/bin"]
+
+
+class FortranDockerImage(_GenericBuildDockerImage):
+    apt_packages = ["gfortran"]

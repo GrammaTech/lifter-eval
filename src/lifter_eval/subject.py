@@ -12,6 +12,7 @@ from .docker import (
     BuildDockerImage,
     DockerImage,
     DockerOptions,
+    FortranDockerImage,
     GoDockerImage,
     HaskellDockerImage,
     OcamlDockerImage,
@@ -236,6 +237,8 @@ fi"""
             return HaskellDockerImage("build", traits)
         elif traits.compiler == Compiler.ocaml:
             return OcamlDockerImage("build", traits)
+        elif traits.compiler == Compiler.gfortran:
+            return FortranDockerImage("build", traits)
         return BuildDockerImage(self.env.traits())
 
     @property
