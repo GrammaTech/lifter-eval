@@ -363,6 +363,17 @@ class OcamlSubjectProperties(SubjectProperties):
         )
 
 
+class FortranSubjectProperties(SubjectProperties):
+    @property
+    def compiler_flags(self) -> List[str]:
+        return self.cflags + self.ldflags + ["-o", self.binary_name]
+
+    @property
+    def build(self) -> str:
+        flags = " ".join(map(quote, self.compiler_flags))
+        return f"{self.traits.compiler.value} {flags} {self.name}.f90"
+
+
 def try_load_properties(subject: str) -> Optional[Type[SubjectProperties]]:
     py_path = SUBJECTS_DIR / (subject + _SUBJECT_PY_EXT)
     if not py_path.exists():
@@ -407,7 +418,6 @@ cp {props.binary_path.as_posix()} {target_path.as_posix()}
         evaluate = self.__props.evaluate
         if not evaluate:
             raise Exception(f"no functional tests exist for '{self.__props.name}'")
-        evaluate = f"cd {self.__props.repo_dir.as_posix()}\n" + evaluate
 
         cmd = "bash -c " + quote(evaluate)
         evaluate = _wrap_with_timeout(target_path.as_posix(), cmd)
@@ -433,6 +443,7 @@ fi
         return f"""\
 set -ex
 cp {target_path.as_posix()} {self.__props.binary_path.as_posix()}
+cd {self.__props.repo_dir.as_posix()}
 set +e
 {script}
 test_result=$?

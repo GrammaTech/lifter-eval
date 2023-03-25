@@ -224,6 +224,7 @@ make test_subject
             == """\
 set -ex
 cp /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary
+cd /lifter-eval/subjects/test_subject
 set +e
 binary_path_in_repo -v
 test_result=$?
@@ -242,8 +243,9 @@ exit $test_result
             == """\
 set -ex
 cp /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary
+cd /lifter-eval/subjects/test_subject
 set +e
-rm -f /lifter-eval/results/path_to_test.timeout; /usr/bin/time -v -o /lifter-eval/results/path_to_test.time -- timeout 1h bash -c 'cd /lifter-eval/subjects/test_subject\nmake tests' || (/usr/bin/test $? == 124 && echo "timed out: 1h" && echo 1h > /lifter-eval/results/path_to_test.timeout && exit 124)
+rm -f /lifter-eval/results/path_to_test.timeout; /usr/bin/time -v -o /lifter-eval/results/path_to_test.time -- timeout 1h bash -c 'make tests' || (/usr/bin/test $? == 124 && echo "timed out: 1h" && echo 1h > /lifter-eval/results/path_to_test.timeout && exit 124)
 test_result=$?
 set -e
 if ! diff -q /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary; then
@@ -263,6 +265,7 @@ exit $test_result
             == """\
 set -ex
 cp /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary
+cd /lifter-eval/subjects/test_subject
 set +e
 timeout 2m tools/afl-fuzz-smoke.sh /lifter-eval/subjects/test_subject/subdir/test_binary
 test_result=$?
