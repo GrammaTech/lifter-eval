@@ -352,6 +352,8 @@ def _should_be_skipped(t: Target):
     if is_gfortran_subject:
         if t.isa in [ISA.x86, ISA.arm64, ISA.arm]:
             return True
+        if t.subject == "satisfy" and t.flags == Optimization._3 and t.os ==  OS.ubuntu16:
+            return True # the same as O2
 
     if t.flags == Optimization.fast and t.subject in [
         "gnome-calculator",  # not supported

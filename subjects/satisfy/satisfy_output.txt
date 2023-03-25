@@ -1,7 +1,6 @@
  
-20 March 2009  10:02:38.028 AM
  
-SATISFIABILITY
+SATISFY
   FORTRAN90 version
   We have a logical function of N logical arguments.
   We do an exhaustive search of all 2^N possibilities,
@@ -30,7 +29,6 @@ SATISFIABILITY
  
   Number of solutions found was       15
  
-SATISFIABILITY
+SATISFY
   Normal end of execution.
  
-20 March 2009  10:02:42.092 AM

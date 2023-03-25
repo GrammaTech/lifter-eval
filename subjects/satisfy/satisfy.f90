@@ -37,7 +37,7 @@ program main
   integer ( kind = 4 ) value
 
   write ( *, '(a)' ) ' '
-  call timestamp ( )
+! call timestamp ( )
   write ( *, '(a)' ) ' '
   write ( *, '(a)' ) 'SATISFY'
   write ( *, '(a)' ) '  FORTRAN90 version'
@@ -85,7 +85,7 @@ program main
   write ( *, '(a)' ) 'SATISFY'
   write ( *, '(a)' ) '  Normal end of execution.'
   write ( *, '(a)' ) ' '
-  call timestamp ( )
+! call timestamp ( )
 
   stop
 end
@@ -256,7 +256,7 @@ subroutine timestamp ( )
   integer ( kind = 4 ) values(8)
   integer ( kind = 4 ) y
 
-  call date_and_time ( values = values )
+! call date_and_time ( values = values )
 
   y = values(1)
   m = values(2)
