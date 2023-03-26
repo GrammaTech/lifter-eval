@@ -47,7 +47,7 @@ program main
   integer ( kind = 4 ) value
   real ( kind = 8 ) wtime
 
-  call timestamp ( )
+! call timestamp ( )
 
   proc_num = omp_get_num_procs ( )
   thread_num = omp_get_max_threads ( )
@@ -131,7 +131,7 @@ program main
   wtime = omp_get_wtime ( ) - wtime
   write ( *, '(a)' ) ' '
   write ( *, '(a,i8)' ) '  Number of solutions found was ', solution_num
-  write ( *, '(a,g14.6)' ) '  Elapsed wall clock time (seconds) ', wtime
+! write ( *, '(a,g14.6)' ) '  Elapsed wall clock time (seconds) ', wtime
 !
 !  Terminate.
 !
@@ -139,7 +139,7 @@ program main
   write ( *, '(a)' ) 'SATISFY_OPENMP'
   write ( *, '(a)' ) '  Normal end of execution.'
   write ( *, '(a)' ) ' '
-  call timestamp ( )
+! call timestamp ( )
 
   stop
 end
