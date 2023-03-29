@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
-from lifter_eval.cli import parse_subject_args
-from lifter_eval.subject import SmokeTestWithGrepMixin, GoProperties
+from lifter_eval.subject import SmokeTestWithGrepMixin, GoProperties, register
 from pathlib import Path
 
 
+@register
 class Properties(GoProperties, SmokeTestWithGrepMixin):
     name = "nsq"
     binary_path_in_repo = Path("build") / "nsqd"
     smoke_args = ["-version"]
     grep_pattern = "nsqd"
-
-
-if __name__ == "__main__":
-    parse_subject_args(Properties)

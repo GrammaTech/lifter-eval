@@ -3,7 +3,7 @@ from itertools import chain
 import os
 from pathlib import Path
 from shlex import quote
-from typing import Dict, List, Optional, Type
+from typing import Callable, Dict, List, Optional, Type
 
 from .docker import (
     DOCKER_ROOT,
@@ -584,3 +584,31 @@ def _make_subject(
 
     subject = Subject(properties)
     return subject, shell, binary_path
+
+
+RegisterHandlerT = Callable[[Type[Properties]], None]
+
+
+class Registry:
+    def __init__(self):
+        self.__handlers: List[RegisterHandlerT] = []
+
+    def add_handler(self, handler: RegisterHandlerT):
+        self.__handlers.append(handler)
+
+    def register(self, props: Type[Properties]):
+        for handler in self.__handlers:
+            handler(props)
+
+
+_registry = Registry()
+
+
+def register(props: Type[Properties]):
+    """Decorator to register `Properties`"""
+    _registry.register(props)
+
+
+def properties_hook(handler: RegisterHandlerT):
+    """Decorator to handle registered `Properties`"""
+    _registry.add_handler(handler)

@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 from pathlib import Path
 from typing import List
-from lifter_eval.cli import parse_subject_args
 from lifter_eval.docker import SubjectDockerImage
-from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
+from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties, register
 from lifter_eval.traits import OS
 
 
@@ -35,6 +34,7 @@ class DockerImageImpl(SubjectDockerImage):
         return result
 
 
+@register
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "lighttpd"
     binary_path_in_repo = Path("src/lighttpd")
@@ -56,7 +56,3 @@ make
     @property
     def evaluate(self) -> str:
         return "make check"
-
-
-if __name__ == "__main__":
-    parse_subject_args(Properties)

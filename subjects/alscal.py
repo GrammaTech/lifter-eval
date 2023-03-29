@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 from shlex import quote
 from typing import List
-from lifter_eval.cli import parse_subject_args
-from lifter_eval.subject import FortranProperties, SmokeTestWithGrepMixin
+from lifter_eval.subject import FortranProperties, SmokeTestWithGrepMixin, register
 
 
+@register
 class Properties(FortranProperties, SmokeTestWithGrepMixin):
     name = "alscal"
     test_output_file = "car_test_output.txt"
@@ -24,7 +24,3 @@ rm -f {self.test_output_file}
 {binary} <<< {quote(self.smoke_stdin)}
 diff car_output.txt {self.test_output_file}
 """
-
-
-if __name__ == "__main__":
-    parse_subject_args(Properties)

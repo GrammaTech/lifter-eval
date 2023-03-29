@@ -2,9 +2,8 @@
 from pathlib import Path
 from typing import List
 
-from lifter_eval.cli import parse_subject_args
 from lifter_eval.docker import SubjectDockerImage
-from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
+from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties, register
 
 
 class DockerImageImpl(SubjectDockerImage):
@@ -22,6 +21,7 @@ class DockerImageImpl(SubjectDockerImage):
     ]
 
 
+@register
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "poppler"
     build_subdir = Path("build")
@@ -60,7 +60,3 @@ make
     @property
     def evaluate(self) -> str:
         return f"cd {self.build_subdir.as_posix()} && make test"
-
-
-if __name__ == "__main__":
-    parse_subject_args(Properties)

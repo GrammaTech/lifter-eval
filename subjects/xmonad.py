@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-from lifter_eval.cli import parse_subject_args
-from lifter_eval.subject import SmokeTestWithGrepMixin, HaskellProperties
+from lifter_eval.subject import SmokeTestWithGrepMixin, HaskellProperties, register
 from lifter_eval.docker import HaskellDockerImage
 
 
@@ -12,6 +11,7 @@ class DockerImageImpl(HaskellDockerImage):
     ]
 
 
+@register
 class Properties(HaskellProperties, SmokeTestWithGrepMixin):
     name = "xmonad"
     smoke_args = ["--version"]
@@ -20,7 +20,3 @@ class Properties(HaskellProperties, SmokeTestWithGrepMixin):
     @property
     def building_image(self) -> DockerImageImpl:
         return DockerImageImpl(self.name, self.env.traits())
-
-
-if __name__ == "__main__":
-    parse_subject_args(Properties)

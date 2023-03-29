@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
-from lifter_eval.cli import parse_subject_args
 from lifter_eval.docker import SubjectDockerImage
-from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
+from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties, register
 
 
 class DockerImageImpl(SubjectDockerImage):
@@ -14,6 +13,7 @@ class DockerImageImpl(SubjectDockerImage):
     ]
 
 
+@register
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "proftpd"
     binary_path_in_repo = Path("proftpd")
@@ -39,7 +39,3 @@ make
 cd {tests_dir.as_posix()}
 perl tests.pl $(cat {test_cases.as_posix()})\
 """
-
-
-if __name__ == "__main__":
-    parse_subject_args(Properties)

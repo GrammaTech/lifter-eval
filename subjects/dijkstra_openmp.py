@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-from shlex import quote
 from typing import List
-from lifter_eval.cli import parse_subject_args
-from lifter_eval.subject import FortranProperties, SmokeTestWithGrepMixin
+from lifter_eval.subject import FortranProperties, SmokeTestWithGrepMixin, register
 
 
+@register
 class Properties(FortranProperties, SmokeTestWithGrepMixin):
     name = "dijkstra_openmp"
     grep_pattern = "DIJKSTRA"
@@ -26,7 +25,3 @@ class Properties(FortranProperties, SmokeTestWithGrepMixin):
             for n in range(2, 4 + 1)
         ]
         return "\n".join(["set -e"] + [case1] + mt_cases)
-
-
-if __name__ == "__main__":
-    parse_subject_args(Properties)

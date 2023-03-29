@@ -2,9 +2,8 @@
 from pathlib import Path
 from typing import List
 
-from lifter_eval.cli import parse_subject_args
 from lifter_eval.docker import SubjectDockerImage
-from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
+from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties, register
 from lifter_eval.traits import Pie
 
 
@@ -14,6 +13,7 @@ class DockerImageImpl(SubjectDockerImage):
         return super().run_commands + ["useradd sshd && mkdir /var/empty"]
 
 
+@register
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "openssh"
     binary_path_in_repo = Path("ssh")
@@ -43,7 +43,3 @@ make regress-binaries # required for `evaluate()``
     @property
     def evaluate(self) -> str:
         return "make interop-tests t-exec"
-
-
-if __name__ == "__main__":
-    parse_subject_args(Properties)

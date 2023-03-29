@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 from pathlib import Path
 
-from lifter_eval.cli import parse_subject_args
-from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
+from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties, register
 
-
+@register
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "hello"
     binary_path_in_repo = Path("hello")
@@ -17,7 +16,3 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
         return f"""\
 {self.cc} {cflags} {ldflags} -o {self.binary_path.as_posix()} hello.c
 """
-
-
-if __name__ == "__main__":
-    parse_subject_args(Properties)

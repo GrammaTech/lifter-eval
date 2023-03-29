@@ -2,9 +2,8 @@
 from pathlib import Path
 from typing import List
 
-from lifter_eval.cli import parse_subject_args
 from lifter_eval.docker import SubjectDockerImage
-from lifter_eval.subject import SubjectProperties
+from lifter_eval.subject import SubjectProperties, register
 from lifter_eval.traits import ISA
 
 
@@ -24,6 +23,7 @@ class DockerImageImpl(SubjectDockerImage):
         return result
 
 
+@register
 class Properties(SubjectProperties):
     name = "anope"
     binary_path_in_repo = Path("build/src/tools/anopesmtp")
@@ -48,7 +48,3 @@ echo -e '\\n\\n\\n\\n\\n\\n\\n\\n-DCMAKE_BUILD_TYPE:STRING=None -DCMAKE_VERBOSE_
 cd build
 make $binary_name
 """
-
-
-if __name__ == "__main__":
-    parse_subject_args(Properties)

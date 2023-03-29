@@ -3,9 +3,8 @@ import os
 from pathlib import Path
 from typing import List
 
-from lifter_eval.cli import parse_subject_args
 from lifter_eval.docker import SubjectDockerImage
-from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
+from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties, register
 from lifter_eval.traits import ISA
 
 
@@ -51,6 +50,7 @@ class DockerImageImpl(SubjectDockerImage):
         ]
 
 
+@register
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "unrealircd"
     inst_dir = Path(
@@ -101,7 +101,3 @@ make install
     cd {test_repo}
     ./run -services none
 """
-
-
-if __name__ == "__main__":
-    parse_subject_args(Properties)

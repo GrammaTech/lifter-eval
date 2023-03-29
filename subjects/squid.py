@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 from pathlib import Path
 
-from lifter_eval.cli import parse_subject_args
 from lifter_eval.docker import SubjectDockerImage
-from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
+from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties, register
 from lifter_eval.traits import ISA
 
 
@@ -11,6 +10,7 @@ class DockerImageImpl(SubjectDockerImage):
     apt_packages = ["libcppunit-dev", "libnss-db"]
 
 
+@register
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "squid"
     build_subdir = Path("src")
@@ -39,7 +39,3 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
             "make all\n"
             "make install"
         )
-
-
-if __name__ == "__main__":
-    parse_subject_args(Properties)

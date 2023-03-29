@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 from pathlib import Path
 
-from lifter_eval.cli import parse_subject_args
 from lifter_eval.docker import SubjectDockerImage
-from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties
+from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties, register
 from lifter_eval.traits import ISA, Compiler
 
 
@@ -30,6 +29,7 @@ class DockerImageImpl(SubjectDockerImage):
         return result + ["bison"]
 
 
+@register
 class Properties(SubjectProperties, SmokeTestWithGrepMixin):
     name = "vlc"
     prefix_subdir = Path("inst")
@@ -66,7 +66,3 @@ class Properties(SubjectProperties, SmokeTestWithGrepMixin):
             "make AM_DEFAULT_VERBOSITY=1\n"
             "make install"
         )
-
-
-if __name__ == "__main__":
-    parse_subject_args(Properties)
