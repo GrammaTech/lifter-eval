@@ -5,7 +5,7 @@ from lifter_eval.docker import DOCKER_RESULTS, DOCKER_ROOT
 from lifter_eval.subject import (
     BuildProperties,
     Env,
-    GoSubjectProperties,
+    GoProperties,
     SmokeTestWithGrepMixin,
     Subject,
     SubjectProperties,
@@ -82,20 +82,20 @@ class TestBuildProperties(Fixture):
 class TestGoSubjectProperties(Fixture):
     @fixture
     def props(self, env):
-        class Test(GoSubjectProperties):
+        class Test(GoProperties):
             name = "test_go_props"
 
         return Test(env)
 
     @mark.parametrize("pie", [Pie.pie])
-    def test_pie_build(self, props: GoSubjectProperties):
+    def test_pie_build(self, props: GoProperties):
         assert props.build_variables == {
             "GOMODCACHE": "/lifter-eval/subjects/test_go_props/.gocache",
             "GOFLAGS": "-buildmode=pie",
         }
 
     @mark.parametrize("pie", [Pie.nopie])
-    def test_nopie_build(self, props: GoSubjectProperties):
+    def test_nopie_build(self, props: GoProperties):
         assert props.build_variables == {
             "GOMODCACHE": "/lifter-eval/subjects/test_go_props/.gocache"
         }

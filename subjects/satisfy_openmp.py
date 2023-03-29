@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 from typing import List
 from lifter_eval.cli import parse_subject_args
-from lifter_eval.subject import FortranSubjectProperties, SmokeTestWithGrepMixin
+from lifter_eval.subject import FortranProperties, SmokeTestWithGrepMixin
 
 
-class Properties(FortranSubjectProperties, SmokeTestWithGrepMixin):
+class Properties(FortranProperties, SmokeTestWithGrepMixin):
     name = "satisfy_openmp"
     grep_pattern = "SATISFY_OPENMP"
 

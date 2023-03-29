@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 from lifter_eval.cli import parse_subject_args
-from lifter_eval.subject import SmokeTestWithGrepMixin, OcamlSubjectProperties
+from lifter_eval.subject import SmokeTestWithGrepMixin, OcamlProperties
 
 
-class Properties(OcamlSubjectProperties, SmokeTestWithGrepMixin):
+class Properties(OcamlProperties, SmokeTestWithGrepMixin):
     name = "dune"
     smoke_args = ["--help"]
     grep_pattern = "OCaml"

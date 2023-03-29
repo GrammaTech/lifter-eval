@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from lifter_eval.cli import parse_subject_args
-from lifter_eval.subject import SmokeTestWithGrepMixin, OcamlSubjectProperties
+from lifter_eval.subject import SmokeTestWithGrepMixin, OcamlProperties
 from lifter_eval.docker import OcamlDockerImage
 
 
@@ -13,7 +13,7 @@ class DockerImageImpl(OcamlDockerImage):
     ]
 
 
-class Properties(OcamlSubjectProperties, SmokeTestWithGrepMixin):
+class Properties(OcamlProperties, SmokeTestWithGrepMixin):
     name = "frama-c"
     smoke_args = ["-h"]
     grep_pattern = "Frama-C"

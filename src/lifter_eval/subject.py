@@ -317,7 +317,7 @@ class SubjectProperties(SmokeTestProperties):
         return result
 
 
-class GoSubjectProperties(SubjectProperties):
+class GoProperties(SubjectProperties):
     cache_subdir = ".gocache"
     cleanup_exclude_patterns = ["/" + cache_subdir]
 
@@ -329,7 +329,7 @@ class GoSubjectProperties(SubjectProperties):
         return result
 
 
-class HaskellSubjectProperties(SubjectProperties):
+class HaskellProperties(SubjectProperties):
     build_subdir = Path("bin")
     stack_root = ".stack"
     cleanup_exclude_patterns = ["/" + stack_root]
@@ -351,7 +351,7 @@ class HaskellSubjectProperties(SubjectProperties):
         return "-fPIE -pie" if self.traits.pie == Pie.pie else "-no-pie"
 
 
-class OcamlSubjectProperties(SubjectProperties):
+class OcamlProperties(SubjectProperties):
     build_subdir = Path("build") / "bin"
 
     @property
@@ -363,7 +363,7 @@ class OcamlSubjectProperties(SubjectProperties):
         )
 
 
-class FortranSubjectProperties(SubjectProperties):
+class FortranProperties(SubjectProperties):
     @property
     def compiler_flags(self) -> List[str]:
         return self.cflags + self.ldflags + ["-o", self.binary_name]

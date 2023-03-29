@@ -2,10 +2,10 @@
 from shlex import quote
 from typing import List
 from lifter_eval.cli import parse_subject_args
-from lifter_eval.subject import FortranSubjectProperties, SmokeTestWithGrepMixin
+from lifter_eval.subject import FortranProperties, SmokeTestWithGrepMixin
 
 
-class Properties(FortranSubjectProperties, SmokeTestWithGrepMixin):
+class Properties(FortranProperties, SmokeTestWithGrepMixin):
     name = "dijkstra_openmp"
     grep_pattern = "DIJKSTRA"
 

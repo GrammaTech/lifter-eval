@@ -2,10 +2,10 @@
 from shlex import quote
 from typing import List
 from lifter_eval.cli import parse_subject_args
-from lifter_eval.subject import FortranSubjectProperties, SmokeTestWithGrepMixin
+from lifter_eval.subject import FortranProperties, SmokeTestWithGrepMixin
 
 
-class Properties(FortranSubjectProperties, SmokeTestWithGrepMixin):
+class Properties(FortranProperties, SmokeTestWithGrepMixin):
     name = "alscal"
     test_output_file = "car_test_output.txt"
     smoke_stdin = f"car.txt\n{test_output_file}"
