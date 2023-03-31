@@ -16,7 +16,17 @@ from .subject import (
     make_smoke_process,
 )
 from .target import Target, binary_name
-from .traits import ISA, OS, Compiler, LLVMObfuscation, Optimization, Pie, Strip, Traits
+from .traits import (
+    ISA,
+    OS,
+    Compiler,
+    LLVMObfuscation,
+    Optimization,
+    Pie,
+    Strip,
+    Spec,
+    Traits,
+)
 
 
 def enum_help(e: Union[Type[Enum], Sequence[Enum]]):
@@ -113,30 +123,24 @@ def parse_subject_args(prop_cls: Type[SubjectProperties]):
 
 def _add_image_parser(subparsers, prop_cls: Type[SubjectProperties]):
     parser = subparsers.add_parser("image", help=f"build docker image")
-    _add_image_traits_options(parser)
+    _add_image_traits_options(prop_cls, parser)
     parser.set_defaults(func=partial(_handle_image, parser, prop_cls))
-
-
-DEFAULT_OPTIMIZE = Optimization._0
 
 
 def _add_build_parser(subparsers, prop_cls: Type[SubjectProperties]):
     parser = subparsers.add_parser("build", help=f"build binary")
     _add_docker_options(parser)
-    _add_image_traits_options(parser)
+    _add_image_traits_options(prop_cls, parser)
 
-    parser.add_argument(
-        "--optimize",
-        help=f"{enum_help(Optimization)}, default: {DEFAULT_OPTIMIZE.value}",
-        type=Optimization,
-    )
+    spec = prop_cls.supported_traits
+    if opt := spec.optimizations:
+        parser.add_argument(
+            "--optimize",
+            help=f"{enum_help(opt)}, default: {opt[0].value}",
+            type=Optimization,
+        )
 
-    parser.add_argument(
-        "--pie",
-        default=Pie.pie,
-        help=f"{enum_help(Pie)}, default: {Pie.pie.value}",
-        type=Pie,
-    )
+    _add_trait_option("--pie", spec.pie_options, parser)
     parser.set_defaults(func=partial(_handle_build, parser, prop_cls))
 
 
@@ -145,7 +149,7 @@ def _add_smoke_parser(subparsers, prop_cls: Type[SubjectProperties]):
         "smoke-test", help=f"smoke-test '{prop_cls.name}' binary"
     )
     _add_docker_options(parser)
-    _add_image_traits_options(parser)
+    _add_image_traits_options(prop_cls, parser)
     parser.add_argument(
         "binary",
         help="binary path to test",
@@ -158,7 +162,7 @@ def _add_eval_parser(subparsers, prop_cls: Type[SubjectProperties]):
         "evaluate", help=f"run functional tests for '{prop_cls.name}' binary"
     )
     _add_docker_options(parser)
-    _add_image_traits_options(parser)
+    _add_image_traits_options(prop_cls, parser)
     parser.add_argument(
         "binary",
         help="binary path to test",
@@ -171,7 +175,7 @@ def _add_afl_parser(subparsers, prop_cls: Type[SubjectProperties]):
         "afl-fuzz", help=f"run AFL for '{prop_cls.name}' binary"
     )
     _add_docker_options(parser)
-    _add_image_traits_options(parser)
+    _add_image_traits_options(prop_cls, parser)
     parser.add_argument(
         "binary",
         help="binary path to test",
@@ -188,47 +192,58 @@ def _add_docker_options(parser: ArgumentParser):
     )
 
 
-def _add_image_traits_options(parser: ArgumentParser):
-    parser.add_argument(
-        "--isa",
-        default=ISA.x64,
-        help=f"{enum_help(ISA)}, default: {ISA.x64.value}",
-        type=ISA,
-    )
-    parser.add_argument(
-        "--os",
-        default=OS.ubuntu20,
-        help=f"{enum_help(OS)}, default: {OS.ubuntu20.value}",
-        type=OS,
-    )
-    parser.add_argument(
-        "--compiler",
-        default=Compiler.gcc,
-        help=f"{enum_help(Compiler)}, default: {Compiler.gcc.value}",
-        type=Compiler,
-    )
-    parser.add_argument(
-        "--obfuscate",
-        help=f"{enum_help(LLVMObfuscation)}, assumes --compiler={Compiler.clang.value}",
-        type=LLVMObfuscation,
-    )
+def _add_trait_option(name: str, trait_choices: Sequence[Enum], parser: ArgumentParser):
+    if len(trait_choices) > 1:
+        default = trait_choices[0]
+        parser.add_argument(
+            name,
+            default=default,
+            help=f"{enum_help(trait_choices)}, default: {trait_choices[0].value}",
+            type=type(default),
+        )
+
+def _add_image_traits_options(
+    prop_cls: Type[SubjectProperties], parser: ArgumentParser
+):
+    spec = prop_cls.supported_traits
+    _add_trait_option( "--isa", spec.isas, parser)
+    _add_trait_option( "--os", spec.os_list, parser)
+    _add_trait_option( "--compiler", spec.compilers, parser)
+    if obf := spec.obfuscations:
+        parser.add_argument(
+            "--obfuscate",
+            help=f"{enum_help(obf)}, assumes --compiler={Compiler.clang.value}",
+            type=LLVMObfuscation,
+        )
 
 
 def _handle_image(parser: ArgumentParser, prop_cls: Type[SubjectProperties], args):
-    traits = _image_traits(parser, args, DEFAULT_OPTIMIZE)
+    traits = _image_traits(parser, args, prop_cls.supported_traits)
     properties = make_properties(traits, prop_cls, DockerOptions())
     properties.building_image.build(dry_run=args.dry_run)
 
 
+def _first_traits(spec: Spec) -> Traits:
+    return Traits(
+        spec.isas[0],
+        spec.os_list[0],
+        spec.compilers[0],
+        spec.pie_options[0],
+        (spec.optimizations or spec.obfuscations)[0],
+    )
+
+
 def _handle_build(parser: ArgumentParser, prop_cls: Type[SubjectProperties], args):
-    optimize = DEFAULT_OPTIMIZE
-    if args.optimize:
+    spec = prop_cls.supported_traits
+    if len(spec.optimizations) and len(spec.obfuscations) and args.optimize:
         if args.obfuscate:
             parser.error('"--optimize" cannot be used togeter with "--obfuscate".')
-        optimize = args.optimize
 
-    traits = _image_traits(parser, args, optimize)
-    traits.pie = args.pie
+    traits = _image_traits(parser, args, spec)
+    if pie := len(spec.pie_options) > 1 and args.pie:
+        traits.pie = pie
+    if opt := len(spec.optimizations) > 1 and args.optimize:
+        traits.flags = opt
 
     target = Target(prop_cls.name, traits)
     target_path = HOST_RESULTS / binary_name(target)
@@ -238,16 +253,18 @@ def _handle_build(parser: ArgumentParser, prop_cls: Type[SubjectProperties], arg
     )
 
 
-def _image_traits(parser: ArgumentParser, args, default_optimize: Optimization):
-    if args.obfuscate:
+def _image_traits(parser: ArgumentParser, args, spec: Spec):
+    default_traits = _first_traits(spec)
+    if len(spec.obfuscations) > 1 and args.obfuscate:
         if args.compiler != Compiler.clang:
             parser.error('"--obfuscate" can be used only with --compiler=clang.')
 
     return Traits(
-        args.isa,
-        args.os,
-        args.compiler,
-        flags=args.obfuscate or default_optimize,
+        (len(spec.isas) > 1 and args.isa) or default_traits.isa,
+        (len(spec.os_list) > 1 and args.os) or default_traits.os,
+        (len(spec.compilers) > 1 and args.compiler) or default_traits.compiler,
+        default_traits.pie,
+        (len(spec.obfuscations) > 1 and args.obfuscate) or default_traits.flags,
     )
 
 
@@ -256,7 +273,7 @@ def _docker_opts(args):
 
 
 def _handle_smoke(parser: ArgumentParser, prop_cls: Type[SubjectProperties], args):
-    traits = _image_traits(parser, args, DEFAULT_OPTIMIZE)
+    traits = _image_traits(parser, args, prop_cls.supported_traits)
     _run_process(
         args,
         make_smoke_process(traits, Path(args.binary), prop_cls, _docker_opts(args)),
@@ -264,7 +281,7 @@ def _handle_smoke(parser: ArgumentParser, prop_cls: Type[SubjectProperties], arg
 
 
 def _handle_eval(parser: ArgumentParser, prop_cls: Type[SubjectProperties], args):
-    traits = _image_traits(parser, args, DEFAULT_OPTIMIZE)
+    traits = _image_traits(parser, args, prop_cls.supported_traits)
     _run_process(
         args,
         make_eval_process(traits, Path(args.binary), prop_cls, _docker_opts(args)),
@@ -272,7 +289,7 @@ def _handle_eval(parser: ArgumentParser, prop_cls: Type[SubjectProperties], args
 
 
 def _handle_afl(parser: ArgumentParser, prop_cls: Type[SubjectProperties], args):
-    traits = _image_traits(parser, args, DEFAULT_OPTIMIZE)
+    traits = _image_traits(parser, args, prop_cls.supported_traits)
     _run_process(
         args,
         make_afl_fuzz_process(traits, Path(args.binary), prop_cls, _docker_opts(args)),

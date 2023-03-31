@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from lifter_eval.docker import SubjectDockerImage
-from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties, register
+from lifter_eval.subject import SmokeTestWithGrepMixin, CProperties, register
 from lifter_eval.traits import ISA, Compiler
 
 
@@ -30,7 +30,7 @@ class DockerImageImpl(SubjectDockerImage):
 
 
 @register
-class Properties(SubjectProperties, SmokeTestWithGrepMixin):
+class Properties(CProperties, SmokeTestWithGrepMixin):
     name = "vlc"
     prefix_subdir = Path("inst")
     build_subdir = prefix_subdir / "bin"

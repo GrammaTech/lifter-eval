@@ -12,7 +12,8 @@ LIFTER_EVAL_DIR = os.path.abspath(SCRIPT_DIR + "/..")
 sys.path.insert(1, LIFTER_EVAL_DIR + "/src")
 from lifter_eval.cli import add_options_no_target, combined_subjects
 from lifter_eval.results import stat
-from lifter_eval.target import CollectionSpec, collect_targets, binary_name
+from lifter_eval.target import collect_targets, binary_name
+from lifter_eval.traits import Spec
 from lifter_eval.parallelize import ProcessScheduler, run_tasks, serial_tasks_from_commands
 
 FAIL_COLOR = "\033[91m"
@@ -243,7 +244,7 @@ if __name__ == "__main__":
         start_docker(args.docker_image, args.additional_volume)
     ret_val = 0
     try:
-        results_spec = CollectionSpec(
+        results_spec = Spec(
             args.isa,
             args.os,
             args.compiler,

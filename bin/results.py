@@ -7,7 +7,7 @@ sys.path.append(str(Path(__file__).absolute().parent.parent / "src"))
 from lifter_eval.cli import add_target_options, combined_subjects
 from lifter_eval.docker import HOST_RESULTS
 from lifter_eval.results import csv, stat, summary
-from lifter_eval.target import CollectionSpec
+from lifter_eval.traits import Spec
 
 
 def _parse_cmd_line(args=None):
@@ -32,7 +32,7 @@ def _parse_cmd_line(args=None):
 
 if __name__ == "__main__":
     opts = _parse_cmd_line()
-    spec = CollectionSpec(
+    spec = Spec(
         opts.isa,
         opts.os,
         opts.compiler,

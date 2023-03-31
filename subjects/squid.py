@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from lifter_eval.docker import SubjectDockerImage
-from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties, register
+from lifter_eval.subject import SmokeTestWithGrepMixin, CProperties, register
 from lifter_eval.traits import ISA
 
 
@@ -11,7 +11,7 @@ class DockerImageImpl(SubjectDockerImage):
 
 
 @register
-class Properties(SubjectProperties, SmokeTestWithGrepMixin):
+class Properties(CProperties, SmokeTestWithGrepMixin):
     name = "squid"
     build_subdir = Path("src")
 

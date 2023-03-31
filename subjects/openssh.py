@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import List
 
 from lifter_eval.docker import SubjectDockerImage
-from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties, register
+from lifter_eval.subject import SmokeTestWithGrepMixin, CProperties, register
 from lifter_eval.traits import Pie
 
 
@@ -14,7 +14,7 @@ class DockerImageImpl(SubjectDockerImage):
 
 
 @register
-class Properties(SubjectProperties, SmokeTestWithGrepMixin):
+class Properties(CProperties, SmokeTestWithGrepMixin):
     name = "openssh"
     binary_path_in_repo = Path("ssh")
 

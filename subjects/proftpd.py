@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
 from lifter_eval.docker import SubjectDockerImage
-from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties, register
+from lifter_eval.subject import SmokeTestWithGrepMixin, CProperties, register
 
 
 class DockerImageImpl(SubjectDockerImage):
@@ -14,7 +14,7 @@ class DockerImageImpl(SubjectDockerImage):
 
 
 @register
-class Properties(SubjectProperties, SmokeTestWithGrepMixin):
+class Properties(CProperties, SmokeTestWithGrepMixin):
     name = "proftpd"
     binary_path_in_repo = Path("proftpd")
     smoke_args = ["--version"]

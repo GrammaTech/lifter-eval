@@ -4,6 +4,7 @@ from lifter_eval.docker import DOCKER_RESULTS, DOCKER_ROOT
 
 from lifter_eval.subject import (
     BuildProperties,
+    CProperties,
     Env,
     GoProperties,
     SmokeTestWithGrepMixin,
@@ -68,6 +69,19 @@ class TestBuildProperties(Fixture):
 
         return Test(env)
 
+    def test_init_filesystem(self, props: BuildProperties):
+        assert (
+            props.init_filesystem
+            == f"""\
+git config --global --add safe.directory /lifter-eval
+git config --global --add safe.directory /lifter-eval/subjects/test_build_props
+if git -C /lifter-eval cat-file -t HEAD:subjects/test_build_props | grep tree -q; then
+    git -C /lifter-eval checkout -- subjects/test_build_props
+else
+    git -C /lifter-eval submodule update --init subjects/test_build_props
+fi"""
+        )
+
     def test_cleanup(self, props: BuildProperties):
         assert props.cleanup == f"git -C /lifter-eval/subjects/{props.name} clean -dfx"
 
@@ -78,8 +92,63 @@ class TestBuildProperties(Fixture):
             == f"git -C /lifter-eval/subjects/{props.name} clean -dfx -e test_exclude1 -e test_exclude2"
         )
 
+    @mark.parametrize("isa", [ISA.x64])
+    @mark.parametrize("pie", [Pie.pie])
+    def test_check_built_binary_x64_pie(self, props: BuildProperties):
+        assert (
+            props.check_built_binary
+            == """\
+file /lifter-eval/subjects/test_build_props/test_build_props | (grep -q -E 'LSB (shared object|pie)' || (echo 'unexpected resulting pie' >&2 && false))
+file /lifter-eval/subjects/test_build_props/test_build_props | (grep -q 'ELF 64-bit' || (echo 'unexpected bit-size' >&2 && false)) && file /lifter-eval/subjects/test_build_props/test_build_props | (grep -q ', x86-64,' || (echo 'unexpected acrchitecture' >&2 && false))"""
+        )
 
-class TestGoSubjectProperties(Fixture):
+    @mark.parametrize("isa", [ISA.arm])
+    @mark.parametrize("pie", [Pie.nopie])
+    def test_check_built_binary_arm_nopie(self, props: BuildProperties):
+        assert (
+            props.check_built_binary
+            == """\
+file /lifter-eval/subjects/test_build_props/test_build_props | (grep -q -E 'LSB executable' || (echo 'unexpected resulting pie' >&2 && false))
+file /lifter-eval/subjects/test_build_props/test_build_props | (grep -q 'ELF 32-bit' || (echo 'unexpected bit-size' >&2 && false)) && file /lifter-eval/subjects/test_build_props/test_build_props | (grep -q ', ARM,' || (echo 'unexpected acrchitecture' >&2 && false))"""
+        )
+
+
+class TestCProperties(Fixture):
+    @fixture
+    def props(self, env):
+        class Test(CProperties):
+            name = "test_c_props"
+
+        return Test(env)
+
+    @mark.parametrize(
+        "traits",
+        [Traits(ISA.x64, OS.ubuntu20, Compiler.clang, Pie.pie, LLVMObfuscation.fla)],
+    )
+    def test_x64_ubuntu20_ollvm_pie_build(self, props: CProperties):
+        assert props.build_variables == {
+            "CC": "clang",
+            "CXX": "clang++",
+            "CFLAGS": "-fpie -mllvm -fla",
+            "CXXFLAGS": "-fpie -mllvm -fla",
+            "LDFLAGS": "-pie",
+        }
+
+    @mark.parametrize(
+        "traits",
+        [Traits(ISA.arm, OS.ubuntu20, Compiler.gcc, Pie.nopie, Optimization._0)],
+    )
+    def test_arm_ubuntu20_gcc_nopie_build(self, props: CProperties):
+        assert props.build_variables == {
+            "CC": "gcc",
+            "CXX": "g++",
+            "CFLAGS": "-fno-pie -O0",
+            "CXXFLAGS": "-fno-pie -O0",
+            "LDFLAGS": "-no-pie",
+        }
+
+
+class TestGoProperties(Fixture):
     @fixture
     def props(self, env):
         class Test(GoProperties):
@@ -101,50 +170,26 @@ class TestGoSubjectProperties(Fixture):
         }
 
 
-EXPECTED_INIT_FS_SCRIPT = """\
-set -ex
-git config --global --add safe.directory /lifter-eval
-git config --global --add safe.directory /lifter-eval/subjects/test_subject
-if git -C /lifter-eval cat-file -t HEAD:subjects/test_subject | grep tree -q; then
-    git -C /lifter-eval checkout -- subjects/test_subject
-else
-    git -C /lifter-eval submodule update --init subjects/test_subject
-fi"""
-
-EXPECTED_CLEANUP_SCRIPT = """\
-git -C /lifter-eval/subjects/test_subject clean -dfx
-cd /lifter-eval/subjects/test_subject"""
-
-EXPECTED_BUILD_FUNCTION_SCRIPT = """\
-function build(){
-make test_subject
-}"""
-
-
-def expected_file_check(pie: Pie, check_bits: int, check_arch_pattern: str):
-    check_pie_pattern = "(shared object|pie)" if pie == Pie.pie else "executable"
-    return f"""\
-file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q -E 'LSB {check_pie_pattern}' || (echo 'unexpected resulting pie' >&2 && false))
-file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q 'ELF {check_bits}-bit' || (echo 'unexpected bit-size' >&2 && false)) && file /lifter-eval/subjects/test_subject/subdir/test_binary | (grep -q ', {check_arch_pattern},' || (echo 'unexpected acrchitecture' >&2 && false))
-cp /lifter-eval/subjects/test_subject/subdir/test_binary /lifter-eval/results/path_to_test"""
-
-
 class TestSubject(Fixture):
     @fixture
-    def patch(self):
-        return ""
+    def build_variables(self):
+        return {}
 
     @fixture
-    def props(self, env, patch):
-        patch_property = patch
+    def props(self, env, build_variables):
+        _build_variables = build_variables
 
         class TestProperties(SubjectProperties):
             name = "test_subject"
             binary_path_in_repo = Path("subdir/test_binary")
-            patch = patch_property
+            init_filesystem = "test_init_filesystem"
+            patch = "test_patch"
+            cleanup = "test_cleanup"
             smoke_test = "binary_path_in_repo -v"
             evaluate = "make tests"
             build = "make test_subject"
+            check_built_binary = "test_check_built_binary"
+            build_variables = _build_variables
 
         return TestProperties(env)
 
@@ -156,139 +201,106 @@ class TestSubject(Fixture):
     def binary_to_test(self, results_root):
         return Path(results_root / "path_to_test")
 
-    @mark.parametrize(
-        "traits",
-        [Traits(ISA.x64, OS.ubuntu20, Compiler.clang, Pie.pie, LLVMObfuscation.fla)],
-    )
-    def test_x64_ubuntu20_ollvm_pie_build(
-        self, traits: Traits, subject: Subject, binary_to_test
-    ):
+    def test_build_script(self, subject: Subject, binary_to_test):
         script = subject.build_script(binary_to_test)
+        subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
             script
             == f"""\
-{EXPECTED_INIT_FS_SCRIPT}
-
-{EXPECTED_CLEANUP_SCRIPT}
-{EXPECTED_BUILD_FUNCTION_SCRIPT}
-CC=clang CXX=clang++ CFLAGS='-fpie -mllvm -fla' CXXFLAGS='-fpie -mllvm -fla' LDFLAGS=-pie build
-{expected_file_check(traits.pie, 64, "x86-64")}
-"""
-        )
-
-    @mark.parametrize(
-        "traits",
-        [Traits(ISA.arm, OS.ubuntu20, Compiler.gcc, Pie.nopie, Optimization._0)],
-    )
-    @mark.parametrize("patch", ["apply_patch"])
-    def test_arm_ubuntu20_gcc_nopie_build_with_patch(
-        self, traits: Traits, subject: Subject, binary_to_test
-    ):
-        script = subject.build_script(binary_to_test)
-        assert (
-            script
-            == f"""\
-{EXPECTED_INIT_FS_SCRIPT}
-apply_patch
-{EXPECTED_CLEANUP_SCRIPT}
-{EXPECTED_BUILD_FUNCTION_SCRIPT}
-CC=gcc CXX=g++ CFLAGS='-fno-pie -O0' CXXFLAGS='-fno-pie -O0' LDFLAGS=-no-pie build
-{expected_file_check(traits.pie, 32, "ARM")}
-"""
-        )
-
-    @mark.parametrize(
-        "traits",
-        [Traits(ISA.x64, OS.ubuntu20, Compiler.go, Pie.nopie)],
-    )
-    def test_64_ubuntu20_go_nopie_build(
-        self, traits: Traits, subject: Subject, binary_to_test
-    ):
-        script = subject.build_script(binary_to_test)
-        assert (
-            script
-            == f"""\
-{EXPECTED_INIT_FS_SCRIPT}
-
-{EXPECTED_CLEANUP_SCRIPT}
-make test_subject
-{expected_file_check(traits.pie, 64, "x86-64")}
-"""
-        )
-
-    @mark.parametrize("traits", [Traits(ISA.x64, OS.ubuntu16, Compiler.gcc)])
-    def test_x64_ubuntu16_gcc_smoke(self, subject: Subject, binary_to_test):
-        script = subject.smoke_script(binary_to_test)
-        assert (
-            script
-            == """\
 set -ex
-cp /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary
-cd /lifter-eval/subjects/test_subject
+test_init_filesystem
+test_patch
+test_cleanup
+cd {subject_dir}
+make test_subject
+test_check_built_binary
+cp {subject_dir}/subdir/test_binary {binary_to_test}
+"""
+        )
+
+    @mark.parametrize("build_variables", [{"TEST_VAR1": "value1"}])
+    def test_build_script_with_variables(self, subject: Subject, binary_to_test):
+        script = subject.build_script(binary_to_test)
+        subject_dir = "/lifter-eval/subjects/test_subject"
+        assert (
+            script
+            == f"""\
+set -ex
+test_init_filesystem
+test_patch
+test_cleanup
+cd {subject_dir}
+function build(){{
+make test_subject
+}}
+TEST_VAR1=value1 build
+test_check_built_binary
+cp {subject_dir}/subdir/test_binary {binary_to_test}
+"""
+        )
+
+    def test_smoke_script(self, subject: Subject, binary_to_test):
+        script = subject.smoke_script(binary_to_test)
+        subject_dir = "/lifter-eval/subjects/test_subject"
+        assert (
+            script
+            == f"""\
+set -ex
+cp {binary_to_test} {subject_dir}/subdir/test_binary
+cd {subject_dir}
 set +e
 binary_path_in_repo -v
 test_result=$?
 set -e
 
-echo $test_result > /lifter-eval/results/path_to_test.errno
+echo $test_result > {binary_to_test}.errno
 exit $test_result
 """
         )
 
-    @mark.parametrize("traits", [Traits(ISA.arm64, OS.ubuntu20, Compiler.gcc)])
-    def test_arm64_ubuntu20_gcc_eval(self, subject: Subject, binary_to_test):
+    def test_evaluate_script(self, subject: Subject, binary_to_test):
         script = subject.evaluate_script(binary_to_test)
+        subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
             script
-            == """\
+            == f"""\
 set -ex
-cp /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary
-cd /lifter-eval/subjects/test_subject
+cp {binary_to_test} {subject_dir}/subdir/test_binary
+cd {subject_dir}
 set +e
-rm -f /lifter-eval/results/path_to_test.timeout; /usr/bin/time -v -o /lifter-eval/results/path_to_test.time -- timeout 1h bash -c 'make tests' || (/usr/bin/test $? == 124 && echo "timed out: 1h" && echo 1h > /lifter-eval/results/path_to_test.timeout && exit 124)
+rm -f {binary_to_test}.timeout; /usr/bin/time -v -o {binary_to_test}.time -- timeout 1h bash -c 'make tests' || (/usr/bin/test $? == 124 && echo "timed out: 1h" && echo 1h > {binary_to_test}.timeout && exit 124)
 test_result=$?
 set -e
-if ! diff -q /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary; then
+if ! diff -q {binary_to_test} {subject_dir}/subdir/test_binary; then
     echo "the target has been modified (rebuilt?) while running the test suite" >&2 && false
 fi
 
-echo $test_result > /lifter-eval/results/path_to_test.func
+echo $test_result > {binary_to_test}.func
 exit $test_result
 """
         )
 
-    @mark.parametrize("traits", [Traits(ISA.x64, OS.ubuntu20, Compiler.gcc)])
-    def test_x64_ubuntu20_gcc_afl_fuzz(self, subject: Subject, binary_to_test):
+    def test_afl_fuzz_script(self, subject: Subject, binary_to_test):
         script = subject.afl_fuzz_script(binary_to_test)
+        subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
             script
-            == """\
+            == f"""\
 set -ex
-cp /lifter-eval/results/path_to_test /lifter-eval/subjects/test_subject/subdir/test_binary
-cd /lifter-eval/subjects/test_subject
+cp {binary_to_test} {subject_dir}/subdir/test_binary
+cd {subject_dir}
 set +e
-timeout 2m tools/afl-fuzz-smoke.sh /lifter-eval/subjects/test_subject/subdir/test_binary
+timeout 2m tools/afl-fuzz-smoke.sh {subject_dir}/subdir/test_binary
 test_result=$?
 set -e
 
-echo $test_result > /lifter-eval/results/path_to_test.errno
+echo $test_result > {binary_to_test}.errno
 exit $test_result
 """
         )
 
-    @mark.parametrize("isa", ISA)
-    @mark.parametrize("os", OS)
-    @mark.parametrize("compiler", Compiler)
-    @mark.parametrize("pie", Pie)
-    @mark.parametrize("flags", Optimization)
-    def test_all_traits(self, subject: Subject, binary_to_test):
-        assert subject.build_script(binary_to_test)
-        assert subject.smoke_script(binary_to_test)
-        assert subject.evaluate_script(binary_to_test)
-
 
 class TestProftpd(Fixture):
-    @mark.parametrize("traits", [Traits()])
     def test_has_patch(self, env):
         class TestProperties(SubjectProperties):
             name = "proftpd"
@@ -299,7 +311,6 @@ class TestProftpd(Fixture):
         )
 
 
-@mark.parametrize("traits", [Traits()])
 class TestSmokeTestWithGrepMixin(Fixture):
     NAME = "test_grep"
     PATTERN = "test_pattern"

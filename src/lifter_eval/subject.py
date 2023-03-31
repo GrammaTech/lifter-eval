@@ -19,7 +19,7 @@ from .docker import (
     Runner,
 )
 from .parallelize import Process
-from .traits import ISA, Compiler, LLVMObfuscation, Pie, Traits
+from .traits import ISA, OS, Compiler, LLVMObfuscation, Optimization, Pie, Spec, Traits
 
 
 SUBJECTS_SUBDIR = "subjects"
@@ -68,6 +68,7 @@ class Env:
 class Properties:
     # To be overridden
     name: str
+    supported_traits = Spec()
 
     def __init__(self, env: Env):
         self.__env = env
@@ -99,68 +100,17 @@ class BuildProperties(Properties):
         return self.build_subdir / self.binary_name
 
     @property
-    def cc(self):
-        return self.traits.compiler.value
-
-    @property
-    def cxx(self):
-        all = {Compiler.gcc: "g++", Compiler.clang: "clang++", Compiler.icx: "icpx"}
-        return all.get(self.traits.compiler, "")
-
-    @property
-    def cflags(self) -> List[str]:
-        result = []
-        if self.traits.isa == ISA.x86:
-            result.append("-m32")
-
-        if cflags_pie := self.cflags_pie:
-            result.append(cflags_pie)
-
-        flags = self.traits.flags
-        if isinstance(flags, LLVMObfuscation):
-            result += {
-                LLVMObfuscation.fla: ["-mllvm", "-fla"],
-                LLVMObfuscation.sub: ["-mllvm", "-sub"],
-                LLVMObfuscation.bcf: ["-mllvm", "-bcf", "-mllvm", "-bcf_prob=100"],
-            }[flags]
-        else:
-            result.append(f"-{flags.value}")
-        return result
-
-    @property
-    def ldflags(self):
-        result = []
-        if self.traits.isa == ISA.x86:
-            result.append("-m32")
-        if ldflags_pie := self.ldflags_pie:
-            result.append(ldflags_pie)
-        return result
-
-    @property
-    def cflags_pie(self) -> str:
-        return "-fpie" if self.traits.pie == Pie.pie else "-fno-pie"
-
-    @property
-    def ldflags_pie(self) -> str:
-        if self.traits.pie == Pie.pie:
-            return "-pie"
-        elif self.traits.compiler == Compiler.clang:
-            return "-nopie"
-        else:
-            return "-no-pie"
-
-    @property
     def build_variables(self) -> Dict[str, str]:
-        if self.traits.compiler in [Compiler.gcc, Compiler.clang, Compiler.icx]:
-            c_cxx_flags = " ".join(self.cflags)
-            return {
-                "CC": self.cc,
-                "CXX": self.cxx,
-                "CFLAGS": c_cxx_flags,
-                "CXXFLAGS": c_cxx_flags,
-                "LDFLAGS": " ".join(self.ldflags),
-            }
         return {}
+
+    @property
+    def check_built_binary(self) -> str:
+        return "\n".join(
+            [
+                check_pie_bash_snippet(self.binary_path, self.traits.pie),
+                check_isa_bash_snippet(self.binary_path, self.traits.isa),
+            ]
+        )
 
     @property
     def repo_subdir(self):
@@ -317,7 +267,79 @@ class SubjectProperties(SmokeTestProperties):
         return result
 
 
+class CProperties(SubjectProperties):
+    supported_traits = Spec(
+        os_list=[OS.ubuntu20, OS.ubuntu16],
+        compilers=[Compiler.gcc, Compiler.clang, Compiler.icx],
+    )
+
+    @property
+    def cc(self):
+        return self.traits.compiler.value
+
+    @property
+    def cxx(self):
+        all = {Compiler.gcc: "g++", Compiler.clang: "clang++", Compiler.icx: "icpx"}
+        return all.get(self.traits.compiler, "")
+
+    @property
+    def cflags(self) -> List[str]:
+        result = []
+        if self.traits.isa == ISA.x86:
+            result.append("-m32")
+
+        if cflags_pie := self.cflags_pie:
+            result.append(cflags_pie)
+
+        flags = self.traits.flags
+        if isinstance(flags, LLVMObfuscation):
+            result += {
+                LLVMObfuscation.fla: ["-mllvm", "-fla"],
+                LLVMObfuscation.sub: ["-mllvm", "-sub"],
+                LLVMObfuscation.bcf: ["-mllvm", "-bcf", "-mllvm", "-bcf_prob=100"],
+            }[flags]
+        else:
+            result.append(f"-{flags.value}")
+        return result
+
+    @property
+    def ldflags(self):
+        result = []
+        if self.traits.isa == ISA.x86:
+            result.append("-m32")
+        if ldflags_pie := self.ldflags_pie:
+            result.append(ldflags_pie)
+        return result
+
+    @property
+    def cflags_pie(self) -> str:
+        return "-fpie" if self.traits.pie == Pie.pie else "-fno-pie"
+
+    @property
+    def ldflags_pie(self) -> str:
+        if self.traits.pie == Pie.pie:
+            return "-pie"
+        elif self.traits.compiler == Compiler.clang:
+            return "-nopie"
+        else:
+            return "-no-pie"
+
+    @property
+    def build_variables(self) -> Dict[str, str]:
+        c_cxx_flags = " ".join(self.cflags)
+        return {
+            "CC": self.cc,
+            "CXX": self.cxx,
+            "CFLAGS": c_cxx_flags,
+            "CXXFLAGS": c_cxx_flags,
+            "LDFLAGS": " ".join(self.ldflags),
+        }
+
+
 class GoProperties(SubjectProperties):
+    supported_traits = Spec(
+        [ISA.x64], [OS.ubuntu20], [Compiler.go], optimizations=[Optimization._0]
+    )
     cache_subdir = ".gocache"
     cleanup_exclude_patterns = ["/" + cache_subdir]
 
@@ -330,6 +352,13 @@ class GoProperties(SubjectProperties):
 
 
 class HaskellProperties(SubjectProperties):
+    supported_traits = Spec(
+        [ISA.x64],
+        [OS.ubuntu20],
+        [Compiler.ghc],
+        [Pie.nopie],
+        optimizations=[Optimization._0, Optimization._1, Optimization._2],
+    )
     build_subdir = Path("bin")
     stack_root = ".stack"
     cleanup_exclude_patterns = ["/" + stack_root]
@@ -337,7 +366,7 @@ class HaskellProperties(SubjectProperties):
     @property
     def build(self) -> str:
         stack_root = (self.repo_dir / self.stack_root).as_posix()
-        ghc_opts = "--ghc-options " + quote(" ".join(flag for flag in self.cflags))
+        ghc_opts = "--ghc-options " + quote(self.ghc_options)
         bin_path = self.build_subdir.as_posix()
         return (
             f"mkdir -p {bin_path}\n"
@@ -345,13 +374,20 @@ class HaskellProperties(SubjectProperties):
         )
 
     @property
-    def cflags_pie(self) -> str:
+    def ghc_options(self) -> str:
         # return "-pie -fPIC" if self.traits.pie == Pie.pie else "-no-pie"
         # return "-optc-pie -optl-pie" if self.traits.pie == Pie.pie else "-no-pie"
-        return "-fPIE -pie" if self.traits.pie == Pie.pie else "-no-pie"
+        return f"-{self.traits.flags.value}"
 
 
 class OcamlProperties(SubjectProperties):
+    supported_traits = Spec(
+        [ISA.x64],
+        [OS.ubuntu20],
+        [Compiler.ocaml],
+        [Pie.pie],
+        optimizations=[Optimization._1],
+    )
     build_subdir = Path("build") / "bin"
 
     @property
@@ -364,9 +400,21 @@ class OcamlProperties(SubjectProperties):
 
 
 class FortranProperties(SubjectProperties):
+    supported_traits = Spec(
+        [ISA.x64],
+        [OS.ubuntu20, OS.ubuntu16],
+        [Compiler.gfortran],
+        optimizations=[o for o in Optimization],
+    )
+
     @property
     def compiler_flags(self) -> List[str]:
-        return self.cflags + self.ldflags + ["-o", self.binary_name]
+        flags = [f"-{self.traits.flags.value}"]
+        if self.traits.pie == Pie.pie:
+            flags += ["-fpie", "-pie"]
+        else:
+            flags += ["-fno-pie", "-no-pie"]
+        return flags + ["-o", self.binary_name]
 
     @property
     def build(self) -> str:
@@ -406,8 +454,7 @@ set -ex
 {props.cleanup}
 cd {props.repo_dir.as_posix()}
 {self.__call_build()}
-{check_pie_bash_snippet(props.binary_path, props.traits.pie)}
-{check_isa_bash_snippet(props.binary_path, props.traits.isa)}
+{props.check_built_binary}
 cp {props.binary_path.as_posix()} {target_path.as_posix()}
 """
 
@@ -586,7 +633,7 @@ def _make_subject(
     return subject, shell, binary_path
 
 
-RegisterHandlerT = Callable[[Type[Properties]], None]
+RegisterHandlerT = Callable[[Type[SubjectProperties]], None]
 
 
 class Registry:
@@ -596,7 +643,7 @@ class Registry:
     def add_handler(self, handler: RegisterHandlerT):
         self.__handlers.append(handler)
 
-    def register(self, props: Type[Properties]):
+    def register(self, props: Type[SubjectProperties]):
         for handler in self.__handlers:
             handler(props)
 
@@ -604,11 +651,11 @@ class Registry:
 _registry = Registry()
 
 
-def register(props: Type[Properties]):
+def register(props: Type[SubjectProperties]):
     """Decorator to register `Properties`"""
     _registry.register(props)
 
 
 def properties_hook(handler: RegisterHandlerT):
-    """Decorator to handle registered `Properties`"""
+    """Decorator to handle registered `SubjectProperties`"""
     _registry.add_handler(handler)

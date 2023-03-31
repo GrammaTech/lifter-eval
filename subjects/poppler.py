@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 from pathlib import Path
-from typing import List
 
 from lifter_eval.docker import SubjectDockerImage
-from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties, register
+from lifter_eval.subject import SmokeTestWithGrepMixin, CProperties, register
 
 
 class DockerImageImpl(SubjectDockerImage):
@@ -22,7 +21,7 @@ class DockerImageImpl(SubjectDockerImage):
 
 
 @register
-class Properties(SubjectProperties, SmokeTestWithGrepMixin):
+class Properties(CProperties, SmokeTestWithGrepMixin):
     name = "poppler"
     build_subdir = Path("build")
     binary_name = "libpoppler.so.112.0.0"

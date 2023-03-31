@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 from lifter_eval.results import subject_stat
-from lifter_eval.target import CollectionSpec
-from lifter_eval.traits import ISA, Compiler
+from lifter_eval.traits import ISA, Compiler, Spec
 
 subjects = ["lighttpd", "nginx", "redis"]
 
@@ -20,7 +19,7 @@ tools = [
 
 exts = [".func", ".errno"]
 
-spec = CollectionSpec(isas=[ISA.x64], compilers=[Compiler.clang, Compiler.gcc])
+spec = Spec(isas=[ISA.x64], compilers=[Compiler.clang, Compiler.gcc])
 
 
 def format_rate(rates):

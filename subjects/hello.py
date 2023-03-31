@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 from pathlib import Path
 
-from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties, register
+from lifter_eval.subject import SmokeTestWithGrepMixin, CProperties, register
 
 @register
-class Properties(SubjectProperties, SmokeTestWithGrepMixin):
+class Properties(CProperties, SmokeTestWithGrepMixin):
     name = "hello"
     binary_path_in_repo = Path("hello")
     grep_pattern = "Hello World!"

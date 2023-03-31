@@ -5,8 +5,8 @@ from typing import Any, List, Optional, Sequence, Set, Tuple
 
 from lifter_eval.docker import HOST_RESULTS
 from lifter_eval.subject import FUNCTIONAL_TEST_EXT, SMOKE_TEST_EXT
-from lifter_eval.target import binary_base, collect_targets, CollectionSpec, Target
-from lifter_eval.traits import ISA, OS, Pie, Strip
+from lifter_eval.target import binary_base, collect_targets, Target
+from lifter_eval.traits import ISA, OS, Pie, Strip, Spec
 
 
 class Colors:
@@ -15,7 +15,7 @@ class Colors:
     ENDC = "\033[m"
 
 
-def summary(subjects, target_exts, spec: CollectionSpec, results_dir: Path):
+def summary(subjects, target_exts, spec: Spec, results_dir: Path):
     def format_target(isa: ISA, os: OS, target_ext: str):
         return f"{isa.value}.{os.value}{target_ext}"
 
@@ -29,7 +29,7 @@ def summary(subjects, target_exts, spec: CollectionSpec, results_dir: Path):
     add_row("transform", "rate", "failures")
     add_row("---", "---", "---")
     for isa, os, t in isa_os_targets:
-        isa_os_spec = CollectionSpec(
+        isa_os_spec = Spec(
             [isa],
             [os],
             spec.compilers,
@@ -53,7 +53,7 @@ def summary(subjects, target_exts, spec: CollectionSpec, results_dir: Path):
 def stat(
     subjects,
     target_exts,
-    spec: Optional[CollectionSpec] = None,
+    spec: Optional[Spec] = None,
     results_dir: Path = HOST_RESULTS,
 ):
     sum_ok, sum_fail = 0, 0
@@ -99,7 +99,7 @@ def check_content(path: Path):
 def subject_stat(
     subjects,
     target_ext,
-    spec: Optional[CollectionSpec] = None,
+    spec: Optional[Spec] = None,
     results_dir: Path = HOST_RESULTS,
 ) -> Tuple[List[Target], List[Target]]:
     ok: List[Target] = []
@@ -160,7 +160,7 @@ class Transform:
         )
 
 
-def csv(subjects, target_ext, spec: CollectionSpec, results_dir: Path):
+def csv(subjects, target_ext, spec: Spec, results_dir: Path):
     add_record = lambda r: sys.stdout.write(",".join(r) + "\n")
     if target_ext:
         transforms = [Transform(t) for t in target_ext]
@@ -179,7 +179,7 @@ def _subject_csv(
     subject,
     transforms: List[Transform],
     add_record,
-    spec: CollectionSpec,
+    spec: Spec,
     results_dir: Path,
 ):
     targets, _ = collect_targets([subject], spec)

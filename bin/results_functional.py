@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 from lifter_eval.cli import enum_help
 from lifter_eval.results import subject_stat
-from lifter_eval.target import CollectionSpec
-from lifter_eval.traits import ISA, OS, Compiler
+from lifter_eval.traits import ISA, OS, Compiler, Spec
 
 SUBJECTS = [
     "bitcoin",
@@ -32,7 +31,7 @@ LIFTERS = [
 
 ISAS = [ISA.x64]
 
-spec = CollectionSpec(isas=ISAS)
+spec = Spec(isas=ISAS)
 
 
 def format_rate(ok, fail):

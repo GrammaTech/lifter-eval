@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 from lifter_eval.subject import all_subjects
-from lifter_eval.target import binary_name, collect_targets, CollectionSpec
-from lifter_eval.traits import Compiler, ISA, LLVMObfuscation, Optimization, OS
+from lifter_eval.target import binary_name, collect_targets
+from lifter_eval.traits import Compiler, ISA, LLVMObfuscation, Optimization, OS, Spec
 
 
 def dump_targets(file_name, isa: ISA, os: OS, compilers, obfuscations=None):
     optimizations = [o for o in Optimization] if obfuscations is None else None
-    spec = CollectionSpec(
+    spec = Spec(
         [isa], [os], compilers, optimizations=optimizations, obfuscations=obfuscations
     )
     targets = collect_targets(all_subjects(), spec)[0]

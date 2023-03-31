@@ -29,7 +29,6 @@ from lifter_eval.subject import (
     try_load_properties,
 )
 from lifter_eval.target import (
-    CollectionSpec,
     MakeTargetT,
     Target,
     binary_base,
@@ -42,7 +41,7 @@ from lifter_eval.target import (
     parse_smoke_target,
     target_traits,
 )
-from lifter_eval.traits import ISA, Pie, Strip
+from lifter_eval.traits import ISA, Pie, Spec, Strip
 from lifter_eval.parallelize import (
     Mutex,
     ProcessScheduler,
@@ -106,7 +105,7 @@ def _parse_args():
 
 def main():
     opts = _parse_args()
-    spec = CollectionSpec(
+    spec = Spec(
         opts.isa,
         opts.os,
         opts.compiler,

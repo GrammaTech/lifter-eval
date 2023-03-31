@@ -14,8 +14,8 @@ sys.path.append(str(Path(__file__).absolute().parent.parent / "src"))
 from lifter_eval.subject import all_subjects
 from lifter_eval.cli import enum_help
 from lifter_eval.parallelize import print_cmd
-from lifter_eval.target import CollectionSpec, binary_base, binary_name, collect_targets
-from lifter_eval.traits import ISA, OS
+from lifter_eval.target import binary_base, binary_name, collect_targets
+from lifter_eval.traits import ISA, OS, Spec
 
 
 def _enum_option_kw(type: Type[Enum]):
@@ -84,7 +84,7 @@ def _find_by_patterns(from_dir: Path, patterns: List[str]):
 
 
 def _archive_isa_os(isa: ISA, os_: OS, opts):
-    spec = CollectionSpec([isa], [os_])
+    spec = Spec([isa], [os_])
     targets = collect_targets(all_subjects(), spec)[0]
     if opts.tool:
         prefixes = [f"{binary_base(t)}.{opts.tool}." for t in targets]

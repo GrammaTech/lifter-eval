@@ -2,7 +2,7 @@
 from pathlib import Path
 from typing import List
 from lifter_eval.docker import SubjectDockerImage
-from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties, register
+from lifter_eval.subject import SmokeTestWithGrepMixin, CProperties, register
 from lifter_eval.traits import OS
 
 
@@ -35,7 +35,7 @@ class DockerImageImpl(SubjectDockerImage):
 
 
 @register
-class Properties(SubjectProperties, SmokeTestWithGrepMixin):
+class Properties(CProperties, SmokeTestWithGrepMixin):
     name = "lighttpd"
     binary_path_in_repo = Path("src/lighttpd")
     smoke_args = ["-v"]

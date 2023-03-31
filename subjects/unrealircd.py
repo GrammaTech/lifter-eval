@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import List
 
 from lifter_eval.docker import SubjectDockerImage
-from lifter_eval.subject import SmokeTestWithGrepMixin, SubjectProperties, register
+from lifter_eval.subject import SmokeTestWithGrepMixin, CProperties, register
 from lifter_eval.traits import ISA
 
 
@@ -51,7 +51,7 @@ class DockerImageImpl(SubjectDockerImage):
 
 
 @register
-class Properties(SubjectProperties, SmokeTestWithGrepMixin):
+class Properties(CProperties, SmokeTestWithGrepMixin):
     name = "unrealircd"
     inst_dir = Path(
         "inst-path-long-enough-for-patchelf"

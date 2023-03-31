@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from enum import Enum
-from typing import Union
+from typing import List, Optional, Union
 
 
 class ISA(Enum):
@@ -56,3 +56,27 @@ class Traits:
     compiler: Compiler = Compiler.gcc
     pie: Pie = Pie.nopie
     flags: Union[Optimization, LLVMObfuscation] = Optimization._0
+
+
+class Spec:
+    def __init__(
+        self,
+        isas: Optional[List[ISA]] = None,
+        os_list: Optional[List[OS]] = None,
+        compilers: Optional[List[Compiler]] = None,
+        pie_options: Optional[List[Pie]] = None,
+        optimizations: Optional[List[Optimization]] = None,
+        obfuscations: Optional[List[LLVMObfuscation]] = None,
+        strip_options: Optional[List[Strip]] = None,
+    ):
+        self.isas = isas or list(ISA)
+        self.os_list = os_list or list(OS)
+        self.compilers = compilers or list(Compiler)
+        self.pie_options = pie_options or list(Pie)
+        self.optimizations = optimizations or (
+            [] if obfuscations else list(Optimization)
+        )
+        self.obfuscations = obfuscations or (
+            [] if optimizations else list(LLVMObfuscation)
+        )
+        self.strip_options = strip_options or list(Strip)

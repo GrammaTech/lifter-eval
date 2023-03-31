@@ -9,7 +9,6 @@ from .docker import (
     HOST_ROOT,
     ICX_IMAGE_SUFFIX,
     DockerImage,
-    DockerOptions,
     Runner,
     sandbox_volume,
 )
@@ -21,7 +20,17 @@ from .subject import (
     make_properties,
     try_load_properties,
 )
-from .traits import ISA, OS, Compiler, LLVMObfuscation, Optimization, Pie, Strip, Traits
+from .traits import (
+    ISA,
+    OS,
+    Compiler,
+    LLVMObfuscation,
+    Optimization,
+    Pie,
+    Spec,
+    Strip,
+    Traits,
+)
 
 
 class Target:
@@ -42,36 +51,12 @@ def target_traits(t: Target):
 MakeTargetT = Tuple[Target, str]
 
 
-class CollectionSpec:
-    def __init__(
-        self,
-        isas: Optional[List[ISA]] = None,
-        os_list: Optional[List[OS]] = None,
-        compilers: Optional[List[Compiler]] = None,
-        pie_options: Optional[List[Pie]] = None,
-        optimizations: Optional[List[Optimization]] = None,
-        obfuscations: Optional[List[LLVMObfuscation]] = None,
-        strip_options: Optional[List[Strip]] = None,
-    ):
-        self.isas = isas or list(ISA)
-        self.os_list = os_list or list(OS)
-        self.compilers = compilers or list(Compiler)
-        self.pie_options = pie_options or list(Pie)
-        self.optimizations = optimizations or (
-            [] if obfuscations else list(Optimization)
-        )
-        self.obfuscations = obfuscations or (
-            [] if optimizations else list(LLVMObfuscation)
-        )
-        self.strip_options = strip_options or list(Strip)
-
-
 def collect_targets(
-    subjects: List[str], spec: Optional[CollectionSpec] = None
+    subjects: List[str], spec: Optional[Spec] = None
 ) -> Tuple[List[Target], List[Target]]:
     targets: List[Target] = []
     skipped: List[Target] = []
-    spec = spec or CollectionSpec()
+    spec = spec or Spec()
     for args in itertools.product(
         subjects,
         spec.isas,
@@ -352,8 +337,12 @@ def _should_be_skipped(t: Target):
     if is_gfortran_subject:
         if t.isa in [ISA.x86, ISA.arm64, ISA.arm]:
             return True
-        if t.subject == "satisfy" and t.flags == Optimization._3 and t.os ==  OS.ubuntu16:
-            return True # the same as O2
+        if (
+            t.subject == "satisfy"
+            and t.flags == Optimization._3
+            and t.os == OS.ubuntu16
+        ):
+            return True  # the same as O2
 
     if t.flags == Optimization.fast and t.subject in [
         "gnome-calculator",  # not supported
