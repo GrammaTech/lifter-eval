@@ -31,12 +31,6 @@ RUN echo ". /opt/intel/oneapi/setvars.sh" >> /root/.bashrc
 ########################################################################
 ## Subject Programs
 
-#Dependencies for postfix
-RUN cp /etc/apt/sources.list /etc/apt/sources.list~
-RUN sed -Ei 's/^# deb-src /deb-src /' /etc/apt/sources.list
-RUN apt-get update
-RUN apt-get -y build-dep postfix
-
 #Dependencies for "samba"
 RUN apt install -y libgpgme-dev swig
 RUN bash -c ". /opt/intel/oneapi/setvars.sh && pip install dnspython gpg iso8601 markdown matplotlib setproctitle"

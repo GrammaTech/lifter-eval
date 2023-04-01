@@ -68,12 +68,6 @@ RUN apt-get -y install autoconf automake libtool libtool-bin
 #Pacakges for memecached
 RUN apt-get -y install libevent-dev
 
-#Packages for postfix
-RUN cp /etc/apt/sources.list /etc/apt/sources.list~
-RUN sed -Ei 's/^# deb-src /deb-src /' /etc/apt/sources.list
-RUN apt-get update
-RUN apt-get -y build-dep postfix
-
 #Packages for "bind"
 RUN apt update -y\
     && apt install -y libuv1-dev libnghttp2-dev libcap-dev

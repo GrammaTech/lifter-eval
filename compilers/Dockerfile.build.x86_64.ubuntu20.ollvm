@@ -41,12 +41,6 @@ RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat
 ########################################################################
 ## Subject Programs
 
-#Dependencies for postfix
-RUN cp /etc/apt/sources.list /etc/apt/sources.list~
-RUN sed -Ei 's/^# deb-src /deb-src /' /etc/apt/sources.list
-RUN apt-get update
-RUN apt-get -y build-dep postfix
-
 #Packages for "sipwitch"
 RUN apt -y update && apt install -y libucommon-dev wget
 # "libosip2" and "libeXosip2" are also required: use older version 4.1 since the current 5.2 is incompatible with current "sipwitch"
