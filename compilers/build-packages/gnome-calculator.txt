@@ -1,9 +1,0 @@
-keyboard-configuration
-libgtk-3-dev
-libgtksourceview-4-0
-itstool
-libgee-0.8-dev
-libsoup-gnome2.4-dev
-meson valac
-libmpc-dev
-libgtksourceview-4-dev

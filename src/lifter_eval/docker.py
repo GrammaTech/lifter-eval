@@ -212,7 +212,7 @@ class SubjectDockerImage(DockerImage):
     def run_commands(self) -> List[str]:
         result = []
         if apt := self.apt_packages:
-            result.append("apt -y update && apt -y install " + " ".join(apt))
+            result.append("apt -y update && DEBIAN_FRONTEND=noninteractive apt -y install " + " ".join(apt))
         return result
 
     def build(self, dry_run: bool):

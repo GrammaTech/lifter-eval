@@ -41,9 +41,6 @@ RUN apt-get -y build-dep postfix
 RUN apt install -y libgpgme-dev swig
 RUN bash -c ". /opt/intel/oneapi/setvars.sh && pip install dnspython gpg iso8601 markdown matplotlib setproctitle"
 
-#Dependencies for Gnome calculator
-RUN add-apt-repository ppa:apandada1/libhandy-1
-
 # Install all packages
 RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat /build-packages/*)
 
