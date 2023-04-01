@@ -31,10 +31,6 @@ RUN echo ". /opt/intel/oneapi/setvars.sh" >> /root/.bashrc
 ########################################################################
 ## Subject Programs
 
-#Dependencies for "samba"
-RUN apt install -y libgpgme-dev swig
-RUN bash -c ". /opt/intel/oneapi/setvars.sh && pip install dnspython gpg iso8601 markdown matplotlib setproctitle"
-
 # Install all packages
 RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat /build-packages/*)
 

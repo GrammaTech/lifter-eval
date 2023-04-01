@@ -12,45 +12,17 @@ index 4fe9daf160e..a513c45b1c0 100644
      if bld.env['ENABLE_RELRO'] is True:
          pie_ldflags.extend(TO_LIST('-Wl,-z,relro,-z,now'))
  
-diff --git a/third_party/waf/waflib/Tools/python.py b/third_party/waf/waflib/Tools/python.py
-index b1c8dd01285..0bf1eca396c 100644
---- a/third_party/waf/waflib/Tools/python.py
-+++ b/third_party/waf/waflib/Tools/python.py
-@@ -364,6 +364,8 @@ def check_python_headers(conf, features='pyembed pyext'):
- 				if dct['Py_ENABLE_SHARED'] and dct['LIBDIR']:
- 					env.append_unique('LIBPATH_PYEMBED', [dct['LIBDIR']])
- 					conf.test_pyembed(xx)
-+				elif _try_remove_invalid_python_config_flag(env, 'PYEMBED'):
-+					conf.test_pyembed(xx)
- 				else:
- 					raise
+diff --git a/buildtools/wafsamba/wscript b/buildtools/wafsamba/wscript
+index 1aadb9570e1..3d847589de4 100644
+--- a/buildtools/wafsamba/wscript
++++ b/buildtools/wafsamba/wscript
+@@ -340,7 +340,8 @@ def configure(conf):
+         conf.env['RPATH_ST'] = '-Wl,-R,%s'
  
-@@ -378,6 +380,8 @@ def check_python_headers(conf, features='pyembed pyext'):
- 				if dct['Py_ENABLE_SHARED'] and dct['LIBDIR']:
- 					env.append_unique('LIBPATH_PYEXT', [dct['LIBDIR']])
- 					conf.test_pyext(xx)
-+				elif _try_remove_invalid_python_config_flag(env, 'PYEXT'):
-+					conf.test_pyext(xx)
- 				else:
- 					raise
- 
-@@ -457,6 +461,19 @@ def check_python_headers(conf, features='pyembed pyext'):
- 	# See if it compiles
- 	conf.check(header_name='Python.h', define_name='HAVE_PYTHON_H', uselib='PYEMBED', fragment=FRAG, errmsg='Distutils not installed? Broken python installation? Get python-config now!')
- 
-+# icx image has python3-config that gives out "-flto-partition=none" flag and 
-+# for some reason this flag is not suppported by icx compiler. Trying to
-+# workaround configure's fail: remove this flag.
-+def _try_remove_invalid_python_config_flag(env, uselib_store):
-+	result = False
-+	invalid_flag = '-flto-partition=none'
-+	for k in [f'CFLAGS_{uselib_store}', f'CXXFLAGS_{uselib_store}']:
-+		flags = env[k]
-+		if invalid_flag in flags:
-+			flags.remove(invalid_flag)
-+			result = True
-+	return result
-+
- @conf
- def check_python_version(conf, minver=None):
- 	"""
+     # check for rpath
+-    if conf.CHECK_LIBRARY_SUPPORT(rpath=True):
++    # The check is broken for icx though rpath works just fine, make it always `True` in this patch.
++    if True or conf.CHECK_LIBRARY_SUPPORT(rpath=True):
+         support_rpath = True
+         conf.env.RPATH_ON_BUILD   = not Options.options.disable_rpath_build
+         conf.env.RPATH_ON_INSTALL = (conf.env.RPATH_ON_BUILD and
