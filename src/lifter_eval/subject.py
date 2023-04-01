@@ -204,9 +204,12 @@ fi"""
 
 
 class SmokeTestProperties(BuildProperties):
-    smoke_args: List[str] = []
     smoke_expected_code = 0
     smoke_stdin = ""
+
+    @property
+    def smoke_args(self) -> List[str]:
+        return []
 
     @property
     def smoke_test_binary(self):

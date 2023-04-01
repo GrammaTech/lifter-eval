@@ -188,11 +188,13 @@ def _build_docker_image(
 
 
 class SubjectDockerImage(DockerImage):
-    apt_packages: List[str] = []
-
     def __init__(self, subject: str, traits: Traits):
         self.subject = subject
         self.traits = traits
+
+    @property
+    def apt_packages(self) -> List[str]:
+        return []
 
     @property
     def name(self) -> str:
