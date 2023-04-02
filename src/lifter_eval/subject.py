@@ -261,6 +261,10 @@ class SubjectProperties(SmokeTestProperties):
         return ""
 
     @property
+    def evaluate_subdir(self) -> Path:
+        return self.repo_subdir
+
+    @property
     def afl_args(self) -> List[str]:
         return self.smoke_args
 
@@ -322,10 +326,10 @@ class CProperties(SubjectProperties):
         if not isinstance(flags, LLVMObfuscation):
             return []
         return {
-                LLVMObfuscation.fla: ["-mllvm", "-fla"],
-                LLVMObfuscation.sub: ["-mllvm", "-sub"],
-                LLVMObfuscation.bcf: ["-mllvm", "-bcf", "-mllvm", "-bcf_prob=100"],
-            }[flags]
+            LLVMObfuscation.fla: ["-mllvm", "-fla"],
+            LLVMObfuscation.sub: ["-mllvm", "-sub"],
+            LLVMObfuscation.bcf: ["-mllvm", "-bcf", "-mllvm", "-bcf_prob=100"],
+        }[flags]
 
     @property
     def ldflags_pie(self) -> str:
@@ -471,14 +475,16 @@ cp {props.binary_path.as_posix()} {target_path.as_posix()}
 """
 
     def smoke_script(self, target_path: Path) -> str:
-        return self.__run_test(target_path, SMOKE_TEST_EXT, self.__props.smoke_test)
+        return self.__run_test(
+            target_path, SMOKE_TEST_EXT, self.__props.smoke_test, self.__props.repo_dir
+        )
 
     def evaluate_script(self, target_path: Path) -> str:
         evaluate = self.__props.evaluate
         if not evaluate:
             raise Exception(f"no functional tests exist for '{self.__props.name}'")
 
-        cmd = "bash -c " + quote(evaluate)
+        cmd = "bash -e -c " + quote(evaluate)
         evaluate = _wrap_with_timeout(target_path.as_posix(), cmd)
 
         post_sanity_check = f"""\
@@ -486,23 +492,31 @@ if ! diff -q {target_path.as_posix()} {self.__props.binary_path.as_posix()}; the
     echo "the target has been modified (rebuilt?) while running the test suite" >&2 && false
 fi
 """
+        cwd = self.__props.env.sandbox_path(self.__props.evaluate_subdir)
         return self.__run_test(
-            target_path, FUNCTIONAL_TEST_EXT, evaluate, post_sanity_check
+            target_path, FUNCTIONAL_TEST_EXT, evaluate, cwd, post_sanity_check
         )
 
     def afl_fuzz_script(self, target_path: Path) -> str:
         afl_fuzz = self.__props.afl_fuzz
         if afl_fuzz is None:
             raise Exception(f"no AFL for '{self.__props.name}'")
-        return self.__run_test(target_path, SMOKE_TEST_EXT, afl_fuzz)
+        return self.__run_test(
+            target_path, SMOKE_TEST_EXT, afl_fuzz, self.__props.repo_dir
+        )
 
     def __run_test(
-        self, target_path: Path, result_ext: str, script: str, post_sanity_check=""
+        self,
+        target_path: Path,
+        result_ext: str,
+        script: str,
+        cwd: Path,
+        post_sanity_check="",
     ) -> str:
         return f"""\
 set -ex
 cp {target_path.as_posix()} {self.__props.binary_path.as_posix()}
-cd {self.__props.repo_dir.as_posix()}
+cd {cwd.as_posix()}
 set +e
 {script}
 test_result=$?

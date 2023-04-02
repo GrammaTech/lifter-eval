@@ -19,7 +19,6 @@ class Properties(FortranProperties, SmokeTestWithGrepMixin):
     def evaluate(self) -> str:
         binary = self.binary_path.as_posix()
         return f"""\
-set -e
 rm -f {self.test_output_file}
 {binary} <<< {quote(self.smoke_stdin)}
 diff car_output.txt {self.test_output_file}

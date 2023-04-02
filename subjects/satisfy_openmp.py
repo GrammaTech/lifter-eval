@@ -24,4 +24,4 @@ class Properties(FortranProperties, SmokeTestWithGrepMixin):
             f"OMP_NUM_THREADS={n} {binary} | grep -q 'Normal end of execution'"
             for n in range(2, 4 + 1)
         ]
-        return "\n".join(["set -e"] + [case1] + mt_cases)
+        return "\n".join([case1] + mt_cases)

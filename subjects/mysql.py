@@ -27,6 +27,13 @@ class Properties(CProperties, SmokeTestWithGrepMixin):
     prefix_subdir = Path("inst")
     binary_path_in_repo = prefix_subdir / "usr" / "local" / "mysql" / "bin" / "mysqld"
 
+    # do not run the whole test suite, it runs forever and some test fail
+    # "engines/funcs" suite runs for ~40 minutes and seems good enough
+    evaluate_subdir = (
+        Path(name) / prefix_subdir / "usr" / "local" / "mysql" / "mysql-test"
+    )
+    evaluate = "./mysql-test-run.pl --big-test --suite=engines/funcs"
+
     smoke_args = ["--help"]
     grep_pattern = "MySQL"
 
@@ -41,6 +48,7 @@ class Properties(CProperties, SmokeTestWithGrepMixin):
     def build(self) -> str:
         build_dir = (self.repo_dir / "build").as_posix()
         boost_dir = (self.repo_dir / self.boost_name).as_posix()
+        prefix = (self.repo_dir / self.prefix_subdir).as_posix()
         # -DCMAKE_INSTALL_RPATH=$prefix/usr/local/mysql/lib/private
         return f"""\
 if [ ! -d {self.boost_name} ]; then
@@ -50,23 +58,10 @@ fi
 mkdir -p {build_dir} && cd {build_dir}
 cmake -DWITH_BOOST={boost_dir} -DCMAKE_BUILD_TYPE:STRING=None -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON ..
 make -j 2
-make DESTDIR={self.prefix.as_posix()} install
+make DESTDIR={prefix} install
 """
 
     @property
     def cflags(self):
         # trying to workaround "error: use of undeclared identifier 'debug_sync_set_action'"
         return super().cflags + ["-DNDEBUG"]
-
-    @property
-    def prefix(self):
-        return self.repo_dir / self.prefix_subdir
-
-    @property
-    def evaluate(self):
-        # do not run the whole test suite, it runs forever and some test fail
-        # "engines/funcs" suite runs for ~40 minutes and seems good enough
-        return (
-            f"cd {self.prefix.as_posix()}/usr/local/mysql/mysql-test"
-            " && ./mysql-test-run.pl --big-test --suite=engines/funcs"
-        )

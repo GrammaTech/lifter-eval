@@ -30,10 +30,6 @@ class DockerImageImpl(SubjectDockerImage):
             f"mkdir -p {dir} && chown {self.user}:{self.user} {dir}"
             for dir in mount_points
         )
-        git_safe_directories = " && ".join(
-            "git config --global --add safe.directory " + dir
-            for dir in ([self.__props.env.root().as_posix()] + mount_points)
-        )
 
         try:
             gid = os.getgid()
@@ -46,7 +42,6 @@ class DockerImageImpl(SubjectDockerImage):
             f"RUN groupadd -f -g {gid} {self.user} && useradd -g {gid} -u {uid} {self.user} && mkdir {self.user_home} && chown {self.user}:{self.user} {self.user_home}",
             "RUN " + user_permissions,
             f"USER {self.user}",
-            "RUN " + git_safe_directories,
         ]
 
 
@@ -58,6 +53,7 @@ class Properties(CProperties, SmokeTestWithGrepMixin):
     )  # see also "./unrealircd.config.settings"
     binary_path_in_repo = inst_dir / "bin" / name
     test_repo_subdir = Path("unrealircd-tests")
+    evaluate_subdir = test_repo_subdir
 
     smoke_args = ["-v"]
     grep_pattern = "UnrealIRCd"
@@ -93,11 +89,9 @@ make install
 
     @property
     def evaluate(self) -> str:
-        test_repo = self.env.sandbox_path(self.test_repo_subdir).as_posix()
         inst_dir = (self.repo_dir / self.inst_dir).as_posix()
         return f"""
     unrealircd_test_dir={DockerImageImpl.user_home}/unrealircd
     test -L $unrealircd_test_dir || ln -s {inst_dir} $unrealircd_test_dir
-    cd {test_repo}
     ./run -services none
 """

@@ -26,6 +26,7 @@ class Properties(CProperties, SmokeTestWithGrepMixin):
     # needed for functional tests
     test_extra_subdir = common_subdir / "extra"
     test_demo_subdir = common_subdir / "demo"
+    evaluate_subdir = test_demo_subdir
 
     prefix_subdir = Path("inst")
     binary_name = "snort"
@@ -100,6 +101,5 @@ class Properties(CProperties, SmokeTestWithGrepMixin):
 
     @property
     def evaluate(self) -> str:
-        wd = self.env.sandbox_path(self.test_demo_subdir).as_posix()
         prefix = self.prefix.as_posix()
-        return f"cd {wd} && SNORT3_DAQ_DIR={prefix}/lib/daq ./run_test.sh {prefix}"
+        return f"SNORT3_DAQ_DIR={prefix}/lib/daq ./run_test.sh {prefix}"

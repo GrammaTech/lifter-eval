@@ -239,7 +239,7 @@ cp {subject_dir}/subdir/test_binary {binary_to_test}
 """
         )
 
-    def test_smoke_script(self, subject: Subject, binary_to_test):
+    def test_smoke_script(self, subject: Subject, props, binary_to_test):
         script = subject.smoke_script(binary_to_test)
         subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
@@ -268,7 +268,7 @@ set -ex
 cp {binary_to_test} {subject_dir}/subdir/test_binary
 cd {subject_dir}
 set +e
-rm -f {binary_to_test}.timeout; /usr/bin/time -v -o {binary_to_test}.time -- timeout 1h bash -c 'make tests' || (/usr/bin/test $? == 124 && echo "timed out: 1h" && echo 1h > {binary_to_test}.timeout && exit 124)
+rm -f {binary_to_test}.timeout; /usr/bin/time -v -o {binary_to_test}.time -- timeout 1h bash -e -c 'make tests' || (/usr/bin/test $? == 124 && echo "timed out: 1h" && echo 1h > {binary_to_test}.timeout && exit 124)
 test_result=$?
 set -e
 if ! diff -q {binary_to_test} {subject_dir}/subdir/test_binary; then

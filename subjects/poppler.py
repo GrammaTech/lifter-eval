@@ -27,6 +27,9 @@ class Properties(CProperties, SmokeTestWithGrepMixin):
     binary_name = "libpoppler.so.112.0.0"
     test_repo_subdir = Path("poppler_test")
 
+    evaluate_subdir = Path(name) / build_subdir
+    evaluate = "make test"
+
     afl_fuzz = ""
     grep_pattern = "pdftest"
 
@@ -55,7 +58,3 @@ make
     @property
     def smoke_test_binary(self) -> Path:
         return self.repo_dir / self.build_subdir / "test" / "perf-test"
-
-    @property
-    def evaluate(self) -> str:
-        return f"cd {self.build_subdir.as_posix()} && make test"

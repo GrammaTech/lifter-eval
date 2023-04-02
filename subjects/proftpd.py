@@ -19,23 +19,14 @@ class Properties(CProperties, SmokeTestWithGrepMixin):
     binary_path_in_repo = Path("proftpd")
     smoke_args = ["--version"]
     grep_pattern = "ProFTPD"
+    build = "./configure && make"
+    evaluate_subdir = Path(name) / "tests"
 
     @property
     def building_image(self) -> DockerImageImpl:
         return DockerImageImpl(self.name, self.env.traits())
 
     @property
-    def build(self) -> str:
-        return f"""\
-./configure
-make
-"""
-
-    @property
     def evaluate(self) -> str:
-        tests_dir = self.repo_dir / "tests"
         test_cases = self.env.sandbox_path(Path("proftpd.tests.txt"))
-        return f"""\
-cd {tests_dir.as_posix()}
-perl tests.pl $(cat {test_cases.as_posix()})\
-"""
+        return f"perl tests.pl $(cat {test_cases.as_posix()})"
