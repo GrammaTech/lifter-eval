@@ -1,3 +1,0 @@
-libevent-dev:i386
-libboost-filesystem-dev:i386
-python3-zmq

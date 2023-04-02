@@ -56,12 +56,6 @@ RUN update-alternatives --install /usr/bin/python python /usr/bin/python3 10
 ########################################################################
 ## Subject Programs
 
-# Packages for bitcoin
-RUN apt-get -y install \
-        libboost-system-dev libboost-filesystem-dev libboost-chrono-dev \
-        libboost-program-options-dev libboost-test-dev libboost-thread-dev \
-        libboost-iostreams-dev libevent-dev
-
 # Packages for vim
 RUN apt-get -y install autoconf automake libtool libtool-bin
 
