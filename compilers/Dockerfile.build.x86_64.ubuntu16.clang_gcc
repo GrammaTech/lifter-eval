@@ -84,9 +84,6 @@ RUN apt -y update && apt install -y libboost-locale-dev libsodium-dev libunbound
 #Packages for "snort"
 RUN apt -y update && apt install -y flex libluajit-5.1-dev libpcap-dev bats
 
-#Packages for "mysql"
-RUN apt -y update && apt install -y bison
-
 #Packages for "zip"
 RUN apt -y update && apt install -y ruby wamerican
 
