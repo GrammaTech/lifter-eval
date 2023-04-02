@@ -152,7 +152,7 @@ fi"""
     @property
     def patch(self):
         def patch_submodule(submodule: Path):
-            patch_file_name = Path(f"{submodule}.patch")
+            patch_file_name = Path(submodule.as_posix().replace("/", ".") + ".patch")
             host_patch_path = SUBJECTS_DIR / patch_file_name
             if not host_patch_path.exists():
                 return ""
@@ -192,15 +192,17 @@ fi"""
         return BuildDockerImage(self.env.traits())
 
     @property
-    def docker_volumes(self) -> Dict[str, Path]:
-        def volume_name(submodule: Path) -> str:
-            traits = self.traits
-            compiler = traits.compiler.value
-            if traits.flags in LLVMObfuscation:
-                compiler = "ollvm"
-            return f"{submodule}.{traits.isa.value}.{traits.os.value}.{compiler}"
+    def docker_volume_suffix(self) -> str:
+        traits = self.traits
+        compiler = traits.compiler.value
+        if traits.flags in LLVMObfuscation:
+            compiler = "ollvm"
+        return f".{traits.isa.value}.{traits.os.value}.{compiler}"
 
-        return {volume_name(s): self.env.sandbox_path(s) for s in self.git_submodules}
+    @property
+    def docker_volumes(self) -> Dict[str, Path]:
+        suffix = self.docker_volume_suffix
+        return {f"{s}{suffix}": self.env.sandbox_path(s) for s in self.git_submodules}
 
 
 class SmokeTestProperties(BuildProperties):
