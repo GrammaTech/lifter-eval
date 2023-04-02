@@ -296,11 +296,7 @@ class CProperties(SubjectProperties):
 
         flags = self.traits.flags
         if isinstance(flags, LLVMObfuscation):
-            result += {
-                LLVMObfuscation.fla: ["-mllvm", "-fla"],
-                LLVMObfuscation.sub: ["-mllvm", "-sub"],
-                LLVMObfuscation.bcf: ["-mllvm", "-bcf", "-mllvm", "-bcf_prob=100"],
-            }[flags]
+            result += self.cflags_obfuscate
         else:
             result.append(f"-{flags.value}")
         return result
@@ -317,6 +313,17 @@ class CProperties(SubjectProperties):
     @property
     def cflags_pie(self) -> str:
         return "-fpie" if self.traits.pie == Pie.pie else "-fno-pie"
+
+    @property
+    def cflags_obfuscate(self) -> List[str]:
+        flags = self.traits.flags
+        if not isinstance(flags, LLVMObfuscation):
+            return []
+        return {
+                LLVMObfuscation.fla: ["-mllvm", "-fla"],
+                LLVMObfuscation.sub: ["-mllvm", "-sub"],
+                LLVMObfuscation.bcf: ["-mllvm", "-bcf", "-mllvm", "-bcf_prob=100"],
+            }[flags]
 
     @property
     def ldflags_pie(self) -> str:
