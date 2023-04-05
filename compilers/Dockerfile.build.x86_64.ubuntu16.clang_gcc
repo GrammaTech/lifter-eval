@@ -69,9 +69,6 @@ RUN apt update -y\
 #Packages for pidgin
 RUN apt install -y intltool libgtk2.0-dev libsasl2-dev libxml2-dev
 
-#Packages for "asterisk"
-RUN apt install -y libblocksruntime-dev libedit-dev
-
 #Packages for "openvpn"
 RUN apt -y update && apt install -y liblz4-dev liblzo2-dev libpam0g-dev
 
