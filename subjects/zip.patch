@@ -1,7 +1,7 @@
-diff --git a/unix/Makefile b/unix/Makefile
+diff --git a/subjects/zip/unix/Makefile b/subjects/zip/unix/Makefile
 index abd0c44..5075a7c 100644
---- a/unix/Makefile
-+++ b/unix/Makefile
+--- a/subjects/zip/unix/Makefile
++++ b/subjects/zip/unix/Makefile
 @@ -22,7 +22,8 @@ SHELL = /bin/sh
  LN = ln -s
  
@@ -36,10 +36,10 @@ index abd0c44..5075a7c 100644
  
  # These symbols, when #defined using -D have these effects on compilation:
  # ZMEM                  - includes C language versions of memset(), memcpy(),
-diff --git a/unix/configure b/unix/configure
+diff --git a/subjects/zip/unix/configure b/subjects/zip/unix/configure
 index 73ba803..d437c6f 100644
---- a/unix/configure
-+++ b/unix/configure
+--- a/subjects/zip/unix/configure
++++ b/subjects/zip/unix/configure
 @@ -18,7 +18,8 @@ trap "rm -f conftest* core a.out; exit 1" 1 2 3 15
  
  CC=${1-cc}
