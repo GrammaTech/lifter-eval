@@ -56,9 +56,6 @@ RUN update-alternatives --install /usr/bin/python python /usr/bin/python3 10
 ########################################################################
 ## Subject Programs
 
-# Packages for vim
-RUN apt-get -y install autoconf automake libtool libtool-bin
-
 #Pacakges for memecached
 RUN apt-get -y install libevent-dev
 
