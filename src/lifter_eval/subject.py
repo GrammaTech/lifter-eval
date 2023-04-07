@@ -137,7 +137,7 @@ class BuildProperties(Properties):
 if git -C {root} cat-file -t HEAD:{submodule_subdir} | grep tree -q; then
     git -C {root} checkout -- {submodule_subdir}
 else
-    git -C {root} submodule update --init {submodule_subdir}
+    git -C {root} submodule update --init --recursive {submodule_subdir}
 fi"""
 
         safe_dirs = [self.env.root()] + [

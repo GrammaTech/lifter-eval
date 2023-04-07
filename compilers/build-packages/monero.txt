@@ -1,5 +1,0 @@
-libboost-locale-dev
-libunbound-dev
-libzmq3-dev
-python3-monotonic
-python3-psutil
