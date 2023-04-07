@@ -1,3 +1,0 @@
-intltool
-libgtk2.0-dev
-libsasl2-dev
