@@ -3,16 +3,23 @@ from pathlib import Path
 
 from lifter_eval.docker import SubjectDockerImage
 from lifter_eval.subject import SmokeTestWithGrepMixin, CProperties, register
-from lifter_eval.traits import Compiler, Optimization, Spec
+from lifter_eval.traits import ISA, OS, Compiler, Optimization, Spec
 
 
 class DockerImageImpl(SubjectDockerImage):
-    apt_packages = ["bison"]
+    @property
+    def apt_packages(self):
+        common = ["bison"]
+        isa_dep = ["libncurses5-dev", "libssl-dev"]
+        if self.traits.isa == ISA.x86:
+            isa_dep = [p + ":i386" for p in isa_dep]
+        return common + isa_dep
 
 
 @register
 class Properties(CProperties, SmokeTestWithGrepMixin):
     supported_traits = Spec(
+        os_list=[OS.ubuntu20, OS.ubuntu16],
         compilers=[Compiler.gcc],
         optimizations=[
             Optimization._0,
