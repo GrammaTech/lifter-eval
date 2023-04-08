@@ -4,14 +4,12 @@
 
 FROM ubuntu:20.04
 
-# Pull in package lists
-COPY /build-packages/ /build-packages/
-
-# Install apt packages
-RUN ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime
-RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat /build-packages/common-packages.txt)
+# Install common apt packages
+COPY common-packages.txt isa-packages.txt .
+RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat common-packages.txt isa-packages.txt) && rm common-packages.txt isa-packages.txt
 
 # clang-12 -> clang
+RUN apt-get update -y && apt-get -y install clang-12
 RUN update-alternatives --install /usr/bin/clang   clang   /usr/bin/clang-12 100 && \
     update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-12 100
 

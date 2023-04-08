@@ -30,10 +30,6 @@ RUN mkdir /build \
  && cmake -DCMAKE_BUILD_TYPE=Release -DLLVM_INCLUDE_TESTS=OFF /obfuscator \
  && make -j4 install
 
-# Pull in package lists
-COPY /build-packages/ /build-packages/
-
-# Install apt packages
-RUN export DEBIAN_FRONTEND=noninteractive
-RUN ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime
-RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat /build-packages/common-packages.txt | grep -v clang)
+# Install common apt packages
+COPY common-packages.txt isa-packages.txt .
+RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat common-packages.txt isa-packages.txt) && rm common-packages.txt isa-packages.txt

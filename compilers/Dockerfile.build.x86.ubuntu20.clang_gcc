@@ -3,20 +3,17 @@
 
 FROM ubuntu:20.04
 
-# Pull in package lists
-COPY /build-packages.x86/ /build-packages/
 RUN dpkg --add-architecture i386
+RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get install -y gcc-multilib g++-multilib pkg-config:i386
 
-# Install apt packages
-RUN ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime
-RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat /build-packages/common-packages.txt)
+# Install common apt packages
+COPY common-packages.txt isa-packages.txt .
+RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat common-packages.txt) $(while read line; do echo "$line:i386"; done < isa-packages.txt ) && rm common-packages.txt isa-packages.txt
 
 # clang-12 -> clang
+RUN apt-get update -y && apt-get -y install clang-12
 RUN update-alternatives --install /usr/bin/clang   clang   /usr/bin/clang-12 100 && \
     update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-12 100
-
-# Install all packages
-RUN apt update -y && DEBIAN_FRONTEND=noninteractive apt install -y $(cat $(find /build-packages -type f))
 
 # Install latest AFL
 RUN apt update -y && apt install -y gcc-9-plugin-dev

@@ -16,13 +16,9 @@ FROM ubuntu:20.04
 
 SHELL ["/bin/bash", "-c"]
 
-# Pull in package lists
-COPY /build-packages/ /build-packages/
-
-# Install apt packages
-RUN export DEBIAN_FRONTEND=noninteractive
-RUN ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime
-RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat /build-packages/common-packages.txt)
+# Install common apt packages
+COPY common-packages.txt isa-packages.txt .
+RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat common-packages.txt isa-packages.txt) && rm common-packages.txt isa-packages.txt
 
 # Bring in icx
 COPY --from=icx /opt/intel/ /opt/intel/

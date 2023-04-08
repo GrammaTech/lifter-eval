@@ -1,57 +1,21 @@
-FROM ubuntu:16.04 as bloaty
-RUN export DEBIAN_FRONTEND=noninteractive
-RUN ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime
-RUN apt-get -y update && \
-    apt-get -y install autoconf build-essential git wget
-
-# Install fresh cmake
-RUN wget -O - https://github.com/Kitware/CMake/releases/download/v3.13.4/cmake-3.13.4-Linux-x86_64.tar.gz | tar -xz -C /usr --strip-components=1
-
-RUN git clone https://github.com/google/bloaty.git /bloaty
-WORKDIR /bloaty
-RUN git submodule update --init --recursive
-
-RUN apt update -y && apt install -y software-properties-common
-RUN add-apt-repository ppa:ubuntu-toolchain-r/test -y
-RUN apt update -y && apt install -y gcc-9 g++-9
-RUN update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-9 60 --slave /usr/bin/g++ g++ /usr/bin/g++-9
-
-RUN cmake .
-# Do not use "-j" unless you have to - it might cause the build to fail (OOM?)
-RUN make install 
-
-
 FROM ubuntu:16.04
 
 SHELL ["/bin/bash", "-c"]
 
-# Install apt packages
-RUN export DEBIAN_FRONTEND=noninteractive
-RUN ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime
-RUN apt-get -y update && \
-    apt-get -y install autoconf build-essential clang cmake curl wget \
-        git libtool libboost-dev software-properties-common \
-        tclsh time libpcre++-dev libz-dev libfcgi-dev libssl-dev \
-        bsdmainutils bc colordiff \
-        patchelf
+# Support "apt install git-lfs"
+RUN apt-get update -y && apt install -y curl && curl -s https://packagecloud.io/install/repositories/github/git-lfs/script.deb.sh | bash
 
-# Install git-lfs
-RUN curl -s https://packagecloud.io/install/repositories/github/git-lfs/script.deb.sh | bash
-RUN apt install -y git-lfs
+# Install common apt packages
+COPY common-packages.txt isa-packages.txt .
+RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat common-packages.txt isa-packages.txt) && rm common-packages.txt isa-packages.txt
+
+# clang
+RUN apt-get update -y && apt-get -y install clang
 
 # Install latest AFL
 RUN apt update -y && apt install -y gcc-5-plugin-dev
 RUN git clone https://github.com/AFLplusplus/AFLplusplus.git
 RUN cd AFLplusplus && make && make install
-
-# Bring in bloaty
-COPY --from=bloaty /usr/local/bin/bloaty /usr/local/bin/bloaty
-
-########################################################################
-## Tools
-
-# python-is-python3
-RUN update-alternatives --install /usr/bin/python python /usr/bin/python3 10
 
 #  Make possible to evaluate AFL instrumentation in Zipr
 RUN wget http://opensrc.pages.zephyr-software.com/libzafl/libzafl_latest_amd64.deb
