@@ -1,3 +1,0 @@
-liblz4-dev:i386
-liblzo2-dev:i386
-libpam-dev:i386

@@ -59,9 +59,6 @@ RUN update-alternatives --install /usr/bin/python python /usr/bin/python3 10
 #Pacakges for memecached
 RUN apt-get -y install libevent-dev
 
-#Packages for "openvpn"
-RUN apt -y update && apt install -y liblz4-dev liblzo2-dev libpam0g-dev
-
 #  Make possible to evaluate AFL instrumentation in Zipr
 RUN wget http://opensrc.pages.zephyr-software.com/libzafl/libzafl_latest_amd64.deb
 RUN dpkg -i libzafl_latest_amd64.deb
