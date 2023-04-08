@@ -15,9 +15,6 @@ RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat
 RUN update-alternatives --install /usr/bin/clang   clang   /usr/bin/clang-12 100 && \
     update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-12 100
 
-# Install all packages
-RUN apt update -y && DEBIAN_FRONTEND=noninteractive apt install -y $(cat $(find /build-packages -type f))
-
 # Install latest AFL
 RUN apt update -y && apt install -y gcc-9-plugin-dev
 RUN git clone https://github.com/AFLplusplus/AFLplusplus.git

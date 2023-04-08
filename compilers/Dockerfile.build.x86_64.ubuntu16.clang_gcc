@@ -53,12 +53,6 @@ COPY --from=bloaty /usr/local/bin/bloaty /usr/local/bin/bloaty
 # python-is-python3
 RUN update-alternatives --install /usr/bin/python python /usr/bin/python3 10
 
-########################################################################
-## Subject Programs
-
-#Pacakges for memecached
-RUN apt-get -y install libevent-dev
-
 #  Make possible to evaluate AFL instrumentation in Zipr
 RUN wget http://opensrc.pages.zephyr-software.com/libzafl/libzafl_latest_amd64.deb
 RUN dpkg -i libzafl_latest_amd64.deb
