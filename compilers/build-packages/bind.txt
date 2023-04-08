@@ -1,2 +1,0 @@
-libuv1-dev
-libnghttp2-dev

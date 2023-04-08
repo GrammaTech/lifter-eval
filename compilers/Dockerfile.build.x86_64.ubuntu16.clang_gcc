@@ -59,10 +59,6 @@ RUN update-alternatives --install /usr/bin/python python /usr/bin/python3 10
 #Pacakges for memecached
 RUN apt-get -y install libevent-dev
 
-#Packages for "bind"
-RUN apt update -y\
-    && apt install -y libuv1-dev libnghttp2-dev libcap-dev
-
 #Packages for "openvpn"
 RUN apt -y update && apt install -y liblz4-dev liblzo2-dev libpam0g-dev
 
