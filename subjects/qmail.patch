@@ -1,7 +1,7 @@
-diff --git a/conf-groups b/conf-groups
+diff --git a/subjects/qmail/conf-groups b/subjects/qmail/conf-groups
 index cec0845..8bc3a90 100644
---- a/conf-groups
-+++ b/conf-groups
+--- a/subjects/qmail/conf-groups
++++ b/subjects/qmail/conf-groups
 @@ -1,5 +1,5 @@
 -qmail
 -nofiles
@@ -10,10 +10,10 @@ index cec0845..8bc3a90 100644
  
  These are the qmail groups. The second group should not have access to
  any files, but it must be usable for processes; this requirement
-diff --git a/conf-users b/conf-users
+diff --git a/subjects/qmail/conf-users b/subjects/qmail/conf-users
 index 9bb35df..dbe0ca4 100644
---- a/conf-users
-+++ b/conf-users
+--- a/subjects/qmail/conf-users
++++ b/subjects/qmail/conf-users
 @@ -1,11 +1,11 @@
 -alias
 -qmaild
@@ -34,10 +34,10 @@ index 9bb35df..dbe0ca4 100644
  
  The qmail system is heavily partitioned for security; it does almost
  nothing as root.
-diff --git a/error.h b/error.h
+diff --git a/subjects/qmail/error.h b/subjects/qmail/error.h
 index 01bd3dc..5d98c6b 100644
---- a/error.h
-+++ b/error.h
+--- a/subjects/qmail/error.h
++++ b/subjects/qmail/error.h
 @@ -1,7 +1,7 @@
  #ifndef ERROR_H
  #define ERROR_H

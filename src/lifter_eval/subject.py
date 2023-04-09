@@ -239,6 +239,7 @@ class SmokeTestWithGrepMixin(SmokeTestProperties):
     # To be overridden
     grep_pattern: str
     grep_stderr = False
+    grep_stdin = False
 
     @property
     def smoke_test(self) -> str:
@@ -249,7 +250,7 @@ class SmokeTestWithGrepMixin(SmokeTestProperties):
 
         # Do not use piping (|) here because it hides crashes (segfaults).
         # Also, make original output visible (use `tee`).
-        fd = "2" if self.grep_stderr else ""
+        fd = "2" if self.grep_stderr else "0" if self.grep_stdin else ""
         grep = f"grep -q '{self.grep_pattern}' {out}"
         return smoke_test + f" {fd}> >(tee {out}) && {grep}"
 
