@@ -1,7 +1,7 @@
-diff --git a/Makefile.in b/Makefile.in
+diff --git a/subjects/pks/Makefile.in b/subjects/pks/Makefile.in
 index 0fa23a8..284a53b 100644
---- a/Makefile.in
-+++ b/Makefile.in
+--- a/subjects/pks/Makefile.in
++++ b/subjects/pks/Makefile.in
 @@ -61,7 +61,7 @@ PURIFY = purify
  INCLUDES = -I$(DBDIR)
  DBG = -DDEBUG
