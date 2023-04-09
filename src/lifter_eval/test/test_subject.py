@@ -209,8 +209,8 @@ class TestSubject(Fixture):
             == f"""\
 set -ex
 test_init_filesystem
-test_patch
 test_cleanup
+test_patch
 cd {subject_dir}
 make test_subject
 test_check_built_binary
@@ -227,8 +227,8 @@ cp {subject_dir}/subdir/test_binary {binary_to_test}
             == f"""\
 set -ex
 test_init_filesystem
-test_patch
 test_cleanup
+test_patch
 cd {subject_dir}
 function build(){{
 make test_subject

@@ -204,6 +204,10 @@ fi"""
         suffix = self.docker_volume_suffix
         return {f"{s}{suffix}": self.env.sandbox_path(s) for s in self.git_submodules}
 
+    @property
+    def docker_hostname(self) -> Optional[str]:
+        return None
+
 
 class SmokeTestProperties(BuildProperties):
     smoke_expected_code = 0
@@ -467,8 +471,8 @@ class Subject:
         return f"""\
 set -ex
 {props.init_filesystem}
-{props.patch}
 {props.cleanup}
+{props.patch}
 cd {props.repo_dir.as_posix()}
 {self.__call_build()}
 {props.check_built_binary}
@@ -654,7 +658,7 @@ def _make_subject(
         volumes.update(properties.docker_volumes)
         docker_runner = Runner(properties.building_image.name, volumes)
         binary_path = docker_runner.host_path_in_results(binary_path)
-        shell = docker_runner.make_cmd(shell)
+        shell = docker_runner.make_cmd(shell, hostname=properties.docker_hostname)
 
     subject = Subject(properties)
     return subject, shell, binary_path

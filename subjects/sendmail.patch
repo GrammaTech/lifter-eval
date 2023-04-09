@@ -1,11 +1,24 @@
-diff --git a/devtools/Site/site.config.m4 b/devtools/Site/site.config.m4
+diff --git a/subjects/sendmail/devtools/Site/site.config.m4 b/subjects/sendmail/devtools/Site/site.config.m4
 new file mode 100644
 index 0000000..27c1ded
 --- /dev/null
-+++ b/devtools/Site/site.config.m4
++++ b/subjects/sendmail/devtools/Site/site.config.m4
 @@ -0,0 +1,4 @@
 +APPENDDEF(`confLIBS', `-lresolv')
 +define(`confOPTIMIZE', `${CFLAGS_}')
 +define(`confCC', `${CC_}')
 +define(`confLDOPTS', `${LDFLAGS_}')
 \ No newline at end of file
+diff --git a/subjects/sendmail/devtools/bin/Build b/subjects/sendmail/devtools/bin/Build
+index 5f03a02..e1a01ea 100755
+--- a/subjects/sendmail/devtools/bin/Build
++++ b/subjects/sendmail/devtools/bin/Build
+@@ -324,7 +324,7 @@ if [ ! "$arch" -a ! "$os" -a ! "$rel" ]
+ then
+ 	arch=`uname -m | sed -e 's/ //g' -e 's/\//-/g'`
+ 	os=`uname -s | sed -e 's/\//-/g' -e 's/ //g'`
+-	rel=`uname -r | sed -e 's/(/-/g' -e 's/)//g' -e 's/ //g'`
++	rel=rel # `uname -r | sed -e 's/(/-/g' -e 's/)//g' -e 's/ //g'`
+ fi
+ 
+ #
