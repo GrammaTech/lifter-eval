@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-from lifter_eval.subject import SmokeTestWithGrepMixin, GoProperties, register
+from lifter_eval.subject_properties import SmokeTestWithGrepMixin, GoProperties, register
 from pathlib import Path
 
 

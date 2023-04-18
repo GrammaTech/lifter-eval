@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from lifter_eval.docker import SubjectDockerImage
-from lifter_eval.subject import SmokeTestWithGrepMixin, CProperties, register
+from lifter_eval.subject_properties import SmokeTestWithGrepMixin, CProperties, register
 from lifter_eval.traits import ISA, Pie
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-from lifter_eval.subject import SmokeTestWithGrepMixin, HaskellProperties, register
+from lifter_eval.subject_properties import SmokeTestWithGrepMixin, HaskellProperties, register
 
 
 @register

@@ -2,19 +2,18 @@ from argparse import ArgumentParser
 from enum import Enum
 from functools import partial
 from pathlib import Path
-from typing import List, Sequence, Type, Union
+from typing import Callable, List, Sequence, Type, Union
 
-from .docker import HOST_RESULTS, DockerOptions, sandbox_volume
+from .docker import HOST_RESULTS, DockerOptions
 from .parallelize import Process, Task, run_tasks
 from .subject import (
-    SubjectProperties,
     all_subjects,
     make_afl_fuzz_process,
     make_build_process,
     make_eval_process,
-    make_properties,
     make_smoke_process,
 )
+from .subject_properties import SubjectProperties, make_properties
 from .target import Target, binary_name
 from .traits import (
     ISA,
@@ -31,16 +30,6 @@ from .traits import (
 
 def enum_help(e: Union[Type[Enum], Sequence[Enum]]):
     return "{%s}" % ",".join(v.value for v in e)
-
-
-def add_volume_options(parser: ArgumentParser):
-    parser.add_argument(
-        "--sandbox-volume",
-        action="store_true",
-        help="use a separate docker volume as a sandbox for each ISA/OS"
-        f" ('{sandbox_volume(ISA.x64, OS.ubuntu20)}')"
-        " otherwise use the current directory",
-    )
 
 
 def add_options_no_target(parser: ArgumentParser):
@@ -129,7 +118,7 @@ def _add_image_parser(subparsers, prop_cls: Type[SubjectProperties]):
 
 def _add_build_parser(subparsers, prop_cls: Type[SubjectProperties]):
     parser = subparsers.add_parser("build", help=f"build binary")
-    _add_docker_options(parser)
+    add_docker_options(parser)
     _add_image_traits_options(prop_cls, parser)
 
     spec = prop_cls.supported_traits
@@ -148,42 +137,46 @@ def _add_smoke_parser(subparsers, prop_cls: Type[SubjectProperties]):
     parser = subparsers.add_parser(
         "smoke-test", help=f"smoke-test '{prop_cls.name}' binary"
     )
-    _add_docker_options(parser)
+    add_docker_options(parser)
     _add_image_traits_options(prop_cls, parser)
-    parser.add_argument(
-        "binary",
-        help="binary path to test",
-    )
-    parser.set_defaults(func=partial(_handle_smoke, parser, prop_cls))
+    _add_binary_test(parser, prop_cls, make_smoke_process)
+
+
+def _add_binary_test(
+    parser: ArgumentParser,
+    prop_cls: Type[SubjectProperties],
+    factory: Callable[[SubjectProperties, Path, DockerOptions], Process],
+):
+    parser.add_argument("binary", help="binary path to test")
+
+    def func(args):
+        opts = docker_options(args)
+        props = _make_props(parser, prop_cls, args, opts)
+        binary = _host_path_in_results(Path(args.binary))
+        _run_process(args, factory(props, binary, opts))
+
+    parser.set_defaults(func=func)
 
 
 def _add_eval_parser(subparsers, prop_cls: Type[SubjectProperties]):
     parser = subparsers.add_parser(
         "evaluate", help=f"run functional tests for '{prop_cls.name}' binary"
     )
-    _add_docker_options(parser)
+    add_docker_options(parser)
     _add_image_traits_options(prop_cls, parser)
-    parser.add_argument(
-        "binary",
-        help="binary path to test",
-    )
-    parser.set_defaults(func=partial(_handle_eval, parser, prop_cls))
+    _add_binary_test(parser, prop_cls, make_eval_process)
 
 
 def _add_afl_parser(subparsers, prop_cls: Type[SubjectProperties]):
     parser = subparsers.add_parser(
         "afl-fuzz", help=f"run AFL for '{prop_cls.name}' binary"
     )
-    _add_docker_options(parser)
+    add_docker_options(parser)
     _add_image_traits_options(prop_cls, parser)
-    parser.add_argument(
-        "binary",
-        help="binary path to test",
-    )
-    parser.set_defaults(func=partial(_handle_afl, parser, prop_cls))
+    _add_binary_test(parser, prop_cls, make_afl_fuzz_process)
 
 
-def _add_docker_options(parser: ArgumentParser):
+def add_docker_options(parser: ArgumentParser):
     parser.add_argument(
         "--current-env",
         action="store_true",
@@ -202,13 +195,14 @@ def _add_trait_option(name: str, trait_choices: Sequence[Enum], parser: Argument
             type=type(default),
         )
 
+
 def _add_image_traits_options(
     prop_cls: Type[SubjectProperties], parser: ArgumentParser
 ):
     spec = prop_cls.supported_traits
-    _add_trait_option( "--isa", spec.isas, parser)
-    _add_trait_option( "--os", spec.os_list, parser)
-    _add_trait_option( "--compiler", spec.compilers, parser)
+    _add_trait_option("--isa", spec.isas, parser)
+    _add_trait_option("--os", spec.os_list, parser)
+    _add_trait_option("--compiler", spec.compilers, parser)
     if obf := spec.obfuscations:
         parser.add_argument(
             "--obfuscate",
@@ -217,9 +211,18 @@ def _add_image_traits_options(
         )
 
 
-def _handle_image(parser: ArgumentParser, prop_cls: Type[SubjectProperties], args):
+def _make_props(
+    parser: ArgumentParser,
+    prop_cls: Type[SubjectProperties],
+    args,
+    docker_opts: DockerOptions,
+):
     traits = _image_traits(parser, args, prop_cls.supported_traits)
-    properties = make_properties(traits, prop_cls, DockerOptions())
+    return make_properties(traits, prop_cls, docker_opts)
+
+
+def _handle_image(parser: ArgumentParser, prop_cls: Type[SubjectProperties], args):
+    properties = _make_props(parser, prop_cls, args, DockerOptions())
     properties.building_image.build(dry_run=args.dry_run)
 
 
@@ -245,12 +248,9 @@ def _handle_build(parser: ArgumentParser, prop_cls: Type[SubjectProperties], arg
     if opt := len(spec.optimizations) > 1 and args.optimize:
         traits.flags = opt
 
-    target = Target(prop_cls.name, traits)
-    target_path = HOST_RESULTS / binary_name(target)
-    _run_process(
-        args,
-        make_build_process(traits, target_path, prop_cls, _docker_opts(args)),
-    )
+    props = make_properties(traits, prop_cls, docker_options(args))
+    binary = Path(binary_name(Target(props, Strip.nostrip)))
+    _run_process(args, make_build_process(props, binary, docker_options(args)))
 
 
 def _image_traits(parser: ArgumentParser, args, spec: Spec):
@@ -268,32 +268,16 @@ def _image_traits(parser: ArgumentParser, args, spec: Spec):
     )
 
 
-def _docker_opts(args):
+def docker_options(args):
     return None if args.current_env else DockerOptions()
 
 
-def _handle_smoke(parser: ArgumentParser, prop_cls: Type[SubjectProperties], args):
-    traits = _image_traits(parser, args, prop_cls.supported_traits)
-    _run_process(
-        args,
-        make_smoke_process(traits, Path(args.binary), prop_cls, _docker_opts(args)),
-    )
-
-
-def _handle_eval(parser: ArgumentParser, prop_cls: Type[SubjectProperties], args):
-    traits = _image_traits(parser, args, prop_cls.supported_traits)
-    _run_process(
-        args,
-        make_eval_process(traits, Path(args.binary), prop_cls, _docker_opts(args)),
-    )
-
-
-def _handle_afl(parser: ArgumentParser, prop_cls: Type[SubjectProperties], args):
-    traits = _image_traits(parser, args, prop_cls.supported_traits)
-    _run_process(
-        args,
-        make_afl_fuzz_process(traits, Path(args.binary), prop_cls, _docker_opts(args)),
-    )
+def _host_path_in_results(host_path: Path) -> Path:
+    abs_host_path = host_path.absolute()
+    try:
+        return abs_host_path.relative_to(HOST_RESULTS)
+    except ValueError:
+        raise Exception(f"path {abs_host_path} must be relative to {HOST_RESULTS}")
 
 
 def _run_process(args, process: Process):

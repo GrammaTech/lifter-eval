@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-from lifter_eval.subject import FortranProperties, SmokeTestWithGrepMixin, register
+from lifter_eval.subject_properties import FortranProperties, SmokeTestWithGrepMixin, register
 
 
 @register

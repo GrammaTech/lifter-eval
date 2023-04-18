@@ -1,6 +1,7 @@
 from collections import defaultdict
 import itertools
-from typing import Iterable, List, Optional, Sequence, Tuple, Union
+from pathlib import Path
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Union
 
 from .docker import (
     DOCKER_RESULTS,
@@ -9,17 +10,10 @@ from .docker import (
     HOST_ROOT,
     ICX_IMAGE_SUFFIX,
     DockerImage,
+    DockerOptions,
     Runner,
-    sandbox_volume,
 )
-from .subject import (
-    BINARY_EXT,
-    FUNCTIONAL_TEST_EXT,
-    SMOKE_TEST_EXT,
-    SO_SUBJECTS,
-    make_properties,
-    try_load_properties,
-)
+from .subject_properties import SubjectProperties, registry, make_properties
 from .traits import (
     ISA,
     OS,
@@ -33,15 +27,51 @@ from .traits import (
 )
 
 
+BINARY_EXT = ".elf"
+SMOKE_TEST_EXT = ".errno"
+FUNCTIONAL_TEST_EXT = ".func"
+
+_SO_SUBJECTS = [
+    "libreoffice",
+    "libzmq",
+    "poppler",
+]
+
+
 class Target:
-    def __init__(self, subject: str, traits=Traits(), strip: Strip = Strip.nostrip):
-        self.isa = traits.isa
-        self.os = traits.os
-        self.compiler = traits.compiler
-        self.pie = traits.pie
-        self.flags = traits.flags
-        self.subject = subject
+    def __init__(
+        self, properties: SubjectProperties, strip: Strip = Strip.nostrip
+    ):
+        self.properties = properties
         self.strip = strip
+
+    @property
+    def traits(self) -> Traits:
+        return self.properties.traits
+
+    @property
+    def isa(self) -> ISA:
+        return self.traits.isa
+
+    @property
+    def os(self) -> OS:
+        return self.traits.os
+
+    @property
+    def compiler(self) -> Compiler:
+        return self.traits.compiler
+
+    @property
+    def pie(self) -> Pie:
+        return self.traits.pie
+
+    @property
+    def flags(self) -> Union[Optimization, LLVMObfuscation]:
+        return self.traits.flags
+
+    @property
+    def subject(self) -> str:
+        return self.properties.name
 
 
 def target_traits(t: Target):
@@ -52,7 +82,9 @@ MakeTargetT = Tuple[Target, str]
 
 
 def collect_targets(
-    subjects: List[str], spec: Optional[Spec] = None
+    subjects: List[str],
+    spec: Optional[Spec] = None,
+    docker_opts: Optional[DockerOptions] = None,
 ) -> Tuple[List[Target], List[Target]]:
     targets: List[Target] = []
     skipped: List[Target] = []
@@ -66,7 +98,10 @@ def collect_targets(
         itertools.chain(spec.optimizations, spec.obfuscations),
         spec.strip_options,
     ):
-        t = Target(args[0], Traits(*args[1:-1]), args[-1])
+        traits = Traits(*args[1:-1])
+        prop_cls = registry.properties_by_name(args[0])
+        props = make_properties(traits, prop_cls, docker_opts)
+        t = Target(props, args[-1])
         if (
             t.isa == ISA.x64 or (t.os == OS.ubuntu20 and t.compiler != Compiler.icx)
         ) and (
@@ -160,7 +195,7 @@ def _should_be_skipped(t: Target):
             ]:
                 return True
     if t.pie != Pie.pie:
-        if t.subject in SO_SUBJECTS + [
+        if t.subject in _SO_SUBJECTS + [
             "gnome-calculator",
             "lighttpd",
             "memcached",
@@ -383,7 +418,7 @@ def parse_eval_target(ext: str):
 def group_targets_by_runner(
     targets: Sequence[Target],
     target_ext: List[str],
-    use_sandbox_volume: bool = False,
+    docker_opts: Optional[DockerOptions] = None,
     batch: bool = False,
     image: Optional[str] = None,
 ) -> Iterable[Tuple[Runner, List[MakeTargetT]]]:
@@ -393,13 +428,10 @@ def group_targets_by_runner(
     if not batch:
 
         def make_runner(t: Target, ext: str) -> Runner:
-            if use_sandbox_volume:
-                volumes = {
-                    sandbox_volume(t.isa, t.os): DOCKER_ROOT,
-                    str(HOST_RESULTS): DOCKER_RESULTS,
-                }
-            else:
-                volumes = {str(HOST_ROOT): DOCKER_ROOT}
+            volumes = {str(HOST_ROOT): DOCKER_ROOT}
+            if docker_opts:
+                volumes[str(HOST_RESULTS)] = DOCKER_RESULTS
+                volumes.update(**t.properties.docker_volumes)
             return Runner(image or _image(t, ext), volumes)
 
         return ((make_runner(t, e), [(t, e)]) for e in target_ext for t in targets)
@@ -408,19 +440,25 @@ def group_targets_by_runner(
         targets_by_image = [(image, list(itertools.product(targets, target_ext)))]
     else:
         targets_by_image = list(_group_targets_by_image(targets, target_ext))
-    if not use_sandbox_volume:
+    if docker_opts is None:
         return ((Runner(image), targets) for image, targets in targets_by_image)
 
     result: List[Tuple[Runner, List[MakeTargetT]]] = []
     for image, make_targets in targets_by_image:
-        target_volumes = defaultdict(list)
+        target_volumes: Dict[Tuple, List[MakeTargetT]] = defaultdict(list)
         for t, ext in make_targets:
-            target_volumes[sandbox_volume(t.isa, t.os)].append((t, ext))
+            target_volumes[exclusive_tag(t, docker_opts)].append((t, ext))
         result.extend(
-            (Runner(image, sandbox_volume_name), targets)
-            for sandbox_volume_name, targets in target_volumes.items()
-        )
+            (Runner(image, targets[0][0].properties.docker_volumes), targets)
+            for targets in target_volumes.values())
     return result
+
+
+def exclusive_tag(t: Target, docker_opts: Optional[DockerOptions]):
+    result = [t.subject]
+    if docker_opts:
+        result.extend(t.properties.docker_volumes.keys())
+    return ".".join(result)
 
 
 def _group_targets_by_image(targets, exts) -> Iterable[Tuple[str, List[MakeTargetT]]]:
@@ -460,8 +498,7 @@ def _image(target: Target, ext: str):
         suffix = ""
     else:
         if is_target_exclusive_for_subject_sandbox(ext):
-            if props := try_load_properties(target.subject):
-                return make_properties(target_traits(target), props).building_image.name
+            return target.properties.building_image.name
         return _generic_build_image(
             target.isa, target.os, target.compiler, target.flags, ext
         )

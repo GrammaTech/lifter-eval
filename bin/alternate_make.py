@@ -6,27 +6,25 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Type
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 sys.path.append(str(Path(__file__).absolute().parent.parent / "src"))
-from lifter_eval.cli import add_target_options, add_volume_options, combined_subjects
-from lifter_eval.docker import (
-    DockerOptions,
-    HOST_ROOT,
-    RESULTS_SUBDIR,
-    Runner,
-    sandbox_volume,
+from lifter_eval.cli import (
+    add_target_options,
+    add_docker_options,
+    combined_subjects,
+    docker_options,
 )
+from lifter_eval.docker import DockerOptions, RESULTS_SUBDIR, Runner
 from lifter_eval.subject import (
-    SO_SUBJECTS,
-    SubjectProperties,
-    check_isa_bash_snippet,
-    check_pie_bash_snippet,
     make_afl_fuzz_process,
     make_build_process,
     make_eval_process,
     make_smoke_process,
-    try_load_properties,
+)
+from lifter_eval.subject_properties import (
+    check_isa_bash_snippet,
+    check_pie_bash_snippet,
 )
 from lifter_eval.target import (
     MakeTargetT,
@@ -34,14 +32,14 @@ from lifter_eval.target import (
     binary_base,
     binary_name,
     collect_targets,
+    exclusive_tag,
     group_targets_by_runner,
     is_binary_target,
     is_target_exclusive_for_subject_sandbox,
     parse_eval_target,
     parse_smoke_target,
-    target_traits,
 )
-from lifter_eval.traits import ISA, Pie, Spec, Strip
+from lifter_eval.traits import Spec, Strip
 from lifter_eval.parallelize import (
     Mutex,
     ProcessScheduler,
@@ -53,7 +51,7 @@ from lifter_eval.parallelize import (
 
 def _parse_args():
     parser = argparse.ArgumentParser(description="Run make")
-    add_volume_options(parser)
+    add_docker_options(parser)
     parser.add_argument(
         "--max-containers",
         type=int,
@@ -114,61 +112,60 @@ def main():
         opts.obfuscate,
         opts.strip,
     )
-    targets, skipped = collect_targets(combined_subjects(opts), spec)
+    docker_opts = docker_options(opts)
+    targets, skipped = collect_targets(combined_subjects(opts), spec, docker_opts)
     if opts.single_target:
-        targets = _single_subject_target_per_sandbox(
-            targets, opts.sandbox_volume, skipped
-        )
+        targets = _single_subject_target_per_sandbox(targets, docker_opts, skipped)
 
     grouped_targets = group_targets_by_runner(
         targets,
         opts.target_ext,
-        opts.sandbox_volume,
+        docker_opts,
         opts.batch,
         opts.image,
     )
     tasks = ScheduledTasks(
-        opts.max_containers, opts.ignore_batch_errors, opts.always_make, opts.dry_run
+        docker_opts,
+        opts.max_containers,
+        opts.ignore_batch_errors,
+        opts.always_make,
+        opts.dry_run,
     )
-    _schedule_tasks(grouped_targets, tasks, opts.sandbox_volume)
+    _schedule_tasks(grouped_targets, tasks, docker_opts)
     tasks.run(skipped)
 
 
 def _single_subject_target_per_sandbox(
-    targets: Sequence[Target], use_sandbox_volume: bool, skipped: List[Target]
+    targets: Sequence[Target],
+    docker_opts: Optional[DockerOptions],
+    skipped: List[Target],
 ) -> List[Target]:
     result = []
     unique = set()
     for t in targets:
-        key = (
-            (sandbox_volume(t.isa, t.os), t.subject)
-            if use_sandbox_volume
-            else t.subject
-        )
-        if key in unique:
+        skip = False
+        for key in t.properties.docker_volumes if docker_opts else [t.subject]:
+            if key in unique:
+                skip = True
+            else:
+                unique.add(key)
+        if skip:
             skipped.append(t)
         else:
-            unique.add(key)
             result.append(t)
     return result
-
-
-def _subject_git_submodules(subject: str):
-    special_cases = {
-        "nginx": ["nginx", "nginx-tests"],
-        "poppler": ["poppler", "poppler_test"],
-    }
-    return special_cases.get(subject, [subject])
 
 
 class ScheduledTasks:
     def __init__(
         self,
+        docker_opts: DockerOptions,
         max_containers: int,
         ignore_batch_errors: bool,
         always_make: bool,
         dry_run: bool,
     ):
+        self.__docker_opts = docker_opts
         self.__max_containers = max_containers
         self.__ignore_batch_errors = ignore_batch_errors
         self.__always_make = always_make
@@ -200,7 +197,6 @@ class ScheduledTasks:
         self,
         t: Target,
         ext: str,
-        props: Type[SubjectProperties],
         mutex: Mutex,
     ) -> Task:
         src_ext: Optional[str] = ext
@@ -217,10 +213,9 @@ class ScheduledTasks:
 
         assert src_ext is not None
 
-        traits = target_traits(t)
-        target_path = HOST_ROOT / _result_target_path(t, src_ext)
-        docker_opts = DockerOptions()
-        process = make_process(traits, target_path, props, docker_opts)
+        process = make_process(
+            t.properties, binary_base(t) + src_ext, self.__docker_opts
+        )
         result = Task(
             process.cmd,
             process.input,
@@ -292,11 +287,6 @@ def _split_python_and_makefile_tasks(
     subject = next(iter(subject_targets))[0].subject
     assert not any(t.subject != subject for t, _ in subject_targets)
 
-    props = try_load_properties(subject)
-    if props is None:
-        tasks.schedule_makefile_task(subject_targets, runner, mutex)
-        return
-
     # Binary stripping is implemented in Makefile so such tasks should go after the binaries are built.
     makefile_targets: List[MakeTargetT] = []
     python_tasks: List[Task] = []
@@ -304,7 +294,7 @@ def _split_python_and_makefile_tasks(
         if t.strip == Strip.strip and is_binary_target(ext):
             makefile_targets.append((t, ext))
         else:
-            python_tasks.append(tasks.schedule_python_task(t, ext, props, mutex))
+            python_tasks.append(tasks.schedule_python_task(t, ext, mutex))
     if makefile_targets:
         tasks.schedule_makefile_task(
             makefile_targets, runner, dependencies=python_tasks
@@ -314,7 +304,7 @@ def _split_python_and_makefile_tasks(
 def _schedule_tasks(
     run_targets: Iterable[Tuple[Runner, List[MakeTargetT]]],
     tasks: ScheduledTasks,
-    use_sandbox_volume: bool,
+    docker_opts: Optional[DockerOptions],
 ):
     # Group targets by a subject - the same subject targets (.elf)
     # cannot be built in parallel with different options in the same sandbox
@@ -327,9 +317,7 @@ def _schedule_tasks(
         other_targets: List[MakeTargetT] = []
         for target, ext in grouped_targets:
             if is_target_exclusive_for_subject_sandbox(ext):
-                group = exclusive_targets[
-                    _exclusive_target_tag(target, use_sandbox_volume)
-                ]
+                group = exclusive_targets[exclusive_tag(target, docker_opts)]
             else:
                 group = other_targets
             group.append((target, ext))
@@ -342,23 +330,8 @@ def _schedule_tasks(
         _split_python_and_makefile_tasks(subject_targets, runner, mutex, tasks)
 
 
-def _exclusive_target_tag(t: Target, use_sandbox_volume: bool):
-    result = t.subject
-    if use_sandbox_volume:
-        result += f".{sandbox_volume(t.isa, t.os)}"
-    return result
-
-
-def _format_grouped_targets(grouped_targets):
+def _format_grouped_targets(grouped_targets: Sequence[MakeTargetT]):
     return "\n".join([binary_base(t) + ext for t, ext in grouped_targets])
-
-
-# These subjects require a prebuilt sandbox for evaluation
-SANDBOX_SUBJECTS = [
-    "lighttpd",
-    "nginx",
-    "redis",  # functional tests
-] + SO_SUBJECTS
 
 
 def _make_cmd(
@@ -375,14 +348,7 @@ def _make_cmd(
     make_cmd += [_result_target_path(t, ext) for t, ext in make_targets]
 
     env_vars = {k: v for k, v in os.environ.items() if k.startswith("LIFTER_EVAL_")}
-
-    hostname = None
-    if any(
-        t.subject == "sendmail" and parse_smoke_target(ext) for t, ext in make_targets
-    ):
-        hostname = "test.com"
-
-    return runner.make_cmd(make_cmd, env=env_vars, hostname=hostname)
+    return runner.make_cmd(make_cmd, env=env_vars)
 
 
 def _result_target_path(t: Target, ext: str):

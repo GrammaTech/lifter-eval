@@ -1,14 +1,14 @@
 from pathlib import Path
 from pytest import fixture, mark
 from lifter_eval.docker import DOCKER_RESULTS, DOCKER_ROOT
+from lifter_eval.subject import afl_fuzz_script, build_script, evaluate_script, smoke_script
 
-from lifter_eval.subject import (
+from lifter_eval.subject_properties import (
     BuildProperties,
     CProperties,
     Env,
     GoProperties,
     SmokeTestWithGrepMixin,
-    Subject,
     SubjectProperties,
 )
 from lifter_eval.target import (
@@ -170,7 +170,7 @@ class TestGoProperties(Fixture):
         }
 
 
-class TestSubject(Fixture):
+class TestScripts(Fixture):
     @fixture
     def build_variables(self):
         return {}
@@ -194,15 +194,11 @@ class TestSubject(Fixture):
         return TestProperties(env)
 
     @fixture
-    def subject(self, props):
-        return Subject(props)
-
-    @fixture
     def binary_to_test(self, results_root):
         return Path(results_root / "path_to_test")
 
-    def test_build_script(self, subject: Subject, binary_to_test):
-        script = subject.build_script(binary_to_test)
+    def test_build_script(self, props, binary_to_test):
+        script = build_script(props, binary_to_test)
         subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
             script
@@ -219,8 +215,8 @@ cp {subject_dir}/subdir/test_binary {binary_to_test}
         )
 
     @mark.parametrize("build_variables", [{"TEST_VAR1": "value1"}])
-    def test_build_script_with_variables(self, subject: Subject, binary_to_test):
-        script = subject.build_script(binary_to_test)
+    def test_build_script_with_variables(self, props, binary_to_test):
+        script = build_script(props, binary_to_test)
         subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
             script
@@ -239,8 +235,8 @@ cp {subject_dir}/subdir/test_binary {binary_to_test}
 """
         )
 
-    def test_smoke_script(self, subject: Subject, props, binary_to_test):
-        script = subject.smoke_script(binary_to_test)
+    def test_smoke_script(self, props, binary_to_test):
+        script = smoke_script(props, binary_to_test)
         subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
             script
@@ -258,8 +254,8 @@ exit $test_result
 """
         )
 
-    def test_evaluate_script(self, subject: Subject, binary_to_test):
-        script = subject.evaluate_script(binary_to_test)
+    def test_evaluate_script(self, props, binary_to_test):
+        script = evaluate_script(props, binary_to_test)
         subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
             script
@@ -280,8 +276,8 @@ exit $test_result
 """
         )
 
-    def test_afl_fuzz_script(self, subject: Subject, binary_to_test):
-        script = subject.afl_fuzz_script(binary_to_test)
+    def test_afl_fuzz_script(self, props, binary_to_test):
+        script = afl_fuzz_script(props, binary_to_test)
         subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
             script
@@ -290,7 +286,7 @@ set -ex
 cp {binary_to_test} {subject_dir}/subdir/test_binary
 cd {subject_dir}
 set +e
-timeout 2m tools/afl-fuzz-smoke.sh {subject_dir}/subdir/test_binary
+timeout 2m /lifter-eval/tools/afl-fuzz-smoke.sh {subject_dir}/subdir/test_binary
 test_result=$?
 set -e
 

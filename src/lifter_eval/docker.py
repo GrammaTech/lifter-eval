@@ -39,14 +39,6 @@ class Runner:
         self.__image = image
         self.__volumes = volumes
 
-    def host_path_in_results(self, host_path: Path) -> Path:
-        abs_host_path = host_path.absolute()
-        try:
-            under_results = abs_host_path.relative_to(HOST_RESULTS)
-        except ValueError:
-            raise Exception(f"path {host_path} must be relative to {HOST_RESULTS}")
-        return DOCKER_RESULTS / under_results
-
     def make_cmd(self, cmd, env=None, hostname=None):
         if self.__image.endswith(ICX_IMAGE_SUFFIX):
             cmd = _as_bash_args(

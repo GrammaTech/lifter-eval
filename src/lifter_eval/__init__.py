@@ -1,6 +1,6 @@
 from typing import Type
 from .cli import parse_subject_args
-from .subject import SubjectProperties, properties_hook
+from .subject_properties import SubjectProperties, properties_hook
 
 
 @properties_hook

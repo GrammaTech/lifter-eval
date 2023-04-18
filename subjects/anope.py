@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import List
 
 from lifter_eval.docker import SubjectDockerImage
-from lifter_eval.subject import CProperties, register
+from lifter_eval.subject_properties import CProperties, register
 from lifter_eval.traits import ISA
 
 

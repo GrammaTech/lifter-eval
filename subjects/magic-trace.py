@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from lifter_eval.docker import OcamlDockerImage
-from lifter_eval.subject import OcamlProperties, SmokeTestWithGrepMixin, register
+from lifter_eval.subject_properties import OcamlProperties, SmokeTestWithGrepMixin, register
 
 
 class DockerImageImpl(OcamlDockerImage):
