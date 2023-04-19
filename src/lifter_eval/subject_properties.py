@@ -58,6 +58,11 @@ class Properties:
         return self.__env.traits()
 
 
+def lock_script():
+    with open(HOST_ROOT / "src" / "lifter_eval" / "lock.sh") as f:
+        return f.read()
+
+
 class BuildProperties(Properties):
     # To be overridden
     @property
@@ -106,31 +111,19 @@ class BuildProperties(Properties):
 
     @property
     def init_filesystem(self):
-        use_docker_volumes = self.env.docker_options() is not None
+        root = self.env.root().as_posix()
 
         def init_submodule(submodule: Path):
-            root = self.env.root().as_posix()
             submodule_subdir = (SUBJECTS_SUBDIR / submodule).as_posix()
-            if not use_docker_volumes:
-                submodule_init = f"""\
-    git -C {root} submodule update --init --recursive {submodule_subdir}"""
-            else:
-                submodule_init = f"""\
-    if ! test -e {root}/{submodule_subdir}/.git; then
-        url=$(git -C {root} config submodule.{submodule_subdir}.url)
-        rev=$(git -C {root} submodule status {submodule_subdir} | cut -d ' ' -f 2)
-        git clone --recurse-submodules $url {root}/{submodule_subdir}
-        git -C {root}/{submodule_subdir} checkout $rev
-    fi"""
             return f"""\
 if git -C {root} cat-file -t HEAD:{submodule_subdir} | grep tree -q; then
     git -C {root} checkout -- {submodule_subdir}
 else
-{submodule_init}
+    git -C {root} submodule update --init --recursive {submodule_subdir}
 fi"""
 
-        cmds = []
-        if use_docker_volumes:
+        cmds = [lock_script(), f"lock {root}/git.lock"]
+        if self.env.docker_options() is not None:
             safe_dirs = [self.env.root()] + [
                 self.env.root() / SUBJECTS_SUBDIR / s for s in self.git_submodules
             ]
@@ -139,7 +132,8 @@ fi"""
                 for d in safe_dirs
             )
         cmds.extend(map(init_submodule, self.git_submodules))
-        return "\n".join(cmds)
+        result = "\n".join(cmds)
+        return f"({result})"
 
     @property
     def patch(self):

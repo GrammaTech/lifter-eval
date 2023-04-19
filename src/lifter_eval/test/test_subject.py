@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Optional
 from pytest import fixture, mark
-from lifter_eval.docker import DOCKER_RESULTS, HOST_ROOT, DockerOptions
+from lifter_eval.docker import DOCKER_RESULTS, DOCKER_ROOT, HOST_ROOT, DockerOptions
 from lifter_eval.subject import (
     afl_fuzz_script,
     build_script,
@@ -16,6 +16,7 @@ from lifter_eval.subject_properties import (
     GoProperties,
     SmokeTestWithGrepMixin,
     SubjectProperties,
+    lock_script,
 )
 from lifter_eval.target import (
     ISA,
@@ -83,18 +84,15 @@ class TestBuildProperties(Fixture):
         assert (
             props.init_filesystem
             == f"""\
-git config --global --add safe.directory /lifter-eval
-git config --global --add safe.directory /lifter-eval/subjects/test_build_props
-if git -C /lifter-eval cat-file -t HEAD:subjects/test_build_props | grep tree -q; then
-    git -C /lifter-eval checkout -- subjects/test_build_props
+({lock_script()}
+lock {DOCKER_ROOT.as_posix()}/git.lock
+git config --global --add safe.directory {DOCKER_ROOT.as_posix()}
+git config --global --add safe.directory {DOCKER_ROOT.as_posix()}/subjects/test_build_props
+if git -C {DOCKER_ROOT.as_posix()} cat-file -t HEAD:subjects/test_build_props | grep tree -q; then
+    git -C {DOCKER_ROOT.as_posix()} checkout -- subjects/test_build_props
 else
-    if ! test -e /lifter-eval/subjects/test_build_props/.git; then
-        url=$(git -C /lifter-eval config submodule.subjects/test_build_props.url)
-        rev=$(git -C /lifter-eval submodule status subjects/test_build_props | cut -d ' ' -f 2)
-        git clone --recurse-submodules $url /lifter-eval/subjects/test_build_props
-        git -C /lifter-eval/subjects/test_build_props checkout $rev
-    fi
-fi"""
+    git -C {DOCKER_ROOT.as_posix()} submodule update --init --recursive subjects/test_build_props
+fi)"""
         )
 
     @mark.parametrize("docker_opts", [None])
@@ -102,11 +100,13 @@ fi"""
         assert (
             props.init_filesystem
             == f"""\
+({lock_script()}
+lock {HOST_ROOT.as_posix()}/git.lock
 if git -C {HOST_ROOT.as_posix()} cat-file -t HEAD:subjects/test_build_props | grep tree -q; then
     git -C {HOST_ROOT.as_posix()} checkout -- subjects/test_build_props
 else
     git -C {HOST_ROOT.as_posix()} submodule update --init --recursive subjects/test_build_props
-fi"""
+fi)"""
         )
 
     def test_cleanup(self, props: BuildProperties):
