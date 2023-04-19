@@ -1,7 +1,13 @@
 from pathlib import Path
+from typing import Optional
 from pytest import fixture, mark
-from lifter_eval.docker import DOCKER_RESULTS, DOCKER_ROOT
-from lifter_eval.subject import afl_fuzz_script, build_script, evaluate_script, smoke_script
+from lifter_eval.docker import DOCKER_RESULTS, HOST_ROOT, DockerOptions
+from lifter_eval.subject import (
+    afl_fuzz_script,
+    build_script,
+    evaluate_script,
+    smoke_script,
+)
 
 from lifter_eval.subject_properties import (
     BuildProperties,
@@ -48,12 +54,16 @@ class Fixture:
         return Traits(isa, os, compiler, pie, flags)
 
     @fixture
+    def docker_opts(self) -> Optional[DockerOptions]:
+        return DockerOptions()
+
+    @fixture
     def results_root(self):
         return DOCKER_RESULTS
 
     @fixture
-    def env(self, traits: Traits):
-        return Env(traits, DOCKER_ROOT)
+    def env(self, traits: Traits, docker_opts: DockerOptions):
+        return Env(traits, docker_opts)
 
 
 class TestBuildProperties(Fixture):
@@ -78,7 +88,24 @@ git config --global --add safe.directory /lifter-eval/subjects/test_build_props
 if git -C /lifter-eval cat-file -t HEAD:subjects/test_build_props | grep tree -q; then
     git -C /lifter-eval checkout -- subjects/test_build_props
 else
-    git -C /lifter-eval submodule update --init --recursive subjects/test_build_props
+    if ! test -e /lifter-eval/subjects/test_build_props/.git; then
+        url=$(git -C /lifter-eval config submodule.subjects/test_build_props.url)
+        rev=$(git -C /lifter-eval submodule status subjects/test_build_props | cut -d ' ' -f 2)
+        git clone --recurse-submodules $url /lifter-eval/subjects/test_build_props
+        git -C /lifter-eval/subjects/test_build_props checkout $rev
+    fi
+fi"""
+        )
+
+    @mark.parametrize("docker_opts", [None])
+    def test_init_filesystem_without_docker(self, props: BuildProperties):
+        assert (
+            props.init_filesystem
+            == f"""\
+if git -C {HOST_ROOT.as_posix()} cat-file -t HEAD:subjects/test_build_props | grep tree -q; then
+    git -C {HOST_ROOT.as_posix()} checkout -- subjects/test_build_props
+else
+    git -C {HOST_ROOT.as_posix()} submodule update --init --recursive subjects/test_build_props
 fi"""
         )
 
@@ -197,7 +224,7 @@ class TestScripts(Fixture):
     def binary_to_test(self, results_root):
         return Path(results_root / "path_to_test")
 
-    def test_build_script(self, props, binary_to_test):
+    def test_build_script(self, props, binary_to_test: Path):
         script = build_script(props, binary_to_test)
         subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
@@ -210,12 +237,12 @@ test_patch
 cd {subject_dir}
 make test_subject
 test_check_built_binary
-cp {subject_dir}/subdir/test_binary {binary_to_test}
+cp {subject_dir}/subdir/test_binary {binary_to_test.as_posix()}
 """
         )
 
     @mark.parametrize("build_variables", [{"TEST_VAR1": "value1"}])
-    def test_build_script_with_variables(self, props, binary_to_test):
+    def test_build_script_with_variables(self, props, binary_to_test: Path):
         script = build_script(props, binary_to_test)
         subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
@@ -231,66 +258,66 @@ make test_subject
 }}
 TEST_VAR1=value1 build
 test_check_built_binary
-cp {subject_dir}/subdir/test_binary {binary_to_test}
+cp {subject_dir}/subdir/test_binary {binary_to_test.as_posix()}
 """
         )
 
-    def test_smoke_script(self, props, binary_to_test):
+    def test_smoke_script(self, props, binary_to_test: Path):
         script = smoke_script(props, binary_to_test)
         subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
             script
             == f"""\
 set -ex
-cp {binary_to_test} {subject_dir}/subdir/test_binary
+cp {binary_to_test.as_posix()} {subject_dir}/subdir/test_binary
 cd {subject_dir}
 set +e
 binary_path_in_repo -v
 test_result=$?
 set -e
 
-echo $test_result > {binary_to_test}.errno
+echo $test_result > {binary_to_test.as_posix()}.errno
 exit $test_result
 """
         )
 
-    def test_evaluate_script(self, props, binary_to_test):
+    def test_evaluate_script(self, props, binary_to_test: Path):
         script = evaluate_script(props, binary_to_test)
         subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
             script
             == f"""\
 set -ex
-cp {binary_to_test} {subject_dir}/subdir/test_binary
+cp {binary_to_test.as_posix()} {subject_dir}/subdir/test_binary
 cd {subject_dir}
 set +e
-rm -f {binary_to_test}.timeout; /usr/bin/time -v -o {binary_to_test}.time -- timeout 1h bash -e -c 'make tests' || (/usr/bin/test $? == 124 && echo "timed out: 1h" && echo 1h > {binary_to_test}.timeout && exit 124)
+rm -f {binary_to_test.as_posix()}.timeout; /usr/bin/time -v -o {binary_to_test.as_posix()}.time -- timeout 1h bash -e -c 'make tests' || (/usr/bin/test $? == 124 && echo "timed out: 1h" && echo 1h > {binary_to_test.as_posix()}.timeout && exit 124)
 test_result=$?
 set -e
-if ! diff -q {binary_to_test} {subject_dir}/subdir/test_binary; then
+if ! diff -q {binary_to_test.as_posix()} {subject_dir}/subdir/test_binary; then
     echo "the target has been modified (rebuilt?) while running the test suite" >&2 && false
 fi
 
-echo $test_result > {binary_to_test}.func
+echo $test_result > {binary_to_test.as_posix()}.func
 exit $test_result
 """
         )
 
-    def test_afl_fuzz_script(self, props, binary_to_test):
+    def test_afl_fuzz_script(self, props, binary_to_test: Path):
         script = afl_fuzz_script(props, binary_to_test)
         subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
             script
             == f"""\
 set -ex
-cp {binary_to_test} {subject_dir}/subdir/test_binary
+cp {binary_to_test.as_posix()} {subject_dir}/subdir/test_binary
 cd {subject_dir}
 set +e
 timeout 2m /lifter-eval/tools/afl-fuzz-smoke.sh {subject_dir}/subdir/test_binary
 test_result=$?
 set -e
 
-echo $test_result > {binary_to_test}.errno
+echo $test_result > {binary_to_test.as_posix()}.errno
 exit $test_result
 """
         )

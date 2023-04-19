@@ -139,10 +139,9 @@ def _make_process(
     script_factory: Callable[[SubjectProperties, Path], str],
     props: SubjectProperties,
     binary_rel_path: Path,
-    docker_opts: Optional[DockerOptions],
 ) -> Process:
     shell = ["bash"]
-    if docker_opts:
+    if props.env.docker_options():
         volumes = {str(HOST_ROOT): DOCKER_ROOT}
         volumes.update(props.docker_volumes)
         docker_runner = Runner(props.building_image.name, volumes)

@@ -39,9 +39,7 @@ _SO_SUBJECTS = [
 
 
 class Target:
-    def __init__(
-        self, properties: SubjectProperties, strip: Strip = Strip.nostrip
-    ):
+    def __init__(self, properties: SubjectProperties, strip: Strip = Strip.nostrip):
         self.properties = properties
         self.strip = strip
 
@@ -418,46 +416,50 @@ def parse_eval_target(ext: str):
 def group_targets_by_runner(
     targets: Sequence[Target],
     target_ext: List[str],
-    docker_opts: Optional[DockerOptions] = None,
     batch: bool = False,
     image: Optional[str] = None,
 ) -> Iterable[Tuple[Runner, List[MakeTargetT]]]:
     """Group targets by docker image and (maybe) sandbox volume so they
     could be made with one `make` call
     """
+
+    def volumes(t: Target) -> Dict[str, Path]:
+        volumes = {str(HOST_ROOT): DOCKER_ROOT}
+        if t.properties.env.docker_options():
+            volumes[str(HOST_RESULTS)] = DOCKER_RESULTS
+            volumes.update(**t.properties.docker_volumes)
+        return volumes
+
     if not batch:
-
-        def make_runner(t: Target, ext: str) -> Runner:
-            volumes = {str(HOST_ROOT): DOCKER_ROOT}
-            if docker_opts:
-                volumes[str(HOST_RESULTS)] = DOCKER_RESULTS
-                volumes.update(**t.properties.docker_volumes)
-            return Runner(image or _image(t, ext), volumes)
-
-        return ((make_runner(t, e), [(t, e)]) for e in target_ext for t in targets)
+        return (
+            (Runner(image or _image(t, e), volumes(t)), [(t, e)])
+            for e in target_ext
+            for t in targets
+        )
 
     if image:
         targets_by_image = [(image, list(itertools.product(targets, target_ext)))]
     else:
         targets_by_image = list(_group_targets_by_image(targets, target_ext))
-    if docker_opts is None:
-        return ((Runner(image), targets) for image, targets in targets_by_image)
 
     result: List[Tuple[Runner, List[MakeTargetT]]] = []
     for image, make_targets in targets_by_image:
         target_volumes: Dict[Tuple, List[MakeTargetT]] = defaultdict(list)
         for t, ext in make_targets:
-            target_volumes[exclusive_tag(t, docker_opts)].append((t, ext))
+            group_by = exclusive_tag(t) if t.properties.env.docker_options() else None
+            target_volumes[group_by].append((t, ext))
         result.extend(
-            (Runner(image, targets[0][0].properties.docker_volumes), targets)
-            for targets in target_volumes.values())
+            (Runner(image, volumes(targets[0][0])), targets)
+            for targets in target_volumes.values()
+        )
     return result
 
 
-def exclusive_tag(t: Target, docker_opts: Optional[DockerOptions]):
+def exclusive_tag(t: Target):
     result = [t.subject]
-    if docker_opts:
-        result.extend(t.properties.docker_volumes.keys())
+    props = t.properties
+    if props.env.docker_options():
+        result.extend(props.docker_volumes.keys())
     return ".".join(result)
 
 

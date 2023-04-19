@@ -115,36 +115,36 @@ def main():
     docker_opts = docker_options(opts)
     targets, skipped = collect_targets(combined_subjects(opts), spec, docker_opts)
     if opts.single_target:
-        targets = _single_subject_target_per_sandbox(targets, docker_opts, skipped)
+        targets = _single_subject_target_per_sandbox(targets, skipped)
 
     grouped_targets = group_targets_by_runner(
         targets,
         opts.target_ext,
-        docker_opts,
         opts.batch,
         opts.image,
     )
     tasks = ScheduledTasks(
-        docker_opts,
         opts.max_containers,
         opts.ignore_batch_errors,
         opts.always_make,
         opts.dry_run,
     )
-    _schedule_tasks(grouped_targets, tasks, docker_opts)
+    _schedule_tasks(grouped_targets, tasks)
     tasks.run(skipped)
 
 
 def _single_subject_target_per_sandbox(
-    targets: Sequence[Target],
-    docker_opts: Optional[DockerOptions],
-    skipped: List[Target],
+    targets: Sequence[Target], skipped: List[Target]
 ) -> List[Target]:
     result = []
     unique = set()
     for t in targets:
         skip = False
-        for key in t.properties.docker_volumes if docker_opts else [t.subject]:
+        for key in (
+            t.properties.docker_volumes
+            if t.properties.env.docker_options()
+            else [t.subject]
+        ):
             if key in unique:
                 skip = True
             else:
@@ -159,13 +159,11 @@ def _single_subject_target_per_sandbox(
 class ScheduledTasks:
     def __init__(
         self,
-        docker_opts: DockerOptions,
         max_containers: int,
         ignore_batch_errors: bool,
         always_make: bool,
         dry_run: bool,
     ):
-        self.__docker_opts = docker_opts
         self.__max_containers = max_containers
         self.__ignore_batch_errors = ignore_batch_errors
         self.__always_make = always_make
@@ -213,9 +211,7 @@ class ScheduledTasks:
 
         assert src_ext is not None
 
-        process = make_process(
-            t.properties, binary_base(t) + src_ext, self.__docker_opts
-        )
+        process = make_process(t.properties, binary_base(t) + src_ext)
         result = Task(
             process.cmd,
             process.input,
@@ -304,7 +300,6 @@ def _split_python_and_makefile_tasks(
 def _schedule_tasks(
     run_targets: Iterable[Tuple[Runner, List[MakeTargetT]]],
     tasks: ScheduledTasks,
-    docker_opts: Optional[DockerOptions],
 ):
     # Group targets by a subject - the same subject targets (.elf)
     # cannot be built in parallel with different options in the same sandbox
@@ -317,7 +312,7 @@ def _schedule_tasks(
         other_targets: List[MakeTargetT] = []
         for target, ext in grouped_targets:
             if is_target_exclusive_for_subject_sandbox(ext):
-                group = exclusive_targets[exclusive_tag(target, docker_opts)]
+                group = exclusive_targets[exclusive_tag(target)]
             else:
                 group = other_targets
             group.append((target, ext))

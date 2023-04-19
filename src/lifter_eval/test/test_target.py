@@ -147,9 +147,9 @@ class TestGroupTargetsByEnv:
         return False
 
     @fixture
-    def targets_by_runner(self, targets, docker_opts, batch):
+    def targets_by_runner(self, targets, batch):
         return list(
-            group_targets_by_runner(targets, [BINARY_EXT], docker_opts, batch=batch)
+            group_targets_by_runner(targets, [BINARY_EXT], batch=batch)
         )
 
     @fixture
@@ -229,7 +229,6 @@ class TestGroupTargetsByEnv:
         ],
     )
     @mark.parametrize("batch", [True])
-    @mark.parametrize("docker_opts", [DockerOptions()])
     def test_targets_cannot_be_batched_if_require_different_sandbox(
         self, targets_by_runner
     ):

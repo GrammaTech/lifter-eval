@@ -21,21 +21,24 @@ SUBJECTS_DIR = HOST_ROOT / SUBJECTS_SUBDIR
 
 
 class Env:
-    def __init__(self, traits: Traits, root: Path):
+    def __init__(self, traits: Traits, docker_opts: Optional[DockerOptions]):
+        self.__docker_opts = docker_opts
         self.__traits = traits
-        self.__root = root
 
     def traits(self):
         return self.__traits
 
+    def docker_options(self) -> Optional[DockerOptions]:
+        return self.__docker_opts
+
     def root(self) -> Path:
-        return self.__root
+        return DOCKER_ROOT if self.__docker_opts else HOST_ROOT
 
     def sandbox_path(self, subdir: Path) -> Path:
-        return self.__root / SUBJECTS_SUBDIR / subdir
+        return self.root() / SUBJECTS_SUBDIR / subdir
 
     def results_path(self, subdir: Path) -> Path:
-        return self.__root / RESULTS_SUBDIR / subdir
+        return self.root() / RESULTS_SUBDIR / subdir
 
 
 class Properties:
@@ -103,24 +106,40 @@ class BuildProperties(Properties):
 
     @property
     def init_filesystem(self):
+        use_docker_volumes = self.env.docker_options() is not None
+
         def init_submodule(submodule: Path):
             root = self.env.root().as_posix()
             submodule_subdir = (SUBJECTS_SUBDIR / submodule).as_posix()
+            if not use_docker_volumes:
+                submodule_init = f"""\
+    git -C {root} submodule update --init --recursive {submodule_subdir}"""
+            else:
+                submodule_init = f"""\
+    if ! test -e {root}/{submodule_subdir}/.git; then
+        url=$(git -C {root} config submodule.{submodule_subdir}.url)
+        rev=$(git -C {root} submodule status {submodule_subdir} | cut -d ' ' -f 2)
+        git clone --recurse-submodules $url {root}/{submodule_subdir}
+        git -C {root}/{submodule_subdir} checkout $rev
+    fi"""
             return f"""\
 if git -C {root} cat-file -t HEAD:{submodule_subdir} | grep tree -q; then
     git -C {root} checkout -- {submodule_subdir}
 else
-    git -C {root} submodule update --init --recursive {submodule_subdir}
+{submodule_init}
 fi"""
 
-        safe_dirs = [self.env.root()] + [
-            self.env.root() / SUBJECTS_SUBDIR / s for s in self.git_submodules
-        ]
-        safe_dir_cmds = [
-            f"git config --global --add safe.directory " + d.as_posix()
-            for d in safe_dirs
-        ]
-        return "\n".join(chain(safe_dir_cmds, map(init_submodule, self.git_submodules)))
+        cmds = []
+        if use_docker_volumes:
+            safe_dirs = [self.env.root()] + [
+                self.env.root() / SUBJECTS_SUBDIR / s for s in self.git_submodules
+            ]
+            cmds.extend(
+                f"git config --global --add safe.directory " + d.as_posix()
+                for d in safe_dirs
+            )
+        cmds.extend(map(init_submodule, self.git_submodules))
+        return "\n".join(cmds)
 
     @property
     def patch(self):
@@ -441,8 +460,7 @@ def check_isa_bash_snippet(path: Path, expected_isa: ISA):
 
 
 def make_environment(traits: Traits, docker_opts: Optional[DockerOptions]) -> Env:
-    root = DOCKER_ROOT if docker_opts else HOST_ROOT
-    return Env(traits, root)
+    return Env(traits, docker_opts)
 
 
 def make_properties(

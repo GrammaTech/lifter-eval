@@ -145,15 +145,14 @@ def _add_smoke_parser(subparsers, prop_cls: Type[SubjectProperties]):
 def _add_binary_test(
     parser: ArgumentParser,
     prop_cls: Type[SubjectProperties],
-    factory: Callable[[SubjectProperties, Path, DockerOptions], Process],
+    factory: Callable[[SubjectProperties, Path], Process],
 ):
     parser.add_argument("binary", help="binary path to test")
 
     def func(args):
-        opts = docker_options(args)
-        props = _make_props(parser, prop_cls, args, opts)
+        props = _make_props(parser, prop_cls, args, docker_options(args))
         binary = _host_path_in_results(Path(args.binary))
-        _run_process(args, factory(props, binary, opts))
+        _run_process(args, factory(props, binary))
 
     parser.set_defaults(func=func)
 
@@ -250,7 +249,7 @@ def _handle_build(parser: ArgumentParser, prop_cls: Type[SubjectProperties], arg
 
     props = make_properties(traits, prop_cls, docker_options(args))
     binary = Path(binary_name(Target(props, Strip.nostrip)))
-    _run_process(args, make_build_process(props, binary, docker_options(args)))
+    _run_process(args, make_build_process(props, binary))
 
 
 def _image_traits(parser: ArgumentParser, args, spec: Spec):
