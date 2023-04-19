@@ -197,7 +197,7 @@ fi"""
 
 class SmokeTestProperties(BuildProperties):
     smoke_expected_code = 0
-    smoke_stdin = ""
+    smoke_stdin: Optional[str] = None
 
     @property
     def smoke_args(self) -> List[str]:
@@ -214,7 +214,7 @@ class SmokeTestProperties(BuildProperties):
         expected_code = self.smoke_expected_code
         if expected_code:
             smoke_shell_cmd += f"; test $? == {expected_code}"
-        if stdin := self.smoke_stdin:
+        if (stdin := self.smoke_stdin) is not None:
             if expected_code:
                 smoke_shell_cmd = _bash_output_group(smoke_shell_cmd)
             smoke_shell_cmd += " <<< " + quote(stdin)
