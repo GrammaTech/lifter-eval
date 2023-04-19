@@ -239,7 +239,7 @@ class OcamlDockerImage(_GenericBuildDockerImage):
     @property
     def run_commands(self) -> List[str]:
         return (
-            ["apt-add-repository ppa:avsm/ppa"]
+            ["apt update -y && apt install -y software-properties-common && apt-add-repository ppa:avsm/ppa"]
             + super().run_commands
             + ["opam init --disable-sandboxing"]
         )
