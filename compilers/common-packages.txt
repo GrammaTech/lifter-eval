@@ -1,6 +1,7 @@
 build-essential
 cmake
 curl
+file
 wget
 git
 git-lfs
