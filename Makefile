@@ -101,7 +101,6 @@ results/%.strip.elf: results/%.nostrip.elf
 
 check_prerequisite = test -f $(1) || (echo "required '$(1)' is missing" && false)
 
-with_cleanup = ($(1); rc=$$?; $(2); exit $$rc)
 with_error_ignored = ($(1); rc=$$?; /usr/bin/test $$rc == $(2) || exit $$rc)
 
 check_failed_cache = ([ ! -f $(1).failed ] || (echo "skipping previously failed target because '$(1).failed' is present" && false))
@@ -196,12 +195,10 @@ results/%.zipr.rewritten:
 	@$(call check_prerequisite,results/$*.elf)
 	@$(call with_failures_cache,\
 		$@,\
-		$(call with_cleanup,\
-			$(call with_timeout,\
-				$@,\
-				bash -c '$(call with_error_ignored,/opt/ps_zipr/tools/pszr results/$*.elf $@,1)',\
-				$(LIFTER_EVAL_ZIPR_TIMEOUT)),\
-			rm -rf peasoup_executable_directory.$*.*))
+		$(call with_timeout,\
+			$@,\
+			bash -c 'set -ex; input=$$(readlink -f results/$*.elf); output=$$(readlink -f $@); cd ~; $(call with_error_ignored,/opt/ps_zipr/tools/pszr $$input $$output,1)',\
+			$(LIFTER_EVAL_ZIPR_TIMEOUT)))
 
 results/%.zipr.afl:
 	@$(call check_prerequisite,results/$*.elf)
