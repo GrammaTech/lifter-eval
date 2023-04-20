@@ -9,7 +9,8 @@ from lifter_eval.traits import ISA, Compiler
 class DockerImageImpl(SubjectDockerImage):
     @property
     def apt_packages(self):
-        result = [
+        common = ["autopoint", "bison", "flex", "gettext"]
+        isa_dep = [
             "lua5.2",
             "liblua5.2-dev",
             "libmpg123-dev",
@@ -25,8 +26,8 @@ class DockerImageImpl(SubjectDockerImage):
             "libgl-dev",
         ]
         if self.traits.isa == ISA.x86:
-            result = [p + ":i386" for p in result]
-        return result + ["bison"]
+            isa_dep = [p + ":i386" for p in isa_dep]
+        return common + isa_dep
 
 
 @register
@@ -43,6 +44,14 @@ class Properties(CProperties, SmokeTestWithGrepMixin):
     @property
     def building_image(self) -> DockerImageImpl:
         return DockerImageImpl(self.name, self.env.traits())
+
+    @property
+    def cflags(self):
+        result = super().cflags
+        if self.traits.compiler == Compiler.icx:
+            # icx treats this warning as an error
+            result.append("-Wno-incompatible-function-pointer-types")
+        return result
 
     @property
     def build(self) -> str:
