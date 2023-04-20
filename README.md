@@ -86,13 +86,16 @@ Different docker images are used for building different sets of binaries:
 
 There are also pre-generated lists of all make targets to build each set:
 - [Ubuntu 20 (x86_64)](compilers/list-targets.txt)
+- [Ubuntu 20 (x86)](compilers/list-targets-x86.txt)
+- [Ubuntu 20 (aarch64)](compilers/list-targets-arm64.txt)
+- [Fortran (Ubuntu 20, x86_64)](compilers/list-targets-gfortran.txt)
 - [Obfuscator-LLVM (Ubuntu 20, x86_64)](compilers/list-targets-ollvm.txt)
-- [Ubuntu 16 (x86_64](compilers/list-targets-16.txt)
+- [Ubuntu 16 (x86_64)](compilers/list-targets-16.txt)
 - [Intel compiler (Ubuntu 20, x86_64)](compilers/list-targets-icx.txt)
 
 ### Using "subjects/<name>.py" script
 
-Currently not every subject program has associated "subjects/<name>.py" script. If it does you can build and test subject binaries using the associated script. For example for "hello" program you can run the script like this:
+Every subject program has associated "subjects/<name>.py" script. You can build and test subject binaries using the associated script. For example for "hello" program you can run the script like this:
 
 ```shell
 PYTHONPATH=src subjects/hello.py --help
@@ -128,12 +131,6 @@ Run AFL for a single binary:
 
 ```shell
 PYTHONPATH=src subjects/hello.py afl-fuzz results/x86_64.ubuntu20.hello.gcc.O0.nopie.nostrip.ddisasm.afl
-```
-
-### Using "Makefile"
-
-```shell
-make $(sed 's|^|results/|' compilers/list-targets.txt)
 ```
 
 ### Using "alternate_make.py"
