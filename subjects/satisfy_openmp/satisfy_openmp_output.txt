@@ -5,7 +5,6 @@ SATISFY_OPENMP
   We do an exhaustive search of all 2^N possibilities,
   seeking those inputs that make the function TRUE.
  
-  The number of processors available =        8
   The number of threads available    =        1
  
   The number of logical variables is N =       23

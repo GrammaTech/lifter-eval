@@ -59,7 +59,7 @@ program main
   write ( *, '(a)' ) '  We do an exhaustive search of all 2^N possibilities,'
   write ( *, '(a)' ) '  seeking those inputs that make the function TRUE.'
   write ( *, '(a)' ) ' '
-  write ( *, '(a,i8)' ) '  The number of processors available = ', proc_num
+!  write ( *, '(a,i8)' ) '  The number of processors available = ', proc_num
   write ( *, '(a,i8)' ) '  The number of threads available    = ', thread_num
 !
 !  The BIG calculation goes from 0 = ILO <= I < IHI = 2*N.
