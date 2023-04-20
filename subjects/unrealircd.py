@@ -18,9 +18,11 @@ class DockerImageImpl(SubjectDockerImage):
 
     @property
     def apt_packages(self):
+        common = ["python"]
+        isa_dep = ["libsodium-dev", "libargon2-dev", "libssl-dev"]
         if self.traits.isa == ISA.x86:
-            return ["libsodium-dev:i386", "libargon2-0-dev:i386"]
-        return ["libargon2-dev", "python"]
+            isa_dep = [p + ":i386" for p in isa_dep]
+        return common + isa_dep
 
     @property
     def commands(self) -> List[str]:
