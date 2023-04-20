@@ -242,7 +242,7 @@ class SmokeTestWithGrepMixin(SmokeTestProperties):
         # Also, make original output visible (use `tee`).
         fd = "2" if self.grep_stderr else "0" if self.grep_stdin else ""
         grep = f"grep -q '{self.grep_pattern}' {out}"
-        return smoke_test + f" {fd}> >(tee {out}) && {grep}"
+        return smoke_test + f" {fd}> {out} && cat {out} && {grep}"
 
 
 class SubjectProperties(SmokeTestProperties):

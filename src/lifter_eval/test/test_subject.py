@@ -338,7 +338,8 @@ class TestSmokeTestWithGrepMixin(Fixture):
     NAME = "test_grep"
     PATTERN = "test_pattern"
     EXPECTED_REDIRECT = (
-        f">(tee /lifter-eval/subjects/{NAME}/{NAME}.smoke-test.stdout)"
+        f"/lifter-eval/subjects/{NAME}/{NAME}.smoke-test.stdout"
+        f" && cat /lifter-eval/subjects/{NAME}/{NAME}.smoke-test.stdout"
         f" && grep -q '{PATTERN}' /lifter-eval/subjects/{NAME}/{NAME}.smoke-test.stdout"
     )
 
