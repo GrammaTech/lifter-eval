@@ -61,7 +61,7 @@ def evaluate_script(props: SubjectProperties, binary_rel_path: Path) -> str:
 
     cmd = "bash -e -c " + quote(evaluate)
     target_path = _target_posix_path(props, binary_rel_path)
-    evaluate = _wrap_with_timeout(target_path, cmd)
+    evaluate = _wrap_with_timeout(target_path + FUNCTIONAL_TEST_EXT, cmd)
 
     post_sanity_check = f"""\
 if ! diff -q {target_path} {props.binary_path.as_posix()}; then
