@@ -11,7 +11,15 @@ class DockerImageImpl(SubjectDockerImage):
     @property
     def apt_packages(self):
         common = ["bats", "flex"]
-        isa_dep = ["libpcap-dev", "libhwloc-dev", "libluajit-5.1-dev", "liblzma-dev"]
+        isa_dep = [
+            "libpcap-dev",
+            "libpcre++-dev",
+            "libssl-dev",
+            "libhwloc-dev",
+            "libluajit-5.1-dev",
+            "libz-dev",
+            "liblzma-dev",
+        ]
         if self.traits.isa == ISA.x86:
             isa_dep = [p + ":i386" for p in isa_dep]
         return common + isa_dep
