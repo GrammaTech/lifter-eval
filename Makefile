@@ -155,7 +155,7 @@ results/%.dyninst.afl.errno:
 
 results/%.e9patch.rewritten:
 	@$(call check_failed_cache,$@)
-	$(call with_timeout,$@,e9tool -M 'asm=/non-exinstent-instruction/' -P empty -o $@ results/$*.elf,$(LIFTER_EVAL_E9PATCH_TIMEOUT)) || $(call update_failed_cache,$@)
+	$(call with_timeout,$@,e9tool -M 'asm=/non-exinstent-instruction/' -P empty -o $@ $$(readlink -f results/$*.elf),$(LIFTER_EVAL_E9PATCH_TIMEOUT)) || $(call update_failed_cache,$@)
 
 results/%.e9patch.afl:
 	@$(call check_failed_cache,$@)
