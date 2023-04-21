@@ -7,8 +7,16 @@ from lifter_eval.subject_properties import SmokeTestWithGrepMixin, CProperties, 
 
 class DockerImageImpl(SubjectDockerImage):
     apt_packages = [
+        "libboost-chrono-dev",
+        "libboost-date-time-dev",
+        "libboost-filesystem-dev",
         "libboost-locale-dev",
+        "libboost-program-options-dev",
+        "libboost-regex-dev",
+        "libboost-serialization-dev",
+        "libboost-thread-dev",
         "libsodium-dev",
+        "libssl-dev",
         "libunbound-dev",
         "libzmq3-dev",
         "python3-monotonic",
