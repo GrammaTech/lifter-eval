@@ -3,7 +3,7 @@ from pathlib import Path
 
 from lifter_eval.docker import SubjectDockerImage
 from lifter_eval.subject_properties import SmokeTestWithGrepMixin, CProperties, register
-from lifter_eval.traits import ISA
+from lifter_eval.traits import ISA, Compiler
 
 
 class DockerImageImpl(SubjectDockerImage):
@@ -34,6 +34,14 @@ class Properties(CProperties, SmokeTestWithGrepMixin):
     @property
     def building_image(self) -> DockerImageImpl:
         return DockerImageImpl(self.name, self.env.traits())
+
+    @property
+    def cflags(self):
+        result = super().cflags
+        if self.traits.compiler == Compiler.icx:
+            # icx treats this warning as an error
+            result.append("-Wno-incompatible-function-pointer-types")
+        return result
 
     @property
     def build(self) -> str:
