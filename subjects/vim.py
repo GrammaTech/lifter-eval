@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 from pathlib import Path
-from typing import Dict
 
 from lifter_eval.docker import SubjectDockerImage
 from lifter_eval.subject_properties import SmokeTestWithGrepMixin, CProperties, register
-from lifter_eval.traits import ISA
+from lifter_eval.traits import ISA, Compiler
 
 
 class DockerImageImpl(SubjectDockerImage):
@@ -33,13 +32,22 @@ class Properties(CProperties, SmokeTestWithGrepMixin):
         return DockerImageImpl(self.name, self.env.traits())
 
     @property
+    def cflags(self):
+        result = super().cflags
+        if self.traits.compiler == Compiler.icx:
+            # workaround configure failure
+            result.append("-Wno-implicit-int")
+        return result
+
+    @property
     def build(self) -> str:
         # does not build on Ubuntu 16 with installed (older?) `libsodium`
         prefix = (self.repo_dir / self.prefix_subdir).as_posix()
-        return (
-            f"./configure --disable-gui --disable-libsodium --prefix={prefix}"
-            " && make && make install"
-        )
+        opts = f"--disable-gui --disable-libsodium --prefix={prefix}"
+        if self.traits.compiler == Compiler.icx:
+            # workaround configure failure
+            opts += " --with-tlib=termcap"
+        return f"./configure {opts} && make && make install"
 
     @property
     def evaluate(self) -> str:
