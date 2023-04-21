@@ -7,7 +7,7 @@ from lifter_eval.traits import ISA
 
 
 class DockerImageImpl(SubjectDockerImage):
-    apt_packages = ["libcppunit-dev", "libnss-db"]
+    apt_packages = ["autoconf", "ed", "libtool-bin", "libcppunit-dev", "libnss-db"]
 
 
 @register
