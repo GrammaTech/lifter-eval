@@ -6,7 +6,7 @@ from lifter_eval.subject_properties import SmokeTestWithGrepMixin, CProperties, 
 
 
 class DockerImageImpl(SubjectDockerImage):
-    apt_packages = ["libevent-dev"]
+    apt_packages = ["autoconf", "libevent-dev"]
 
 
 @register
