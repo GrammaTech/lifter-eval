@@ -7,7 +7,7 @@ from lifter_eval.subject_properties import SmokeTestWithGrepMixin, CProperties, 
 
 
 class DockerImageImpl(SubjectDockerImage):
-    apt_packages = ["libucommon-dev"]
+    apt_packages = ["autoconf", "libtool", "libucommon-dev"]
 
 
 @register
@@ -42,7 +42,8 @@ class Properties(CProperties, SmokeTestWithGrepMixin):
     "--enable-openssl=no")}
 ./autogen.sh
 PKG_CONFIG_PATH={prefix}/lib/pkgconfig ./configure --prefix={prefix}
-make && make install
+make
+make install
 """
 
     def build_dep_lib(self, tar_gz_url: str, opts=""):
@@ -53,8 +54,10 @@ make && make install
         return f"""\
 wget -O - {tar_gz_url} | tar -xz
 cd {lib_dir}
-./autogen.sh && CFLAGS="{self.dep_cflags}" ./configure {opts}
-make && make install
+./autogen.sh
+CFLAGS="{self.dep_cflags}" ./configure {opts}
+make
+make install
 cd ..
 """
 
