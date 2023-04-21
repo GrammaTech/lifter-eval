@@ -8,9 +8,10 @@ retry=1
 while true; do
     err_output=$(mktemp)
     set +e
-    mkdir $lock_dir 2> >(tee $err_output)
+    mkdir $lock_dir 2> $err_output
     err=$?
     set -e
+    cat $err_output
     if test $err -eq 0 ; then
         break
     fi
