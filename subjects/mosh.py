@@ -10,8 +10,13 @@ from lifter_eval.traits import ISA, Compiler, Pie
 class DockerImageImpl(SubjectDockerImage):
     @property
     def apt_packages(self):
-        common = ["tmux"]
-        isa_dep = ["libprotobuf-dev", "protobuf-compiler"]
+        common = ["autoconf", "tmux"]
+        isa_dep = [
+            "libncurses5-dev",
+            "libprotobuf-dev",
+            "libssl-dev",
+            "protobuf-compiler",
+        ]
         if self.traits.isa == ISA.x86:
             isa_dep = [p + ":i386" for p in isa_dep]
         return common + isa_dep
