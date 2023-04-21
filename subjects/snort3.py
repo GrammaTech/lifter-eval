@@ -67,7 +67,7 @@ class Properties(CProperties, SmokeTestWithGrepMixin):
     @property
     def docker_volumes(self) -> Dict[str, Path]:
         volume_name = f"{self.name}{self.docker_volume_suffix}"
-        return {volume_name: self.env.sandbox_path(self.repo_subdir)}
+        return {volume_name: self.env.sandbox_path(self.common_subdir)}
 
     @property
     def build(self) -> str:
@@ -83,17 +83,20 @@ class Properties(CProperties, SmokeTestWithGrepMixin):
     def __build(self, subdir):
         prefix = self.prefix.as_posix()
         return (
-            f"cd {self.env.sandbox_path(subdir).as_posix()}"
-            f" && ./configure_cmake.sh --prefix={prefix}"
-            " && cd build && make && make install"
+            f"cd {self.env.sandbox_path(subdir).as_posix()}\n"
+            f"./configure_cmake.sh --prefix={prefix}\n"
+            "cd build\n"
+            "make\n"
+            "make install\n"
         )
 
     def __build_dependency(self, subdir: Path):
         dep_dir = self.env.sandbox_path(subdir).as_posix()
         return (
-            f"cd {dep_dir}"
-            f" && autoreconf -f -i && ./configure --prefix={self.prefix.as_posix()}"
-            " && make && make install"
+            f"cd {dep_dir}\n"
+            f"autoreconf -f -i && ./configure --prefix={self.prefix.as_posix()}\n"
+            "make\n"
+            "make install\n"
         )
 
     @property
