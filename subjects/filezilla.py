@@ -10,7 +10,7 @@ from lifter_eval.traits import ISA
 class DockerImageImpl(SubjectDockerImage):
     @property
     def apt_packages(self) -> List[str]:
-        result = ["wget", "xvfb", "xdg-utils"]
+        result = ["autoconf", "gettext", "libsqlite3-dev", "libgtk-3-dev", "libtool", "wget", "xvfb", "xdg-utils"]
         if self.traits.isa == ISA.x86:
             return result + [
                 "libgnutls28-dev:i386",
@@ -82,6 +82,7 @@ class Properties(CProperties, SmokeTestWithGrepMixin):
 
         return f"""\
 cd libfilezilla
+autoreconf -fi
 PKG_CONFIG_PATH={pkg_config_path_var} ./configure {configure_opts}
 make install
 cd ..
