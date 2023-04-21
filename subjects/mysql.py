@@ -3,7 +3,7 @@ from pathlib import Path
 
 from lifter_eval.docker import SubjectDockerImage
 from lifter_eval.subject_properties import SmokeTestWithGrepMixin, CProperties, register
-from lifter_eval.traits import ISA, OS, Compiler, Optimization, Spec
+from lifter_eval.traits import ISA, OS, Compiler, LLVMObfuscation, Optimization, Spec
 
 
 class DockerImageImpl(SubjectDockerImage):
@@ -20,7 +20,7 @@ class DockerImageImpl(SubjectDockerImage):
 class Properties(CProperties, SmokeTestWithGrepMixin):
     supported_traits = Spec(
         os_list=[OS.ubuntu20, OS.ubuntu16],
-        compilers=[Compiler.gcc],
+        compilers=[Compiler.gcc, Compiler.clang],
         optimizations=[
             Optimization._0,
             Optimization._1,
@@ -28,6 +28,7 @@ class Properties(CProperties, SmokeTestWithGrepMixin):
             Optimization._3,
             Optimization.s,
         ],
+        obfuscations=[LLVMObfuscation.fla, LLVMObfuscation.sub],
     )
 
     name = "mysql"
