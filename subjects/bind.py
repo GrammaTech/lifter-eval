@@ -9,6 +9,7 @@ from lifter_eval.traits import ISA
 class DockerImageImpl(SubjectDockerImage):
     @property
     def apt_packages(self):
+        common = ["autoconf", "libtool"]
         isa_dep = [
             "libssl-dev",
             "libkrb5-dev",
@@ -18,7 +19,7 @@ class DockerImageImpl(SubjectDockerImage):
         ]
         if self.traits.isa == ISA.x86:
             isa_dep = [p + ":i386" for p in isa_dep]
-        return isa_dep
+        return common + isa_dep
 
 
 @register
