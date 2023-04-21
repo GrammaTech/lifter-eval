@@ -5,7 +5,7 @@ from typing import List
 
 from lifter_eval.docker import SubjectDockerImage
 from lifter_eval.subject_properties import SmokeTestWithGrepMixin, CProperties, register
-from lifter_eval.traits import ISA
+from lifter_eval.traits import ISA, Compiler
 
 
 class DockerImageImpl(SubjectDockerImage):
@@ -71,6 +71,14 @@ class Properties(CProperties, SmokeTestWithGrepMixin):
     @property
     def tp_modules(self) -> Path:
         return self.repo_dir / "src" / "modules" / "third"
+
+    @property
+    def cflags(self):
+        result = super().cflags
+        if self.traits.compiler == Compiler.icx:
+            # workaround configure failure
+            result.append("-Wno-implicit-function-declaration")
+        return result
 
     @property
     def build(self) -> str:
