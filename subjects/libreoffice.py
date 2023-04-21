@@ -44,7 +44,10 @@ class DockerImageImpl(SubjectDockerImage):
 @register
 class Properties(CProperties, SmokeTestWithGrepMixin):
     supported_traits = Spec(
-        [ISA.x64], [OS.ubuntu20], [Compiler.clang], optimizations=list(Optimization)
+        [ISA.x64],
+        [OS.ubuntu20],
+        [Compiler.gcc, Compiler.clang],
+        optimizations=list(Optimization),
     )
     name = "libreoffice"
     build_subdir = Path("instdir") / "program"
