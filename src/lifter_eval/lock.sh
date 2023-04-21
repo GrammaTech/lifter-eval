@@ -17,7 +17,7 @@ while true; do
 
     if test $err -eq 1 && grep -q "File exists" $err_output ; then
         retry=$(( $retry + 1 ))
-        if test $retry -lt 10 ; then
+        if test $retry -lt 100 ; then
             timeout=5
             echo "seems like another git operation is in progress, waiting for $timeout seconds..."
             sleep $timeout
