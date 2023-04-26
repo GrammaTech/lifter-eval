@@ -222,7 +222,7 @@ def _make_props(
 
 def _handle_image(parser: ArgumentParser, prop_cls: Type[SubjectProperties], args):
     properties = _make_props(parser, prop_cls, args, DockerOptions())
-    properties.building_image.build(dry_run=args.dry_run)
+    properties.building_image.build(base_images=True, dry_run=args.dry_run)
 
 
 def _first_traits(spec: Spec) -> Traits:

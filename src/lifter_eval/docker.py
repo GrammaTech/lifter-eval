@@ -79,8 +79,12 @@ class DockerImage(ABC):
     def name(self) -> str:
         ...
 
+    @property
+    def base_image(self) -> "DockerImage":
+        ...
+
     @abstractmethod
-    def build(self, dry_run: bool):
+    def build(self, base_images: bool, dry_run: bool):
         ...
 
 
@@ -89,7 +93,7 @@ class GenericDockerImage(DockerImage):
     def name(self) -> str:
         return self.ROOT_IMAGE
 
-    def build(self, dry_run: bool):
+    def build(self, base_images: bool, dry_run: bool):
         cwd = HOST_ROOT / "compilers"
         _build_docker_image(isa=ISA.x64, image_name=self.name, cwd=cwd, dry_run=dry_run)
 
@@ -102,7 +106,7 @@ class BuildDockerImage(DockerImage):
     def name(self) -> str:
         return f"{self.ROOT_IMAGE}/build:{_traits_image_suffix(self.__traits)}"
 
-    def build(self, dry_run: bool):
+    def build(self, base_images: bool, dry_run: bool):
         isa = self.__traits.isa
         _build_docker_image(
             isa=isa,
@@ -193,8 +197,8 @@ class SubjectDockerImage(DockerImage):
         return f"{self.ROOT_IMAGE}/{self.subject}:{_traits_image_suffix(self.traits)}"
 
     @property
-    def base_image(self) -> str:
-        return BuildDockerImage(self.traits).name
+    def base_image(self) -> DockerImage:
+        return BuildDockerImage(self.traits)
 
     @property
     def commands(self) -> List[str]:
@@ -207,8 +211,10 @@ class SubjectDockerImage(DockerImage):
             result.append("apt -y update && DEBIAN_FRONTEND=noninteractive apt -y install " + " ".join(apt))
         return result
 
-    def build(self, dry_run: bool):
-        content = [f"FROM {self.base_image}"]
+    def build(self, base_images: bool, dry_run: bool):
+        if base_images:
+            self.base_image.build(base_images, dry_run)
+        content = [f"FROM {self.base_image.name}"]
         content.extend(self.commands)
         _build_docker_image(
             self.traits.isa,
@@ -220,9 +226,9 @@ class SubjectDockerImage(DockerImage):
 
 class _GenericBuildDockerImage(SubjectDockerImage):
     @property
-    def base_image(self):
+    def base_image(self) -> DockerImage:
         generic_traits = Traits(self.traits.isa, self.traits.os, Compiler.gcc)
-        return BuildDockerImage(generic_traits).name
+        return BuildDockerImage(generic_traits)
 
 
 class HaskellDockerImage(_GenericBuildDockerImage):
