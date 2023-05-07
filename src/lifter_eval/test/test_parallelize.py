@@ -12,18 +12,18 @@ class TestTaskGroup:
         assert empty.empty()
 
     def test_non_empty(self):
-        non_empty = TaskGroup([Task(["process"])])
+        non_empty = TaskGroup([Task(Process(["process"]))])
         assert not non_empty.empty()
 
     def test_empty_after_popping_single_task(self):
-        g = TaskGroup([Task(["process"])])
+        g = TaskGroup([Task(Process(["process"]))])
         task = g.pop_next()
         assert task
         assert g.empty()
 
     def test_two_parallel_tasks(self):
-        g = TaskGroup([Task(["process1"]),
-                       Task(["process2"])])
+        g = TaskGroup([Task(Process(["process1"])),
+                       Task(Process(["process2"]))])
         first_task = g.pop_next()
         assert first_task
         second_task = g.pop_next()
@@ -32,8 +32,8 @@ class TestTaskGroup:
 
     def test_next_exclusive_task_is_available_only_after_first_one_is_done(self):
         mutex = Mutex()
-        g = TaskGroup([Task(["process1"], mutex=mutex),
-                       Task(["process2"], mutex=mutex)])
+        g = TaskGroup([Task(Process(["process1"]), mutex=mutex),
+                       Task(Process(["process2"]), mutex=mutex)])
         first_process = g.pop_next()
         assert first_process
         next_process = g.pop_next()
@@ -47,8 +47,8 @@ class TestTaskGroup:
         assert g.empty()
 
     def test_next_dependent_task_is_available_only_after_dependency_is_done(self):
-        dependency = Task(["process1"])
-        dependant = Task(["process2"], dependencies=[dependency])
+        dependency = Task(Process(["process1"]))
+        dependant = Task(Process(["process2"]), dependencies=[dependency])
         g = TaskGroup([dependency, dependant])
         dependency_process = g.pop_next()
         assert dependency_process
@@ -65,8 +65,8 @@ class TestTaskGroup:
         assert g.empty()
 
     def test_dependent_task_fails_if_dependency_failed(self):
-        dependency = Task(["process1"])
-        dependant = Task(["process2"], dependencies=[dependency])
+        dependency = Task(Process(["process1"]))
+        dependant = Task(Process(["process2"]), dependencies=[dependency])
         g = TaskGroup([dependency, dependant])
         dependency_process = g.pop_next()
         assert dependency_process
@@ -112,7 +112,7 @@ class TestRunTasks:
     def test_tasks_run_in_parallel(self):
         scheduler = ProcessScheduler(3)
         handle_exit_code = Mock()
-        tasks = [Task(cmd, handle_exit_code=handle_exit_code) for cmd in [_one_second_cmd()] * 3]
+        tasks = [Task(Process(cmd, handle_exit_code=handle_exit_code)) for cmd in [_one_second_cmd()] * 3]
         start = time.time()
         run_tasks(tasks, scheduler)
 
@@ -128,9 +128,9 @@ class TestRunTasks:
         scheduler = ProcessScheduler(3)
         handle_exit_code = Mock()
         mutex = Mutex()
-        exclusive_tasks = [Task(cmd, handle_exit_code=handle_exit_code, mutex=mutex)
+        exclusive_tasks = [Task(Process(cmd, handle_exit_code=handle_exit_code), mutex=mutex)
                             for cmd in [_one_second_cmd()] * 2]
-        parallel_tasks = [Task(cmd, handle_exit_code=handle_exit_code)
+        parallel_tasks = [Task(Process(cmd, handle_exit_code=handle_exit_code))
                             for cmd in [_one_second_cmd()] * 4]
         start = time.time()
         run_tasks(exclusive_tasks + parallel_tasks, scheduler)

@@ -4,7 +4,9 @@ from lifter_eval.docker import (
     DOCKER_ROOT,
     HOST_ROOT,
     BuildDockerImage,
+    DockerImage,
     DockerOptions,
+    PrebuiltDockerImage,
     Runner,
 )
 from lifter_eval.subject_properties import SubjectProperties, make_properties
@@ -23,7 +25,7 @@ from lifter_eval.traits import (
 class TestEnv:
     @fixture
     def docker_image(self):
-        return "test_image"
+        return PrebuiltDockerImage("test_image")
 
     @fixture
     def sandbox_volume(self):
@@ -34,7 +36,7 @@ class TestEnv:
         volumes = {sandbox_volume: DOCKER_ROOT} if sandbox_volume else {}
         return Runner(docker_image, volumes)
 
-    def test_make_cmd(self, runner: Runner, docker_image):
+    def test_make_cmd(self, runner: Runner, docker_image: DockerImage):
         assert runner.make_cmd(["bash"]) == [
             "docker",
             "run",
@@ -44,13 +46,13 @@ class TestEnv:
             "/lifter-eval",
             "-e",
             "GIT_DISCOVERY_ACROSS_FILESYSTEM=1",
-            docker_image,
+            docker_image.name,
             "bash",
         ]
 
     @mark.parametrize("sandbox_volume", ["sandbox_volume"])
     def test_make_cmd_with_sandbox_volume(
-        self, runner: Runner, docker_image, sandbox_volume
+        self, runner: Runner, docker_image: DockerImage, sandbox_volume
     ):
         assert runner.make_cmd(["bash"]) == [
             "docker",
@@ -63,7 +65,7 @@ class TestEnv:
             "GIT_DISCOVERY_ACROSS_FILESYSTEM=1",
             "-v",
             f"{sandbox_volume}:/lifter-eval",
-            docker_image,
+            docker_image.name,
             "bash",
         ]
 

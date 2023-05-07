@@ -3,10 +3,9 @@ from dataclasses import dataclass
 import itertools
 from pathlib import Path
 import shlex
-import subprocess
 from typing import Dict, List, Optional
 
-from .parallelize import print_cmd
+from .parallelize import Process
 from .traits import ISA, OS, Compiler, LLVMObfuscation, Traits
 
 
@@ -33,14 +32,17 @@ class DockerOptions:
 class Runner:
     def __init__(
         self,
-        image: str,
+        image: "DockerImage",
         volumes: Dict[str, Path] = {},
     ):
         self.__image = image
         self.__volumes = volumes
 
+    def image(self) -> "DockerImage":
+        return self.__image
+
     def make_cmd(self, cmd, env=None, hostname=None):
-        if self.__image.endswith(ICX_IMAGE_SUFFIX):
+        if self.__image.name.endswith(ICX_IMAGE_SUFFIX):
             cmd = _as_bash_args(
                 [". /opt/intel/oneapi/setvars.sh", " ".join(map(shlex.quote, cmd))]
             )
@@ -63,7 +65,7 @@ class Runner:
             )
         )
 
-        result += [self.__image] + cmd
+        result += [self.__image.name] + cmd
         return result
 
 
@@ -80,22 +82,24 @@ class DockerImage(ABC):
         ...
 
     @property
-    def base_image(self) -> "DockerImage":
-        ...
+    def base_image(self) -> Optional["DockerImage"]:
+        return None
 
     @abstractmethod
-    def build(self, base_images: bool, dry_run: bool):
+    def build(self) -> Process:
         ...
 
 
-class GenericDockerImage(DockerImage):
+class PrebuiltDockerImage(DockerImage):
+    def __init__(self, name: str):
+        self.__name = name
+
     @property
     def name(self) -> str:
-        return self.ROOT_IMAGE
+        return self.__name
 
-    def build(self, base_images: bool, dry_run: bool):
-        cwd = HOST_ROOT / "compilers"
-        _build_docker_image(isa=ISA.x64, image_name=self.name, cwd=cwd, dry_run=dry_run)
+    def build(self) -> Process:
+        return Process(["echo", f"using existing image: {self.__name}"])
 
 
 class BuildDockerImage(DockerImage):
@@ -106,14 +110,13 @@ class BuildDockerImage(DockerImage):
     def name(self) -> str:
         return f"{self.ROOT_IMAGE}/build:{_traits_image_suffix(self.__traits)}"
 
-    def build(self, base_images: bool, dry_run: bool):
+    def build(self) -> Process:
         isa = self.__traits.isa
-        _build_docker_image(
+        return _build_docker_image(
             isa=isa,
             image_name=self.name,
             cwd=HOST_ROOT / "compilers",
             docker_file=self.__build_docker_file_name(),
-            dry_run=dry_run,
         )
 
     def __build_docker_file_name(self):
@@ -151,8 +154,7 @@ def _build_docker_image(
     cwd: Optional[Path] = None,
     docker_file: Optional[Path] = None,
     content: Optional[bytes] = None,
-    dry_run: bool = False,
-):
+) -> Process:
     assert not docker_file or not content
     platform_map = {
         ISA.x64: "linux/amd64",
@@ -178,9 +180,7 @@ def _build_docker_image(
             input = None
         cmd += ["."]
 
-    print_cmd(cmd, input=input)
-    if not dry_run:
-        subprocess.run(cmd, cwd=cwd, check=True, input=input)
+    return Process(cmd, cwd=cwd, input=input)
 
 
 class SubjectDockerImage(DockerImage):
@@ -208,19 +208,17 @@ class SubjectDockerImage(DockerImage):
     def run_commands(self) -> List[str]:
         result = []
         if apt := self.apt_packages:
-            result.append("apt -y update && DEBIAN_FRONTEND=noninteractive apt -y install " + " ".join(apt))
+            result.append(
+                "apt -y update && DEBIAN_FRONTEND=noninteractive apt -y install "
+                + " ".join(apt)
+            )
         return result
 
-    def build(self, base_images: bool, dry_run: bool):
-        if base_images:
-            self.base_image.build(base_images, dry_run)
+    def build(self) -> Process:
         content = [f"FROM {self.base_image.name}"]
         content.extend(self.commands)
-        _build_docker_image(
-            self.traits.isa,
-            image_name=self.name,
-            content="\n".join(content).encode(),
-            dry_run=dry_run,
+        return _build_docker_image(
+            self.traits.isa, image_name=self.name, content="\n".join(content).encode()
         )
 
 
@@ -245,7 +243,9 @@ class OcamlDockerImage(_GenericBuildDockerImage):
     @property
     def run_commands(self) -> List[str]:
         return (
-            ["apt update -y && apt install -y software-properties-common && apt-add-repository ppa:avsm/ppa"]
+            [
+                "apt update -y && apt install -y software-properties-common && apt-add-repository ppa:avsm/ppa"
+            ]
             + super().run_commands
             + ["opam init --disable-sandboxing"]
         )

@@ -15,7 +15,7 @@ from lifter_eval.cli import (
     combined_subjects,
     docker_options,
 )
-from lifter_eval.docker import DockerOptions, RESULTS_SUBDIR, Runner
+from lifter_eval.docker import DockerImage, RESULTS_SUBDIR, PrebuiltDockerImage, Runner
 from lifter_eval.subject import (
     make_afl_fuzz_process,
     make_build_process,
@@ -42,8 +42,10 @@ from lifter_eval.target import (
 from lifter_eval.traits import Spec, Strip
 from lifter_eval.parallelize import (
     Mutex,
+    Process,
     ProcessScheduler,
     Task,
+    hook_process_exit_code,
     print_cmd,
     run_tasks,
 )
@@ -70,6 +72,12 @@ def _parse_args():
         action="store_true",
         default=False,
         help="keep going even if a particular target in --batch fails",
+    )
+    parser.add_argument(
+        "--build-images",
+        action="store_true",
+        default=False,
+        help="rebbuild required docker images",
     )
     parser.add_argument(
         "--dry-run",
@@ -121,12 +129,13 @@ def main():
         targets,
         opts.target_ext,
         opts.batch,
-        opts.image,
+        PrebuiltDockerImage(opts.image) if opts.image else None,
     )
     tasks = ScheduledTasks(
         opts.max_containers,
         opts.ignore_batch_errors,
         opts.always_make,
+        opts.build_images,
         opts.dry_run,
     )
     _schedule_tasks(grouped_targets, tasks)
@@ -162,13 +171,16 @@ class ScheduledTasks:
         max_containers: int,
         ignore_batch_errors: bool,
         always_make: bool,
+        build_images: bool,
         dry_run: bool,
     ):
         self.__max_containers = max_containers
         self.__ignore_batch_errors = ignore_batch_errors
         self.__always_make = always_make
+        self.__build_images = build_images
         self.__dry_run = dry_run
         self.__tasks: List[Task] = []
+        self.__image_build_tasks: Dict[str, Task] = {}
         self.__ok: List[MakeTargetT] = []
         self.__failed: List[MakeTargetT] = []
 
@@ -182,11 +194,15 @@ class ScheduledTasks:
         cmd = _make_cmd(
             make_targets, runner, self.__ignore_batch_errors, self.__always_make
         )
+        handle_exit_code = partial(self.__handle_make_result, make_targets, runner)
+        task_dependencies = self.__dependencies(runner.image())
+        if dependencies:
+            task_dependencies.extend(dependencies)
+
         result = Task(
-            cmd,
-            handle_exit_code=partial(self.__handle_make_result, make_targets, runner),
+            Process(cmd, handle_exit_code=handle_exit_code),
             mutex=mutex,
-            dependencies=dependencies,
+            dependencies=task_dependencies,
         )
         self.__tasks.append(result)
         return result
@@ -212,11 +228,11 @@ class ScheduledTasks:
         assert src_ext is not None
 
         process = make_process(t.properties, binary_base(t) + src_ext)
+        handle_exit_code = partial(self.__handle_python_result, (t, ext))
         result = Task(
-            process.cmd,
-            process.input,
-            handle_exit_code=partial(self.__handle_python_result, (t, ext)),
+            hook_process_exit_code(process, handle_exit_code),
             mutex=mutex,
+            dependencies=self.__dependencies(t.properties.building_image),
         )
         self.__tasks.append(result)
         return result
@@ -236,6 +252,24 @@ class ScheduledTasks:
             print("failed targets:\n" + _format_grouped_targets(self.__failed))
         else:
             print("All subjects are OK!")
+
+    def __dependencies(self, image: DockerImage):
+        if not self.__build_images:
+            return []
+        return [self.__build_image(image)]
+
+    def __build_image(self, image: DockerImage) -> Task:
+        image_name = image.name
+        result = self.__image_build_tasks.get(image_name)
+        if result is None:
+            if base_image := image.base_image:
+                dependencies = self.__build_image(base_image)
+            else:
+                dependencies = []
+            result = Task(image.build(), dependencies=dependencies)
+            self.__tasks.append(result)
+            self.__image_build_tasks[image_name] = result
+        return result
 
     def __handle_failed(self, targets: Iterable[MakeTargetT], msg: str):
         self.__failed.extend(targets)

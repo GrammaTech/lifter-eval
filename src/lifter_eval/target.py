@@ -8,9 +8,9 @@ from .docker import (
     DOCKER_ROOT,
     HOST_RESULTS,
     HOST_ROOT,
-    ICX_IMAGE_SUFFIX,
     DockerImage,
     DockerOptions,
+    PrebuiltDockerImage,
     Runner,
 )
 from .subject_properties import SubjectProperties, registry, make_properties
@@ -417,7 +417,7 @@ def group_targets_by_runner(
     targets: Sequence[Target],
     target_ext: List[str],
     batch: bool = False,
-    image: Optional[str] = None,
+    image: Optional[DockerImage] = None,
 ) -> Iterable[Tuple[Runner, List[MakeTargetT]]]:
     """Group targets by docker image and (maybe) sandbox volume so they
     could be made with one `make` call
@@ -463,14 +463,21 @@ def exclusive_tag(t: Target):
     return ".".join(result)
 
 
-def _group_targets_by_image(targets, exts) -> Iterable[Tuple[str, List[MakeTargetT]]]:
-    group_by_image = defaultdict(list)
+def _group_targets_by_image(
+    targets, exts
+) -> Iterable[Tuple[DockerImage, List[MakeTargetT]]]:
+    group_by_image: Dict[str, Tuple[DockerImage, List[MakeTargetT]]] = {}
     for t in targets:
         for ext in exts:
             image = _image(t, ext)
-            group_by_image[image].append((t, ext))
+            group = group_by_image.get(image.name)
+            if group is None:
+                group = (image, [])
+                group_by_image[image.name] = group
+            make_targets = group[1] 
+            make_targets.append((t, ext))
 
-    return group_by_image.items()
+    return group_by_image.values()
 
 
 def is_target_exclusive_for_subject_sandbox(ext: str):
@@ -479,7 +486,7 @@ def is_target_exclusive_for_subject_sandbox(ext: str):
     )
 
 
-def _image(target: Target, ext: str):
+def _image(target: Target, ext: str) -> DockerImage:
     if ext in [".dyninst.rewritten", ".dyninst.afl"]:
         suffix = "dyninst"
     elif ext in [".e9patch.rewritten", ".e9patch.afl"]:
@@ -501,29 +508,9 @@ def _image(target: Target, ext: str):
     elif ext in [".ddisasm.S", ".ddisasm.att.S"]:
         suffix = ""
     else:
-        if is_target_exclusive_for_subject_sandbox(ext):
-            return target.properties.building_image.name
-        return _generic_build_image(
-            target.isa, target.os, target.compiler, target.flags, ext
-        )
+        return target.properties.building_image
 
     result = DockerImage.ROOT_IMAGE
     if suffix:
         result += "/" + suffix
-    return result
-
-
-def _generic_build_image(
-    isa: ISA,
-    os: OS,
-    compiler: Compiler,
-    flags: Union[Optimization, LLVMObfuscation],
-    ext: str,
-):
-    isa_tag = isa.value
-    suffix = f"build:{isa_tag}.{os.value}"
-    if compiler == Compiler.icx:
-        suffix += ICX_IMAGE_SUFFIX
-    elif is_binary_target(ext) and flags in LLVMObfuscation:
-        suffix += ".ollvm"
-    return DockerImage.ROOT_IMAGE + "/" + suffix
+    return PrebuiltDockerImage(result)

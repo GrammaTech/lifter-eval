@@ -4,8 +4,8 @@ from functools import partial
 from pathlib import Path
 from typing import Callable, List, Sequence, Type, Union
 
-from .docker import HOST_RESULTS, DockerOptions
-from .parallelize import Process, Task, run_tasks
+from .docker import HOST_RESULTS, DockerImage, DockerOptions
+from .parallelize import Process, Task, hook_process_exit_code, run_tasks
 from .subject import (
     all_subjects,
     make_afl_fuzz_process,
@@ -222,7 +222,13 @@ def _make_props(
 
 def _handle_image(parser: ArgumentParser, prop_cls: Type[SubjectProperties], args):
     properties = _make_props(parser, prop_cls, args, DockerOptions())
-    properties.building_image.build(base_images=True, dry_run=args.dry_run)
+    _build_image(properties.building_image, args)
+
+
+def _build_image(image: DockerImage, args):
+    if base_image := image.base_image:
+        _build_image(base_image, args)
+    _run_process(args, image.build())
 
 
 def _first_traits(spec: Spec) -> Traits:
@@ -280,12 +286,11 @@ def _host_path_in_results(host_path: Path) -> Path:
 
 
 def _run_process(args, process: Process):
-    task = Task(
-        process.cmd,
-        process.input,
-        exit,
-        description=process.description,
-    )
+    def exit_if_failed(exit_code: int):
+        if exit_code != 0:
+            exit(exit_code)
+
+    task = Task(hook_process_exit_code(process, exit_if_failed))
     if args.dry_run:
         task.dry_run()
     else:

@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 from enum import Enum
-from functools import partial
 import shlex
 import subprocess
 import sys
@@ -45,23 +44,33 @@ class TaskState(Enum):
 @dataclass
 class Process:
     cmd: Sequence[str]
+    cwd: Optional[str] = None
     input: Optional[bytes] = None
     handle_exit_code: Optional[Callable[[int], None]] = None
     description: Optional[str] = None
 
 
+def hook_process_exit_code(p: Process, hook: Callable[[int], None]) -> Process:
+    if already_handled := p.handle_exit_code:
+
+        def handle_exit_code(exit_code: int):
+            hook(exit_code)
+            already_handled(exit_code)
+
+    else:
+        handle_exit_code = hook
+    return Process(p.cmd, p.cwd, p.input, handle_exit_code, p.description)
+
+
 class Task:
     def __init__(
         self,
-        cmd: Sequence[str],
-        input: Optional[bytes] = None,
-        handle_exit_code: Optional[Callable[[int], None]] = None,
+        process: Process,
         mutex: Optional[Mutex] = None,
         dependencies: Optional[List["Task"]] = None,
-        description: Optional[str] = None,
     ):
-        self.__handle_exit_code = handle_exit_code
-        self.__process = Process(cmd, input, self.__done, description)
+        self.__process_exit_code_handler = process.handle_exit_code
+        self.__process = hook_process_exit_code(process, self.__done)
         self.__mutex = mutex
         self.__dependencies = dependencies or []
         self.__state = TaskState.PENDING
@@ -86,7 +95,7 @@ class Task:
 
     def dry_run(self):
         print_cmd(self.__process.cmd, self.__process.input)
-        if handle_exit_code := self.__handle_exit_code:
+        if handle_exit_code := self.__process_exit_code_handler:
             handle_exit_code(0)
 
     def __done(self, exit_code: int):
@@ -99,9 +108,6 @@ class Task:
             self.__state = TaskState.SUCCEEDED
         else:
             self.__state = TaskState.FAILED
-
-        if handle_exit_code := self.__handle_exit_code:
-            handle_exit_code(exit_code)
 
 
 class ProcessScheduler:
@@ -121,7 +127,11 @@ class ProcessScheduler:
             print(process.description)
         print(f"starting: " + format_cmd(process.cmd), flush=True)
         proc = subprocess.Popen(
-            process.cmd, stdin=subprocess.PIPE, stdout=stdout, stderr=stdout
+            process.cmd,
+            cwd=process.cwd,
+            stdin=subprocess.PIPE,
+            stdout=stdout,
+            stderr=stdout,
         )
         _log_process(proc.pid, "started")
         stdin = cast(IO[bytes], proc.stdin)
@@ -213,10 +223,8 @@ def serial_tasks_from_commands(
         dependencies: List[Task] = [dependency] if dependency else []
         description = description if dependency is None else None
         task = Task(
-            cmd,
-            handle_exit_code=handle_exit_code,
+            Process(cmd, handle_exit_code=handle_exit_code, description=description),
             dependencies=dependencies,
-            description=description,
         )
         result.append(task)
         dependency = task

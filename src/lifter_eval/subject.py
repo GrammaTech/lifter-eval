@@ -143,7 +143,7 @@ def _make_process(
     if props.env.docker_options():
         volumes = {str(HOST_ROOT): DOCKER_ROOT}
         volumes.update(props.docker_volumes)
-        docker_runner = Runner(props.building_image.name, volumes)
+        docker_runner = Runner(props.building_image, volumes)
         shell = docker_runner.make_cmd(shell, hostname=props.docker_hostname)
     script = script_factory(props, binary_rel_path)
     return Process(shell, input=script.encode())
