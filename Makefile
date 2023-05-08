@@ -101,7 +101,7 @@ results/%.strip.elf: results/%.nostrip.elf
 
 check_prerequisite = test -f $(1) || (echo "required '$(1)' is missing" && false)
 
-with_error_ignored = ($(1); rc=$$?; /usr/bin/test $$rc == $(2) || exit $$rc)
+with_error_ignored = (set +e; $(1); rc=$$?; /usr/bin/test $$rc == $(2) || exit $$rc)
 
 check_failed_cache = ([ ! -f $(1).failed ] || (echo "skipping previously failed target because '$(1).failed' is present" && false))
 update_failed_cache = (rm -f $(1) && touch $(1).failed && false)
