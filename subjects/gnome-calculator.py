@@ -19,6 +19,7 @@ class DockerImageImpl(SubjectDockerImage):
         "valac",
         "libmpc-dev",
         "libgtksourceview-4-dev",
+        "software-properties-common",
     ]
 
     @property
