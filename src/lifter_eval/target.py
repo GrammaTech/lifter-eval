@@ -486,8 +486,8 @@ def _image(target: Target, ext: str):
         suffix = "e9patch"
     elif ext in [".egalito.rewritten", ".egalito.afl"]:
         suffix = "egalito"
-    elif ext in [".retrowrite.rewritten", ".retrowrite.afl"]:
-        suffix = ""
+    elif ext in [".retrowrite.S"]:
+        suffix = "retrowrite"
     elif ext in [".mctoll.rewritten", ".mctoll.afl"]:
         suffix = ""
     elif ext in [".revng.rewritten"]:

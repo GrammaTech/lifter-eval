@@ -9,8 +9,7 @@
 
 # Building
 
-Use [Dockerfile](Dockerfile) to build "registry.gitlab.com/metis/lifter-eval/retrowrite". Then re-build "registry.gitlab.com/metis/lifter-eval" (it copies files from "retrowrite" image).
-The current results are for "retrowrite" repo at 48994904c098a047665a160b9b17656dbb2a4e0d.
+Use [Dockerfile](Dockerfile) to build "registry.gitlab.com/metis/lifter-eval/retrowrite".
 
 ## Ubuntu 20:
 
