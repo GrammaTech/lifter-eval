@@ -490,6 +490,8 @@ def _image(target: Target, ext: str):
         suffix = "retrowrite"
     elif ext in [".mctoll.rewritten", ".mctoll.afl"]:
         suffix = ""
+    elif ext in [".reopt.ll", ".reopt.rewritten"]:
+        suffix = "reopt"
     elif ext in [".revng.rewritten"]:
         suffix = "revng"
     elif ext == ".zipr.rewritten":
