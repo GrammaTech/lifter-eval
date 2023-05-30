@@ -339,6 +339,7 @@ class TestProftpd(Fixture):
 class TestSmokeTestWithGrepMixin(Fixture):
     NAME = "test_grep"
     PATTERN = "test_pattern"
+    EXPECTED_EXEC = "timeout 5s /lifter-eval/subjects/test_grep/test_grep"
     EXPECTED_REDIRECT = (
         f"/lifter-eval/subjects/{NAME}/{NAME}.smoke-test.stdout"
         f" && cat /lifter-eval/subjects/{NAME}/{NAME}.smoke-test.stdout"
@@ -348,6 +349,10 @@ class TestSmokeTestWithGrepMixin(Fixture):
     @fixture
     def expected_code(self):
         return 0
+
+    @fixture
+    def expected_code_check(self, expected_code):
+        return f"smoke_exit_code=$?; test $smoke_exit_code == {expected_code} || (exit $smoke_exit_code)"
 
     @fixture
     def stdin(self):
@@ -369,34 +374,35 @@ class TestSmokeTestWithGrepMixin(Fixture):
         return Test(env)
 
     def test(self, mixin: SmokeTestWithGrepMixin):
-        assert mixin.smoke_test == (
-            "/lifter-eval/subjects/test_grep/test_grep > " + self.EXPECTED_REDIRECT
-        )
+        assert mixin.smoke_test == (f"{self.EXPECTED_EXEC} > {self.EXPECTED_REDIRECT}")
 
     @mark.parametrize("stdin", ["test stdin"])
     def test_with_stdin(self, mixin: SmokeTestWithGrepMixin):
         assert mixin.smoke_test == (
-            "/lifter-eval/subjects/test_grep/test_grep <<< 'test stdin' > "
-            + self.EXPECTED_REDIRECT
+            f"{self.EXPECTED_EXEC} <<< 'test stdin' > {self.EXPECTED_REDIRECT}"
         )
 
     @mark.parametrize("stderr", [True])
     def test_with_stderr(self, mixin: SmokeTestWithGrepMixin):
         assert mixin.smoke_test == (
-            "/lifter-eval/subjects/test_grep/test_grep 2> " + self.EXPECTED_REDIRECT
+            f"{self.EXPECTED_EXEC} 2> " + self.EXPECTED_REDIRECT
         )
 
     @mark.parametrize("expected_code", [123])
-    def test_with_expected_error_code(self, mixin: SmokeTestWithGrepMixin):
+    def test_with_expected_error_code(
+        self, mixin: SmokeTestWithGrepMixin, expected_code_check
+    ):
         assert mixin.smoke_test == (
-            "{ /lifter-eval/subjects/test_grep/test_grep; test $? == 123; } > "
+            f"{{ {self.EXPECTED_EXEC}; {expected_code_check}; }} > "
             + self.EXPECTED_REDIRECT
         )
 
     @mark.parametrize("stdin", ["test stdin"])
     @mark.parametrize("expected_code", [123])
-    def test_with_stdin_and_expected_error_code(self, mixin: SmokeTestWithGrepMixin):
+    def test_with_stdin_and_expected_error_code(
+        self, mixin: SmokeTestWithGrepMixin, expected_code_check
+    ):
         assert mixin.smoke_test == (
-            "{ /lifter-eval/subjects/test_grep/test_grep; test $? == 123; } <<< 'test stdin' > "
+            f"{{ {self.EXPECTED_EXEC}; {expected_code_check}; }} <<< 'test stdin' > "
             + self.EXPECTED_REDIRECT
         )

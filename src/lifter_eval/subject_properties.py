@@ -221,7 +221,7 @@ class SmokeTestProperties(BuildProperties):
                 raise Exception(
                     f"`smoke_expected_code = {TIMEOUT_EXPECTED_CODE}` cannot be used together with `smoke_timeout`"
                 )
-            smoke_shell_cmd += f"; test $? == {expected_code}"
+            smoke_shell_cmd += f"; smoke_exit_code=$?; test $smoke_exit_code == {expected_code} || (exit $smoke_exit_code)"
         if (stdin := self.smoke_stdin) is not None:
             if expected_code:
                 smoke_shell_cmd = _bash_output_group(smoke_shell_cmd)
