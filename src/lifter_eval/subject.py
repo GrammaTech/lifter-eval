@@ -6,7 +6,7 @@ from typing import Callable, List, Optional
 
 from .docker import DOCKER_ROOT, HOST_ROOT, DockerOptions, Runner
 from .parallelize import Process
-from .subject_properties import registry, SUBJECTS_DIR, SubjectProperties
+from .subject_properties import TIMEOUT_EXPECTED_CODE, registry, SUBJECTS_DIR, SubjectProperties
 from .target import FUNCTIONAL_TEST_EXT, SMOKE_TEST_EXT
 
 
@@ -124,14 +124,13 @@ def _wrap_with_timing(target_path: str, cmd: str) -> str:
 def _wrap_with_timeout(target_path: str, cmd: str, timeout="1h") -> str:
     timeout_cmd = f"timeout {timeout} {cmd}"
     timeout_file = f"{target_path}.timeout"
-    timeout_exit_code = 124
     return f"""\
 rm -f {timeout_file}; \
 {_wrap_with_timing(target_path, timeout_cmd)} \
-|| (/usr/bin/test $? == {timeout_exit_code} \
+|| (/usr/bin/test $? == {TIMEOUT_EXPECTED_CODE} \
 && echo "timed out: {timeout}" \
 && echo {timeout} > {timeout_file} \
-&& exit {timeout_exit_code})\
+&& exit {TIMEOUT_EXPECTED_CODE})\
 """
 
 

@@ -19,6 +19,8 @@ from .traits import ISA, OS, Compiler, LLVMObfuscation, Optimization, Pie, Spec,
 SUBJECTS_SUBDIR = "subjects"
 SUBJECTS_DIR = HOST_ROOT / SUBJECTS_SUBDIR
 
+TIMEOUT_EXPECTED_CODE = 124
+
 
 class Env:
     def __init__(self, traits: Traits, docker_opts: Optional[DockerOptions]):
@@ -198,6 +200,7 @@ fi"""
 class SmokeTestProperties(BuildProperties):
     smoke_expected_code = 0
     smoke_stdin: Optional[str] = None
+    smoke_timeout: int = 5  # seconds
 
     @property
     def smoke_args(self) -> List[str]:
@@ -210,9 +213,14 @@ class SmokeTestProperties(BuildProperties):
     @property
     def smoke_test(self) -> str:
         smoke_cmd = [self.smoke_test_binary.as_posix()] + self.smoke_args
+        if timeout := self.smoke_timeout:
+            smoke_cmd = ["timeout", f"{timeout}s"] + smoke_cmd
         smoke_shell_cmd = " ".join(map(quote, smoke_cmd))
-        expected_code = self.smoke_expected_code
-        if expected_code:
+        if expected_code := self.smoke_expected_code:
+            if timeout and expected_code == TIMEOUT_EXPECTED_CODE:
+                raise Exception(
+                    f"`smoke_expected_code = {TIMEOUT_EXPECTED_CODE}` cannot be used together with `smoke_timeout`"
+                )
             smoke_shell_cmd += f"; test $? == {expected_code}"
         if (stdin := self.smoke_stdin) is not None:
             if expected_code:
