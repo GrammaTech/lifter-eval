@@ -90,8 +90,8 @@ class BuildProperties(Properties):
     def check_built_binary(self) -> str:
         return "\n".join(
             [
-                check_pie_bash_snippet(self.binary_path, self.traits.pie),
-                check_isa_bash_snippet(self.binary_path, self.traits.isa),
+                _check_pie_bash_snippet(self.binary_path, self.traits.pie),
+                _check_isa_bash_snippet(self.binary_path, self.traits.isa),
             ]
         )
 
@@ -438,12 +438,12 @@ class FortranProperties(SubjectProperties):
         return f"{self.traits.compiler.value} {flags} {self.name}.f90"
 
 
-def check_pie_bash_snippet(path: Path, expected_pie: Pie):
+def _check_pie_bash_snippet(path: Path, expected_pie: Pie):
     pie_substr = {Pie.pie: "(shared object|pie)", Pie.nopie: "executable"}[expected_pie]
     return f"file {path.as_posix()} | (grep -q -E 'LSB {pie_substr}' || (echo 'unexpected resulting pie' >&2 && false))"
 
 
-def check_isa_bash_snippet(path: Path, expected_isa: ISA):
+def _check_isa_bash_snippet(path: Path, expected_isa: ISA):
     isa_bits = 32 if expected_isa in [ISA.x86, ISA.arm] else 64
     isa_bits_regex = f"ELF {isa_bits}-bit"
     isa_arch_regex = {

@@ -4,7 +4,6 @@ from collections import defaultdict
 from functools import partial
 import os
 from pathlib import Path
-import subprocess
 import sys
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -22,15 +21,10 @@ from lifter_eval.subject import (
     make_eval_process,
     make_smoke_process,
 )
-from lifter_eval.subject_properties import (
-    check_isa_bash_snippet,
-    check_pie_bash_snippet,
-)
 from lifter_eval.target import (
     MakeTargetT,
     Target,
     binary_base,
-    binary_name,
     collect_targets,
     exclusive_tag,
     group_targets_by_runner,
@@ -46,7 +40,6 @@ from lifter_eval.parallelize import (
     ProcessScheduler,
     Task,
     hook_process_exit_code,
-    print_cmd,
     run_tasks,
 )
 
@@ -194,7 +187,7 @@ class ScheduledTasks:
         cmd = _make_cmd(
             make_targets, runner, self.__ignore_batch_errors, self.__always_make
         )
-        handle_exit_code = partial(self.__handle_make_result, make_targets, runner)
+        handle_exit_code = partial(self.__handle_result, make_targets)
         task_dependencies = self.__dependencies(runner.image())
         if dependencies:
             task_dependencies.extend(dependencies)
@@ -228,7 +221,7 @@ class ScheduledTasks:
         assert src_ext is not None
 
         process = make_process(t.properties, binary_base(t) + src_ext)
-        handle_exit_code = partial(self.__handle_python_result, (t, ext))
+        handle_exit_code = partial(self.__handle_result, [(t, ext)])
         result = Task(
             hook_process_exit_code(process, handle_exit_code),
             mutex=mutex,
@@ -271,40 +264,17 @@ class ScheduledTasks:
             self.__image_build_tasks[image_name] = result
         return result
 
-    def __handle_failed(self, targets: Iterable[MakeTargetT], msg: str):
-        self.__failed.extend(targets)
-        print(f"failed: {msg}")
-
-    def __handle_ok(self, make_target: MakeTargetT):
-        self.__ok.append(make_target)
-        print("OK!")
-
-    def __handle_make_result(
+    def __handle_result(
         self,
-        targets: Iterable[MakeTargetT],
-        runner: Runner,
+        make_targets: Iterable[MakeTargetT],
         exit_code: int,
     ):
         if exit_code:
-            self.__handle_failed(targets, f"make's error code: {exit_code}")
-            return
-
-        for t, ext in targets:
-            if is_binary_target(ext):
-                if _check_pie_and_isa(t, runner, self.__dry_run):
-                    self.__handle_ok((t, ext))
-                else:
-                    self.__handle_failed([(t, ext)], "unexpected resulting pie or isa")
-
-    def __handle_python_result(
-        self,
-        make_target: MakeTargetT,
-        exit_code: int,
-    ):
-        if exit_code:
-            self.__handle_failed([make_target], f"error code: {exit_code}")
+            self.__failed.extend(make_targets)
+            print(f"failed: error code {exit_code}")
         else:
-            self.__handle_ok(make_target)
+            self.__ok.extend(make_targets)
+            print("OK!")
 
 
 def _split_python_and_makefile_tasks(
@@ -382,20 +352,6 @@ def _make_cmd(
 
 def _result_target_path(t: Target, ext: str):
     return f"{RESULTS_SUBDIR}/{binary_base(t)}{ext}"
-
-
-def _check_pie_and_isa(target: Target, runner: Runner, dry_run: bool) -> bool:
-    print(f"checking the resulting binary...")
-
-    result_bin = Path(RESULTS_SUBDIR) / binary_name(target)
-    check_snippet = (
-        check_pie_bash_snippet(result_bin, target.pie)
-        + "; "
-        + check_isa_bash_snippet(result_bin, target.isa)
-    )
-    cmd = runner.make_cmd(["bash", "-e", "-c", check_snippet])
-    print_cmd(cmd)
-    return dry_run or subprocess.run(cmd).returncode == 0
 
 
 if __name__ == "__main__":
