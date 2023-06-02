@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 from lifter_eval.parallelize import (
     Mutex, Process, ProcessScheduler,
-    run_tasks, serial_tasks_from_commands, Task, TaskGroup, TaskState)
+    run_tasks, serial_tasks_from_commands, Task, TaskGroup, TaskState, wait_for_all)
 
 class TestTaskGroup:
     def test_empty(self):
@@ -156,7 +156,7 @@ def test():
     proc_num = 10
     for i in range(proc_num):
         scheduler.add(Process(_one_second_cmd(i), handle_exit_code=check_exit_code(i)))
-    scheduler.wait()
+    wait_for_all(scheduler)
     assert len(exit_codes) == proc_num
 
 def _one_second_cmd(exit_code: int=0):

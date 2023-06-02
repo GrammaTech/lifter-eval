@@ -182,6 +182,7 @@ def add_docker_options(parser: ArgumentParser):
         default=False,
         help="use current environment as is, do not use docker containers",
     )
+    parser.add_argument("--image", help="use this custom docker image")
 
 
 def _add_trait_option(name: str, trait_choices: Sequence[Enum], parser: ArgumentParser):
@@ -274,7 +275,7 @@ def _image_traits(parser: ArgumentParser, args, spec: Spec):
 
 
 def docker_options(args):
-    return None if args.current_env else DockerOptions()
+    return None if args.current_env else DockerOptions(args.image)
 
 
 def _host_path_in_results(host_path: Path) -> Path:

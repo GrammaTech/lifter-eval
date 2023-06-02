@@ -2,13 +2,20 @@ from functools import partial
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from shlex import quote
-from typing import Callable, List, Optional
+from typing import Callable, List, Tuple
 
-from .docker import DOCKER_ROOT, HOST_ROOT, DockerOptions, Runner
+from .docker import DOCKER_ROOT, HOST_ROOT, RESULTS_SUBDIR, PrebuiltDockerImage, Runner
 from .parallelize import Process
-from .subject_properties import TIMEOUT_EXPECTED_CODE, registry, SUBJECTS_DIR, SubjectProperties
-from .target import FUNCTIONAL_TEST_EXT, SMOKE_TEST_EXT
+from .subject_properties import (
+    TIMEOUT_EXPECTED_CODE,
+    registry,
+    SUBJECTS_DIR,
+    SubjectProperties,
+)
 
+
+SMOKE_TEST_EXT = ".errno"
+FUNCTIONAL_TEST_EXT = ".func"
 
 _SUBJECT_PY_EXT = ".py"
 
@@ -31,8 +38,9 @@ def all_subjects() -> List[str]:
     return sorted(props.name for props in registry)
 
 
-def build_script(props: SubjectProperties, binary_rel_path: Path) -> str:
-    return f"""\
+def build_script(props: SubjectProperties, binary_rel_path: Path) -> Tuple[str, Path]:
+    return (
+        f"""\
 set -ex
 {props.init_filesystem}
 {props.cleanup}
@@ -41,10 +49,12 @@ cd {props.repo_dir.as_posix()}
 {_call_build_script(props)}
 {props.check_built_binary}
 cp -p {props.binary_path.as_posix()} {_target_posix_path(props, binary_rel_path)}
-"""
+""",
+        binary_rel_path,
+    )
 
 
-def smoke_script(props: SubjectProperties, binary_rel_path: Path) -> str:
+def smoke_script(props: SubjectProperties, binary_rel_path: Path) -> Tuple[str, Path]:
     return _run_test_script(
         props,
         binary_rel_path,
@@ -54,7 +64,9 @@ def smoke_script(props: SubjectProperties, binary_rel_path: Path) -> str:
     )
 
 
-def evaluate_script(props: SubjectProperties, binary_rel_path: Path) -> str:
+def evaluate_script(
+    props: SubjectProperties, binary_rel_path: Path
+) -> Tuple[str, Path]:
     evaluate = props.evaluate
     if not evaluate:
         raise Exception(f"no functional tests exist for '{props.name}'")
@@ -74,7 +86,9 @@ fi
     )
 
 
-def afl_fuzz_script(props: SubjectProperties, binary_rel_path: Path) -> str:
+def afl_fuzz_script(
+    props: SubjectProperties, binary_rel_path: Path
+) -> Tuple[str, Path]:
     afl_fuzz = props.afl_fuzz
     if afl_fuzz is None:
         raise Exception(f"no AFL for '{props.name}'")
@@ -94,7 +108,7 @@ def _run_test_script(
     script: str,
     cwd: Path,
     post_sanity_check="",
-) -> str:
+) -> Tuple[str, Path]:
     target_path = _target_posix_path(props, binary_rel_path)
     return f"""\
 set -ex
@@ -107,7 +121,7 @@ set -e
 {post_sanity_check}
 echo $test_result > {target_path}{result_ext}
 exit $test_result
-"""
+""", binary_rel_path.with_suffix(binary_rel_path.suffix + result_ext)
 
 
 def _call_build_script(props: SubjectProperties):
@@ -135,18 +149,25 @@ rm -f {timeout_file}; \
 
 
 def _make_process(
-    script_factory: Callable[[SubjectProperties, Path], str],
+    script_factory: Callable[[SubjectProperties, Path], Tuple[str, Path]],
     props: SubjectProperties,
     binary_rel_path: Path,
 ) -> Process:
     shell = ["bash"]
-    if props.env.docker_options():
+    if docker_opts := props.env.docker_options():
         volumes = {str(HOST_ROOT): DOCKER_ROOT}
         volumes.update(props.docker_volumes)
-        docker_runner = Runner(props.building_image, volumes)
+        image = (
+            docker_opts.image and PrebuiltDockerImage(docker_opts.image)
+        ) or props.building_image
+        docker_runner = Runner(image, volumes)
         shell = docker_runner.make_cmd(shell, hostname=props.docker_hostname)
-    script = script_factory(props, binary_rel_path)
-    return Process(shell, input=script.encode())
+    script, result_path = script_factory(props, binary_rel_path)
+    return Process(
+        shell,
+        input=script.encode(),
+        description=f"making {result_path}",
+    )
 
 
 make_build_process = partial(_make_process, build_script)

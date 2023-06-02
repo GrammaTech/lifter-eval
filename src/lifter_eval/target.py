@@ -1,17 +1,37 @@
 from collections import defaultdict
+from dataclasses import dataclass
+from functools import partial
 import itertools
+from os import environ
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Union
+from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple, Union
 
 from .docker import (
     DOCKER_RESULTS,
     DOCKER_ROOT,
     HOST_RESULTS,
     HOST_ROOT,
+    RESULTS_SUBDIR,
     DockerImage,
     DockerOptions,
     PrebuiltDockerImage,
     Runner,
+)
+from .parallelize import (
+    Mutex,
+    Process,
+    ProcessScheduler,
+    Task,
+    hook_process_exit_code,
+    run_tasks,
+)
+from .subject import (
+    FUNCTIONAL_TEST_EXT,
+    SMOKE_TEST_EXT,
+    make_afl_fuzz_process,
+    make_build_process,
+    make_eval_process,
+    make_smoke_process,
 )
 from .subject_properties import SubjectProperties, registry, make_properties
 from .traits import (
@@ -28,8 +48,6 @@ from .traits import (
 
 
 BINARY_EXT = ".elf"
-SMOKE_TEST_EXT = ".errno"
-FUNCTIONAL_TEST_EXT = ".func"
 
 _SO_SUBJECTS = [
     "libreoffice",
@@ -80,9 +98,10 @@ MakeTargetT = Tuple[Target, str]
 
 
 def collect_targets(
-    subjects: List[str],
+    subjects: Sequence[str],
     spec: Optional[Spec] = None,
     docker_opts: Optional[DockerOptions] = None,
+    one_per_sandbox=False,
 ) -> Tuple[List[Target], List[Target]]:
     targets: List[Target] = []
     skipped: List[Target] = []
@@ -116,6 +135,8 @@ def collect_targets(
                 res = targets
             res.append(t)
 
+    if one_per_sandbox:
+        targets = _single_subject_target_per_sandbox(targets, skipped)
     return targets, skipped
 
 
@@ -399,23 +420,23 @@ def binary_name(t: Target):
     return binary_base(t) + BINARY_EXT
 
 
-def is_binary_target(ext: str):
+def _is_binary_target(ext: str):
     return ext == BINARY_EXT
 
 
-def parse_smoke_target(ext: str) -> Optional[str]:
+def _parse_smoke_target(ext: str) -> Optional[str]:
     suffix = SMOKE_TEST_EXT
     return ext[: -len(suffix)] if ext.endswith(suffix) else None
 
 
-def parse_eval_target(ext: str):
+def _parse_eval_target(ext: str):
     suffix = FUNCTIONAL_TEST_EXT
     return ext[: -len(suffix)] if ext.endswith(suffix) else None
 
 
 def group_targets_by_runner(
     targets: Sequence[Target],
-    target_ext: List[str],
+    target_ext: Sequence[str],
     batch: bool = False,
     image: Optional[DockerImage] = None,
 ) -> Iterable[Tuple[Runner, List[MakeTargetT]]]:
@@ -446,7 +467,7 @@ def group_targets_by_runner(
     for image, make_targets in targets_by_image:
         target_volumes: Dict[Tuple, List[MakeTargetT]] = defaultdict(list)
         for t, ext in make_targets:
-            group_by = exclusive_tag(t) if t.properties.env.docker_options() else None
+            group_by = _exclusive_tag(t) if t.properties.env.docker_options() else None
             target_volumes[group_by].append((t, ext))
         result.extend(
             (Runner(image, volumes(targets[0][0])), targets)
@@ -455,7 +476,286 @@ def group_targets_by_runner(
     return result
 
 
-def exclusive_tag(t: Target):
+@dataclass
+class MakeOptions:
+    always_make: bool = False
+    batch: bool = False
+    ignore_batch_errors: bool = False
+    build_images: bool = False
+    one_per_sandbox: bool = False
+
+
+class ScheduledTasks:
+    def __init__(
+        self,
+        opts: MakeOptions,
+        handle_result: Callable[[Iterable[MakeTargetT], int], None],
+    ):
+        self.__opts = opts
+        self.__handle_result = handle_result
+        self.__tasks: List[Task] = []
+        self.__image_build_tasks: Dict[str, Task] = {}
+
+    def schedule_makefile_task(
+        self,
+        make_targets: Iterable[MakeTargetT],
+        runner: Runner,
+        mutex: Optional[Mutex] = None,
+        dependencies: Optional[List[Task]] = None,
+    ):
+        cmd = _make_cmd(
+            make_targets,
+            runner,
+            self.__opts.ignore_batch_errors,
+            self.__opts.always_make,
+        )
+        handle_exit_code = partial(self.__handle_result, make_targets)
+        task_dependencies = self.__dependencies(runner.image())
+        if dependencies:
+            task_dependencies.extend(dependencies)
+
+        description = "making " + " ".join(
+            f"{binary_base(t)}{ext}" for t, ext in make_targets
+        )
+        result = Task(
+            Process(cmd, handle_exit_code=handle_exit_code, description=description),
+            mutex=mutex,
+            dependencies=task_dependencies,
+        )
+        self.__tasks.append(result)
+        return result
+
+    def schedule_python_task(
+        self,
+        t: Target,
+        ext: str,
+        mutex: Mutex,
+    ) -> Task:
+        src_ext: Optional[str] = ext
+        if _is_binary_target(ext):
+            assert t.strip == Strip.nostrip
+            make_process = make_build_process
+        elif src_ext := _parse_smoke_target(ext):
+            if src_ext.endswith(".afl"):
+                make_process = make_afl_fuzz_process
+            else:
+                make_process = make_smoke_process
+        elif src_ext := _parse_eval_target(ext):
+            make_process = make_eval_process
+
+        assert src_ext is not None
+
+        process = make_process(t.properties, Path(binary_base(t) + src_ext))
+        handle_exit_code = partial(self.__handle_result, [(t, ext)])
+        result = Task(
+            hook_process_exit_code(process, handle_exit_code),
+            mutex=mutex,
+            dependencies=self.__dependencies(t.properties.building_image),
+        )
+        self.__tasks.append(result)
+        return result
+
+    def all_scheduled(self):
+        return self.__tasks
+
+    def __dependencies(self, image: DockerImage):
+        if not self.__opts.build_images:
+            return []
+        return [self.__build_image(image)]
+
+    def __build_image(self, image: DockerImage) -> Task:
+        image_name = image.name
+        result = self.__image_build_tasks.get(image_name)
+        if result is None:
+            if base_image := image.base_image:
+                dependencies = [self.__build_image(base_image)]
+            else:
+                dependencies = []
+            result = Task(image.build(), dependencies=dependencies)
+            self.__tasks.append(result)
+            self.__image_build_tasks[image_name] = result
+        return result
+
+
+class Results:
+    def __init__(self, skipped: Sequence[Target] = []):
+        self.__ok: List[MakeTargetT] = []
+        self.__failed: List[MakeTargetT] = []
+        self.__skipped = skipped
+
+    def handle(
+        self,
+        make_targets: Iterable[MakeTargetT],
+        exit_code: int,
+    ):
+        if exit_code:
+            self.__failed.extend(make_targets)
+            print(f"failed: error code {exit_code}")
+        else:
+            self.__ok.extend(make_targets)
+            print("OK!")
+
+    def dump_summary(self):
+        if self.__ok:
+            print("successful targets:\n" + _format_grouped_targets(self.__ok))
+        if self.__skipped:
+            print("skipped subjects:\n" + "\n".join(map(binary_base, self.__skipped)))
+        if self.__failed:
+            print("failed targets:\n" + _format_grouped_targets(self.__failed))
+        else:
+            print("All subjects are OK!")
+
+
+def _single_subject_target_per_sandbox(
+    targets: Sequence[Target], skipped: List[Target]
+) -> List[Target]:
+    result = []
+    unique = set()
+    for t in targets:
+        skip = False
+        for key in (
+            t.properties.docker_volumes
+            if t.properties.env.docker_options()
+            else [t.subject]
+        ):
+            if key in unique:
+                skip = True
+            else:
+                unique.add(key)
+        if skip:
+            skipped.append(t)
+        else:
+            result.append(t)
+    return result
+
+
+def make(
+    subjects: Sequence[str],
+    spec: Spec,
+    target_ext: Sequence[str],
+    ps: Optional[ProcessScheduler],
+    make_opts: MakeOptions,
+    docker_opts: Optional[DockerOptions],
+):
+    targets, skipped = collect_targets(
+        subjects, spec, docker_opts, make_opts.one_per_sandbox
+    )
+    results = Results(skipped)
+    make_targets(targets, target_ext, ps, make_opts, docker_opts, results)
+    results.dump_summary()
+
+
+def _schedule_tasks(
+    targets: Sequence[Target],
+    target_ext: Sequence[str],
+    make_opts: MakeOptions,
+    docker_opts: Optional[DockerOptions],
+    results: Results,
+) -> ScheduledTasks:
+    run_targets = group_targets_by_runner(
+        targets,
+        target_ext,
+        make_opts.batch,
+        docker_opts
+        and docker_opts.image
+        and PrebuiltDockerImage(docker_opts.image)
+        or None,
+    )
+    tasks = ScheduledTasks(make_opts, results.handle)
+
+    # Group targets by a subject - the same subject targets (.elf)
+    # cannot be built in parallel with different options in the same sandbox
+    exclusive_groups: Dict[str, Mutex] = defaultdict(Mutex)
+
+    # split .elf/.func/.errno targets and group them by subject/sandbox
+    exclusive_targets: Dict[str, List[MakeTargetT]] = defaultdict(list)
+
+    for runner, grouped_targets in run_targets:
+        other_targets: List[MakeTargetT] = []
+        for target, ext in grouped_targets:
+            if _is_target_exclusive_for_subject_sandbox(ext):
+                group = exclusive_targets[_exclusive_tag(target)]
+            else:
+                group = other_targets
+            group.append((target, ext))
+
+        if other_targets:
+            tasks.schedule_makefile_task(other_targets, runner)
+
+    for tag, subject_targets in exclusive_targets.items():
+        mutex = exclusive_groups[tag]
+        _split_python_and_makefile_tasks(subject_targets, runner, mutex, tasks)
+
+    return tasks
+
+
+def _format_grouped_targets(grouped_targets: Sequence[MakeTargetT]):
+    return "\n".join([binary_base(t) + ext for t, ext in grouped_targets])
+
+
+def make_targets(
+    targets: Sequence[Target],
+    target_ext: Sequence[str],
+    ps: Optional[ProcessScheduler],
+    make_opts: MakeOptions,
+    docker_opts: Optional[DockerOptions],
+    results: Results,
+):
+    scheduled = _schedule_tasks(targets, target_ext, make_opts, docker_opts, results)
+    tasks = scheduled.all_scheduled()
+    if ps:
+        run_tasks(tasks, ps)
+    else:
+        for t in tasks:
+            t.dry_run()
+
+
+def _split_python_and_makefile_tasks(
+    subject_targets: List[MakeTargetT],
+    runner: Runner,
+    mutex: Mutex,
+    tasks: ScheduledTasks,
+):
+    assert len(subject_targets)
+    subject = next(iter(subject_targets))[0].subject
+    assert not any(t.subject != subject for t, _ in subject_targets)
+
+    # Binary stripping is implemented in Makefile so such tasks should go after the binaries are built.
+    makefile_targets: List[MakeTargetT] = []
+    python_tasks: List[Task] = []
+    for t, ext in subject_targets:
+        if t.strip == Strip.strip and _is_binary_target(ext):
+            makefile_targets.append((t, ext))
+        else:
+            python_tasks.append(tasks.schedule_python_task(t, ext, mutex))
+    if makefile_targets:
+        tasks.schedule_makefile_task(
+            makefile_targets, runner, dependencies=python_tasks
+        )
+
+
+def _make_cmd(
+    make_targets: Iterable[MakeTargetT],
+    runner: Runner,
+    ignore_batch_errors: bool = False,
+    always_make: bool = False,
+):
+    make_cmd = ["make"]
+    if ignore_batch_errors:
+        make_cmd += ["-k"]
+    if always_make:
+        make_cmd += ["--always-make"]
+    make_cmd += [_result_target_path(t, ext) for t, ext in make_targets]
+
+    env_vars = {k: v for k, v in environ.items() if k.startswith("LIFTER_EVAL_")}
+    return runner.make_cmd(make_cmd, env=env_vars)
+
+
+def _result_target_path(t: Target, ext: str):
+    return f"{RESULTS_SUBDIR}/{binary_base(t)}{ext}"
+
+
+def _exclusive_tag(t: Target):
     result = [t.subject]
     props = t.properties
     if props.env.docker_options():
@@ -474,15 +774,15 @@ def _group_targets_by_image(
             if group is None:
                 group = (image, [])
                 group_by_image[image.name] = group
-            make_targets = group[1] 
+            make_targets = group[1]
             make_targets.append((t, ext))
 
     return group_by_image.values()
 
 
-def is_target_exclusive_for_subject_sandbox(ext: str):
+def _is_target_exclusive_for_subject_sandbox(ext: str):
     return any(
-        f(ext) for f in [is_binary_target, parse_smoke_target, parse_eval_target]
+        f(ext) for f in [_is_binary_target, _parse_smoke_target, _parse_eval_target]
     )
 
 

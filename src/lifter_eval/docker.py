@@ -26,7 +26,7 @@ def sandbox_volume(isa: ISA, os: OS):
 
 @dataclass
 class DockerOptions:
-    pass
+    image: Optional[str] = None
 
 
 class Runner:
@@ -99,7 +99,8 @@ class PrebuiltDockerImage(DockerImage):
         return self.__name
 
     def build(self) -> Process:
-        return Process(["echo", f"using existing image: {self.__name}"])
+        description = f"using existing image: {self.__name}"
+        return Process(["echo", description], description=description)
 
 
 class BuildDockerImage(DockerImage):
@@ -180,7 +181,7 @@ def _build_docker_image(
             input = None
         cmd += ["."]
 
-    return Process(cmd, cwd=cwd, input=input)
+    return Process(cmd, cwd=cwd, input=input, description=f"building {image_name}")
 
 
 class SubjectDockerImage(DockerImage):

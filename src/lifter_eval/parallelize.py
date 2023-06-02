@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from enum import Enum
+from pathlib import Path
 import shlex
 import subprocess
 import sys
@@ -44,21 +45,18 @@ class TaskState(Enum):
 @dataclass
 class Process:
     cmd: Sequence[str]
-    cwd: Optional[str] = None
+    cwd: Optional[Path] = None
     input: Optional[bytes] = None
     handle_exit_code: Optional[Callable[[int], None]] = None
     description: Optional[str] = None
 
 
 def hook_process_exit_code(p: Process, hook: Callable[[int], None]) -> Process:
-    if already_handled := p.handle_exit_code:
+    def handle_exit_code(exit_code: int) -> None:
+        hook(exit_code)
+        if also_call := p.handle_exit_code:
+            also_call(exit_code)
 
-        def handle_exit_code(exit_code: int):
-            hook(exit_code)
-            already_handled(exit_code)
-
-    else:
-        handle_exit_code = hook
     return Process(p.cmd, p.cwd, p.input, handle_exit_code, p.description)
 
 
@@ -142,12 +140,13 @@ class ProcessScheduler:
             self.__stdout_captured = True
         self.__processes.append((proc, stdout, process))
 
-    def wait(self):
-        while len(self.__processes):
-            self.wait_for_any_process()
-
-    def wait_for_any_process(self):
-        assert self.__processes
+    def wait_for_any_process(self) -> bool:
+        """
+        Return `True` if any of the processes has finished.
+        Return `False` if no processes are left for waiting.
+        """
+        if not self.__processes:
+            return False
 
         while True:
             i = 0
@@ -172,7 +171,12 @@ class ProcessScheduler:
                     _log_process(p.pid, f"exited with {exit_code}")
                     if process.handle_exit_code:
                         process.handle_exit_code(exit_code)
-                    return
+                    return True
+
+
+def wait_for_all(ps: ProcessScheduler):
+    while ps.wait_for_any_process():
+        pass
 
 
 def _log_process(pid: int, description: str):
@@ -241,4 +245,4 @@ def run_tasks(tasks: Iterable[Task], scheduler: ProcessScheduler = ProcessSchedu
             scheduler.wait_for_any_process()
         else:
             break
-    scheduler.wait()
+    wait_for_all(scheduler)

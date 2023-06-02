@@ -225,7 +225,7 @@ class TestScripts(Fixture):
         return Path(results_root / "path_to_test")
 
     def test_build_script(self, props, binary_to_test: Path):
-        script = build_script(props, binary_to_test)
+        script, result_path = build_script(props, binary_to_test)
         subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
             script
@@ -240,10 +240,11 @@ test_check_built_binary
 cp -p {subject_dir}/subdir/test_binary {binary_to_test.as_posix()}
 """
         )
+        assert result_path == binary_to_test
 
     @mark.parametrize("build_variables", [{"TEST_VAR1": "value1"}])
     def test_build_script_with_variables(self, props, binary_to_test: Path):
-        script = build_script(props, binary_to_test)
+        script, _ = build_script(props, binary_to_test)
         subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
             script
@@ -263,7 +264,7 @@ cp -p {subject_dir}/subdir/test_binary {binary_to_test.as_posix()}
         )
 
     def test_smoke_script(self, props, binary_to_test: Path):
-        script = smoke_script(props, binary_to_test)
+        script, result_path = smoke_script(props, binary_to_test)
         subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
             script
@@ -280,9 +281,10 @@ echo $test_result > {binary_to_test.as_posix()}.errno
 exit $test_result
 """
         )
+        assert str(result_path) == f"{binary_to_test}.errno"
 
     def test_evaluate_script(self, props, binary_to_test: Path):
-        script = evaluate_script(props, binary_to_test)
+        script, result_path = evaluate_script(props, binary_to_test)
         subject_dir = "/lifter-eval/subjects/test_subject"
         time_file = binary_to_test.as_posix() + ".func.time"
         timeout_file = time_file + "out"
@@ -304,9 +306,10 @@ echo $test_result > {binary_to_test.as_posix()}.func
 exit $test_result
 """
         )
+        assert str(result_path) == f"{binary_to_test}.func"
 
     def test_afl_fuzz_script(self, props, binary_to_test: Path):
-        script = afl_fuzz_script(props, binary_to_test)
+        script, result_path = afl_fuzz_script(props, binary_to_test)
         subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
             script
@@ -323,6 +326,7 @@ echo $test_result > {binary_to_test.as_posix()}.errno
 exit $test_result
 """
         )
+        assert str(result_path) == f"{binary_to_test}.errno"
 
 
 class TestProftpd(Fixture):
