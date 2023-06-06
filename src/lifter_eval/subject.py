@@ -40,7 +40,7 @@ set -ex
 cd {props.repo_dir.as_posix()}
 {_call_build_script(props)}
 {props.check_built_binary}
-cp {props.binary_path.as_posix()} {_target_posix_path(props, binary_rel_path)}
+cp -p {props.binary_path.as_posix()} {_target_posix_path(props, binary_rel_path)}
 """
 
 

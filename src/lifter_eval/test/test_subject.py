@@ -237,7 +237,7 @@ test_patch
 cd {subject_dir}
 make test_subject
 test_check_built_binary
-cp {subject_dir}/subdir/test_binary {binary_to_test.as_posix()}
+cp -p {subject_dir}/subdir/test_binary {binary_to_test.as_posix()}
 """
         )
 
@@ -258,7 +258,7 @@ make test_subject
 }}
 TEST_VAR1=value1 build
 test_check_built_binary
-cp {subject_dir}/subdir/test_binary {binary_to_test.as_posix()}
+cp -p {subject_dir}/subdir/test_binary {binary_to_test.as_posix()}
 """
         )
 

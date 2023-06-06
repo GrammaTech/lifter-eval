@@ -95,6 +95,8 @@ cp {settings} ./config.settings
 make
 make pem # generate certificate files, used by functional tests
 make install
+
+chmod go+rx {self.binary_path.as_posix()} # fix permissions, e9patch is sensitive for them
 """
 
     @property
