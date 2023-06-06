@@ -34,6 +34,11 @@ RUN mkdir /build \
 COPY common-packages.txt isa-packages.txt .
 RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat common-packages.txt isa-packages.txt) && rm common-packages.txt isa-packages.txt
 
+# Install latest AFL
+RUN apt update -y && apt install -y gcc-9-plugin-dev
+RUN git clone https://github.com/AFLplusplus/AFLplusplus.git
+RUN cd AFLplusplus && make && make install
+
 # Run "dyninst" rewritten binaries
 COPY --from=registry.gitlab.com/grammatech/lifter-eval/dyninst /opt/dyninst-env/install /opt/dyninst-env/install
 RUN cp -a /opt/dyninst-env/install/dyninst/lib/libdyninstAPI_RT.so* /lib/x86_64-linux-gnu/
