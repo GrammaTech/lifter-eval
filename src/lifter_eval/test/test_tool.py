@@ -1,6 +1,10 @@
-from pytest import fixture, mark
+from lifter_eval.tool import transform_registry
 
-from lifter_eval.tool import registry
 
-def test_registry():
-    assert sorted([tool.name for tool in registry]) == ["dyninst", "zipr"]
+def test_transform_registry():
+    assert sorted([t.ext for t in transform_registry]) == [
+        ".afl.errno",
+        ".ddisasm.rewritten",
+        ".dyninst.afl.errno",
+        ".zipr.afl.errno",
+    ]

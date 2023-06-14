@@ -1,9 +1,8 @@
 from functools import partial
 from pathlib import Path
 from shlex import quote
-from typing import Callable, List, Optional, Tuple
+from typing import Callable, List, Tuple
 
-from . import tool
 from .docker import DOCKER_ROOT, HOST_ROOT, PrebuiltDockerImage, Runner
 from .parallelize import Process
 from .plugin import REPO_DIR, load
@@ -13,9 +12,9 @@ from .subject_properties import (
     SUBJECTS_DIR,
     SubjectProperties,
 )
+from .tool import SMOKE_TEST_EXT, Transform, transform_registry
 
 
-SMOKE_TEST_EXT = ".errno"
 FUNCTIONAL_TEST_EXT = ".func"
 
 _all_subjects_registered = False
@@ -91,30 +90,23 @@ def afl_fuzz_script(
     if not afl_fuzz:
         raise ActionUnavailableError(f"no AFL for '{props.name}'")
 
-    if tool := _guess_tool_from_path(binary_rel_path):
-        if vars := tool.afl_env:
-            afl_fuzz = _bash_vars(**vars) + " " + afl_fuzz
+    transform = _make_transform(
+        props, binary_rel_path.with_suffix(binary_rel_path.suffix + SMOKE_TEST_EXT)
+    )
+    script = " ".join(map(quote, transform.cmd))
+    if vars := transform.env_vars:
+        script = _bash_vars(**vars) + " " + script
 
     return _run_test_script(
-        props, binary_rel_path, SMOKE_TEST_EXT, afl_fuzz, props.repo_dir
+        props, binary_rel_path, SMOKE_TEST_EXT, script, props.repo_dir
     )
 
 
-def _guess_tool_from_path(path: Path) -> Optional[tool.Tool]:
-    stem = path.stem
-    i = stem.rfind(".")
-    if i == -1:
-        print(
-            "Cannot guess what tool to use."
-            " The tool name is extracted from the binary name like '*.tool.ext'"
-        )
-        return None
-    tool_name = stem[i + 1 :]
-    try:
-        return tool.registry.tool_by_name(tool_name)
-    except KeyError:
-        print(f"unknown tool: {tool_name}")
-        return None
+def _make_transform(props: SubjectProperties, binary_rel_path: Path) -> Transform:
+    factory = transform_registry.find(binary_rel_path)
+    if factory is None:
+        raise ActionUnavailableError(f"cannot guess transform for {binary_rel_path}")
+    return factory(props, binary_rel_path)
 
 
 def _target_posix_path(props: SubjectProperties, binary_rel_path: Path) -> str:

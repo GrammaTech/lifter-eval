@@ -92,6 +92,8 @@ class Task:
         return self.__process
 
     def dry_run(self):
+        if description := self.__process.description:
+            print(description)
         print_cmd(self.__process.cmd, self.__process.input)
         if handle_exit_code := self.__process_exit_code_handler:
             handle_exit_code(0)

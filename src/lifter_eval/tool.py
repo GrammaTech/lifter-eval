@@ -1,39 +1,75 @@
-from typing import Dict, Type
-from lifter_eval.plugin import REPO_DIR, load
+from pathlib import Path
+from shlex import quote
+from typing import Dict, List, Optional, Type
+from lifter_eval.subject_properties import SubjectProperties
 
 
-class Tool:
-    name = ""  # to be overridden
-    afl_env: Dict[str, str] = {}
+SMOKE_TEST_EXT = ".errno"
+
+
+class Transform:
+    ext = ""  # to be overridden
+    env_vars: Dict[str, str] = {}
+    timeout = "4h"
+
+    def __init__(self, subject: SubjectProperties, binary_rel_path: Path):
+        self.__subject = subject
+        self.__binary_rel_path = binary_rel_path
+
+    @property
+    def subject(self):
+        return self.__subject
+
+    @property
+    def cmd(self) -> List[str]:
+        raise Exception("`Transform.cmd` must be overridden")
+
+    @property
+    def input_path(self) -> Path:
+        raise self.subject.env.results_path(self.__binary_rel_path)
 
 
 class Registry:
     def __init__(self):
-        self.__tool_by_name: Dict[str, Tool] = {}
+        self.__transforms: List[Type[Transform]] = []
 
     def __iter__(self):
-        for v in self.__tool_by_name.values():
-            yield v
+        return iter(self.__transforms)
 
-    def register(self, tool: Tool):
-        self.__tool_by_name[tool.name] = tool
+    def register(self, transform: Type[Transform]):
+        self.__transforms.append(transform)
 
-    def tool_by_name(self, name: str):
-        return self.__tool_by_name[name]
+    def find(self, binary_rel_path: Path) -> Optional[Type[Transform]]:
+        match = [t for t in self.__transforms if binary_rel_path.name.endswith(t.ext)]
+        if len(match) == 0:
+            return None
+        return max(match, key=lambda t: len(t.ext))
 
 
-registry = Registry()
+transform_registry = Registry()
 
 
-def register(tool: Type[Tool]):
-    """Decorator to register `Tool`"""
-    registry.register(tool())
+def register(transform: Type[Transform]):
+    """Decorator to register `Transform`"""
+    transform_registry.register(transform)
+    return transform
 
-def _init_registry():
-    for tool_dir in (REPO_DIR / "tools").iterdir():
-        if tool_dir.is_dir():
-            tool_path = tool_dir / (tool_dir.name + ".py")
-            if tool_path.exists():
-                load(tool_path)
 
-_init_registry()
+@register
+class AFLSmokeTransform(Transform):
+    ext = ".afl" + SMOKE_TEST_EXT
+    timeout = "2m"
+
+    @property
+    def cmd(self) -> List[str]:
+        props = self.subject
+        script = props.env.root() / "tools" / "afl-fuzz-smoke.sh"
+        result = [
+            "timeout",
+            self.timeout,
+            script.as_posix(),
+            props.binary_path.as_posix(),
+        ]
+        if extra_args := props.afl_args:
+            result.extend(map(quote, extra_args))
+        return result

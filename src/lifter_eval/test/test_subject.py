@@ -309,6 +309,7 @@ exit $test_result
         assert str(result_path) == f"{binary_to_test}.func"
 
     def test_afl_fuzz_script(self, props, binary_to_test: Path):
+        binary_to_test = binary_to_test.with_suffix(".afl")
         script, result_path = afl_fuzz_script(props, binary_to_test)
         subject_dir = "/lifter-eval/subjects/test_subject"
         assert (
