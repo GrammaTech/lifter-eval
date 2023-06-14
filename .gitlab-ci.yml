@@ -12,7 +12,7 @@ pytest_module:
   script:
     - apt update -y && apt install -y python3-pip
     - pip install mypy pytest
-    - mypy src subjects/*.py bin/alternate_make.py bin/archive.py bin/func-vs-errno.py bin/gen-list-targets.py bin/results_functional.py
+    - mypy src subjects/*.py bin/alternate_make.py bin/archive.py bin/func-vs-errno.py bin/gen-list-targets.py bin/results_functional.py tools/dyninst tools/zipr
     - PYTHONPATH=src pytest src/lifter_eval/test
 
 pages:

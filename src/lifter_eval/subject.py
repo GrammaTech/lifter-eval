@@ -1,11 +1,12 @@
 from functools import partial
-from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from shlex import quote
-from typing import Callable, List, Tuple
+from typing import Callable, List, Optional, Tuple
 
-from .docker import DOCKER_ROOT, HOST_ROOT, RESULTS_SUBDIR, PrebuiltDockerImage, Runner
+from . import tool
+from .docker import DOCKER_ROOT, HOST_ROOT, PrebuiltDockerImage, Runner
 from .parallelize import Process
+from .plugin import REPO_DIR, load
 from .subject_properties import (
     TIMEOUT_EXPECTED_CODE,
     registry,
@@ -17,22 +18,15 @@ from .subject_properties import (
 SMOKE_TEST_EXT = ".errno"
 FUNCTIONAL_TEST_EXT = ".func"
 
-_SUBJECT_PY_EXT = ".py"
-
-_repo_dir = Path(__name__).absolute().parent.parent
 _all_subjects_registered = False
 
 
 def all_subjects() -> List[str]:
     global _all_subjects_registered
     if not _all_subjects_registered:
-        for f in (_repo_dir / SUBJECTS_DIR).iterdir():
-            if f.suffix == _SUBJECT_PY_EXT:
-                spec = spec_from_file_location(f"{SUBJECTS_DIR}.{f.stem}", f)
-                if spec is None or spec.loader is None:
-                    raise Exception(f"cannot get python module spec from '{f}'")
-                module = module_from_spec(spec)
-                spec.loader.exec_module(module)
+        for f in (REPO_DIR / SUBJECTS_DIR).iterdir():
+            if f.suffix == ".py":
+                load(f)
         _all_subjects_registered = True
 
     return sorted(props.name for props in registry)
@@ -92,9 +86,31 @@ def afl_fuzz_script(
     afl_fuzz = props.afl_fuzz
     if afl_fuzz is None:
         raise Exception(f"no AFL for '{props.name}'")
+
+    if tool := _guess_tool_from_path(binary_rel_path):
+        if vars := tool.afl_env:
+            afl_fuzz = _bash_vars(**vars) + " " + afl_fuzz
+
     return _run_test_script(
         props, binary_rel_path, SMOKE_TEST_EXT, afl_fuzz, props.repo_dir
     )
+
+
+def _guess_tool_from_path(path: Path) -> Optional[tool.Tool]:
+    stem = path.stem
+    i = stem.rfind(".")
+    if i == -1:
+        print(
+            "Cannot guess what tool to use."
+            " The tool name is extracted from the binary name like '*.tool.ext'"
+        )
+        return None
+    tool_name = stem[i + 1 :]
+    try:
+        return tool.registry.tool_by_name(tool_name)
+    except KeyError:
+        print(f"unknown tool: {tool_name}")
+        return None
 
 
 def _target_posix_path(props: SubjectProperties, binary_rel_path: Path) -> str:
@@ -121,12 +137,18 @@ set -e
 {post_sanity_check}
 echo $test_result > {target_path}{result_ext}
 exit $test_result
-""", binary_rel_path.with_suffix(binary_rel_path.suffix + result_ext)
+""", binary_rel_path.with_suffix(
+        binary_rel_path.suffix + result_ext
+    )
+
+
+def _bash_vars(**kw):
+    return " ".join(f"{k}={quote(w)}" for k, w in kw.items())
 
 
 def _call_build_script(props: SubjectProperties):
     if vars := props.build_variables:
-        bash_vars = " ".join(f"{k}={quote(v)}" for k, v in vars.items())
+        bash_vars = _bash_vars(**vars)
         return "function build(){\n" + props.build + "\n}\n" + bash_vars + " build"
     return props.build
 

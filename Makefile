@@ -149,10 +149,6 @@ results/%.dyninst.afl:
 	@$(call check_failed_cache,$@)
 	$(call with_timeout,$@,/opt/dyninst-env/afl-dyninst/afl-dyninst -i results/$*.elf -o $@,$(LIFTER_EVAL_DYNINST_TIMEOUT)) || $(call update_failed_cache,$@)
 
-results/%.dyninst.afl.errno:
-	@$(call check_prerequisite,results/$*.dyninst.afl)
-	$(call afl_fuzz_smoke,results/$*.dyninst.afl,$@,AFL_SKIP_BIN_CHECK=1)
-
 results/%.e9patch.rewritten:
 	@$(call check_failed_cache,$@)
 	$(call with_timeout,$@,e9tool -M 'asm=/non-exinstent-instruction/' -P empty -o $@ $$(readlink -f results/$*.elf),$(LIFTER_EVAL_E9PATCH_TIMEOUT)) || $(call update_failed_cache,$@)
@@ -232,16 +228,6 @@ results/%.generic.rewritten:
 	$(call with_timeout,$@,$(LIFT_COMMAND) results/$*.elf $@,$(LIFTER_EVAL_GENERIC_TIMEOUT)) || $(call update_failed_cache,$@)
 
 dump_errno=($(1) && echo $$? > $(2)) || (echo $$? > $(2) && false)
-
-afl_fuzz_smoke=set -e; afl_args=$$(subjects/$(call subject_name,$(1)).sh afl-args $(1)); $(call dump_errno,$(3) timeout 2m tools/afl-fuzz-smoke.sh $$afl_args,$(2))
-
-results/%.zipr.afl.errno:
-	@$(call check_prerequisite,results/$*.zipr.afl)
-	$(call afl_fuzz_smoke,results/$*.zipr.afl,$@,AFL_SKIP_BIN_CHECK=1)
-
-results/%.afl.errno:
-	@$(call check_prerequisite,results/$*.afl)
-	$(call afl_fuzz_smoke,results/$*.afl,$@)
 
 # Extract dependency libs and RUNPATH
 libs = $(shell ldd $(1) \
