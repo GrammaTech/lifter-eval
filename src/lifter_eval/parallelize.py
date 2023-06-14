@@ -4,8 +4,8 @@ from pathlib import Path
 import shlex
 import subprocess
 import sys
-import tempfile
-from typing import IO, Any, Callable, Iterable, List, Optional, Sequence, Tuple, cast
+from tempfile import TemporaryFile
+from typing import IO, Callable, Iterable, List, Optional, Sequence, Tuple, cast
 import shutil
 
 
@@ -111,8 +111,9 @@ class Task:
 class ProcessScheduler:
     def __init__(self, max=1):
         self.__max = max
-        self.__processes: List[Tuple[subprocess.Popen, Any, Process]] = []
+        self.__processes: List[Tuple[subprocess.Popen, Optional[IO[bytes]], Process]] = []
         self.__stdout_captured = False
+        self.__pending_stdouts: List[IO[bytes]] = []
 
     def add(self, process: Process):
         if len(self.__processes) == self.__max:
@@ -120,10 +121,14 @@ class ProcessScheduler:
 
         stdout = None
         if self.__stdout_captured:
-            stdout = tempfile.TemporaryFile()
-        if process.description:
-            print(process.description)
-        print(f"starting: " + format_cmd(process.cmd), flush=True)
+            stdout = TemporaryFile()
+
+        log_text = ""
+        if description := process.description:
+            log_text += description + "\n"
+        log_text += f"starting: {format_cmd(process.cmd)}"
+        _log_process(None, log_text, stdout)
+
         proc = subprocess.Popen(
             process.cmd,
             cwd=process.cwd,
@@ -131,7 +136,7 @@ class ProcessScheduler:
             stdout=stdout,
             stderr=stdout,
         )
-        _log_process(proc.pid, "started")
+        _log_process(proc.pid, "started", stdout)
         stdin = cast(IO[bytes], proc.stdin)
         if process.input:
             stdin.write(process.input)
@@ -164,11 +169,15 @@ class ProcessScheduler:
                     i += 1
                 else:
                     del self.__processes[i]
+                    _log_process(p.pid, f"exited with {exit_code}", stdout)
                     if stdout is None:
                         self.__stdout_captured = False
                     else:
-                        _move_to_stdout(stdout)
-                    _log_process(p.pid, f"exited with {exit_code}")
+                        self.__pending_stdouts.append(stdout)
+
+                    if not self.__stdout_captured:
+                        _move_to_stdout(self.__pending_stdouts)
+                        self.__pending_stdouts = []
                     if process.handle_exit_code:
                         process.handle_exit_code(exit_code)
                     return True
@@ -179,17 +188,24 @@ def wait_for_all(ps: ProcessScheduler):
         pass
 
 
-def _log_process(pid: int, description: str):
-    print(f"PID #{pid}: " + description, flush=True)
+def _log_process(pid: Optional[int], text: str, stdout):
+    if pid is not None:
+        text = f"PID #{pid}: " + text
+    text += "\n"
+    if stdout is None:
+        stdout = sys.stdout.buffer
+    stdout.write(text.encode())
+    stdout.flush()
 
 
-def _move_to_stdout(fo):
-    try:
-        fo.seek(0)
-        shutil.copyfileobj(fo, sys.stdout.buffer)
-        sys.stdout.flush()
-    finally:
-        fo.close()
+def _move_to_stdout(stdouts: Sequence[IO[bytes]]):
+    for fo in stdouts:
+        try:
+            fo.seek(0)
+            shutil.copyfileobj(fo, sys.stdout.buffer)  # type: ignore
+            sys.stdout.flush()
+        finally:
+            fo.close()
 
 
 class TaskGroup:

@@ -3,8 +3,17 @@ import time
 from unittest.mock import Mock
 
 from lifter_eval.parallelize import (
-    Mutex, Process, ProcessScheduler,
-    run_tasks, serial_tasks_from_commands, Task, TaskGroup, TaskState, wait_for_all)
+    Mutex,
+    Process,
+    ProcessScheduler,
+    run_tasks,
+    serial_tasks_from_commands,
+    Task,
+    TaskGroup,
+    TaskState,
+    wait_for_all,
+)
+
 
 class TestTaskGroup:
     def test_empty(self):
@@ -22,8 +31,7 @@ class TestTaskGroup:
         assert g.empty()
 
     def test_two_parallel_tasks(self):
-        g = TaskGroup([Task(Process(["process1"])),
-                       Task(Process(["process2"]))])
+        g = TaskGroup([Task(Process(["process1"])), Task(Process(["process2"]))])
         first_task = g.pop_next()
         assert first_task
         second_task = g.pop_next()
@@ -32,8 +40,12 @@ class TestTaskGroup:
 
     def test_next_exclusive_task_is_available_only_after_first_one_is_done(self):
         mutex = Mutex()
-        g = TaskGroup([Task(Process(["process1"]), mutex=mutex),
-                       Task(Process(["process2"]), mutex=mutex)])
+        g = TaskGroup(
+            [
+                Task(Process(["process1"]), mutex=mutex),
+                Task(Process(["process2"]), mutex=mutex),
+            ]
+        )
         first_process = g.pop_next()
         assert first_process
         next_process = g.pop_next()
@@ -78,12 +90,14 @@ class TestTaskGroup:
         assert g.empty()
         assert dependant.state() == TaskState.FAILED
 
+
 class TestRunTasks:
     def test_serial_failure_does_not_run(self):
         scheduler = ProcessScheduler(3)
         handle_exit_code = Mock()
-        tasks = serial_tasks_from_commands([_one_second_cmd(1), _one_second_cmd(0)],
-                                           handle_exit_code=handle_exit_code)
+        tasks = serial_tasks_from_commands(
+            [_one_second_cmd(1), _one_second_cmd(0)], handle_exit_code=handle_exit_code
+        )
         start = time.time()
         run_tasks(tasks, scheduler)
 
@@ -97,8 +111,9 @@ class TestRunTasks:
     def test_serial_tasks_do_not_run_in_parallel(self):
         scheduler = ProcessScheduler(3)
         handle_exit_code = Mock()
-        tasks = serial_tasks_from_commands([_one_second_cmd()] * 3,
-                                           handle_exit_code=handle_exit_code)
+        tasks = serial_tasks_from_commands(
+            [_one_second_cmd()] * 3, handle_exit_code=handle_exit_code
+        )
         start = time.time()
         run_tasks(tasks, scheduler)
 
@@ -112,7 +127,10 @@ class TestRunTasks:
     def test_tasks_run_in_parallel(self):
         scheduler = ProcessScheduler(3)
         handle_exit_code = Mock()
-        tasks = [Task(Process(cmd, handle_exit_code=handle_exit_code)) for cmd in [_one_second_cmd()] * 3]
+        tasks = [
+            Task(Process(cmd, handle_exit_code=handle_exit_code))
+            for cmd in [_one_second_cmd()] * 3
+        ]
         start = time.time()
         run_tasks(tasks, scheduler)
 
@@ -128,10 +146,14 @@ class TestRunTasks:
         scheduler = ProcessScheduler(3)
         handle_exit_code = Mock()
         mutex = Mutex()
-        exclusive_tasks = [Task(Process(cmd, handle_exit_code=handle_exit_code), mutex=mutex)
-                            for cmd in [_one_second_cmd()] * 2]
-        parallel_tasks = [Task(Process(cmd, handle_exit_code=handle_exit_code))
-                            for cmd in [_one_second_cmd()] * 4]
+        exclusive_tasks = [
+            Task(Process(cmd, handle_exit_code=handle_exit_code), mutex=mutex)
+            for cmd in [_one_second_cmd()] * 2
+        ]
+        parallel_tasks = [
+            Task(Process(cmd, handle_exit_code=handle_exit_code))
+            for cmd in [_one_second_cmd()] * 4
+        ]
         start = time.time()
         run_tasks(exclusive_tasks + parallel_tasks, scheduler)
 
@@ -144,12 +166,15 @@ class TestRunTasks:
         handle_exit_code.assert_called_with(0)
         assert handle_exit_code.call_count == 6
 
+
 def test():
     exit_codes = []
+
     def check_exit_code(expected_exit_code):
         def check(exit_code):
             assert exit_code == expected_exit_code
             exit_codes.append(exit_code)
+
         return check
 
     scheduler = ProcessScheduler(3)
@@ -159,8 +184,29 @@ def test():
     wait_for_all(scheduler)
     assert len(exit_codes) == proc_num
 
-def _one_second_cmd(exit_code: int=0):
+
+def _one_second_cmd(exit_code: int = 0):
     return [sys.executable, __file__, str(exit_code)]
+
+
+def test_outputs_are_ordered():
+    ps = ProcessScheduler(2)
+    ps.add(
+        Process(
+            [
+                sys.executable,
+                "-c",
+                "from time import sleep; print('line1', flush=True); sleep(1); print('line2')",
+            ]
+        )
+    )
+    ps.add(Process([sys.executable, "-c", "print('line3')"]))
+    wait_for_all(ps)
+    # The expected output is:
+    # line1
+    # line2
+    # line3
+
 
 if __name__ == "__main__":
     code = int(sys.argv[1])

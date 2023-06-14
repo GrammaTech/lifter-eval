@@ -588,12 +588,7 @@ class Results:
         make_targets: Iterable[MakeTargetT],
         exit_code: int,
     ):
-        if exit_code:
-            self.__failed.extend(make_targets)
-            print(f"failed: error code {exit_code}")
-        else:
-            self.__ok.extend(make_targets)
-            print("OK!")
+        (self.__failed if exit_code else self.__ok).extend(make_targets)
 
     def dump_summary(self):
         if self.__ok:
