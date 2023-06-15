@@ -84,7 +84,7 @@ def afl_fuzz_script(
     props: SubjectProperties, binary_rel_path: Path
 ) -> Tuple[str, Path]:
     afl_fuzz = props.afl_fuzz
-    if afl_fuzz is None:
+    if not afl_fuzz:
         raise Exception(f"no AFL for '{props.name}'")
 
     if tool := _guess_tool_from_path(binary_rel_path):
