@@ -10,7 +10,7 @@ from lifter_eval.cli import (
     combined_subjects,
     docker_options,
 )
-from lifter_eval.target import MakeOptions, make
+from lifter_eval.make import MakeOptions, make
 from lifter_eval.traits import Spec
 from lifter_eval.parallelize import ProcessScheduler
 

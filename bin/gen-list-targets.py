@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
+from lifter_eval.make import collect_targets
 from lifter_eval.subject import all_subjects
-from lifter_eval.target import binary_name, collect_targets
+from lifter_eval.target import binary_name
 from lifter_eval.traits import Compiler, ISA, LLVMObfuscation, Optimization, OS, Spec
 
 

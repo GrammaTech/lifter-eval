@@ -13,8 +13,9 @@ from typing import List, Tuple, Type
 sys.path.append(str(Path(__file__).absolute().parent.parent / "src"))
 from lifter_eval.subject import all_subjects
 from lifter_eval.cli import enum_help
+from lifter_eval.make import collect_targets
 from lifter_eval.parallelize import print_cmd
-from lifter_eval.target import binary_base, binary_name, collect_targets
+from lifter_eval.target import binary_base, binary_name
 from lifter_eval.traits import ISA, OS, Spec
 
 

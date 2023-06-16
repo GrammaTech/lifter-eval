@@ -4,8 +4,9 @@ import sys
 from typing import Any, List, Optional, Sequence, Set, Tuple
 
 from lifter_eval.docker import HOST_RESULTS
+from lifter_eval.make import collect_targets
 from lifter_eval.subject import FUNCTIONAL_TEST_EXT, SMOKE_TEST_EXT
-from lifter_eval.target import binary_base, collect_targets, Target
+from lifter_eval.target import binary_base, Target
 from lifter_eval.traits import ISA, OS, Pie, Strip, Spec
 
 

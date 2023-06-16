@@ -11,10 +11,10 @@ from lifter_eval.docker import (
 )
 from lifter_eval.parallelize import Process, ProcessScheduler
 from lifter_eval.subject_properties import SubjectProperties, make_properties
-from lifter_eval.target import (
+from lifter_eval.target import Target
+from lifter_eval.make import (
     MakeOptions,
     Results,
-    Target,
     BINARY_EXT,
     group_targets_by_runner,
     make_targets,

@@ -11,8 +11,9 @@ LIFTER_EVAL_DIR = os.path.abspath(SCRIPT_DIR + "/..")
 # Import bin scripts
 sys.path.insert(1, LIFTER_EVAL_DIR + "/src")
 from lifter_eval.cli import add_options_no_target, combined_subjects
+from lifter_eval.make import collect_targets
 from lifter_eval.results import stat
-from lifter_eval.target import collect_targets, binary_name
+from lifter_eval.target import binary_name
 from lifter_eval.traits import Spec
 from lifter_eval.parallelize import ProcessScheduler, run_tasks, serial_tasks_from_commands
 
