@@ -17,6 +17,7 @@ RUN update-alternatives --install /usr/bin/clang   clang   /usr/bin/clang-12 100
 RUN apt update -y && apt install -y gcc-9-plugin-dev
 RUN git clone https://github.com/AFLplusplus/AFLplusplus.git
 RUN cd AFLplusplus && make && make install
+ENV AFL_PATH=/AFLplusplus
 
 # Run "dyninst" rewritten binaries (x86_64 only)
 COPY --from=registry.gitlab.com/grammatech/lifter-eval/dyninst /opt/dyninst-env/install /opt/dyninst-env/install

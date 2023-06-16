@@ -28,6 +28,7 @@ RUN echo ". /opt/intel/oneapi/setvars.sh" >> /root/.bashrc
 RUN apt update -y && apt install -y gcc-9-plugin-dev
 RUN git clone https://github.com/AFLplusplus/AFLplusplus.git
 RUN cd AFLplusplus && make && make install
+ENV AFL_PATH=/AFLplusplus
 
 #  Make possible to evaluate AFL instrumentation in Zipr
 RUN wget http://opensrc.pages.zephyr-software.com/libzafl/libzafl_latest_amd64.deb
