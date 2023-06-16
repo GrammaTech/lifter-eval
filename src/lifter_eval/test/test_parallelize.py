@@ -1,3 +1,4 @@
+import resource
 import sys
 import time
 from unittest.mock import Mock
@@ -189,18 +190,37 @@ def _one_second_cmd(exit_code: int = 0):
     return [sys.executable, __file__, str(exit_code)]
 
 
+def test_reproduce_too_may_open_files():
+    soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+    small_limit = 100
+    resource.setrlimit(resource.RLIMIT_NOFILE, (small_limit, hard))
+    try:
+        ps = ProcessScheduler(small_limit / 2)
+        ps.add(Process(_one_second_cmd()))
+        for _ in range(small_limit):
+            ps.add(Process([sys.executable, "-c", ""]))
+        wait_for_all(ps)
+    finally:
+        resource.setrlimit(resource.RLIMIT_NOFILE, (soft, hard))
+
+
 def test_outputs_are_ordered():
-    ps = ProcessScheduler(2)
-    ps.add(
-        Process(
-            [
-                sys.executable,
-                "-c",
-                "from time import sleep; print('line1', flush=True); sleep(1); print('line2')",
-            ]
+    ps = ProcessScheduler(3)
+
+    def add_proc(timeout, expected_order):
+        ps.add(
+            Process(
+                [
+                    sys.executable,
+                    "-c",
+                    f"from time import sleep; print('{expected_order}: line1', flush=True); sleep({timeout}); print('{expected_order}: line2')",
+                ]
+            )
         )
-    )
-    ps.add(Process([sys.executable, "-c", "print('line3')"]))
+
+    add_proc(timeout=2, expected_order=1)
+    add_proc(timeout=1, expected_order=3)
+    add_proc(timeout=0, expected_order=2)
     wait_for_all(ps)
     # The expected output is:
     # line1

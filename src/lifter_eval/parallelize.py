@@ -111,9 +111,11 @@ class Task:
 class ProcessScheduler:
     def __init__(self, max=1):
         self.__max = max
-        self.__processes: List[Tuple[subprocess.Popen, Optional[IO[bytes]], Process]] = []
+        self.__processes: List[
+            Tuple[subprocess.Popen, Optional[IO[bytes]], Process]
+        ] = []
         self.__stdout_captured = False
-        self.__pending_stdouts: List[IO[bytes]] = []
+        self.__pending_stdout: Optional[IO[bytes]] = None
 
     def add(self, process: Process):
         if len(self.__processes) == self.__max:
@@ -156,7 +158,7 @@ class ProcessScheduler:
         while True:
             i = 0
             while i < len(self.__processes):
-                p, stdout, process = self.__processes[i]
+                p, redirected_stdout, process = self.__processes[i]
                 exit_code = p.poll()
                 if exit_code is None and i == len(self.__processes) - 1:
                     # wait a little bit avoiding CPU consumption
@@ -169,15 +171,17 @@ class ProcessScheduler:
                     i += 1
                 else:
                     del self.__processes[i]
-                    _log_process(p.pid, f"exited with {exit_code}", stdout)
-                    if stdout is None:
+                    _log_process(p.pid, f"exited with {exit_code}", redirected_stdout)
+                    if redirected_stdout is None:
                         self.__stdout_captured = False
+                        if self.__pending_stdout:
+                            _append_file(self.__pending_stdout, sys.stdout.buffer)
+                            self.__pending_stdout = None
+                    elif self.__pending_stdout:
+                        _append_file(redirected_stdout, self.__pending_stdout)
                     else:
-                        self.__pending_stdouts.append(stdout)
+                        self.__pending_stdout = redirected_stdout
 
-                    if not self.__stdout_captured:
-                        _move_to_stdout(self.__pending_stdouts)
-                        self.__pending_stdouts = []
                     if process.handle_exit_code:
                         process.handle_exit_code(exit_code)
                     return True
@@ -198,14 +202,12 @@ def _log_process(pid: Optional[int], text: str, stdout):
     stdout.flush()
 
 
-def _move_to_stdout(stdouts: Sequence[IO[bytes]]):
-    for fo in stdouts:
-        try:
-            fo.seek(0)
-            shutil.copyfileobj(fo, sys.stdout.buffer)  # type: ignore
-            sys.stdout.flush()
-        finally:
-            fo.close()
+def _append_file(from_file: IO[bytes], to_file: IO[bytes]):
+    try:
+        from_file.seek(0)
+        shutil.copyfileobj(from_file, to_file)  # type: ignore
+    finally:
+        from_file.close()
 
 
 class TaskGroup:
