@@ -22,7 +22,12 @@ RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get -y install $(cat
 
 # Bring in icx
 COPY --from=icx /opt/intel/ /opt/intel/
-RUN echo ". /opt/intel/oneapi/setvars.sh" >> /root/.bashrc
+
+# "setvars.sh" uses "$@" as its own arguments while we want to use "$@" as the executed command.
+# Here we save "$@" into "$save_args", erase "$@", call "setvars.sh", call "$@".
+# Additional "$0" is needed since we run this as "bash -c" argument".
+ENTRYPOINT ["bash", "-c", "save_args=(\"$@\"); while(($#)); do shift; done; . /opt/intel/oneapi/setvars.sh > /dev/null; \"$0\" \"${save_args[@]}\";"]
+
 
 # Install latest AFL
 RUN apt update -y && apt install -y gcc-9-plugin-dev

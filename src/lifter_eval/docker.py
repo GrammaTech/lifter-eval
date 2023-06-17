@@ -17,8 +17,6 @@ HOST_RESULTS = HOST_ROOT / RESULTS_SUBDIR
 DOCKER_ROOT = Path("/lifter-eval")
 DOCKER_RESULTS = DOCKER_ROOT / RESULTS_SUBDIR
 
-ICX_IMAGE_SUFFIX = ".icx"
-
 
 def sandbox_volume(isa: ISA, os: OS):
     return f"sandbox.{isa.value}.{os.value}"
@@ -42,11 +40,6 @@ class Runner:
         return self.__image
 
     def make_cmd(self, cmd, env=None, hostname=None):
-        if self.__image.name.endswith(ICX_IMAGE_SUFFIX):
-            cmd = _as_bash_args(
-                [". /opt/intel/oneapi/setvars.sh", " ".join(map(shlex.quote, cmd))]
-            )
-
         result = ["docker", "run", "--rm", "-i", "-w", DOCKER_ROOT.as_posix()]
 
         # make git work when we map a docker volume as a git submodule
