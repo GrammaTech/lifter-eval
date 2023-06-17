@@ -58,12 +58,16 @@ def smoke_script(props: SubjectProperties, binary_rel_path: Path) -> Tuple[str, 
     )
 
 
+class ActionUnavailableError(Exception):
+    pass
+
+
 def evaluate_script(
     props: SubjectProperties, binary_rel_path: Path
 ) -> Tuple[str, Path]:
     evaluate = props.evaluate
     if not evaluate:
-        raise Exception(f"no functional tests exist for '{props.name}'")
+        raise ActionUnavailableError(f"no functional tests exist for '{props.name}'")
 
     cmd = "bash -e -c " + quote(evaluate)
     target_path = _target_posix_path(props, binary_rel_path)
@@ -85,7 +89,7 @@ def afl_fuzz_script(
 ) -> Tuple[str, Path]:
     afl_fuzz = props.afl_fuzz
     if not afl_fuzz:
-        raise Exception(f"no AFL for '{props.name}'")
+        raise ActionUnavailableError(f"no AFL for '{props.name}'")
 
     if tool := _guess_tool_from_path(binary_rel_path):
         if vars := tool.afl_env:

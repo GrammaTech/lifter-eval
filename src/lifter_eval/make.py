@@ -28,6 +28,7 @@ from .parallelize import (
 from .subject import (
     FUNCTIONAL_TEST_EXT,
     SMOKE_TEST_EXT,
+    ActionUnavailableError,
     make_afl_fuzz_process,
     make_build_process,
     make_eval_process,
@@ -483,7 +484,11 @@ class ScheduledTasks:
 
         assert src_ext is not None
 
-        process = make_process(t.properties, Path(binary_base(t) + src_ext))
+        try:
+            process = make_process(t.properties, Path(binary_base(t) + src_ext))
+        except ActionUnavailableError as x:
+            process = Process(["false"], description=str(x))
+
         handle_exit_code = partial(self.__handle_result, [(t, ext)])
         result = Task(
             hook_process_exit_code(process, handle_exit_code),
