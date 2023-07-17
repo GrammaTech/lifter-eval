@@ -195,13 +195,15 @@ results/%.egalito.rewritten:
 	@$(call check_prerequisite,results/$*.elf)
 	@$(call with_failures_cache,\
 		$@,\
-		$(call with_timeout,$@,/egalito/app/etelf -m results/$*.elf $@,$(LIFTER_EVAL_EGALITO_TIMEOUT)))
+		$(call with_timeout,$@,/egalito/app/etelf -m results/$*.elf $@,$(LIFTER_EVAL_EGALITO_TIMEOUT))\
+			&& test -f $@) # egalto can report 0-exit code while not producing the resulting file ("Exception: error useReg")
 
 results/%.egalito.afl:
 	@$(call check_prerequisite,results/$*.elf)
 	@$(call with_failures_cache,\
 		$@,\
-		$(call with_timeout,$@,bash -c "cd /egalito/app && ./etcoverage $(shell pwd)/results/$*.elf $(shell pwd)/$@",$(LIFTER_EVAL_EGALITO_TIMEOUT)))
+		$(call with_timeout,$@,bash -c "cd /egalito/app && ./etcoverage $(shell pwd)/results/$*.elf $(shell pwd)/$@",$(LIFTER_EVAL_EGALITO_TIMEOUT))\
+			&& test -f $@) # egalto can report 0-exit code while not producing the resulting file ("Exception: error useReg")
 
 results/%.libfilter.rewritten:
 	@$(call check_failed_cache,$@)
