@@ -175,10 +175,10 @@ class ProcessScheduler:
                     if redirected_stdout is None:
                         self.__stdout_captured = False
                         if self.__pending_stdout:
-                            _append_file(self.__pending_stdout, sys.stdout.buffer)
+                            _append_and_close_file(self.__pending_stdout, sys.stdout.buffer)
                             self.__pending_stdout = None
                     elif self.__pending_stdout:
-                        _append_file(redirected_stdout, self.__pending_stdout)
+                        _append_and_close_file(redirected_stdout, self.__pending_stdout)
                     else:
                         self.__pending_stdout = redirected_stdout
 
@@ -202,7 +202,7 @@ def _log_process(pid: Optional[int], text: str, stdout):
     stdout.flush()
 
 
-def _append_file(from_file: IO[bytes], to_file: IO[bytes]):
+def _append_and_close_file(from_file: IO[bytes], to_file: IO[bytes]):
     try:
         from_file.seek(0)
         shutil.copyfileobj(from_file, to_file)  # type: ignore
