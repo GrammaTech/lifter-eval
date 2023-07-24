@@ -734,7 +734,7 @@ def _image(target: Target, ext: str) -> DockerImage:
     elif ext in [".retrowrite.S"]:
         suffix = "retrowrite"
     elif ext in [".mctoll.rewritten", ".mctoll.afl"]:
-        suffix = ""
+        suffix = "mctoll"
     elif ext in [".reopt.ll", ".reopt.rewritten"]:
         suffix = "reopt"
     elif ext in [".revng.rewritten"]:
