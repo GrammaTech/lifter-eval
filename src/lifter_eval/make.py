@@ -92,6 +92,7 @@ _SO_SUBJECTS = [
 ]
 
 
+# TODO: This function should be factored out to `Properties.supported_traits`
 def _should_be_skipped(t: Target):
     if t.os == OS.ubuntu16:
         if t.subject in [
