@@ -1,7 +1,7 @@
 from itertools import chain
 from pathlib import Path
 from shlex import quote
-from typing import Callable, Dict, List, Optional, Type
+from typing import Callable, Dict, List, Optional, Type, Union
 from .docker import (
     DOCKER_ROOT,
     HOST_ROOT,
@@ -199,7 +199,10 @@ fi"""
 
 class SmokeTestProperties(BuildProperties):
     smoke_expected_code = 0
-    smoke_stdin: Optional[str] = None
+
+    # redirect stdin from `Path` or write `str` into it or do nothing
+    smoke_stdin: Optional[Union[str, Path]] = Path("/dev/null")
+
     smoke_timeout: int = 5  # seconds
 
     @property
@@ -225,7 +228,10 @@ class SmokeTestProperties(BuildProperties):
         if (stdin := self.smoke_stdin) is not None:
             if expected_code:
                 smoke_shell_cmd = _bash_output_group(smoke_shell_cmd)
-            smoke_shell_cmd += " <<< " + quote(stdin)
+            if isinstance(stdin, Path):
+                smoke_shell_cmd += f" < {stdin.as_posix()}"
+            else:
+                smoke_shell_cmd += " <<< " + quote(stdin)
         return smoke_shell_cmd
 
 

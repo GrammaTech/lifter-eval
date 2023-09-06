@@ -11,4 +11,5 @@ class Properties(CProperties, SmokeTestWithGrepMixin):
     build = 'echo "$CC $CFLAGS" > conf-cc && echo "$CC $LDFLAGS" > conf-ld && make'
     smoke_expected_code = 111
     grep_pattern = "unable to switch to home directory"
+    smoke_stdin = None
     grep_stdin = True

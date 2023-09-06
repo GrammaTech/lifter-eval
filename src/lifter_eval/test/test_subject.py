@@ -360,7 +360,7 @@ class TestSmokeTestWithGrepMixin(Fixture):
 
     @fixture
     def stdin(self):
-        return None
+        return SmokeTestWithGrepMixin.smoke_stdin
 
     @fixture
     def stderr(self):
@@ -378,7 +378,13 @@ class TestSmokeTestWithGrepMixin(Fixture):
         return Test(env)
 
     def test(self, mixin: SmokeTestWithGrepMixin):
-        assert mixin.smoke_test == (f"{self.EXPECTED_EXEC} > {self.EXPECTED_REDIRECT}")
+        assert mixin.smoke_test == (f"{self.EXPECTED_EXEC} < /dev/null > {self.EXPECTED_REDIRECT}")
+
+    @mark.parametrize("stdin", [None])
+    def test_without_stdin_redirect(self, mixin: SmokeTestWithGrepMixin):
+        assert mixin.smoke_test == (
+            f"{self.EXPECTED_EXEC} > {self.EXPECTED_REDIRECT}"
+        )
 
     @mark.parametrize("stdin", ["test stdin"])
     def test_with_stdin(self, mixin: SmokeTestWithGrepMixin):
@@ -389,7 +395,7 @@ class TestSmokeTestWithGrepMixin(Fixture):
     @mark.parametrize("stderr", [True])
     def test_with_stderr(self, mixin: SmokeTestWithGrepMixin):
         assert mixin.smoke_test == (
-            f"{self.EXPECTED_EXEC} 2> " + self.EXPECTED_REDIRECT
+            f"{self.EXPECTED_EXEC} < /dev/null 2> " + self.EXPECTED_REDIRECT
         )
 
     @mark.parametrize("expected_code", [123])
@@ -397,7 +403,7 @@ class TestSmokeTestWithGrepMixin(Fixture):
         self, mixin: SmokeTestWithGrepMixin, expected_code_check
     ):
         assert mixin.smoke_test == (
-            f"{{ {self.EXPECTED_EXEC}; {expected_code_check}; }} > "
+            f"{{ {self.EXPECTED_EXEC}; {expected_code_check}; }} < /dev/null > "
             + self.EXPECTED_REDIRECT
         )
 
