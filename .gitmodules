@@ -124,19 +124,19 @@
 	ignore = dirty
 [submodule "artifacts/x86_64"]
 	path = artifacts/x86_64
-	url = ../lifter-eval-artifacts/x86_64
+	url = ../lifter-eval-artifacts-x86_64
 [submodule "artifacts/aarch64"]
 	path = artifacts/aarch64
-	url = ../lifter-eval-artifacts/aarch64
+	url = ../lifter-eval-artifacts-aarch64
 [submodule "artifacts/x86"]
 	path = artifacts/x86
-	url = ../lifter-eval-artifacts/x86
+	url = ../lifter-eval-artifacts-x86
 [submodule "artifacts/arm"]
 	path = artifacts/arm
-	url = ../lifter-eval-artifacts/arm
+	url = ../lifter-eval-artifacts-arm
 [submodule "artifacts/x86_64_rw/revng"]
 	path = artifacts/x86_64_rw/revng
-	url = ../lifter-eval-artifacts/x86_64-rw/revng
+	url = ../lifter-eval-artifacts-x86_64-rw-revng
 [submodule "subjects/snort3/demo"]
 	path = subjects/snort3/demo
 	url = https://github.com/snort3/snort3_demo.git
